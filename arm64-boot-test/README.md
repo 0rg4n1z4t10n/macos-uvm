@@ -37,7 +37,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Open in the VM** opens one app. The VM's graphics card runs in our own process, where this Mac's compiled graphics programs can be kept for the next start.
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
 - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 24 times in four ways, in turns, and says how long each took from the click to the picture: as boot test 0.0.30 did it, as it is now, now with the graphics card in
-  Apple's own process, as boot test 0.0.32 did it. All use the base disk of this version. The first round isn't counted. One more start, as it is now, is watched closely at the end.
+  Apple's own process, as boot test 0.0.32 did it. All use the base disk of this version. The first round isn't counted. If Terminal has never been opened in the VM, two starts come before that, for its settings. One more start, as it is now, is watched closely at the end.
 - **Remote > Session in the VM…** lets one SSH key into the test VM from outside. **Session in the VM for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
 

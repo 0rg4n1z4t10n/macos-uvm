@@ -329,3 +329,23 @@ Both only if the framework looks as we know it, down to the function's types. Ot
 - **Tried and not used:** another rate for the VM's screen. 120 pictures a second instead of 60 took 37 ms longer (1220 against 1183), 30 and 20 looked 19 and 35 ms faster at first and not at all in a third series (1253 against 1246).
 - **All protections on, looked at once more.** The start ended early on the lab's system disk: `init_data_protection` is a link to `seputil`, and a hand-made change of that disk had written our program through the link, over Apple's. A disk
   that the app makes isn't built that way, and the check on a Mac verifies Apple's signature on `seputil` there. Apple's program also ends well under the name `init_data_protection.apple`, which it has on our disk.
+
+## 0.0.37
+
+**Terminal's settings from its first two starts are kept.** A third of Terminal's start was work that an ordinary Mac does only once or twice in its life. At its very first start Terminal imports Apple's profiles one by one (106 ms) and
+builds its whole Settings window, unseen (248 to 286 ms). At the second it does part of that again, because one entry (`DefaultProfilesVersion`) is still missing. Then never again. In our VM every start was the very first, because `/private/var` is
+empty each time.
+
+- **What we do:** after the first and after the second start the Mac keeps what `defaults export com.apple.Terminal` gives, 37 KB each. From the third start on, the VM has the second file before Terminal opens. The app isn't changed, and it finds what
+  it left itself.
+- **What it brings:** six starts each in turns, in the sandbox, on mains power (its power mode can't be read), load about 5: 830 ms (812 to 896) from the click to the picture, against 1234 as before. With the file of the first start only: 1140. With the
+  finished build, four starts one after another: 1969, 1124, 789 and 843.
+- **Why both files:** the shortcut would be to write the missing entry ourselves. Then the file would be ours and not Terminal's, and would have to be right for each version.
+- **Why through `defaults`:** macOS's settings service holds changes in its memory. A copy of the file may be older.
+- **Nothing visible changes:** pictures of the window with and without are the same.
+- **Only Terminal.** Startup Disk and Web Browser write no settings of their own. Disk Utility does, but nothing shows that it would gain from them.
+- **Off** with `UVM_KEEP=0` and with `UVM_VMM_SECURE=1`, like all kept files ([kept.md](kept.md)). Read in the code, not run with this version.
+- **What we had wrong:** we took these 0.4 s for Terminal's drawing of its own interface, with nothing to cut unless the app changes. Our samples had shown only the innermost functions, and 109 of 132 whole call chains had been torn. Walking the frame
+  pointers from outside the VM showed who had asked for the work.
+- **Next in line, not tried to the end:** more than twenty of macOS's services translate the text of their sandbox rules at each start, 9 to 28 ms each, about 270 ms of processor time while all four processors are busy. How much of that the
+  start waits for isn't measured.

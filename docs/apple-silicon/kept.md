@@ -1,6 +1,6 @@
 # What a start leaves for the next one
 
-The first start of an app in the VM leaves two files on the Mac, and the Mac's own Metal leaves a third. All later VMs use them. On the owner's M5 Max they bring Terminal's first picture from 4.2 s to 2.25 s
+The first start of an app in the VM leaves two files on the Mac, and the Mac's own Metal leaves a third. Terminal leaves two more, its settings, after its first and its second start. All later VMs use them. On the owner's M5 Max they bring Terminal's first picture from 4.2 s to 2.25 s
 after the click ([measured.md](measured.md)). Boot test 0.0.33 keeps macOS's list of installed apps too, another 0.11 s.
 
 | In `kept/` | What it is | Made by | Used |
@@ -8,16 +8,19 @@ after the click ([measured.md](measured.md)). Boot test 0.0.33 keeps macOS's lis
 | `this-mac/` | Graphics programs that the Mac's graphics card can run, compiled from what the guest sends | Metal on the Mac, at any time (`MTLSetShaderCachePath`) | By Metal, in the process that runs the VM |
 | `graphics-APP-HASH` | Metal's own files (`com.apple.metal`) and macOS's list of installed apps (`com.apple.LaunchServices.dv`, both of its files) from the guest's cache folders, as a tar file, 5.4 MB | The guest, 4 s after the first picture | Unpacked in the guest right after our agent's first answer, before the window server starts |
 | `ahead-APP-HASH` | Which parts of macOS's own files were in the guest's memory at the first picture: paths, offsets and lengths, 230 KB | `uvm-ahead list` | `uvm-ahead read` reads them with three threads, beside launchd: about 400 MB in 0.14 s |
+| `settings-1-terminal-HASH`, `settings-2-terminal-HASH` | Terminal's own settings (`com.apple.Terminal`), 37 KB each | Terminal in the guest, read out 4 s after the first picture of its first and of its second start | Put into the guest's settings folder before Terminal opens. The second takes the place of the first |
 
 ## Why
 
 - **The same graphics programs were compiled twice at every start.** The guest's `/private/var` is empty each time, so its window server, its icon service and the app each start Apple's compiler. Then the Mac
   compiles what comes out for the real card. The guest's window server waits for that (`kern_SwapWait`), 0.35 s once before its first picture and once more for the first window, and every program that asks it something waits too.
 - **The first look at each page waits for the disk,** about 5000 times in a start of Terminal. Meanwhile launchd runs small programs one after the other, and three of four processors have nothing to do.
+- **An app's first start does more than all later ones.** Terminal imports its profiles and builds its Settings window unseen, 0.4 s, at its first and second start only. Each VM's start was the first ([decisions.md](decisions.md), 0.0.37).
 
 ## What it isn't
 
-- **No state of a VM.** Nothing of what ran in it is in these files, only programs compiled from Apple's own code, and a list of places in Apple's files.
+- **No state of a VM.** Nothing of what ran in it is in these files, only programs compiled from Apple's own code, and a list of places in Apple's files. The settings are the
+  exception: they are what Terminal itself writes when nobody has changed anything yet. What you change in the first 4 s of one of those two starts would be in them, later changes never are.
 - **No VM can change a kept file.** The guest gets a copy. The files are made once, by the first start of that app, and stay until something they depend on changes.
 - **`this-mac` is the exception:** Metal adds to it whenever a guest draws in a new way. Its entries are found by a checksum of what was compiled, and only Metal on the Mac writes them.
 - **One thing to know for runners:** the first start's files go to later VMs. For VMs that must not trust each other the first start has to be a clean one, such as at the end of building an image. The boot test takes the

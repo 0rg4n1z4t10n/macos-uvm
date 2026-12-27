@@ -250,3 +250,14 @@ lowest and highest. The sandbox adds about 0.25 s that the app doesn't have: mac
 
 The columns come from different rounds, each with its own comparison. All in one round, while the Mac had other work (load 4 to 8): 4295 (4126 to 4541) as 0.0.30, 4239 without anything kept, 2479 (2308 to 2574) with all of it.
 
+## 0.0.37: Terminal from its third start on
+
+The owner's M5 Max, 27 December 2026, on mains power, power mode not readable from the sandbox, load about 5 of 18 processors, in turns. Milliseconds from the click to the first real picture, six starts each.
+
+| Terminal finds | Middle |
+|---|---|
+| no settings, as in every start until 0.0.36 | 1234 (another round: 1262) |
+| the settings of its first start | 1140 |
+| the settings of its second start | **830** (812 to 896) |
+
+With the finished build, one start after another: 1969 (nothing kept yet), 1124, 789, 843. All of it in the sandbox of the experiments session. In the app itself it isn't measured yet.

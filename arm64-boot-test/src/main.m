@@ -734,6 +734,9 @@ static NSString *shell_line(const char *line) {
  * changes a kept file. UVM_KEEP=0 keeps and uses neither.
  * "graphics": Metal's own files with compiled graphics programs (com.apple.metal). macOS in the VM would compile them at each start, and apps wait for that.
  * "ahead": which parts of macOS's files such a start had read. uvm-ahead asks for them early, beside launchd, which else waits for the disk page by page. */
+/* "settings-1" and "settings-2": the app's own settings as its first and its second start leave them. Without them each start in a VM is the app's very first. Terminal then imports its profiles and
+ * builds its whole Settings window for that, 0.4 s, which it does on its first two starts only. */
+#define SETTINGS_FOLDER "/private/var/root/Library/Preferences"
 #define GRAPHICS_FILES "cd /; { find private/var/folders -type d; find private/var/folders -type f \\( -path '*/com.apple.metal/*' -o -path '*/com.apple.LaunchServices.dv/*' \\); } 2> /dev/null > /private/tmp/graphics-list; tar -n -cf - -T /private/tmp/graphics-list; rm /private/tmp/graphics-list"
 static bool keeps(void) { return strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1"); }
 
@@ -743,6 +746,9 @@ static NSString *kept(const char *what, const char *app, const char *how) {
     for (const char *c = made_for.UTF8String; *c; c++) sum = (sum ^ (uint8_t)*c) * 1099511628211ull;
     return in_cache([NSString stringWithFormat:@"kept/%s-%s-%016llx", what, app, sum]);
 }
+
+static NSString *settings_of(const char *app, int start) { return kept(start == 1 ? "settings-1" : "settings-2", app, ""); }
+static bool settled(const char *app, const char *settings) { return !settings || !access(settings_of(app, 2).fileSystemRepresentation, F_OK); }
 
 /* COMMAND has a %lu for the file's size. */
 static void give_kept(NSString *file, const char *command) {
@@ -799,8 +805,8 @@ static void end_app(const char *why, bool details) {
     if (child > 0) kill(child, SIGQUIT);
 }
 
-static const struct { const char *name, *title, *json; } apps[] = {
-    {"terminal", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
+static const struct { const char *name, *title, *json, *settings; } apps[] = {
+    {"terminal", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true"), "com.apple.Terminal"},
     {"disk-utility", "Disk Utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
     {"startup-disk", "Startup Disk", SHELL(TO_FILE("( " OPEN("Startup*Disk") " )", "/private/tmp/s") "true")},
     {"repair-assistant", "RepairAssistant", SHELL(TO_FILE("( " OPEN("RepairAssistant") " )", "/private/tmp/s") "true")},
@@ -873,8 +879,8 @@ static int guest_line(const char *dir, const char *line) {
 }
 
 static int open_app(const char *name) {
-    const char *start = NULL, *title = NULL;
-    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title;
+    const char *start = NULL, *title = NULL, *settings = NULL;
+    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title, settings = apps[i].settings;
     if (!start) return usage();
     /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
     bool full = !strcmp(name, "safari") || !strcmp(name, "calculator");
@@ -928,6 +934,12 @@ static int open_app(const char *name) {
         kill(child, SIGQUIT);
     } else {
         done_with("the VM's start up to our agent's first answer");
+        if (!keeps() || old_waits()) settings = NULL;
+        int starts_before = !settings ? 0 : settled(name, settings) ? 2 : !access(settings_of(name, 1).fileSystemRepresentation, F_OK);
+        if (starts_before) {
+            NSString *put = [NSString stringWithFormat:@"umask 077; mkdir -p " SETTINGS_FOLDER "; cd " SETTINGS_FOLDER " && head -c %%lu > .%1$s && mv .%1$s %1$s.plist", settings];
+            dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ give_kept(settings_of(name, starts_before), put.UTF8String); });
+        }
         if (keeps()) {
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ give_kept(ahead, BIN "uvm-ahead read %lu"); });
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ give_kept(graphics, old_waits() ? "cd / && head -c %lu | tar -xpP --exclude '*LaunchServices*' -f -" : "cd / && head -c %lu | tar -xpPf -"); });
@@ -962,7 +974,11 @@ static int open_app(const char *name) {
                 double at = picture_time(vm_dir, 60);
                 if (!at) printf("no real picture of it came to this Mac within 60 s\n");
                 else done_at("its first real picture is on this Mac", at), sum_up(name);
-                if (at && keeps() && (access(ahead.fileSystemRepresentation, F_OK) || access(graphics.fileSystemRepresentation, F_OK))) take_kept(ahead, BIN "uvm-ahead list"), sleep(4), take_kept(graphics, GRAPHICS_FILES);
+                bool new_app = at && keeps() && (access(ahead.fileSystemRepresentation, F_OK) || access(graphics.fileSystemRepresentation, F_OK)), new_settings = at && settings && starts_before < 2;
+                if (new_app) take_kept(ahead, BIN "uvm-ahead list");
+                if (new_app || new_settings) sleep(4);
+                if (new_app) take_kept(graphics, GRAPHICS_FILES);
+                if (new_settings) take_kept(settings_of(name, starts_before + 1), [NSString stringWithFormat:@"HOME=/var/root /usr/bin/defaults export %s - | /usr/bin/plutil -convert binary1 -o - -", settings].UTF8String);
                 if (getenv("UVM_ONCE") && getenv("UVM_LOOK")) sleep(5), end_app("this start was only looked at", false);
                 else if (getenv("UVM_ONCE") && child > 0) kill(child, SIGQUIT);
             } else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
@@ -1054,6 +1070,9 @@ static int compare(const char *name) {
     printf("uvm-boot-test %s: %s, started %d times in %d ways, in turns. Its window comes and goes meanwhile\n%s, macOS %s, power %s\n", VERSION, name, ROUNDS * COUNT(ways), COUNT(ways),
            sysctl_text("machdep.cpu.brand_string").UTF8String, sysctl_text("kern.osproductversion").UTF8String, power().UTF8String);
     for (int w = 0; w < COUNT(ways); w++) seen[w] = [NSMutableArray array];
+    for (int i = 0; i < COUNT(apps); i++)
+        for (int k = 0; !strcmp(apps[i].name, name) && k < 2 && !settled(name, apps[i].settings) && !atomic_load(&enough); k++)
+            printf("the app's own settings after its start number %d are kept first\n", k + 1), fflush(stdout), one_start(name, WAY_NOW, false);
     for (int r = 0; r < ROUNDS && !atomic_load(&enough); r++)
         for (int k = 0; k < COUNT(ways) && !atomic_load(&enough); k++) {
             int w = (k + r) % COUNT(ways);
