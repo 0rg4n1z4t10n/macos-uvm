@@ -1,0 +1,11 @@
+26.6.2 25G83 arm64eBaseSystem.dmg 1015073608 bytes, 1562348679 unpacked, a disk image
+list of form 2 1073 programs; class: how many {2: 544, 5: 103, 1: 195, 4: 36, 0: 97, 11: 29, 10: 14, 3: 39, 13: 1, 12: 9, 19: 4, 14: 1, 8: 1}
+sbin/launchd ['flags 0x0 class 2']
+bin/bash ['flags 0x0 class 19']
+bin/sh ['flags 0x0 class 19']
+sbin/mount ['flags 0x0 class 12']
+usr/lib/dyld ['flags 0x0 class 2']
+usr/libexec/trustd ['flags 0x0 class 3']
+usr/sbin/syslogd ['flags 0x0 class 1']
+usr/libexec/logd ['flags 0x0 class 1']
+usr/sbin/cfprefsd ['flags 0x0 class 1']

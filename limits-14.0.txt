@@ -1,0 +1,11 @@
+14.0 23A344 022-13450-622.dmg 2027079320 bytes, 2027079320 unpacked, a disk image
+list of form 2 997 programs; class: how many {2: 511, 1: 182, 4: 22, 0: 96, 5: 89, 11: 30, 3: 38, 10: 14, 12: 9, 19: 4, 13: 1, 8: 1}
+sbin/launchd ['flags 0x0 class 2']
+bin/bash ['flags 0x0 class 19']
+bin/sh ['flags 0x0 class 19']
+sbin/mount ['flags 0x0 class 12']
+usr/lib/dyld ['flags 0x0 class 2']
+usr/libexec/trustd ['flags 0x0 class 3']
+usr/sbin/syslogd ['flags 0x0 class 1']
+usr/libexec/logd ['flags 0x0 class 1']
+usr/sbin/cfprefsd ['flags 0x0 class 1']

@@ -1,0 +1,11 @@
+14.6.1 23G93 022-17071-094.dmg 2149423013 bytes, 2149423013 unpacked, a disk image
+list of form 2 1000 programs; class: how many {0: 96, 2: 514, 1: 182, 5: 89, 11: 30, 19: 4, 3: 38, 4: 22, 12: 9, 10: 14, 13: 1, 8: 1}
+sbin/launchd ['flags 0x0 class 2']
+bin/bash ['flags 0x0 class 19']
+bin/sh ['flags 0x0 class 19']
+sbin/mount ['flags 0x0 class 12']
+usr/lib/dyld ['flags 0x0 class 2']
+usr/libexec/trustd ['flags 0x0 class 3']
+usr/sbin/syslogd ['flags 0x0 class 1']
+usr/libexec/logd ['flags 0x0 class 1']
+usr/sbin/cfprefsd ['flags 0x0 class 1']
