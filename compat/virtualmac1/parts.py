@@ -57,33 +57,38 @@ def tree(b):
     return out
 
 
-for build in sys.argv[2:]:
-    e = next(e for e in json.load(open(sys.argv[1])) if e["build"] == build)
-    im = Image(e["url"])
-    names = {f[len(im.under):]: f for f in im.files if re.search(r"vma|vmac|vmapple", f, re.I)}
-    print("##", e["version"], build, sorted((f, im.files[g][2]) for f, g in names.items()))
-    trees = {}
-    for f in sorted(names):
-        if im.files[names[f]][2] > 60 << 20 or f.endswith("im4m"):
-            continue
-        try:
-            d, tag = im4p(im.file(f))
-        except Exception as x:
-            print(f, repr(x)[:100])
-            continue
-        if "DeviceTree" in f:
-            trees[f] = tree(d)
-            print("tree", f, tag, len(trees[f]))
-        else:
-            print(f, tag, len(d), sorted(named(d))[:80])
-    ts = sorted(trees)
-    if len(ts) == 2:
-        a, b = trees[ts[0]], trees[ts[1]]
-        for k in sorted(a.keys() | b.keys()):
-            if a.get(k) != b.get(k):
-                print("differs", k, "|", a.get(k), "|", b.get(k))
-    for t in ts[:1]:
-        for k, v in trees[t].items():
-            if re.search(r":(compatible|model|name|target-type|product-\w+|board-id|chip-id|reg|platform-name|device_type|role|.*-sub-?type|.*family.*|security-domain|minimum.*)\*?$", k):
-                print("has", k, "|", v)
-    print("read", im.read >> 20, "MB")
+def main():
+    for build in sys.argv[2:]:
+        e = next(e for e in json.load(open(sys.argv[1])) if e["build"] == build)
+        im = Image(e["url"])
+        names = {f[len(im.under):]: f for f in im.files if re.search(r"vma|vmac|vmapple", f, re.I)}
+        print("##", e["version"], build, sorted((f, im.files[g][2]) for f, g in names.items()))
+        trees = {}
+        for f in sorted(names):
+            if im.files[names[f]][2] > 60 << 20 or f.endswith("im4m"):
+                continue
+            try:
+                d, tag = im4p(im.file(f))
+            except Exception as x:
+                print(f, repr(x)[:100])
+                continue
+            if "DeviceTree" in f:
+                trees[f] = tree(d)
+                print("tree", f, tag, len(trees[f]))
+            else:
+                print(f, tag, len(d), sorted(named(d))[:80])
+        ts = sorted(trees)
+        if len(ts) == 2:
+            a, b = trees[ts[0]], trees[ts[1]]
+            for k in sorted(a.keys() | b.keys()):
+                if a.get(k) != b.get(k):
+                    print("differs", k, "|", a.get(k), "|", b.get(k))
+        for t in ts[:1]:
+            for k, v in trees[t].items():
+                if re.search(r":(compatible|model|name|target-type|product-\w+|board-id|chip-id|reg|platform-name|device_type|role|.*-sub-?type|.*family.*|security-domain|minimum.*)\*?$", k):
+                    print("has", k, "|", v)
+        print("read", im.read >> 20, "MB")
+
+
+if __name__ == "__main__":
+    main()
