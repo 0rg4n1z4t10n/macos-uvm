@@ -3,7 +3,7 @@
 import json, re, struct, sys
 from apfs import lzfse
 from image import Image
-from names_re import NAME, WIDE
+from names_re import names as named
 
 
 def der(b, p=0):
@@ -75,7 +75,7 @@ for build in sys.argv[2:]:
             trees[f] = tree(d)
             print("tree", f, tag, len(trees[f]))
         else:
-            print(f, tag, len(d), sorted({m.group().decode().strip()[:140] for m in NAME.finditer(d)} | {"UTF-16: " + m.group().replace(b"\0", b"").decode() for m in WIDE.finditer(d)})[:60])
+            print(f, tag, len(d), sorted(named(d))[:80])
     ts = sorted(trees)
     if len(ts) == 2:
         a, b = trees[ts[0]], trees[ts[1]]

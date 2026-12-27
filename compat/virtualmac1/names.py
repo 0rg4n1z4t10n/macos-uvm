@@ -3,7 +3,7 @@
 import plistlib, re, struct, sys, time
 from apfs import Cache
 from look import slices, volume
-from names_re import NAME, WIDE
+import names_re
 
 DRIVERS = ["AppleARMGIC", "AppleVirtIO", "AppleVirtIOStorage", "AppleVirtualPlatform", "AppleParavirtGPU", "AppleParavirtGPUIOGPUFamily", "AppleParavirtIOSurface", "AppleVirtualGraphics", "AppleVirtualMCA", "AppleARMPL011", "AppleARMPL031", "AppleARMPL061", "AppleARMPL080",
            "ApplePL050", "AppleARMPSCI", "AppleARMPlatform", "AppleVMApple", "AppleVMApplePCIE", "AppleGenericPCIE", "AppleSyntheticGameController", "IOPCIFamily", "AppleQEMUPvpanic", "AppleARMPMU", "ApplePVPanic"]
@@ -16,7 +16,7 @@ CACHED = re.compile(r"Virtualization|Hypervisor|Paravirt|MobileDevice|OSPersonal
 
 
 def report(where, b, seen):
-    found = {m.group().strip().decode()[:160] for m in NAME.finditer(b)} | {"UTF-16: " + m.group().replace(b"\0", b"").decode() for m in WIDE.finditer(b)}
+    found = names_re.names(b)
     for f in sorted(found - seen):
         seen.add(f)
         print("  ", where, "|", f)

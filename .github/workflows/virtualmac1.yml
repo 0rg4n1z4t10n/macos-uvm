@@ -1,6 +1,6 @@
 name: VirtualMac1,1
 
-# compat/virtualmac1 on Linux: the command in its request. Reads parts of Apple's public files by range, runs nothing of them and keeps nothing of them: names, sizes and numbers go to the log.
+# compat/virtualmac1 on Linux: each command in its request, side by side. Reads parts of Apple's public files by range, runs nothing of them and keeps nothing of them: names, sizes and numbers go to the log.
 on:
   push:
     branches: [claude/project-thread-2fb9xf]
@@ -10,11 +10,28 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      commands: ${{ steps.read.outputs.commands }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "commands=$(jq -c .commands compat/virtualmac1/request.json)" >> "$GITHUB_OUTPUT"
   look:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        command: ${{ fromJson(needs.plan.outputs.commands) }}
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse 7zip > /dev/null
       - working-directory: compat/virtualmac1
-        run: jq -r .command request.json > "$RUNNER_TEMP/command" && bash -euo pipefail "$RUNNER_TEMP/command"
+        run: $COMMAND
+        env:
+          COMMAND: ${{ matrix.command }}
+          PYTHONUNBUFFERED: 1
