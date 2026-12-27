@@ -349,3 +349,8 @@ empty each time.
   pointers from outside the VM showed who had asked for the work.
 - **Next in line, not tried to the end:** more than twenty of macOS's services translate the text of their sandbox rules at each start, 9 to 28 ms each, about 270 ms of processor time while all four processors are busy. How much of that the
   start waits for isn't measured.
+
+## 0.0.38
+
+**Experiments on this Mac may use 128 GB instead of 40, and leave at least 16 GB free instead of 20.** The owner's own choice, after a session had ended by itself at the old limit. Copies of system disks share their blocks and take almost no
+room, but the app counts each in full.

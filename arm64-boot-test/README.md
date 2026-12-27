@@ -49,7 +49,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
   what belongs to a crashed session.
 - **What runs there** is an ordinary program of your user in macOS's sandbox (`src/lab.c` has the rules). It can write to one folder only, `~/Library/Caches/macos-uvm-boot-test/lab`, and read macOS's own files and this app's. It can't read your
   files, keychain, clipboard, camera, microphone, screen or the system's log, open apps, change settings, become administrator, or see this Mac's serial number, addresses or name. Its only network is Apple's download servers.
-- **It may use** the hypervisor, the graphics card, 40 GB of disk while 20 GB stay free, and half of the memory. Whoever passes a limit is ended with all the rest.
+- **It may use** the hypervisor, the graphics card, 128 GB of disk (copies that share their blocks count in full) while 16 GB stay free, and half of the memory. Whoever passes a limit is ended with all the rest.
 - **Windows only if you tick the box.** The dialog shows the box and the time as you chose them last. Without windows, a program that would open one ends with a line instead. Then it also sees the names of the apps that run, and which windows are open and where, not what is in them.
 - **While the Mac has power**, a session keeps it awake, and with windows its display too. That ends with the session.
 - **One gap is known.** macOS's sandbox can't stop a program from asking how another program of yours was started, with its arguments and settings, and those sometimes hold passwords or tokens. Nothing of ours asks for that.
