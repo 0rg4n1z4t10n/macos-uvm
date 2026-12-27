@@ -6,8 +6,8 @@ from names_re import names
 from parts import im4p, tree
 
 NAME = re.compile(r"vma\d|vmac\d|vmapple|virtualmac|avpb|avpsep|vphone|vresearch|iphone99|computemodule", re.I)
-WORDS = re.compile(rb"[ -~]*(?:vmapple|VMAPPLE|hv_vmm|VirtualMac|iPhone99|VPHONE|vphone|VRESEARCH|vresearch|AppleVirtualPlatform|ParavirtualizedGPU|AppleParavirt|AppleVirtIO|AppleVPKeyStore|AppleVPIOP|hypervisor-vm|Virtual Machine)[ -~]*")
-BUNDLE = re.compile(rb"com\.apple\.[A-Za-z.]*(?:[Vv]irt|VP|AVP|vmapple|[Pp]aravirt|[Hh]ypervisor)[A-Za-z0-9.]*")
+WORDS = re.compile(rb"[ -~]{0,120}?(?:vmapple|VMAPPLE|hv_vmm|VirtualMac|iPhone99|VPHONE|vphone|VRESEARCH|vresearch|AppleVirtualPlatform|ParavirtualizedGPU|AppleParavirt|AppleVirtIO|AppleVPKeyStore|AppleVPIOP|hypervisor-vm|Virtual Machine)[ -~]{0,120}")
+BUNDLE = re.compile(rb"com\.apple\.[A-Za-z.]{0,60}?(?:[Vv]irt|VP|AVP|vmapple|[Pp]aravirt|[Hh]ypervisor)[A-Za-z0-9.]{0,80}")
 
 every = json.load(open(sys.argv[1]))
 for want in sys.argv[2:]:
