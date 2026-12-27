@@ -17,6 +17,9 @@ def wanted():
     return [w for w in want if not w.startswith("com.apple.kernel")]
 
 
+twice = []
+
+
 def rank(v, d):
     """Of two drivers with one name, the one for Apple silicon counts, then the newer one."""
     head = File(v, v.find(d["exe"])[0]).read(0, 4096) if d["exe"] else b""
@@ -45,6 +48,8 @@ def drivers(v):
                     y.setdefault("CFBundleIdentifier", i["CFBundleIdentifier"])
                     y["IOPersonalityPublisher"] = i["CFBundleIdentifier"]
             other = have.get(i.get("CFBundleIdentifier"))
+            if other:
+                twice.append((i["CFBundleIdentifier"], [(d["path"], rank(v, d), d["info"].get("OSBundleLibraries")) for d in (other, one)]))
             if not other or rank(v, one) > rank(v, other):
                 have[i.get("CFBundleIdentifier")] = one
             if "PlugIns" in inner:

@@ -10,7 +10,7 @@ for f in im.files:
     if "DeviceTree.vma" in f and f.endswith("im4p"):
         print("##", e["version"], f)
         last = None
-        for k, v in tree(im4p(im.file(f))[0]).items():
+        for k, v in tree(im4p(im.file(f[len(im.under):]))[0]).items():
             at, name = k.rsplit(":", 1)
             if at != last:
                 print(at)

@@ -2,7 +2,7 @@
 """added.py BUILD: what Apple adds to a driver's own description when it joins it with the kernel."""
 import collections, plistlib, sys
 from info import segment
-from kexts import drivers
+from kexts import drivers, twice
 from look import volume
 from parts import im4p
 
@@ -29,4 +29,5 @@ for x in info:
                 bad.append((d.get("CFBundleVersion"), hex(x[k])))
 for k, n in c.most_common():
     print(n, k)
-print(bad)
+for n, l in twice:
+    print(n, "Apple took", [x["_PrelinkBundlePath"] for x in info if x["CFBundleIdentifier"] == n], *l, sep="\n   ")
