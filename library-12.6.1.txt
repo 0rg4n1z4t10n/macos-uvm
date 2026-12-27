@@ -1,0 +1,8 @@
+12.6.1 21G217 022-14285-021.dmg 1821976216 bytes, 1821976216 unpacked, a disk image
+## /System/Library/PrivateFrameworks/Safari.framework/Versions/A/Safari 30550 functions, 64419 names
+# -[AppController updateMenu:withEvent:withFlags:] 
+   _objc_retain _objc_loadWeakRetained _objc_msgSend _objc_retainAutoreleasedReturnValue _objc_release _objc_release bit9? _objc_loadWeakRetained _objc_release _objc_msgSend 0? _objc_msgSend _objc_release RETURN(0x1) _objc_release _objc_release __Unwind_Resume
+# +[ActiveWebPageShareItem shareItemOrURLForURL:] 
+   _objc_retain _objc_msgSend bit0! {_OBJC_CLASS_$_ActiveWebPageShareItem} _objc_alloc _objc_msgSend _objc_retain _objc_release bit62! _objc_autoreleaseReturnValue
+# -[ActiveWebPageShareItem initWithURL:] 
+   _objc_retain {_OBJC_CLASS_$_ActiveWebPageShareItem} _objc_msgSendSuper2 0? _objc_storeStrong _objc_msgSend _objc_alloc _objc_msgSend _objc_msgSend(0x1) _objc_retainAutoreleasedReturnValue _objc_msgSend _objc_release _objc_release _objc_retain _objc_release _objc_release RETURN ___stack_chk_fail

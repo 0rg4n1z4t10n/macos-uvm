@@ -1,0 +1,8 @@
+15.6.1 24G90 arm64eBaseSystem.dmg 804028664 bytes, 1257562411 unpacked, a disk image
+## /System/Library/PrivateFrameworks/Safari.framework/Versions/A/Safari 35405 functions, 89510 names
+# +[ActiveWebPageShareItem shareItemOrURLForWebView:shareURL:] 
+   _objc_retain_x0 _objc_retain_x0 _objc_msgSend$safari_isHTTPFamilyURL bit0! _objc_alloc _objc_msgSend$initWithURL:webView: _objc_retain_x0 _objc_release_x0 _objc_release_x0 bit62! _objc_autoreleaseReturnValue
+# -[ActiveWebPageShareItem initWithURL:webView:] 
+   _objc_retain_x0 _objc_retain_x0 {_OBJC_CLASS_$_ActiveWebPageShareItem} _objc_msgSendSuper2 0? _objc_storeStrong _objc_storeStrong _objc_msgSend$setUserInfo: _objc_alloc _objc_msgSend$identifier _objc_retainAutoreleasedReturnValue _objc_msgSend$initWithItem:typeIdentifier: _objc_msgSend$arrayWithObjects:count:(0x1) _objc_retainAutoreleasedReturnValue _objc_msgSend$setAttachments: _objc_release_x0 _objc_release_x0 _objc_release_x0 _objc_msgSend$sharedAppController _objc_retainAutoreleasedReturnValue _objc_msgSend$linkPresentationIconCache _objc_retainAutoreleasedReturnValue _objc_msgSend$linkMetadataForURL:webView:iconCache: _objc_retainAutoreleasedReturnValue _objc_release_x0 _objc_release_x0 _objc_release_x0 _objc_msgSend$setURL: _objc_retain_x0 _objc_release_x0 _objc_release_x0 _objc_release_x0 RETURN ___stack_chk_fail
+# -[AppController updateMenu:withEvent:withFlags:] 
+   _objc_retain_x0 _objc_loadWeakRetained _objc_msgSend$submenu _objc_retainAutoreleasedReturnValue _objc_release_x0 _objc_release_x0 bit9? _objc_loadWeakRetained _objc_release_x0 _objc_msgSend$_updateBrowserDataPortabilityMenuItems bit0? _objc_msgSend$_updateTextEncodingMenu _objc_release_x0 RETURN(0x1) _objc_release_x0 _objc_release_x0 __Unwind_Resume
