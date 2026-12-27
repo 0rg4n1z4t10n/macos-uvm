@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """boot.py BUILD [WORD...]: the start-up files for VMs in Virtualization.framework beside each other: size, version, texts that only one has, and instructions that differ."""
-import difflib, json, re, struct, sys
+import collections, hashlib, re, subprocess, sys
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
 from look import volume
 
@@ -22,12 +22,26 @@ for p, q in pairs:
     if len(x) == len(y):
         at = [i for i in range(0, len(x) - 3, 4) if x[i:i + 4] != y[i:i + 4]]
         print("words that differ", len(at))
-        for i in at[:80]:
-            t = [next((f"{o.mnemonic} {o.op_str}" for o in md.disasm(z[i:i + 4], i)), z[i:i + 4].hex()) for z in (x, y)]
-            print("  ", hex(i), x[i:i + 4].hex(), y[i:i + 4].hex(), "|", t[0], "|", t[1])
+        one = lambda z, i: next((f"{o.mnemonic} {o.op_str}" for o in md.disasm(z[i:i + 4], i)), z[i:i + 4].hex())
+        moved, real = collections.Counter(), []
+        for i in at:
+            t = one(x, i), one(y, i)
+            n = [re.fullmatch(r"(adrp?|bl?|ldr) (?:\S+, )?#(0x[0-9a-f]+)", u) for u in t]
+            if all(n) and n[0].group(1) == n[1].group(1):
+                moved[int(n[1].group(2), 16) - int(n[0].group(2), 16)] += 1
+            else:
+                real.append((i, *t))
+        print("only moved", moved.most_common(5), "other", len(real))
+        for i, t, u in real[:int(__import__("os").environ.get("SHOW", "140"))]:
+            print("  ", hex(i), t, "|", u)
     good = re.compile(r"[A-Za-z][A-Za-z0-9 _.,:%/\-]{4,}$")
     print("only", p, sorted(t for t in words(x) - words(y) if good.match(t))[:150])
     print("only", q, sorted(t for t in words(y) - words(x) if good.match(t))[:300])
+for n, x in sorted(b.items()):
+    for m in re.finditer(rb"0\x82(..)0\x82", x, re.S):
+        c = x[m.start():m.start() + 4 + int.from_bytes(m.group(1), "big")]
+        t = subprocess.run(["openssl", "x509", "-inform", "DER", "-noout", "-subject", "-issuer", "-dates"], input=c, capture_output=True).stdout.decode()
+        print("CERTIFICATE", n, hex(m.start()), len(c), hashlib.sha256(c).hexdigest()[:16], t.replace("\n", " | ") or "not one")
 for n, x in sorted(b.items()):
     if "SEP" in n:
         print("texts", n, sorted(t for t in words(x) if re.match(r"[A-Za-z][A-Za-z0-9 _.,:%/\-]{6,}$", t))[:150])
