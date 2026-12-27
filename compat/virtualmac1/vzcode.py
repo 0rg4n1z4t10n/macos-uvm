@@ -90,13 +90,61 @@ def from_cache(v, arch):
                 low, high = min(x[0] for x in t), max(x[0] for x in t) + 4096
                 s = f.read(off + so + low, min(high, ss) - low)
                 p.names = {x[4]: s[x[0] - low:s.index(b"\0", x[0] - low)].decode() for x in t}
+    methods(p)
     return p
+
+
+def methods(p):
+    """Names of functions, from the lists that Objective-C keeps of its classes."""
+    q8 = lambda a: struct.unpack("<Q", p.read(a, 8))[0]
+    ptr = lambda a: p.pointer(q8(a)) if q8(a) else 0
+    text = lambda a: p.read(a, 300).split(b"\0")[0].decode("ascii")
+
+    def lists(at, owner, sign):
+        if not at:
+            return
+        size, n = struct.unpack("<2I", p.read(at, 8))
+        small, size = size >> 31, size & 0xFFFC
+        for i in range(n):
+            m = at + 8 + i * size
+            try:
+                if small:
+                    a, _, c = struct.unpack("<3i", p.read(m, 12))
+                    try:
+                        name = text(m + a)
+                        assert re.fullmatch(r"[\w.:$]+", name)
+                    except (ValueError, UnicodeDecodeError, AssertionError):
+                        name = text(ptr(m + a))
+                    code = m + 8 + c
+                else:
+                    name, code = text(ptr(m)), ptr(m + 16)
+                p.names[code] = f"{sign}[{owner} {name}]"
+            except (ValueError, UnicodeDecodeError):
+                pass
+
+    p.classes = {}
+    for section, at, size in p.lines:
+        if section in ("__objc_classlist", "__objc_catlist"):
+            for i in range(0, size, 8):
+                try:
+                    c = ptr(at + i)
+                    if section == "__objc_catlist":
+                        name = text(ptr(c))
+                        lists(ptr(c + 16), name, "-"), lists(ptr(c + 24), name, "+")
+                        continue
+                    ro = ptr(c + 32) & ~7
+                    name = text(ptr(ro + 24))
+                    p.classes[c] = name
+                    lists(ptr(ro + 32), name, "-")
+                    lists(ptr((ptr(ptr(c) + 32) & ~7) + 32), name, "+")
+                except (ValueError, UnicodeDecodeError):
+                    pass
 
 
 def study(p, words, show=60):
     texts, sel = {}, {}
     for n, a, s in p.lines:
-        if n in ("__cstring", "__objc_methname", "__oslogstring", "__const") and s:
+        if n in ("__cstring", "__objc_methname", "__oslogstring", "__const", "__objc_classname") and s:
             b = p.read(a, s)
             for m in re.finditer(rb"[ -~\n]{4,}", b):
                 texts[a + m.start()] = m.group().decode()
@@ -150,10 +198,18 @@ def study(p, words, show=60):
                 imm = x & 0x3FFFFFF
                 calls[a + 4 * (imm - ((imm >> 25) << 26))].add(where(a))
     name = lambda a: p.names.get(a, "") + " " + hex(a)
+    if words[0] == "classes":
+        by = collections.defaultdict(list)
+        for a, n in sorted(p.names.items()):
+            by[n[2:].split(" ")[0]].append(n[0] + n[:-1].split(" ", 1)[1])
+        for c, m in sorted(by.items()):
+            if re.search(words[1], c):
+                print("CLASS", c, m)
+        words = words[2:]
     for word in words:
         print("####", word)
         for f, ts in sorted(uses.items()):
-            if any(re.search(word, t) for t in ts):
+            if any(re.search(word, t) for t in ts) or word.startswith('=') and word[1:] in name(f):
                 print("  FUNCTION", name(f), "| called by", [name(x) for x in sorted(calls.get(f, ()))][:8])
                 print("     texts", list(dict.fromkeys(ts))[:show])
     return uses, calls, name
