@@ -88,7 +88,12 @@ for one in sys.argv[2:]:
     d = Driver(path)
     print(path, len(d.places), "names", len(d.bound) + len(d.imports), "imports")
     text = next(s for s in d.segments if s[3] == "__TEXT_EXEC")
-    tables = {n[4:]: a for a, n in d.names.items() if n.startswith("__ZTV")}
+    tables = {}
+    for lo, off, size, name in d.segments:
+        for va in range(lo, lo + size - 16 if name.startswith("__DATA") else lo, 8):
+            first, second = d.held(va), d.held(va + 8)
+            if first and second and second.endswith("D0Ev") and first[:-4] == second[:-4]:
+                tables[second[4:-4]] = va - 16
     for o in where.split(","):
         a = next((x for x, n in d.names.items() if n == o), None) or text[0] + int(o, 16)
         i = bisect.bisect_right(d.places, a) - 1
