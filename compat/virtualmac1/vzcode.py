@@ -2,6 +2,8 @@
 """vzcode.py BUILD helper|framework x86_64|arm64 WORD...: which functions of Virtualization.framework use a text with WORD in it, what other texts those functions use, and who calls them."""
 import bisect, collections, re, struct, sys
 
+from capstone import CS_ARCH_ARM64, CS_ARCH_X86, CS_MODE_64, CS_MODE_ARM, Cs
+
 from apfs import Cache, File
 from intel import HELPER, halves
 from look import cryptex, volume
