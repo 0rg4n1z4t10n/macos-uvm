@@ -1,0 +1,23 @@
+#pragma once
+
+/* How much an experiment session's folder may hold. A session may open over its limit, or nobody but the Mac's user could ever make room: then nothing may grow, each deletion lowers what is
+ * allowed, and what is still over the limit after ten minutes ends the session as any full folder does. */
+typedef struct { long long allowed; double until; } lab_room;
+enum { ROOM_FINE, ROOM_OPENS_FULL, ROOM_FITS_AGAIN, ROOM_FULL };
+#define ROOM_LOGS (16ll << 20) /* what the commands that delete may print meanwhile */
+#define ROOM_SECONDS 600
+
+static inline int room_check(lab_room *r, long long size, long long most, double seconds) {
+    if (!r->allowed) {
+        r->allowed = size > most ? size + ROOM_LOGS : most;
+        r->until = size > most ? seconds + ROOM_SECONDS : 0;
+        return size > most ? ROOM_OPENS_FULL : ROOM_FINE;
+    }
+    if (r->until && size <= most) {
+        *r = (lab_room){most, 0};
+        return ROOM_FITS_AGAIN;
+    }
+    if (size > r->allowed || (r->until && seconds >= r->until)) return ROOM_FULL;
+    if (r->until && size + ROOM_LOGS < r->allowed) r->allowed = size + ROOM_LOGS;
+    return ROOM_FINE;
+}

@@ -11,7 +11,7 @@ name="macOS Boot Test" file=macos-boot-test
 volume="$name $VERSION"
 out=build; rm -rf $out; mkdir -p $out
 [ -n "${PREVIEW:-}" ] || LAB=1
-mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
+mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; linux/check/lazy.sh; }
 [ -d $out/guest ] || guest/get.sh
 arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out/guest/vmm/hv/src/include -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})

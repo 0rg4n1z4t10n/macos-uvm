@@ -1,4 +1,5 @@
 #include "lab.h"
+#include "lab-room.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -164,6 +165,7 @@ static void passed(const char *why) {
 }
 
 static void *watch(void *arg) {
+    lab_room room = {0};
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
         pid_t p[1024];
         int n = all_within(mark, not_ours, p, COUNT(p));
@@ -177,7 +179,15 @@ static void *watch(void *arg) {
         if (turn % 20) continue;
         struct statfs s;
         if (!statfs(now.folder, &s) && (long long)s.f_bavail * s.f_bsize < now.keep_free) passed("the Mac's disk is nearly full");
-        else if (size_of(now.folder) > now.most_bytes) passed("its folder is full");
+        else {
+            long long size = size_of(now.folder);
+            struct timespec t;
+            clock_gettime(CLOCK_MONOTONIC, &t);
+            int is = room_check(&room, size, now.most_bytes, (double)t.tv_sec);
+            if (!turn || is != ROOM_FINE) say("its folder holds %.1f GB of %.0f", (double)size / (1 << 30), (double)now.most_bytes / (1 << 30));
+            if (is == ROOM_OPENS_FULL) say("that is too much: files have to be deleted within %d minutes, and nothing may be added before", ROOM_SECONDS / 60);
+            if (is == ROOM_FULL) passed("its folder is full");
+        }
     }
     return arg;
 }

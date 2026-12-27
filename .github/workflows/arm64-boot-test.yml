@@ -32,6 +32,7 @@ jobs:
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_cover test/test_cover.c && /tmp/test_cover
           clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_aes test/test_aes.c src/aes.c && /tmp/test_aes
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_lab_room test/test_lab_room.c && /tmp/test_lab_room
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_own test/test_own.c src/own.c -lcrypto && /tmp/test_own
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_rules test/test_rules.c src/rules.c src/own.c -lcrypto && ASAN_OPTIONS=detect_leaks=0 /tmp/test_rules
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_take test/test_take.c src/rules.c src/own.c -lcrypto && ASAN_OPTIONS=detect_leaks=0 /tmp/test_take
