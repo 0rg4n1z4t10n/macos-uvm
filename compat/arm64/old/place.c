@@ -45,9 +45,10 @@ static int no_clock_chip(uint8_t *k, size_t klen) {
                         uint32_t w = rd32(k + fo + q);
                         for (int i = 0; i < 3; i++) if ((w & ~31u) == parts[i]) w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found |= 1;
                     }
-                    for (uint64_t q = p - 64; q < p + 64; q += 4) { /* the platform's driver: 30, in seconds */
-                        uint32_t w = rd32(k + fo + q);
-                        if ((w & 0x7fffffe0) == (0x52800000 | 30 << 5) || (w & ~31u) == 0x321f0fe0 || (w & ~31u) == 0xb27f0fe0) w = 0xd2800000 | (w & 31), memcpy(k + fo + q, &w, 4), found += 2;
+                    int calls = 0;
+                    for (uint64_t q = p + 8; q < p + 40; q += 4) { /* the platform's driver: its second call after the name is the wait, and it goes on when that gives nothing */
+                        const uint32_t nothing = 0xd2800000;
+                        if (rd32(k + fo + q) >> 26 == 0x25 && ++calls == 2 && (rd32(k + fo + q + 4) & 0x7f00001f) == 0x34000000) memcpy(k + fo + q, &nothing, 4), found += 2;
                     }
                 }
             }
