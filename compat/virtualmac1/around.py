@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""around.py BUILD DRIVER TEXT...: the few instructions of a driver around each use of a text, and the function's calls by name. Nothing else of the driver is shown."""
+"""around.py BUILD DRIVER|all TEXT...: which drivers have a text, or the few instructions of a driver around each use of a text, and the function's calls by name. Nothing else of the driver is shown."""
 import struct, sys
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
 from kexts import arm64e, drivers
 from look import volume
 
 e, im, v = volume(sys.argv[1])
+if sys.argv[2] == "all":
+    for n, d in drivers(v).items():
+        b = v.open(d["exe"]) if d["exe"] and "OSKernelResource" not in d["info"] else b""
+        for t in sys.argv[3:]:
+            if t.encode() in b:
+                print(n, "has", t, [p.get("IONameMatch") for p in d["info"].get("IOKitPersonalities", {}).values()])
+    sys.exit()
 d = drivers(v)[sys.argv[2]]
 b = arm64e(v.open(d["exe"]))
 segs, syms, o = [], [], 32
