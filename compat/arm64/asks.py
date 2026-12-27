@@ -59,4 +59,5 @@ def main():
                 print("##", c.name(f), "<-", " ".join(sorted(c.name(x) for x in c.by.get(f, ())))[:200], "\n  ", " ".join(facts(c, f))[:3000])
 
 
-main()
+if __name__ == "__main__":
+    main()
