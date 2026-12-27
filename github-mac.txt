@@ -1,0 +1,445 @@
+first try, 26.7.3 25G342, Apple M1 (Virtual)
+== the engine's test kernel, 1 processor
+engine stop: hv_vm_create failed: fae9400f
+-- the engine's test kernel, 1 processor: exit 2, 0 s
+== the same through the C interface
+engine_create: hv_vm_create failed: fae9400f
+/Users/runner/work/_temp/first-try/run.sh: line 6:  3199 Segmentation fault: 11  perl -e 'alarm shift; exec @ARGV; print "it cannot be started: $!\n"; exit 126' "$limit" "$@" 2>&1
+-- the same through the C interface: exit ended by signal 11, 0 s
+== the test kernel for several, 1 processor
+engine stop: hv_vm_create failed: fae9400f
+-- the test kernel for several, 1 processor: exit 2, 0 s
+== the test kernel for several, 4 processors
+engine stop: hv_vm_create failed: fae9400f
+-- the test kernel for several, 4 processors: exit 2, 0 s
+== the processor's bits
+BITS on Apple M1 (Virtual), macOS 26.7.3
+BITS stopped: hv_vm_create(NULL) = 0xfae9400f
+-- the processor's bits: exit 1, 0 s
+== jobs, native, round 1
+JOB integer round = 4.738 ns
+JOB random load, 16 MB = 105.225 ns
+JOB byte loop with stores = 1.172 ns
+JOB copy, per KB = 26.578 ns
+JOB function call = 1.174 ns
+JOB indirect call = 1.239 ns
+JOB double precision step = 12.924 ns
+JOB vector step = 2.068 ns
+JOB atomic add = 10.989 ns
+JOB end
+-- jobs, native, round 1: exit 0, 9 s
+== jobs, Rosetta, round 1
+JOB integer round = 6.677 ns
+JOB random load, 16 MB = 177.596 ns
+JOB byte loop with stores = 1.678 ns
+JOB copy, per KB = 22.688 ns
+JOB function call = 1.367 ns
+JOB indirect call = 2.713 ns
+JOB double precision step = 18.219 ns
+JOB vector step = 2.822 ns
+JOB atomic add = 8.521 ns
+JOB new code, an instruction, first run = 853.64 ns
+JOB new code, an instruction, third run = 5.17 ns
+JOB end
+-- jobs, Rosetta, round 1: exit 0, 8 s
+== jobs, engine, round 1
+engine stop: hv_vm_create failed: fae9400f
+-- jobs, engine, round 1: exit 2, 1 s
+== jobs, native, round 2
+JOB integer round = 4.680 ns
+JOB random load, 16 MB = 119.945 ns
+JOB byte loop with stores = 1.242 ns
+JOB copy, per KB = 27.431 ns
+JOB function call = 1.115 ns
+JOB indirect call = 1.107 ns
+JOB double precision step = 11.736 ns
+JOB vector step = 1.987 ns
+JOB atomic add = 10.897 ns
+JOB end
+-- jobs, native, round 2: exit 0, 7 s
+== jobs, Rosetta, round 2
+JOB integer round = 5.604 ns
+JOB random load, 16 MB = 126.312 ns
+JOB byte loop with stores = 1.545 ns
+JOB copy, per KB = 16.222 ns
+JOB function call = 1.435 ns
+JOB indirect call = 2.606 ns
+JOB double precision step = 19.999 ns
+JOB vector step = 2.849 ns
+JOB atomic add = 8.106 ns
+JOB new code, an instruction, first run = 459.87 ns
+JOB new code, an instruction, third run = 1.22 ns
+JOB end
+-- jobs, Rosetta, round 2: exit 0, 8 s
+== jobs, engine, round 2
+engine stop: hv_vm_create failed: fae9400f
+-- jobs, engine, round 2: exit 2, 0 s
+== stops, native
+STOPS system call = 347 ns
+STOPS signal, refused instruction = 2349 ns
+STOPS signal, memory that isn't there = 2484 ns
+STOPS message to another thread, refused instruction = 14521 ns
+STOPS message to another thread, memory that isn't there = 15084 ns
+STOPS end
+-- stops, native: exit 0, 3 s
+== stops, Rosetta
+STOPS system call = 6244 ns
+STOPS new block of 18 instructions at an address of our choice: making it 28903 ns, first run 15887 ns, second run 52 ns
+STOPS signal, refused instruction = 154115 ns
+STOPS signal, memory that isn't there = 184151 ns
+STOPS message to another thread, refused instruction = 204093 ns
+STOPS message to another thread, memory that isn't there = 193271 ns
+STOPS end
+-- stops, Rosetta: exit 0, 48 s
+== names in Virtualization
+NAMES 257 classes in /System/Library/Frameworks/Virtualization.framework/Versions/A/Virtualization
+NAMES class _VZBinaryBootLoader : VZBootLoader
+NAMES   property segments  T@"NSArray",R,V_segments
+NAMES   property entryPointAddress  TQ,R,V_entryPointAddress
+NAMES   holds _segments
+NAMES   holds _entryPointAddress
+NAMES   -segments  @16@0:8
+NAMES   -validate  {expected<void, NSError *>={__conditional_no_unique_address<true, std::__expected_void_base<NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_void_base<NSError *>::__union_t>=(__union_t={__empty_t=}@)}B}}}16@0:8
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -copyWithZone:  @24@0:8^{_NSZone=}16
+NAMES   -_bootLoaderForConfiguration:  {expected<std::variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>, NSError *>={__conditional_no_unique_address<true, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>, NSError *>::__union_t>=(__union_t={variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>={__impl<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<0UL, VzCore::VirtualMachineConfiguration::BootLoaders::Binary>={Binary={vector<VzCore::VirtualMachineConfiguration::BootLoaders::Binary::Segment, std::allocator<VzCore::VirtualMachineConfiguration::BootLoaders::Binary::Segment>>=^{Segment}^{Segment}{?=^{Segment}}}Q}}(__union<std::__variant_detail::_Trait::_Available, 1UL, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<1UL, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor>={Coprocessor={variant<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>={__impl<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=c{__alt<0UL, VzCore::Booting::AvpBooter::Version>=i}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::FileDescriptor>=c{__alt<1UL, Base::FileDescriptor>={FileDescriptor=i}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}{optional<unsigned long long>=(?=cQ)B}}}(__union<std::__variant_detail::_Trait::_Available, 2UL, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<2UL, VzCore::VirtualMachineConfiguration::BootLoaders::Efi>={Efi={optional<Base::FileDescriptor>=(?=c{FileDescriptor=i})B}{VariableStore={shared_ptr<Base::VirtualMemory::Handle>=^{Handle}^{__shared_weak_count}}}}}(__union<std::__variant_detail::_Trait::_Available, 3UL, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<3UL, VzCore::VirtualMachineConfiguration::BootLoaders::Linux>={Linux={FileDescriptor=i}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{FileDescriptor=i}}}(__union<std::__variant_detail::_Trait::_Available, 4UL, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<4UL, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs>={MacOs={variant<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>={__impl<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=c{__alt<0UL, VzCore::Booting::AvpBooter::Version>=i}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::FileDescriptor>=c{__alt<1UL, Base::FileDescriptor>={FileDescriptor=i}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}}}(__union<std::__variant_detail::_Trait::_Available, 5UL, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<5UL, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>={MachO={FileDescriptor=i}}}(__union<std::__variant_detail::_Trait::_Available, 6UL>=)))))))I}}@)}B}}}24@0:8@16
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES   -entryPointAddress  Q16@0:8
+NAMES   -initWithSegments:entryPointAddress:  @32@0:8@16Q24
+NAMES class _VZBinaryBootLoaderSegment : NSObject
+NAMES   property binaryURL  T@"NSURL",R,V_binaryURL
+NAMES   property loadAddress  TQ,R,V_loadAddress
+NAMES   holds _binaryURL
+NAMES   holds _loadAddress
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -copyWithZone:  @24@0:8^{_NSZone=}16
+NAMES   -loadAddress  Q16@0:8
+NAMES   -binaryURL  @16@0:8
+NAMES   -initWithBinaryURL:loadAddress:  @32@0:8@16Q24
+NAMES class _VZCustomMMIODevice : NSObject
+NAMES   property delegate  T@"<_VZCustomMMIODeviceDelegate>",W
+NAMES   property deviceQueue  T@"NSObject<OS_dispatch_queue>",R
+NAMES   holds _writeSynchronously
+NAMES   holds _queue
+NAMES   holds _ram_manager
+NAMES   holds _delegate
+NAMES   holds _messenger
+NAMES   holds _listener
+NAMES   holds _connection
+NAMES   holds _connectionDelegate
+NAMES   holds _supports_save_restore
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -delegate  @16@0:8
+NAMES   -setDelegate:  v24@0:8@16
+NAMES   -.cxx_construct  @16@0:8
+NAMES   -deviceQueue  @16@0:8
+NAMES   -guestRAMRegions  @16@0:8
+NAMES   -guestMemoryAtPhysicalAddress:length:  @32@0:8Q16Q24
+NAMES   -pulseIRQ:  v24@0:8Q16
+NAMES   -setIRQ:value:  v28@0:8Q16B24
+NAMES   -sharedInitializationWithDeviceQueue:fromConfiguration:  v32@0:8@16@24
+NAMES class _VZCustomMMIODevicePluginBridge : NSObject
+NAMES   holds _delegate
+NAMES   holds _device
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -initWithXPCConnection:personalityDictionary:personalityClass:connectionDelegate:options:  @56@0:8@16@24#32@40@48
+NAMES class _VZCPUEmulatorConfiguration : NSObject
+NAMES   property hash  TQ,R
+NAMES   property superclass  T#,R
+NAMES   property description  T@"NSString",R,C
+NAMES   property debugDescription  T@"NSString",?,R,C
+NAMES   -copyWithZone:  @24@0:8^{_NSZone=}16
+NAMES   -_init  @16@0:8
+NAMES   -_cpuEmulator  {expected<VzCore::VirtualMachineConfiguration::CpuEmulator, NSError *>={__conditional_no_unique_address<true, std::__expected_base<VzCore::VirtualMachineConfiguration::CpuEmulator, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<VzCore::VirtualMachineConfiguration::CpuEmulator, NSError *>::__union_t>=(__union_t={CpuEmulator=i{optional<Base::FileDescriptor>=(?=c{FileDescriptor=i})B}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{optional<unsigned long long>=(?=cQ)B}}@)}B}}}16@0:8
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES class _VZCustomCPUEmulatorConfiguration : _VZCPUEmulatorConfiguration
+NAMES   property emulatorURL  T@"NSURL",C
+NAMES   property options  T@"NSString",C,V_options
+NAMES   property memorySize  T@"NSNumber",C,V_memorySize
+NAMES   holds _emulatorURL
+NAMES   holds _options
+NAMES   holds _memorySize
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -options  @16@0:8
+NAMES   -copyWithZone:  @24@0:8^{_NSZone=}16
+NAMES   -setOptions:  v24@0:8@16
+NAMES   -memorySize  @16@0:8
+NAMES   -init  @16@0:8
+NAMES   -setEmulatorURL:  v24@0:8@16
+NAMES   -_cpuEmulator  {expected<VzCore::VirtualMachineConfiguration::CpuEmulator, NSError *>={__conditional_no_unique_address<true, std::__expected_base<VzCore::VirtualMachineConfiguration::CpuEmulator, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<VzCore::VirtualMachineConfiguration::CpuEmulator, NSError *>::__union_t>=(__union_t={CpuEmulator=i{optional<Base::FileDescriptor>=(?=c{FileDescriptor=i})B}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{optional<unsigned long long>=(?=cQ)B}}@)}B}}}16@0:8
+NAMES   -emulatorURL  @16@0:8
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES   -setMemorySize:  v24@0:8@16
+NAMES class _VZCustomMMIODeviceConfiguration : NSObject
+NAMES   property MMIORegions  T@"NSArray",C,V_MMIORegions
+NAMES   property irqs  T@"NSArray",C,V_irqs
+NAMES   property supportsSaveRestore  TB
+NAMES   property additionalProperties  T@"NSDictionary",C
+NAMES   property additionalXPCProperties  T@"NSObject<OS_xpc_object>",C
+NAMES   property provider  T@"_VZCustomMMIODeviceProvider",&,V_provider
+NAMES   property hash  TQ,R
+NAMES   property superclass  T#,R
+NAMES   property description  T@"NSString",R,C
+NAMES   property debugDescription  T@"NSString",?,R,C
+NAMES   holds _supportsSaveRestore
+NAMES   holds _additionalProperties
+NAMES   holds _additionalXPCProperties
+NAMES   holds _MMIORegions
+NAMES   holds _irqs
+NAMES   holds _provider
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -setProvider:  v24@0:8@16
+NAMES   -copyWithZone:  @24@0:8^{_NSZone=}16
+NAMES   -additionalProperties  @16@0:8
+NAMES   -provider  @16@0:8
+NAMES   -init  @16@0:8
+NAMES   -setAdditionalProperties:  v24@0:8@16
+NAMES   -setMMIORegions:  v24@0:8@16
+NAMES   -MMIORegions  @16@0:8
+NAMES   -additionalXPCProperties  @16@0:8
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES   -irqs  @16@0:8
+NAMES   -setAdditionalXPCProperties:  v24@0:8@16
+NAMES   -setIrqs:  v24@0:8@16
+NAMES   -setSupportsSaveRestore:  v20@0:8B16
+NAMES   -supportsSaveRestore  B16@0:8
+NAMES class _VZCustomMMIODeviceDelegateProvider : _VZCustomMMIODeviceProvider
+NAMES   property deviceQueue  T@"NSObject<OS_dispatch_queue>",R,V_deviceQueue
+NAMES   property delegate  T@"<_VZCustomMMIODeviceConfigurationDelegate>",R,W,V_delegate
+NAMES   holds _endpoint
+NAMES   holds _deviceQueue
+NAMES   holds _delegate
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -delegate  @16@0:8
+NAMES   -_connectionIdentifier  {variant<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>={__impl<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=c{__alt<0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier>={PluginIdentifier={basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}}}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::Xpc::Endpoint>=c{__alt<1UL, Base::Xpc::Endpoint>={Endpoint=^{OpaqueId}}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}16@0:8
+NAMES   -deviceQueue  @16@0:8
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES   -initWithDeviceQueue:delegate:  @32@0:8@16@24
+NAMES class _VZCustomMMIODevicePluginProvider : _VZCustomMMIODeviceProvider
+NAMES   property pluginName  T@"NSString",R,C,V_pluginName
+NAMES   property pluginPersonality  T@"NSString",R,C,V_pluginPersonality
+NAMES   holds _pluginName
+NAMES   holds _pluginPersonality
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -_connectionIdentifier  {variant<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>={__impl<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=c{__alt<0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier>={PluginIdentifier={basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}}}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::Xpc::Endpoint>=c{__alt<1UL, Base::Xpc::Endpoint>={Endpoint=^{OpaqueId}}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}16@0:8
+NAMES   -pluginName  @16@0:8
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES   -initWithPluginName:pluginPersonality:  @32@0:8@16@24
+NAMES   -pluginPersonality  @16@0:8
+NAMES class _VZCustomMMIODeviceProvider : NSObject
+NAMES   property _connectionIdentifier  T{variant<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>={__impl<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=c{__alt<0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier>={PluginIdentifier={basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}}}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::Xpc::Endpoint>=c{__alt<1UL, Base::Xpc::Endpoint>={Endpoint=^{OpaqueId}}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}},R
+NAMES   property hash  TQ,R
+NAMES   property superclass  T#,R
+NAMES   property description  T@"NSString",R,C
+NAMES   property debugDescription  T@"NSString",?,R,C
+NAMES   -_init  @16@0:8
+NAMES   -_connectionIdentifier  {variant<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>={__impl<VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier, Base::Xpc::Endpoint>=c{__alt<0UL, VzCore::CustomDeviceConfiguration::CommonConfiguration::PluginIdentifier>={PluginIdentifier={basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}}}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::Xpc::Endpoint>=c{__alt<1UL, Base::Xpc::Endpoint>={Endpoint=^{OpaqueId}}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}16@0:8
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES class VZGenericPlatformConfiguration : VZPlatformConfiguration
+NAMES   property _guestType  T@"NSString",C,S_setGuestType:
+NAMES   property _performanceMonitoringUnitEmulationEnabled  TB,S_setPerformanceMonitoringUnitEmulationEnabled:
+NAMES   property _fineGrainTrapsEmulationEnabled  TB,S_setFineGrainedTrapsEmulationEnabled:
+NAMES   property machineIdentifier  T@"VZGenericMachineIdentifier",C,V_machineIdentifier
+NAMES   property nestedVirtualizationEnabled  TB,GisNestedVirtualizationEnabled,V_nestedVirtualizationEnabled
+NAMES   holds _guestType
+NAMES   holds _machineIdentifier
+NAMES   holds _performanceMonitoringUnitEmulationEnabledValue
+NAMES   holds _fineGrainTrapsEmulationEnabledValue
+NAMES   holds _nestedVirtualizationEnabled
+NAMES   +isNestedVirtualizationSupported  B16@0:8
+NAMES   -validate  {expected<void, NSError *>={__conditional_no_unique_address<true, std::__expected_void_base<NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_void_base<NSError *>::__union_t>=(__union_t={__empty_t=}@)}B}}}16@0:8
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -copyWithZone:  @24@0:8^{_NSZone=}16
+NAMES   -.cxx_construct  @16@0:8
+NAMES   -init  @16@0:8
+NAMES   -_fineGrainTrapsEmulationEnabled  B16@0:8
+NAMES   -setNestedVirtualizationEnabled:  v20@0:8B16
+NAMES   -_guestType  @16@0:8
+NAMES   -_performanceMonitoringUnitEmulationEnabled  B16@0:8
+NAMES   -_platform  {expected<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>={__conditional_no_unique_address<true, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>::__union_t>=(__union_t={variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>={__impl<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>=c{__alt<0UL, VzCore::VirtualMachineConfiguration::Platforms::Generic>={Generic=Ii{Identifier={Uuid=[16C]}}BBB}}(__union<std::__variant_detail::_Trait::_Available, 1UL, VzCore::VirtualMachineConfiguration::Platforms::Mac>=c{__alt<1UL, VzCore::VirtualMachineConfiguration::Platforms::Mac>={Mac=I{FileDescriptor=i}{Identifier=QB{optional<VzCore::Hardware::AvpSerialNumber>=(?=c{AvpSerialNumber={array<unsigned char, 10UL>=[10C]}})B}}iIIBBBBB{OptionSet<VzCore::VirtualMachineConfiguration::Platforms::Mac::HostAttributeShareOptions>=I}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{optional<std::string>=(?=c{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}})B}{optional<std::string>=(?=c{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}})B}{optional<VzCore::VirtualMachineConfiguration::Platforms::Mac::RemoteServiceDiscoveryConfiguration>=(?=c{RemoteServiceDiscoveryConfiguration={vector<std::string, std::allocator<std::string>>=^v^v{?=^v}}{vector<std::string, std::allocator<std::string>>=^v^v{?=^v}}})B}{optional<Base::Crypto::WrappingKey>=(?=c{WrappingKey={variant<Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>={__impl<Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=(__union<std::__variant_detail::_Trait::_Available, 0UL, Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<0UL, Base::CfPtr<__SecKey *>>={CfPtr<__SecKey *>=^{__SecKey}}}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<1UL, Base::Crypto::AutoClearingArray<unsigned char, 32>>={AutoClearingArray<unsigned char, 32UL>={array<Base::Crypto::AutoClearingArray<unsigned char, 32>::ObjectStorage, 32UL>=[32{ObjectStorage={array<unsigned char, 1UL>=[1C]}}]}}}(__union<std::__variant_detail::_Trait::_Available, 2UL, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<2UL, Base::Crypto::AutoClearingArray<unsigned char, 0>>={AutoClearingArray<unsigned char, 0UL>={vector<Base::Crypto::AutoClearingArray<unsigned char, 0>::ObjectStorage, std::allocator<Base::Crypto::AutoClearingArray<unsigned char, 0>::ObjectStorage>>=^{ObjectStorage}^{ObjectStorage}{?=^{ObjectStorage}}}}}(__union<std::__variant_detail::_Trait::_Available, 3UL>=))))I}}})B}}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}@)}B}}}16@0:8
+NAMES   -_setFineGrainedTrapsEmulationEnabled:  v20@0:8B16
+NAMES   -_setGuestType:  v24@0:8@16
+NAMES   -_setPerformanceMonitoringUnitEmulationEnabled:  v20@0:8B16
+NAMES   -encodeWithEncoder:  {expected<NSDictionary *, NSError *>={__conditional_no_unique_address<true, std::__expected_base<NSDictionary *, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<NSDictionary *, NSError *>::__union_t>=(__union_t=@@)}B}}}24@0:8@16
+NAMES   -isNestedVirtualizationEnabled  B16@0:8
+NAMES   -machineIdentifier  @16@0:8
+NAMES   -setMachineIdentifier:  v24@0:8@16
+NAMES class _VZCPUExitContext : NSObject
+NAMES   property CPUIndex  TQ,R
+NAMES   property CPUExit  T{?=I{?=QQQ}},R
+NAMES   holds _messenger
+NAMES   holds _cpuExitInfo
+NAMES   -.cxx_destruct  v16@0:8
+NAMES   -.cxx_construct  @16@0:8
+NAMES   -CPUExit  {?=I{?=QQQ}}16@0:8
+NAMES   -CPUIndex  Q16@0:8
+NAMES   -getPhysicalAddress:forVirtualAddress:error:  B40@0:8^Q16Q24^@32
+NAMES   -getRegister:value:error:  B36@0:8I16^Q20^@28
+NAMES   -getSIMDRegister:value:error:  B36@0:8I16^T20^@28
+NAMES   -getSystemRegister:value:error:  B36@0:8S16^Q20^@28
+NAMES   -guestMemoryAtPhysicalAddress:length:error:  @40@0:8Q16Q24^@32
+NAMES   -setRegister:value:error:  B36@0:8I16Q20^@28
+NAMES   -setSIMDRegister:value:error:  B44@0:8I16T20^@36
+NAMES   -setSystemRegister:value:error:  B36@0:8S16Q20^@28
+NAMES private classes: _VZHIDEventFilter _VZAudioDevice _VZVirtioSoundDevice _VZBifrostAttachment _VZUnixSocketBifrostAttachment _VZXPCBifrostAttachment _VZBinaryBootLoader _VZBinaryBootLoaderSegment _VZCoprocessorBootLoader _VZCoprocessor _VZSEPCoprocessor _VZCustomMMIODevice _VZCustomMMIODevicePluginBridge _VZCustomVirtioDevice _VZCustomVirtioDevicePluginBridge _VZVirtioQueue _VZVirtioQueueElement _VZMemory _VZDebugStub _VZForwardingDebugStub _VZGDBDebugStub _VZDRMLayer _VZFramebufferRemoteSessionNotifier _VZFramebuffer _VZFramebufferView _VZLinearFramebufferGraphicsDevice _VZLinearFramebufferGraphicsDisplay _VZHIDDevice _VZHIDEventMonitor _VZIOHIDEvent _VZKeyboard _VZKeyEvent _VZMagnifyEvent _VZMouse _VZMouseEvent _VZMultiTouchDevice _VZMultiTouchEvent _VZPointingDevice _VZQuickLookEvent _VZRotationEvent _VZScreenCoordinatePointerEvent _VZScreenCoordinatePointingDevice _VZScrollWheelEvent _VZSmartMagnifyEvent _VZTouch _VZUSBKeyboard _VZAcceleratorDeviceConfiguration _VZMacNeuralEngineDeviceConfiguration _VZMacScalerAcceleratorDeviceConfiguration _VZMacVideoToolboxDeviceConfiguration _VZBifrostDeviceConfiguration _VZMacBifrostDeviceConfiguration _VZBiometricDeviceConfiguration _VZMacTouchIDDeviceConfiguration _VZMailboxDeviceAttachment _VZXPCClientMailboxDeviceAttachment _VZCoprocessorConfiguration _VZMailboxDeviceConfiguration _VZMailboxHandleMailboxDeviceConfiguration _VZSEPCoprocessorConfiguration _VZSEPStorage _VZCPUEmulatorConfiguration _VZCustomCPUEmulatorConfiguration _VZWrappingKey _VZCustomMMIODeviceConfiguration _VZCustomMMIODeviceDelegateProvider _VZCustomMMIODevicePluginProvider _VZCustomMMIODeviceProvider _VZMMIORegion _VZCustomVirtioDeviceConfiguration _VZCustomVirtioDeviceDelegateProvider _VZCustomVirtioDevicePluginProvider _VZCustomVirtioDeviceProvider _VZVirtioDeviceSpecificConfiguration _VZVirtioGenericDeviceSpecificConfiguration _VZVirtioInputDeviceSpecificConfiguration _VZDebugStubConfiguration _VZForwardingDebugStubConfiguration _VZGDBDebugStubConfiguration _VZLinearFramebufferGraphicsDeviceConfiguration _VZAppleTouchScreenConfiguration _VZHIDDeviceConfiguration _VZMacHIDDeviceConfiguration _VZMultiTouchDeviceConfiguration _VZUSBMouseConfiguration _VZUSBTouchScreenConfiguration _VZVirtioKeyboardInputDeviceConfiguration _VZVirtioMouseInputDeviceConfiguration _VZHostOnlyNetworkDeviceAttachment _VZVhostUserNetworkDeviceAttachment _VZPanicDeviceConfiguration _VZPvPanicDeviceConfiguration _VZPCIDeviceConfiguration _VZPCIPassthroughDeviceConfiguration _VZMacHardwareModelDescriptor _VZMacRemoteServiceDiscoveryConfiguration _VZMacSerialNumber _VZMacBatterySource _VZMacHostBatterySource _VZMacSyntheticBatterySource _VZMacBatteryPowerSourceDeviceConfiguration _VZMacWallPowerSourceDeviceConfiguration _VZPowerSourceDeviceConfiguration _VZSocketSerialPortAttachment _VZ16550SerialPortConfiguration _VZPL011SerialPortConfiguration _VZIOUSBHostPassthroughDeviceConfiguration _VZUSBOpticalDriveDeviceConfiguration _VZUSBPassthroughDeviceConfiguration _VZVirtualMachineConfigurationDecoder _VZVirtualMachineConfigurationEncoder _VZCPUExitContext _VZGuestTraceEvent _VZMacOSBootLoaderGuestTraceEvent _VZVirtualMachineAccessor _VZVirtualMachineAccessorManager _VZVirtualMachineSaveOptions _VZPluginService _VZMacBatteryPowerSourceDevice _VZMacWallPowerSourceDevice _VZPowerSourceDevice _VZSerialPort _VZVirtioSocketDeviceObserver _VZDiskImage _VZDiskImageDescriptor _VZDiskImageFormat _VZTemporaryRAMStorageDeviceAttachment _VZIOUSBHostPassthroughDevice _VZUSBPassthroughDevice _VZVNCAuthenticationSecurityConfiguration _VZVNCNoSecuritySecurityConfiguration _VZVNCSecurityConfiguration _VZVNCServer _VZSpiceAgentCorePasteboardItemState _VZSpiceAgentCorePasteboardState _VZSpiceAgentCoreSession _VZSpiceAgentCoreCapabilities _VZSpiceAgentCore _VZDisplayPresenter
+NAMES private methods of VZVirtualMachineConfiguration
+NAMES   -_setRestartAction:  v24@0:8q16
+NAMES   -_restartAction  q16@0:8
+NAMES   -_bifrostDevices  @16@0:8
+NAMES   -_mailboxDevices  @16@0:8
+NAMES   -_setHIDDevices:  v24@0:8@16
+NAMES   -_acceleratorDevices  @16@0:8
+NAMES   -_apConfiguration  {optional<VzCore::VirtualMachineConfiguration::Coprocessor::ApConfiguration>=(?=c{ApConfiguration=QIB})B}16@0:8
+NAMES   -_biometricDevices  @16@0:8
+NAMES   -_coprocessorStorageFileDescriptor  {optional<Base::FileDescriptor>=(?=c{FileDescriptor=i})B}16@0:8
+NAMES   -_coprocessors  @16@0:8
+NAMES   -_cpuEmulator  @16@0:8
+NAMES   -_customMMIODevices  @16@0:8
+NAMES   -_customVirtioDevices  @16@0:8
+NAMES   -_debugStub  @16@0:8
+NAMES   -_fatalErrorAction  q16@0:8
+NAMES   -_hidDevices  @16@0:8
+NAMES   -_isDuplicateUSBDeviceConfigurationAt:usbDeviceIndex:  B32@0:8Q16Q24
+NAMES   -_memoryOvercommitmentAllowed  B16@0:8
+NAMES   -_multiTouchDevices  @16@0:8
+NAMES   -_panicAction  q16@0:8
+NAMES   -_panicDevice  @16@0:8
+NAMES   -_pciPassthroughDevices  @16@0:8
+NAMES   -_powerSourceDevices  @16@0:8
+NAMES   -_setAcceleratorDevices:  v24@0:8@16
+NAMES   -_setApConfiguration:  v40@0:8{optional<VzCore::VirtualMachineConfiguration::Coprocessor::ApConfiguration>=(?=c{ApConfiguration=QIB})B}16
+NAMES   -_setBifrostDevices:  v24@0:8@16
+NAMES   -_setBiometricDevices:  v24@0:8@16
+NAMES   -_setCPUEmulator:  v24@0:8@16
+NAMES   -_setCoprocessorStorageFileDescriptor:  v24@0:8{optional<Base::FileDescriptor>=(?=c{FileDescriptor=i})B}16
+NAMES   -_setCoprocessors:  v24@0:8@16
+NAMES   -_setCustomMMIODevices:  v24@0:8@16
+NAMES   -_setCustomVirtioDevices:  v24@0:8@16
+NAMES   -_setDebugStub:  v24@0:8@16
+NAMES   -_setFatalErrorAction:  v24@0:8q16
+NAMES   -_setMailboxDevices:  v24@0:8@16
+NAMES   -_setMemoryOvercommitmentAllowed:  v20@0:8B16
+NAMES   -_setMultiTouchDevices:  v24@0:8@16
+NAMES   -_setPCIPassthroughDevices:  v24@0:8@16
+NAMES   -_setPanicAction:  v24@0:8q16
+NAMES   -_setPanicDevice:  v24@0:8@16
+NAMES   -_setPowerSourceDevices:  v24@0:8@16
+NAMES   -_setSharedRamRegions:  v40@0:8{vector<HvCore::SharedRamEntry, std::allocator<HvCore::SharedRamEntry>>=^{SharedRamEntry}^{SharedRamEntry}{?=^{SharedRamEntry}}}16
+NAMES   -_setTerminationUnderMemoryPressureEnabled:  v20@0:8B16
+NAMES   -_setTestIgnoreEntitlementChecks:  v20@0:8B16
+NAMES   -_sharedRamRegions  {vector<HvCore::SharedRamEntry, std::allocator<HvCore::SharedRamEntry>>=^{SharedRamEntry}^{SharedRamEntry}{?=^{SharedRamEntry}}}16@0:8
+NAMES   -_terminationUnderMemoryPressureEnabled  B16@0:8
+NAMES   -_testIgnoreEntitlementChecks  B16@0:8
+NAMES   +_maximumAllowedOvercommittedMemorySize  Q16@0:8
+NAMES private methods of VZVirtualMachine
+NAMES   -_name  @16@0:8
+NAMES   -_setName:  v24@0:8@16
+NAMES   -_serviceProcessIdentifier  i16@0:8
+NAMES   -_stateDescription  @16@0:8
+NAMES   -_audioDevices  @16@0:8
+NAMES   -_currentConfiguration  @16@0:8
+NAMES   -_storageDevices  @16@0:8
+NAMES   -_createViewEndpointWithOptions:  @24@0:8Q16
+NAMES   -_canCreateCore  B16@0:8
+NAMES   -_coprocessors  @16@0:8
+NAMES   -_crashContextMessage  @16@0:8
+NAMES   -_createCoreWithCompletionHandler:  v24@0:8@?16
+NAMES   -_createCoresWithCompletionHandler:  v24@0:8@?16
+NAMES   -_createSharedMemoryCoresWithOptions:completionHandler:  v32@0:8{OptionSet<_VZVirtualMachineCreateCoresOption>=Q}16@?24
+NAMES   -_debugStub  @16@0:8
+NAMES   -_enterRestrictedModeWithCompletionHandler:  v24@0:8@?16
+NAMES   -_getUSBControllerLocationIDWithCompletionHandler:  v24@0:8@?16
+NAMES   -_hidDevices  @16@0:8
+NAMES   -_hidEventMonitor  @16@0:8
+NAMES   -_keyboards  @16@0:8
+NAMES   -_multiTouchDevices  @16@0:8
+NAMES   -_overrideConnectionForTesting:  v24@0:8@16
+NAMES   -_pointingDevices  @16@0:8
+NAMES   -_powerSourceDevices  @16@0:8
+NAMES   -_processHIDReports:forDevice:deviceType:  v32@0:8^v16I24i28
+NAMES   -_resetWithType:completionHandler:  v32@0:8q16@?24
+NAMES   -_saveMachineStateToURL:options:completionHandler:  v40@0:8@16@24@?32
+NAMES   -_serialPorts  @16@0:8
+NAMES   -_setCrashContextMessage:  v24@0:8@16
+NAMES   -_shouldSendHIDReports  B16@0:8
+NAMES   -_validateRestrictedModeSupportWithError:  B24@0:8^@16
+NAMES private methods of VZMacPlatformConfiguration
+NAMES   -_setGuestEncryptionWrappingKey:  v24@0:8@16
+NAMES   -_guestEncryptionWrappingKey  @16@0:8
+NAMES   -_hostAttributeShareOptions  Q16@0:8
+NAMES   -_isFairPlayEnabled  B16@0:8
+NAMES   -_isFakeEncryptionEnabled  B16@0:8
+NAMES   -_isProductionModeEnabled  B16@0:8
+NAMES   -_isSIODescramblerEnabled  B16@0:8
+NAMES   -_isStrongIdentityEnabled  B16@0:8
+NAMES   -_platform  {expected<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>={__conditional_no_unique_address<true, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>::__union_t>=(__union_t={variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>={__impl<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>=c{__alt<0UL, VzCore::VirtualMachineConfiguration::Platforms::Generic>={Generic=Ii{Identifier={Uuid=[16C]}}BBB}}(__union<std::__variant_detail::_Trait::_Available, 1UL, VzCore::VirtualMachineConfiguration::Platforms::Mac>=c{__alt<1UL, VzCore::VirtualMachineConfiguration::Platforms::Mac>={Mac=I{FileDescriptor=i}{Identifier=QB{optional<VzCore::Hardware::AvpSerialNumber>=(?=c{AvpSerialNumber={array<unsigned char, 10UL>=[10C]}})B}}iIIBBBBB{OptionSet<VzCore::VirtualMachineConfiguration::Platforms::Mac::HostAttributeShareOptions>=I}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{optional<std::string>=(?=c{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}})B}{optional<std::string>=(?=c{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}})B}{optional<VzCore::VirtualMachineConfiguration::Platforms::Mac::RemoteServiceDiscoveryConfiguration>=(?=c{RemoteServiceDiscoveryConfiguration={vector<std::string, std::allocator<std::string>>=^v^v{?=^v}}{vector<std::string, std::allocator<std::string>>=^v^v{?=^v}}})B}{optional<Base::Crypto::WrappingKey>=(?=c{WrappingKey={variant<Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>={__impl<Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=(__union<std::__variant_detail::_Trait::_Available, 0UL, Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<0UL, Base::CfPtr<__SecKey *>>={CfPtr<__SecKey *>=^{__SecKey}}}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<1UL, Base::Crypto::AutoClearingArray<unsigned char, 32>>={AutoClearingArray<unsigned char, 32UL>={array<Base::Crypto::AutoClearingArray<unsigned char, 32>::ObjectStorage, 32UL>=[32{ObjectStorage={array<unsigned char, 1UL>=[1C]}}]}}}(__union<std::__variant_detail::_Trait::_Available, 2UL, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<2UL, Base::Crypto::AutoClearingArray<unsigned char, 0>>={AutoClearingArray<unsigned char, 0UL>={vector<Base::Crypto::AutoClearingArray<unsigned char, 0>::ObjectStorage, std::allocator<Base::Crypto::AutoClearingArray<unsigned char, 0>::ObjectStorage>>=^{ObjectStorage}^{ObjectStorage}{?=^{ObjectStorage}}}}}(__union<std::__variant_detail::_Trait::_Available, 3UL>=))))I}}})B}}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}@)}B}}}16@0:8
+NAMES   -_remoteServiceDiscoveryConfiguration  @16@0:8
+NAMES   -_setFairPlayEnabled:  v20@0:8B16
+NAMES   -_setFakeEncryptionEnabled:  v20@0:8B16
+NAMES   -_setHostAttributeShareOptions:  v24@0:8Q16
+NAMES   -_setProductionModeEnabled:  v20@0:8B16
+NAMES   -_setRemoteServiceDiscoveryConfiguration:  v24@0:8@16
+NAMES   -_setSIODescramblerEnabled:  v20@0:8B16
+NAMES   -_setStrongIdentityEnabled:  v20@0:8B16
+NAMES private methods of VZGenericPlatformConfiguration
+NAMES   -_fineGrainTrapsEmulationEnabled  B16@0:8
+NAMES   -_guestType  @16@0:8
+NAMES   -_performanceMonitoringUnitEmulationEnabled  B16@0:8
+NAMES   -_platform  {expected<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>={__conditional_no_unique_address<true, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>, NSError *>::__union_t>=(__union_t={variant<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>={__impl<VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::VirtualMachineConfiguration::Platforms::Generic, VzCore::VirtualMachineConfiguration::Platforms::Mac>=c{__alt<0UL, VzCore::VirtualMachineConfiguration::Platforms::Generic>={Generic=Ii{Identifier={Uuid=[16C]}}BBB}}(__union<std::__variant_detail::_Trait::_Available, 1UL, VzCore::VirtualMachineConfiguration::Platforms::Mac>=c{__alt<1UL, VzCore::VirtualMachineConfiguration::Platforms::Mac>={Mac=I{FileDescriptor=i}{Identifier=QB{optional<VzCore::Hardware::AvpSerialNumber>=(?=c{AvpSerialNumber={array<unsigned char, 10UL>=[10C]}})B}}iIIBBBBB{OptionSet<VzCore::VirtualMachineConfiguration::Platforms::Mac::HostAttributeShareOptions>=I}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{optional<std::string>=(?=c{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}})B}{optional<std::string>=(?=c{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}})B}{optional<VzCore::VirtualMachineConfiguration::Platforms::Mac::RemoteServiceDiscoveryConfiguration>=(?=c{RemoteServiceDiscoveryConfiguration={vector<std::string, std::allocator<std::string>>=^v^v{?=^v}}{vector<std::string, std::allocator<std::string>>=^v^v{?=^v}}})B}{optional<Base::Crypto::WrappingKey>=(?=c{WrappingKey={variant<Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>={__impl<Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=(__union<std::__variant_detail::_Trait::_Available, 0UL, Base::CfPtr<__SecKey *>, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<0UL, Base::CfPtr<__SecKey *>>={CfPtr<__SecKey *>=^{__SecKey}}}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::Crypto::AutoClearingArray<unsigned char, 32>, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<1UL, Base::Crypto::AutoClearingArray<unsigned char, 32>>={AutoClearingArray<unsigned char, 32UL>={array<Base::Crypto::AutoClearingArray<unsigned char, 32>::ObjectStorage, 32UL>=[32{ObjectStorage={array<unsigned char, 1UL>=[1C]}}]}}}(__union<std::__variant_detail::_Trait::_Available, 2UL, Base::Crypto::AutoClearingArray<unsigned char, 0>>=c{__alt<2UL, Base::Crypto::AutoClearingArray<unsigned char, 0>>={AutoClearingArray<unsigned char, 0UL>={vector<Base::Crypto::AutoClearingArray<unsigned char, 0>::ObjectStorage, std::allocator<Base::Crypto::AutoClearingArray<unsigned char, 0>::ObjectStorage>>=^{ObjectStorage}^{ObjectStorage}{?=^{ObjectStorage}}}}}(__union<std::__variant_detail::_Trait::_Available, 3UL>=))))I}}})B}}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}@)}B}}}16@0:8
+NAMES   -_setFineGrainedTrapsEmulationEnabled:  v20@0:8B16
+NAMES   -_setGuestType:  v24@0:8@16
+NAMES   -_setPerformanceMonitoringUnitEmulationEnabled:  v20@0:8B16
+NAMES private methods of VZEFIBootLoader
+NAMES   -_ROMImageURL  @16@0:8
+NAMES   -_bootLoaderForConfiguration:  {expected<std::variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>, NSError *>={__conditional_no_unique_address<true, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>, NSError *>::__repr>={__repr={__conditional_no_unique_address<false, std::__expected_base<std::variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>, NSError *>::__union_t>=(__union_t={variant<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>={__impl<VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::VirtualMachineConfiguration::BootLoaders::Binary, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<0UL, VzCore::VirtualMachineConfiguration::BootLoaders::Binary>={Binary={vector<VzCore::VirtualMachineConfiguration::BootLoaders::Binary::Segment, std::allocator<VzCore::VirtualMachineConfiguration::BootLoaders::Binary::Segment>>=^{Segment}^{Segment}{?=^{Segment}}}Q}}(__union<std::__variant_detail::_Trait::_Available, 1UL, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<1UL, VzCore::VirtualMachineConfiguration::BootLoaders::Coprocessor>={Coprocessor={variant<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>={__impl<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=c{__alt<0UL, VzCore::Booting::AvpBooter::Version>=i}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::FileDescriptor>=c{__alt<1UL, Base::FileDescriptor>={FileDescriptor=i}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}{optional<unsigned long long>=(?=cQ)B}}}(__union<std::__variant_detail::_Trait::_Available, 2UL, VzCore::VirtualMachineConfiguration::BootLoaders::Efi, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<2UL, VzCore::VirtualMachineConfiguration::BootLoaders::Efi>={Efi={optional<Base::FileDescriptor>=(?=c{FileDescriptor=i})B}{VariableStore={shared_ptr<Base::VirtualMemory::Handle>=^{Handle}^{__shared_weak_count}}}}}(__union<std::__variant_detail::_Trait::_Available, 3UL, VzCore::VirtualMachineConfiguration::BootLoaders::Linux, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<3UL, VzCore::VirtualMachineConfiguration::BootLoaders::Linux>={Linux={FileDescriptor=i}{basic_string<char, std::char_traits<char>, std::allocator<char>>={?=(__rep={__short=[23c]b7b1}{__long=*Qb63b1})}}{FileDescriptor=i}}}(__union<std::__variant_detail::_Trait::_Available, 4UL, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<4UL, VzCore::VirtualMachineConfiguration::BootLoaders::MacOs>={MacOs={variant<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>={__impl<VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=(__union<std::__variant_detail::_Trait::_Available, 0UL, VzCore::Booting::AvpBooter::Version, Base::FileDescriptor>=c{__alt<0UL, VzCore::Booting::AvpBooter::Version>=i}(__union<std::__variant_detail::_Trait::_Available, 1UL, Base::FileDescriptor>=c{__alt<1UL, Base::FileDescriptor>={FileDescriptor=i}}(__union<std::__variant_detail::_Trait::_Available, 2UL>=)))I}}}}(__union<std::__variant_detail::_Trait::_Available, 5UL, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>=c{__alt<5UL, VzCore::VirtualMachineConfiguration::BootLoaders::MachO>={MachO={FileDescriptor=i}}}(__union<std::__variant_detail::_Trait::_Available, 6UL>=)))))))I}}@)}B}}}24@0:8@16
+NAMES   -_setROMImageURL:  v24@0:8@16
+NAMES file Versions/A/_CodeSignature/CodeResources  747
+NAMES file Versions/A/Resources/VZG21.fd  1048576
+NAMES file Versions/A/Resources/VZG11.fd  1048576
+NAMES file Versions/A/Resources/AVPBooter.vmapple2.bin  304352
+NAMES file Versions/A/Resources/BridgeSupport/Virtualization.arm64e.bridgesupport  10637
+NAMES file Versions/A/Resources/BridgeSupport/Virtualization.bridgesupport  8547
+NAMES file Versions/A/Resources/AVPBooter.vresearch1.bin  305928
+NAMES file Versions/A/Resources/Localizable.loctable  1494885
+NAMES file Versions/A/Resources/DRMFallback.caar  8908
+NAMES file Versions/A/Resources/AVPSEPBooter.vresearch1.bin  167936
+NAMES file Versions/A/Resources/Info.plist  1311
+NAMES file Versions/A/Resources/version.plist  467
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.EventTap.xpc/Contents/_CodeSignature/CodeResources  747
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.EventTap.xpc/Contents/MacOS/com.apple.Virtualization.EventTap  228480
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.EventTap.xpc/Contents/Resources/com.apple.Virtualization.EventTap.sb  5478
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.EventTap.xpc/Contents/Info.plist  1572
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.EventTap.xpc/Contents/version.plist  467
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.Installation.xpc/Contents/_CodeSignature/CodeResources  747
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.Installation.xpc/Contents/MacOS/com.apple.Virtualization.Installation  516512
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.Installation.xpc/Contents/Resources/com.apple.Virtualization.Installation.sb  8711
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.Installation.xpc/Contents/Resources/Localizable.loctable  131117
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.Installation.xpc/Contents/Info.plist  1733
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.Installation.xpc/Contents/version.plist  467
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.PluginLoader.xpc/Contents/_CodeSignature/CodeResources  747
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.PluginLoader.xpc/Contents/MacOS/com.apple.Virtualization.PluginLoader  117984
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.PluginLoader.xpc/Contents/Info.plist  1677
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.PluginLoader.xpc/Contents/version.plist  467
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/_CodeSignature/CodeResources  747
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine  8167504
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/Resources/com.apple.Virtualization.VirtualMachine.sb  31517
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/Resources/Localizable.loctable  7066
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/Info.plist  1693
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/version.plist  467
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.LinuxRosetta.xpc/Contents/_CodeSignature/CodeResources  747
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.LinuxRosetta.xpc/Contents/MacOS/com.apple.Virtualization.LinuxRosetta  211344
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.LinuxRosetta.xpc/Contents/Resources/com.apple.Virtualization.LinuxRosetta.sb  12015
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.LinuxRosetta.xpc/Contents/Info.plist  1644
+NAMES file Versions/A/XPCServices/com.apple.Virtualization.LinuxRosetta.xpc/Contents/version.plist  467
+NAMES end
+-- names in Virtualization: exit 0, 0 s
+== Virtualization's own check of the emulator setting
+NAMES check without an emulator: Error Domain=VZErrorDomain Code=2 "The process doesn’t have the “com.apple.security.virtualization” entitlement." UserInfo={NSLocalizedFailure=Invalid virtual machine configuration., NSLocalizedFailureReason=The process doesn’t have the “com.apple.security.virtualization” entitlement.}
+NAMES check: an empty one is <_VZCustomCPUEmulatorConfiguration: 0x72aca8080>
+NAMES check: emulatorURL at first is nothing
+NAMES check: memorySize at first is nothing
+NAMES check: options at first is nothing
+NAMES check: [<VZVirtualMachineConfiguration 0x102b73740> setValue:forUndefinedKey:]: this class is not key value coding-compliant for the key _CPUEmulator.
+NAMES end
+-- Virtualization's own check of the emulator setting: exit 0, 0 s
+== done
