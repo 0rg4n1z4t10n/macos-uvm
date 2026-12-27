@@ -60,4 +60,4 @@ def arm64e(b):
             if c == 0x0100000C and s & 0xFF == 2:
                 return b[at:at + n] or b"?"
         return None
-    return b if struct.unpack_from("<I", b, 4)[0] == 0x0100000C else None
+    return b if len(b) >= 8 and struct.unpack_from("<I", b, 4)[0] == 0x0100000C else None

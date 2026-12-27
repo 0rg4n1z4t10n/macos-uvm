@@ -1,1 +1,1 @@
-{"commands": ["python3 same.py 20E232", "python3 parts.py updates.json 21A5248p"], "for": "our own joining of a kernel with its drivers, beside what Apple made of the same files"}
+{"commands": ["python3 same.py 20E232", "python3 trees.py otas.json 21A5248p", "python3 trees.py images.json 21A559"], "for": "our own joining of a kernel with its drivers, beside what Apple made of the same files, and the trees of virtual Macs"}
