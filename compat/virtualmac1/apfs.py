@@ -1,6 +1,6 @@
 """Reads single files out of a system disk image inside a restore image on Apple's server: ranges of the image, its compressed blocks, the APFS volume in it (sealed ones too), files that macOS keeps compressed, and single programs of the dyld shared cache.
 Written from Apple's File System Reference and the open descriptions of the disk image format."""
-import bisect, bz2, collections, ctypes, ctypes.util, functools, lzma, plistlib, struct, subprocess, tempfile, zlib
+import bisect, bz2, collections, ctypes, ctypes.util, functools, lzma, pathlib, plistlib, struct, subprocess, tempfile, zlib
 
 lib = ctypes.util.find_library("lzfse")
 lib = ctypes.CDLL(lib) if lib else None
@@ -16,6 +16,20 @@ def lzfse(b, size):
         f.write(b)
         f.flush()
         return subprocess.run(["lzfse", "-decode", "-i", f.name], check=True, capture_output=True).stdout
+
+
+@functools.lru_cache(None)
+def unpacker():
+    out = tempfile.mkdtemp() + "/lzvn.so"
+    subprocess.run(["cc", "-O2", "-Wall", "-shared", "-fPIC", "-o", out, pathlib.Path(__file__).with_name("lzvn.c")], check=True)
+    f = ctypes.CDLL(out).lzvn
+    f.restype = ctypes.c_size_t
+    return f
+
+
+def lzvn(b, size):
+    out = ctypes.create_string_buffer(size)
+    return out.raw[:unpacker()(out, ctypes.c_size_t(size), b, ctypes.c_size_t(len(b)))]
 
 
 class Disk:
@@ -236,11 +250,7 @@ class Volume:
             if kind in (3, 4):
                 return b[1:] if b[0] & 15 == 15 else zlib.decompress(b)
             if kind in (7, 8):
-                if b[0] == 6:
-                    return b[1:]
-                end = b"\6" + bytes(7)
-                b += b"" if b.endswith(end) else end
-                return lzfse(b"bvxn" + struct.pack("<2I", want, len(b)) + b + b"bvx$", want)
+                return b[1:] if b[0] == 6 else lzvn(b, want)
             if kind in (11, 12):
                 return b[1:] if b[0] == 0xFF else lzfse(b, want)
             return b[1:]
