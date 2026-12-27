@@ -99,6 +99,16 @@ else
   echo "leaving the Intel VMM out (missing:$vmm_missing)"
 fi
 
+# Apple silicon's VMM: the boot test's uvm-start with its helpers (docs/apple-silicon/uvm-tool.md); uvm runs arm64 images with it.
+# On Linux it needs zig 0.15.2 (arm64-boot-test/linux/README.md). UVM_REQUIRE_ARM64=1 fails instead of leaving it out.
+if [ -x arm64-boot-test/build.sh ] && { [ -n "$mac" ] || python3 -c 'import ziglang' 2> /dev/null; }; then
+  arm64-boot-test/build.sh parts "$LIBEXEC/arm64"
+elif [ "${UVM_REQUIRE_ARM64:-0}" = 1 ]; then
+  echo "can't build Apple silicon's VMM here (arm64-boot-test/build.sh parts)" >&2; exit 1
+else
+  echo "leaving Apple silicon's VMM out"
+fi
+
 # Example manifests, the runner's guest scripts (examples/runner and examples/runner-recovery refer to them
 # as ../../runner/...), uvm-runner's example configs and the benchmark, for `uvm build
 # --example NAME` and `uvm bench`.

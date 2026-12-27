@@ -111,7 +111,7 @@ jobs:
       - name: Test
         run: swift build --build-tests && swift test --skip-build
       - name: Package
-        run: UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
+        run: UVM_REQUIRE_VMM=1 UVM_REQUIRE_ARM64=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
       - run: (cd dist && shasum -a 256 *.pkg > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:

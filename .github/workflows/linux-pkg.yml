@@ -40,7 +40,7 @@ jobs:
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
           echo "The Swift programs are from $commit: $kind sources" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Package
-        run: SWIFT_PARTS=$RUNNER_TEMP/parts UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
+        run: SWIFT_PARTS=$RUNNER_TEMP/parts UVM_REQUIRE_VMM=1 UVM_REQUIRE_ARM64=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.swift.outputs.kind == 'same' && 'macos-uvm-pkg-linux' || 'pkg-with-older-uvm' }}
