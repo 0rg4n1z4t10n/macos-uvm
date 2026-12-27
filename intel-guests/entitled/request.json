@@ -1,6 +1,1 @@
-{
- "commands": [
-  "python3 ../../../intel-guests/entitled/files.py 26C91 /System/Library/SecurityResearch [Ee]mulat|cpu|CPU|machine|[Pp]latform|[Mm]odel|[Kk]ernel|[Ff]irmware|[Ss]pecify|[Vv]ariant|[Ll]icen",
-  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 texts com.apple.(private|security).|entitle|VZG|Juniper|\\.fd$|AVP|/AppleInternal|/usr/local"
- ]
-}
+{"commands": ["python3 ../../../intel-guests/entitled/rosetta_disk.py 26C91", "python3 ../../../intel-guests/entitled/rosetta_disk.py 26D5036l"]}
