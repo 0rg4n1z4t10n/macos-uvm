@@ -117,18 +117,19 @@ jobs:
           for f in cc_fips_test aidearlyboot init_featureflags ../sbin/BootCacheControl ../../sbin/mount seputil; do test $f = seputil || f=$f.apple; codesign --verify $f; done
           test "$(readlink init_data_protection.apple)" = seputil
           cmp ../../sbin/launchd "$h/uvm-init"
-          test ! -e ../lib/uvm-rules.dylib
+          cmp ../lib/uvm-rules.dylib "$h/uvm-rules.dylib"; test "$(wc -c < /tmp/base/base-changed.raw)" -eq 20
+          grep -c /usr/lib/uvm-rules.dylib ../../System/Library/dyld/dyld_shared_cache_arm64e* | grep -v ":0"
           plutil -extract RunAtLoad raw ../../System/Library/LaunchDaemons/com.apple.WindowServer.plist | grep -x true
           test "$(plutil -convert json -o - ../../System/Library/xpc/launchd.plist | jq '.LaunchDaemons | to_entries[] | select(.key | endswith("com.apple.WindowServer.plist")).value.RunAtLoad')" = true
-      - name: The base disk can keep translated sandbox rules
+      - name: Without kept sandbox rules the library cache stays Apple's
         if: ${{ !cancelled() }}
         run: |
           h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; cd /
           hdiutil detach -quiet /tmp/root || hdiutil detach -quiet -force /tmp/root
-          UVM_RULES=1 "$h/uvm-start" --make-base /tmp/base | grep "translator of sandbox rules: 1 changed"
+          UVM_RULES=0 "$h/uvm-start" --make-base /tmp/base | tail -1
           hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/root /tmp/base/base.img
-          cmp /tmp/root/usr/lib/uvm-rules.dylib "$h/uvm-rules.dylib"; test "$(wc -c < /tmp/base/base-changed.raw)" -eq 20
-          grep -c /usr/lib/uvm-rules.dylib /tmp/root/System/Library/dyld/dyld_shared_cache_arm64e* | grep -v ":0"
+          test ! -e /tmp/root/usr/lib/uvm-rules.dylib; test ! -e /tmp/base/base-changed.raw
+          ! grep -l /usr/lib/uvm-rules.dylib /tmp/root/System/Library/dyld/dyld_shared_cache_arm64e*
       - name: The disks of two other versions can be made, one from a compressed image and one from an encrypted one
         if: ${{ !cancelled() }}
         run: |
@@ -138,7 +139,7 @@ jobs:
             "$h/uvm-boot-test" fetch | tail -1; "$h/uvm-boot-test" prepare-base "$h" | grep -v "^app \|progress" | tail -8
             hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/other $c/base.img
             plutil -extract ProductVersion raw /tmp/other/System/Library/CoreServices/SystemVersion.plist | grep -x $v
-            cmp /tmp/other/sbin/mount "$h/uvm-task-plain"; cmp /tmp/other/sbin/launchd "$h/uvm-init"; [ $v != 12.6.1 ] || grep "LaunchDaemons com.apple.diskmanagementd " $c/base-jobs.txt
+            cmp /tmp/other/sbin/mount "$h/uvm-task"; cmp /tmp/other/sbin/launchd "$h/uvm-init"; cmp /tmp/other/usr/lib/uvm-rules.dylib "$h/uvm-rules.dylib"; [ $v != 12.6.1 ] || grep "LaunchDaemons com.apple.diskmanagementd " $c/base-jobs.txt
             hdiutil detach -quiet /tmp/other; rm -rf "$c"
           done
       - if: always()

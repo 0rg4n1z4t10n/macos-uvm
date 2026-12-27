@@ -59,11 +59,8 @@ static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd
 
 static int macos_of(NSString *root) { return [[NSDictionary dictionaryWithContentsOfFile:[root stringByAppendingString:@"/System/Library/CoreServices/SystemVersion.plist"]][@"ProductVersion"] intValue]; }
 
-/* uvm-task is marked as arm64e, which saves a second mapping of the libraries. Up to macOS 26 a program with only the mark ends at once. */
-static NSString *task_for(NSString *root) { return macos_of(root) < 27 ? @"uvm-task-plain" : @"uvm-task"; }
-
-/* Kept translations of sandbox rules (guest/rules.c): UVM_RULES=1, and only from macOS 27 on, since older ones end a service with our library in it. */
-bool base_keeps_rules(void) { return !strcmp(getenv("UVM_RULES") ?: "0", "1"); }
+/* Kept translations of sandbox rules (guest/rules.c). UVM_RULES=0 or UVM_VMM_SECURE=1 makes a disk with Apple's library cache as it was. */
+bool base_keeps_rules(void) { return strcmp(getenv("UVM_RULES") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1"); }
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
     NSString *label = [@"com.github.uvm." stringByAppendingString:name];
@@ -159,7 +156,7 @@ static void change_jobs(NSMutableString *spec, NSString *root, NSString *helpers
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/preferences.plist\t644\n",
                        write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:preferences format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
     /* Recovery has a script for it, whose shell starts others. */
-    [spec appendFormat:@"file\t%@/%@\t/usr/libexec/rc.temporaryDataVolume\t755\n", helpers, task_for(root)];
+    [spec appendFormat:@"file\t%@/uvm-task\t/usr/libexec/rc.temporaryDataVolume\t755\n", helpers];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
 
@@ -190,7 +187,7 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
-    if (base_keeps_rules() && macos_of(root) >= 27) [s appendFormat:@"file\t%@/uvm-rules.dylib\t%s\t755\n", helpers, RULES_LIBRARY];
+    if (base_keeps_rules()) [s appendFormat:@"file\t%@/uvm-rules.dylib\t%s\t755\n", helpers, RULES_LIBRARY];
     [s appendString:tasks(root, helpers)];
     change_jobs(s, root, helpers);
     return s;
@@ -206,7 +203,7 @@ static NSString *tasks(NSString *root, NSString *helpers) {
     for (NSString *at in all)
         if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:at]])
             [s appendString:[at isEqual:INIT_DATA] ? @"link\t" INIT_DATA ".apple\tseputil\n" : [NSString stringWithFormat:@"file\t%@%@\t%@.apple\t755\n", root, at, at]],
-                [s appendFormat:@"file\t%@/%@\t%@\t755\n", helpers, task_for(root), at], printf("a task before launchd's services: %s\n", at.UTF8String);
+                [s appendFormat:@"file\t%@/uvm-task\t%@\t755\n", helpers, at], printf("a task before launchd's services: %s\n", at.UTF8String);
     return s;
 }
 
@@ -306,7 +303,7 @@ void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [fac
 static int base_make(NSString *helpers);
 int base_prepare(NSString *helpers) {
     NSMutableArray *files = [@[own_file()] mutableCopy];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
     for (NSString *n in @[@"base.img", @"base-trust.raw", @"base-volume.txt", @"base-recipe.txt"]) [files addObject:in_cache(n)];
     NSString *how = base_keeps_rules() ? @"rules" : @"";
     if (as_before(@"base", files, how)) return 0;
@@ -318,7 +315,7 @@ int base_prepare(NSString *helpers) {
 /* The kernel's list of trusted programs: Apple's and ours. It's quick to make, so new programs of ours in the layer don't cost a new disk. */
 static int trust_make(NSString *helpers) {
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code && [n isEqual:@"uvm-remote"]) continue; /* only the test app has it */
@@ -368,7 +365,7 @@ static int base_make(NSString *helpers) {
             run_tool(@[@"/usr/bin/codesign", @"-d", @"--xml", @"--entitlements", @"-", [NSString stringWithFormat:@"%@%@/%@", at, dir, n]], &rights);
             printf("app %s/%s, %s\n", dir.UTF8String, n.UTF8String, [rights containsString:@"com.apple.security.app-sandbox"] ? "in a sandbox" : "no sandbox");
         }
-    bool rules = base_keeps_rules() && macos_of(at) >= 27;
+    bool rules = base_keeps_rules();
     [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);

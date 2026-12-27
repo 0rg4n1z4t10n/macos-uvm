@@ -410,3 +410,11 @@ switch is the one for all kept files, `UVM_KEEP=0`.
 
 **A VM ends with the program that started it** (`END_WITH_PARENT=1` for `uvm-start`, set by the app). Before, a VM whose starter was ended by force went on for up to 20 minutes, with its memory. `uvm-start` looks once a second.
 
+## 0.0.42
+
+**Translated sandbox rules are kept, on by default and in every version from 12 on.** Each app that we measured opens sooner, 0.03 to 0.16 s, with one exception that stays the same. The figures, why it's safe between VMs and how to take it back: [kept.md](kept.md).
+
+**Our libraries for Apple's programs have their pointers in the form that Apple's first arm64e programs had** (`guest/platform.py`). In a file that is marked arm64e and has no chained fixups of today's kind, dyld takes the list of bindings as that old form. There the list only names the functions, and
+each pointer in the data says which name belongs in it and where the next pointer is (`parseOrgArm64eChainedFixups` in dyld's MachOLayout.cpp). zig's linker writes the plain list. In macOS 27 that works too, but in 26 and older no function of another library was ever filled in, and the first call ended
+the program. That was the crash of the first service with our rules library, and also why our stand-in for the small start tasks had to go without the mark there. With the chain it runs with the
+mark from 12 to 27 (tried on 26.6.2 and 12.6.1), so `uvm-task-plain` is gone and one program serves all versions.

@@ -21,8 +21,6 @@ codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-where" "$here/../window/where.c"
 codesign -s - --force --entitlements "$here/where-entitlements.plist" "$out/uvm-where"
 (cd "$here" && clang -O2 -Wall -Wl,-x,-S -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-task" task.c)
-cp "$out/uvm-task" "$out/uvm-task-plain"
-codesign -s - --force "$out/uvm-task-plain"
 python3 "$here/platform.py" "$out/uvm-task" arm64e
 codesign -s - --force "$out/uvm-task"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -o "$out/uvm-ahead" "$here/ahead.c"

@@ -60,21 +60,33 @@ sandbox is worse than none. So only one app gains, and it stays off.
 - **One thing to know for runners:** the first start's files go to later VMs. For VMs that must not trust each other the first start has to be a clean one, such as at the end of building an image. The boot test takes the
   first start of each app that you open.
 
-## Translated sandbox rules (`UVM_RULES=1`, off for now)
+## Translated sandbox rules (since 0.0.42)
 
-macOS keeps the rules of each service's sandbox as text and translates that at every start of the service, 10 ms each, 25 for the window server, about 20 services in the start of an app. With this setting the system disk names our library
-(`guest/rules.c`) where macOS loads its translator. The first start leaves each result, with the service's name and all parameters, and later ones hand the same bytes to the kernel. A service that asks for anything else gets Apple's translator. The
-same setting keeps what macOS itself stores for an app in a sandbox (its container, without the app's own files) and for WebKit's helper.
+macOS keeps the rules of each service's sandbox as text and translates that at every start of the service, 10 ms each, 25 for the window server, about 20 services in the start of an app. The system disk names our library
+(`guest/rules.c`) where macOS loads its translator. The first start leaves each result, with the service's name and all parameters, and later ones hand the same bytes to the kernel. A service that asks for anything else gets Apple's translator. It also
+keeps what macOS itself stores for an app in a sandbox (its container, without the app's own files) and for WebKit's helper.
 
-| 27.0, click to first real picture, middle of five | without | services' rules | and the apps' |
-|---|---|---|---|
-| Web Browser | 991 (967 to 1007) | 890 (876 to 910) | 851 (841 to 922) |
-| Disk Utility | 926 (924 to 958) | 855 (834 to 862) | 803 (799 to 826) |
-| Terminal | 1322 (1296 to 1327) | 1250 (1229 to 1288) | not measured |
+| Click to first real picture, ms | rounds | Terminal | Disk Utility | Browser | Startup Disk |
+|---|---|---|---|---|---|
+| 27.3.1, without | 7 | 1110 (1102 to 1131) | 825 (815 to 853) | 813 (800 to 840) | 768 (749 to 815) |
+| 27.3.1, with | 7 | **1058** (1022 to 1071) | **752** (747 to 774) | **696** (679 to 706) | **670** (645 to 701) |
+| 26.6.2, without | 5 | 1108 (1102 to 1116) | 717 (715 to 744) | 853 (837 to 883) | |
+| 26.6.2, with | 5 | **1069** (1066 to 1072) | **675** (649 to 773) | **729** (696 to 746) | |
+| 15.6.1, without | 5 | 846 (765 to 855) | 608 (598 to 719) | 894 (812 to 908) | |
+| 15.6.1, with | 5 | **753** (723 to 785) | **567** (541 to 637) | **765** (753 to 864) | |
+| 14.6.1, without | 5 | 856 (799 to 892) | 718 (697 to 731) | 988 (899 to 1043) | |
+| 14.6.1, with | 5 | **817** (809 to 856) | **579** (555 to 712) | **886** (865 to 996) | |
+| 13.6, without | 5 | 784 (735 to 822) | 635 (632 to 647) | 782 (704 to 900) | |
+| 13.6, with | 5 | **735** (665 to 767) | **476** (470 to 482) | 783 (690 to 796) | |
+| 12.6.1, without | 5 | 719 (653 to 732) | 560 (558 to 564) | 940 (852 to 949) | |
+| 12.6.1, with | 5 | **690** (637 to 714) | **525** (447 to 542) | **820** (815 to 920) | |
 
-In the sandbox of an experiments session, on mains power (its power mode can't be read), load 5 to 8 and rising. A second copy of the old disk took 940 (914 to 963) with Disk Utility, so it isn't the copy.
+The owner's M5 Max, 27 December 2026, an experiments session, mains power (its power mode can't be read), load 3 for 27.3.1 and 3 to 7 for the others, both kinds in turns, one VM at a time. The ranges overlap on 12 to 15. Every middle is lower with the rules but Safari's on 13.6, which stays the same.
 
-**Why it's off:** it has run in 27.0 only. In 26 and older the first service with our library in it crashes, cause unknown, so there the setting does nothing. In 27.3.1 it hasn't run yet: the session ended before that.
+**Is it safe between VMs?** A result is a function of Apple's own files and of what the service asks for. Two sets of VMs that had nothing in common left the same 24 results for 27.3.1, byte for byte, and later starts added none. A kept result is never replaced, it lies on a read-only disk, and results are
+taken only from the start of one of Apple's own apps that no person has touched. "One thing to know for runners" above holds here as well.
+
+**Off:** `UVM_RULES=0`, or `UVM_VMM_SECURE=1`. The system disk is made anew then, with the library cache exactly as Apple made it, and again on the way back, about 20 s each. `UVM_KEEP=0` leaves the disk and has Apple's translator do all the work.
 
 ## When they're made anew
 
