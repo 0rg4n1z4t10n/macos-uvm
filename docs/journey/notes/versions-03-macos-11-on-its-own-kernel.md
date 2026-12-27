@@ -51,6 +51,9 @@ First commands with the small tool, which copies kernel and disk into memory at 
   program's illegal instruction arrives. The first try changed nothing. The code has two such places, and our search had found the one that only the first moments of a start use. A small program that prints what the VM believes showed it in one run.
 - **Ask by trying.** The framework says that the M5 lacks `SCXTNUM_EL1`. A test with two VMs and 44 processors on 18 cores kept every number in it. So the change that keeps the A12Z's register inside the VM had never been in force on the M5, and with it
   the kernel stops early, cause unknown.
+- **Real pictures and a browser window.** Late that night Terminal and Disk Utility showed real pictures on 11.0.1 (2.3 s from the click), Terminal on 11.3 too (1.3 s), and Safari opened its window on 11.7.11.
+- **Safari on the other two.** 11.3's kernel for VMs keeps nothing per thread for the missing register, so our instructions keep the numbers themselves. On 11.0.1 Safari waits for the key store of a security chip that a VM lacks. We looked for a way
+  to end the wait, and found that Apple's own key store driver of that release registers itself without the chip. It only wasn't among the drivers we had joined. Both work in our Linux tests, not tried on the Mac yet.
 
 Read for this, nothing copied: QEMU's description of its standard VGA and `bochs-display` devices (docs/specs/standard-vga); VESA's E-EDID standard; Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
 

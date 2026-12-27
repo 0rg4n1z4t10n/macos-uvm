@@ -30,3 +30,10 @@ The reason is in SkyLight. CoreDisplay does hold the search described above, in 
 
 - **Now: 2 in a smaller form.** A program in the VM takes the pictures that the server offers to every screen recorder (CGDisplayStream) and copies them into the plain screen's memory. Nothing of Apple's is changed. It costs one copy of what changed per frame.
 - **5. The A12Z's own screen, imitated.** The kernels of 11.0.1 to 11.2.3 already run on an imitated A12Z, and Apple's driver for its screen (an IOMobileFramebuffer) is in those releases. The server would then hand over finished frames by itself, with a signal for each. qemu-t8030 shows that such a driver can be satisfied for an A13 with iOS 14. It needs the screen controller's registers, its memory translation and its interrupts; how many of them is unknown until the driver has been read. 11.3's VM kernel would need the driver of another chip joined to it. Worth it only if the copy is too slow.
+
+## Safari on 11.0.1 to 11.3.1 (same night, passes on Linux, not on the Mac yet)
+
+- **11.3 and 11.3.1:** WebKit of macOS 11 stops unless the kernel offers the A12Z's switch for runnable memory. Apple's kernels for VMs don't. `vm_answer_switch` (arm64-boot-test/old/place.c) fills in the three values of the shared page and answers
+  for the register, with one number per thread in 1 KB of the kernel's memory that nothing uses. Why at all: WebKit has no other way, and WebKit itself stays unchanged.
+- **11.0.1, 11.1, 11.2.3:** Safari's first helper waits for the service class `AppleKeyStore` for ever. `AppleVPKeyStore` exists only from 11.3.1 on. `AppleKeyStore.kext` of the older releases registers its service first and looks for a security chip
+  afterwards, so it and the seven drivers it needs join the kernel (arm64-boot-test/old/fetch/drivers-keys-11.0.txt). Nothing of Apple's changes.
