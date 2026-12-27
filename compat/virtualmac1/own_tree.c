@@ -30,8 +30,9 @@ dt_node *own_tree(int cpus) {
     dt_node *chosen = dt_ensure(root, "chosen");
     cells(chosen, 2, 2);
     static const char *const off[] = {"debug-enabled", "development-cert", "amfi-allows-trust-cache-load", "amfi-only-platform-code", "csr-allow-device-configuration", "ephemeral-storage",
-                                      "display-rotation", "display-scale", "die-id", "consistent-debug-root", "non-apple-or-untrusted-code"};
+                                      "display-rotation", "display-scale", "non-apple-or-untrusted-code"};
     for (size_t i = 0; i < sizeof off / sizeof *off; i++) dt_set32(chosen, off[i], 0);
+    dt_set64(chosen, "die-id", 0), dt_set64(chosen, "consistent-debug-root", 0);
     dt_set32(chosen, "protected-data-access", 1), dt_set32(chosen, "allow-whitelist-disable", 1);
     dt_setstr(chosen, "crypto-hash-method", "sha2-384"), dt_set(chosen, "image4-supported", "", 0);
     dt_ensure(root, "chosen/memory-map"), dt_ensure(root, "chosen/carveout-memory-map"), dt_ensure(root, "chosen/lock-regs"), dt_ensure(root, "chosen/iBoot");

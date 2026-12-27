@@ -23,3 +23,11 @@ for w, d in drivers(v).items():
                 if name in sys.argv[2:]:
                     print(w, d["info"].get("CFBundleVersion"), name, "type", hex(t), "section", sect, "desc", hex(desc), hex(val))
         p += s
+    print("  ", w, "libraries", list(d["info"].get("OSBundleLibraries", {})))
+l = drivers(v)
+print("wanting AppleVPKeyStore or AppleKeyStore:", {w: [x for x in d["info"].get("OSBundleLibraries", {}) if "KeyStore" in x] for w, d in l.items() if any("KeyStore" in x for x in d["info"].get("OSBundleLibraries", {}))})
+from kexts import wanted
+print("in 12.0 beta 1's list:", [w for w in wanted() if "KeyStore" in w or "Credential" in w])
+for w in ("com.apple.driver.AppleVPKeyStore", "com.apple.driver.AppleKeyStore", "com.apple.driver.AppleSEPKeyStore"):
+    if w in l:
+        print(w, l[w]["path"], l[w]["info"].get("IOKitPersonalities"))
