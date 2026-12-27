@@ -10,21 +10,28 @@ extension RecoveryBase {
     static let arm64Reference = "recovery:arm64"
 
     /// Makes the base with `uvm-start --make-base` in uvm's cache (once; uvm-start does nothing when it is there) and saves it as `reference`.
-    static func makeArm64(store: Store, reference: String, log: @escaping (String) -> Void) throws -> ImageReference {
+    /// `made`: a folder where `uvm-start --make-base` already ran (the boot test's own cache, for one); nothing is downloaded then.
+    static func makeArm64(store: Store, reference: String, made: URL? = nil, log: @escaping (String) -> Void) throws -> ImageReference {
         guard VMM.guestArch == Arch.arm64 else { throw UVMError.usage("this base is for Apple silicon Macs") }
-        guard let start = DirectBootSession.locateStart() else { throw UVMError("uvm-start for Apple silicon is not installed (set UVM_START)") }
         let fm = FileManager.default
-        let folder = store.paths.cache.appendingPathComponent("bases/arm64-direct", isDirectory: true)
-        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
-        log("making the base in \(folder.path): the first time this downloads about 1.7 GB from Apple")
-        let process = Process()
-        process.executableURL = start
-        process.arguments = ["--make-base", folder.path]
-        try process.run()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 else { throw UVMError("uvm-start --make-base ended with status \(process.terminationStatus)") }
+        let folder: URL
+        if let made {
+            folder = made
+            log("taking the base that is in \(folder.path)")
+        } else {
+            guard let start = DirectBootSession.locateStart() else { throw UVMError("uvm-start for Apple silicon is not installed (set UVM_START)") }
+            folder = store.paths.cache.appendingPathComponent("bases/arm64-direct", isDirectory: true)
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            log("making the base in \(folder.path): the first time this downloads about 1.7 GB from Apple")
+            let process = Process()
+            process.executableURL = start
+            process.arguments = ["--make-base", folder.path]
+            try process.run()
+            process.waitUntilExit()
+            guard process.terminationStatus == 0 else { throw UVMError("uvm-start --make-base ended with status \(process.terminationStatus)") }
+        }
         let image = folder.appendingPathComponent(arm64Image)
-        guard fm.fileExists(atPath: image.path) else { throw UVMError("uvm-start --make-base left no \(arm64Image) in \(folder.path)") }
+        guard fm.fileExists(atPath: image.path) else { throw UVMError("no \(arm64Image) in \(folder.path): it isn't a folder where uvm-start --make-base ran") }
 
         let staging = try store.paths.makeTemporaryDirectory(prefix: "arm64-base")
         defer { try? fm.removeItem(at: staging) }
@@ -35,7 +42,7 @@ extension RecoveryBase {
             let from = folder.appendingPathComponent(name)
             guard fm.fileExists(atPath: from.path) else {
                 if arm64Optional.contains(name) { continue }
-                throw UVMError("uvm-start --make-base left no \(name) in \(folder.path)")
+                throw UVMError("no \(name) in \(folder.path): the base there is incomplete")
             }
             try fm.copyItem(at: from, to: boot.appendingPathComponent(name))
             if ["base-trust.raw", "base-volume.txt"].contains(name) { identity.append(try Data(contentsOf: from)) }

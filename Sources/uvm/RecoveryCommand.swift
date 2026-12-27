@@ -18,9 +18,12 @@ struct RecoveryCommand: ParsableCommand {
             """)
 
         @Argument(help: "Name for the image.") var image: String = RecoveryBase.arm64Reference
+        @Option(name: .long, help: "A folder where uvm-start --make-base already ran (base.img and its files): take it, download nothing.")
+        var from: String?
 
         func run() async throws {
-            let ref = try RecoveryBase.makeArm64(store: try openStore(), reference: image) { Console.info($0) }
+            let made = from.map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath, isDirectory: true) }
+            let ref = try RecoveryBase.makeArm64(store: try openStore(), reference: image, made: made) { Console.info($0) }
             Console.output(ref.description)
         }
     }
