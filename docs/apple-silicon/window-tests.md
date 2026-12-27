@@ -277,3 +277,17 @@ Terminal, Disk Utility and Safari or Web Browser were opened by scripts on an Ap
 | V5 | A web page in Safari of 12 to 15 | It shows | Not tried with a network: the experiments' sandbox has none for the VM |
 | V6 | Disk Utility of 12 | The disks are listed | Works, 5 to 8 s after the window |
 | V7 | Full Safari and Calculator in 27.3.1 | As before, Safari opens once and not twice | Not tried since the change |
+
+## 0.0.42: more than a picture in the older versions
+
+By scripts on an Apple M5 Max on 27 December 2026, in 26.6.2, 15.6.1, 14.6.1, 13.6 and 12.6.1. The scripts sent the same lines that the app sends for clicks and keys. Nobody has done it by hand.
+
+| # | Test | 0.0.42 |
+|---|---|---|
+| V2 | Type in Terminal | Works in all five |
+| V3 | Move a window | Works in all five (Terminal and Disk Utility). Resizing and closing not tried |
+| V4 | An entry of an app's menu | "About" opens in all five. No other entry tried |
+| V5 | A web page | The page of the VM's own gateway shows in 26.6.2, 15.6.1 and 12.6.1. On 14.6.1 Safari's page helper ends itself. On 13.6 Return does nothing in the address field. 13.0 and 14.0 don't take an address either, cause unknown |
+| V8 | The letters in Disk Utility of 12.0.1 | Clean. The broken ones were in a badly shrunk picture |
+| V9 | Every protection on (`UVM_VMM_SECURE=1`) | 15.6.1, 26 and 27 open. 12.6.1 and 14.6.1 stop at launchd, 13.6 not known |
+| V7 | Full Safari and Calculator in 27.3.1 | Still not tried since the change in 0.0.40 |

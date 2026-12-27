@@ -106,3 +106,5 @@ Everything we looked at, since 0.0.36 also what lies softly behind a window or a
 - **Having Terminal's icon drawn before Terminal asks:** the icon service has only a placeholder that early.
 - **macOS's disk mapped into the guest's memory** (`ROOT=memory`): launchd is 0.08 s faster and Terminal 0.2 s slower.
 - **One, two or four readers** for the list: no difference, so the way through the disk is the limit, not the processors.
+- **WebKit's own translated rules** (`CompiledSandbox`): the file is kept, but WebKit makes it anew, since its folder's protection mark is lost on the way. With the mark put back WebKit takes the file, and the start is no shorter (712 against 708 ms, 9 starts each in turns, 27.3.1).
+- **A screen of 120, 240 or 480 pictures a second** instead of 60: macOS takes it, the starts stay the same or get up to 20 ms longer.
