@@ -138,6 +138,8 @@ for one in sys.argv[2:]:
                 given.pop(r[0][1], None)
             elif x.mnemonic in ("and", "ands", "tst", "ubfx") and "#" in x.op_str:
                 say = "mask " + ", ".join(y for y in r if y[0] == "#")
+            elif end - start <= 0x40 and x.mnemonic in ("mov", "add", "sub", "lsl", "mul", "madd", "orr", "movz") and "sp" not in x.op_str:
+                say = f"number {x.mnemonic} {x.op_str}"
             if say and say.startswith("calls"):
                 say += "".join(f" #{k}={given[k]}" for k in sorted(given))
                 given = {}
