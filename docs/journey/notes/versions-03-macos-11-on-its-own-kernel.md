@@ -23,8 +23,16 @@ The first evening with the Mac back, still 27 December. Within an hour 11.0.1, 1
   missing half from its neighbour.
 - **Four bytes too few.** First commands took 0.35 to 0.42 s, 0.25 s more than on 11.3. The kernel was done after 0.1 s, then one of our own programs kept the processor busy. Its clock stood still: the kernel reads a clock rate as 8 bytes, we wrote 4,
   and the rest of the number was text that happened to lie behind it. Real time was right all along, which hid it.
-- **The pin idea was a dead end.** The pin's driver takes its value through a pointer, and the call to start a processor passes a plain 1: a panic. Asked through the interrupt controller, a second processor started and Apple's launchd ran on two.
-  A signal between processors is no good for more than two: the driver signals every other processor with the same number.
+- **The pin idea was a dead end.** The pin's driver takes its value through a pointer, and the call to start a processor passes a plain 1: a panic. Asked through the interrupt controller, a second processor started, but its driver signals every
+  other processor with the same number. What works: a line for software alone, one per processor. The controller's driver only uses such a line if a list of bits in the device tree, `ipid-mask`, names it. All four processors then run.
+- **One register cost 43,000 trips out of the VM.** The A12Z keeps the rights of pages in a register that newer processors don't know, and the kernel uses it at each change of its page tables. It only wants to read back what it wrote. A probe on the Mac
+  found four registers that keep 64 bits inside the VM; `SCXTNUM_EL1` is one that no part of macOS 11 names, so the kernel's 16 uses are changed to it before the start.
+- **0.1 s of waiting for word.** The PCI driver starts the link and waits for an interrupt that says it is up. Our port never sent one, so it looked again only after 100 ms. Now it sends one (not timed yet).
+- **From the small tool to the real monitor.** The A12Z's devices moved into the monitor that runs all other releases. It ran at its first try on the Mac: 11.7.11's whole recovery system on its own kernel, services after 0.10 s, a first command, and with
+  windows on the virtual graphics card found. The window server then ended for want of Apple's Metal driver for a VM. That is in the full system only, and it needs a library, MetalSerializer, that recovery's library cache lacks. Both are in Apple's own
+  update: 1.9 MB, and the full system's library cache, 553 MB packed.
+
+First commands with the small tool, which copies kernel and disk into memory at each start: medians of 347 ms (11.0.1), 353 (11.1) and 357 (11.2.3), 10 of 10 starts each, before the 0.1 s were found. With four processors 11.0.1 took 346 to 364 ms.
 
 
 Read for this, nothing copied: Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
