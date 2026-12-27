@@ -12,6 +12,10 @@ A push that changes `request.json` runs its commands side by side (`.github/work
 | `pieces.py BUILD` | which drivers of the first VM collection a build has |
 | `fits.py BUILD` | the calls out of the VM that our loader changes |
 | `vz.py`, `helper.py` | what each half of Virtualization.framework knows |
+| `firmware.py BUILD [FILE...]` | firmware files for PCs on a system disk, their drivers and words |
+| `intel.py BUILD` | what only the Intel half of Virtualization.framework has |
+| `vzcode.py BUILD helper\|framework ARCH WORD...` | which function uses a text, who calls it, what stands before a check; a function whole, by address or by Objective-C name |
+| `aea.py`, `cryptexes.py`, `tree.py` | encrypted system disks of macOS 15 on, and the separate system part since macOS 13 |
 | `names.py BUILD` | names of virtual Macs in programs and settings |
 | `apfs.py`, `lzvn.c` | the reader: disk image, APFS, compressed files, shared cache |
 | `join.c`, `same.py BUILD` | our linker for a kernel and its drivers, and its result beside Apple's own of the same files |

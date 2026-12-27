@@ -10,7 +10,7 @@ Research of 27 December 2026, on Linux only. The start of 11.3 on Pedro's Mac ca
 | macOS 11 on Apple silicon with VirtualMac1,1 | **No.** It is the first name of the VM that became VirtualMac2,1. It exists only in the first macOS 12 betas, never in macOS 11 |
 | macOS 11 on Apple silicon at all | **Yes, and better than planned.** macOS **11.3 and 11.3.1** ship Apple's own VM kernel, `kernel.release.vmapple`, and nearly all drivers for it. Our note that macOS 11 has none was wrong. This beats the Transition Kit plan |
 | An official way to run macOS on Intel with VirtualMac1,1 | **No.** It is Apple silicon only |
-| Any official way on Intel | **Only private pieces.** The Intel half of Virtualization.framework has a "macOS guest" class and a copy of Apple's SMC chip, behind an entitlement that Apple keeps for itself, without the firmware. Our own VMM stays the better way |
+| Any official way on Intel | **Half open.** Since macOS 13 every Intel host has a real Mac firmware for VMs, and any program may start a VM with it. The other half, a "macOS guest" with the SMC chip that macOS asks for, needs an entitlement that Apple keeps for itself. Our own VMM stays the better way |
 
 ## What VirtualMac1,1 is
 
@@ -81,24 +81,68 @@ Others build and start this kernel from source for 12.5 and later (said: blackto
 
 ## Intel
 
-Seen in Virtualization.framework's helper program, which has an Intel and an Apple silicon half:
+All of this is read in Apple's files of 15 releases, 11.0.1 to 27.3.1 (`firmware.py`, `intel.py`, `vzcode.py`), unless it says otherwise. Nothing was started.
 
-| Host | Intel half only |
+### The firmware was there all along
+
+`VZG11.fd` in Virtualization.framework's resources is **a Mac firmware for Intel VMs**, not a plain PC one. Our earlier note that no firmware for macOS comes with the framework was wrong.
+
+| | |
 |---|---|
-| 11.0.1, 11.2.3 | start from an EFI firmware file (private then), Linux, PC devices |
-| 11.3 beta 1 on, still in 14.6.1 | **`apple.smc`**, the chip that macOS asks for on Intel Macs |
-| 12.0 beta 2 | the class **`_VZVirtualMachineGuestTypeMacOS`**, on Intel only. Apple's public SDK 12.0 lists it for `x86_64-macos` alone |
-| 12.0.1 on | `avp.paravirtualized-graphics-gpu-pci`, Apple's graphics for a VM |
+| Hosts | every release from 13.0 to 27.3.1, none before |
+| Its own name | project `MacEFIFirmware_JuniperX64`, model `VZG11`, product `AppleParavirt…` |
+| Versions | 1916.40.8 (13.0), 1968.140.7 (13.6), 2020.0.1 (14.0), 2022.140.5 (14.6.1), 2069 (15.0), 2075.140.4 (15.6.1), 2092 (26.0), 2103.160.2 (26.6.2), 2167 (27.3.1) |
+| Looks for | `\System\Library\CoreServices\boot.efi`, then `\boot.efi`, then `\EFI\BOOT\BOOTX64.EFI`, and recovery on APFS |
+| Drivers | HFS+, APFS (loads the driver from the disk), Apple's partition map and boot policy, Apple's paravirtualized graphics, virtio disk, folder and graphics, NVMe, USB, `FirmwareFeatures` variables |
+| From the monitor | ACPI and SMBIOS tables, through "EFI parameter tables" |
+| Changes | 14.0 adds a display engine and exFAT, 15.0 a new store for variables, 27.0 drops the old PC interrupt controller |
 
-The board of such a VM is `VMM-x86_64` (seen in `PlatformSupport.plist` of 11.5.2 and 12.0 beta 2), not a VirtualMac name. Apple's documentation supports macOS guests on Apple silicon only.
+`VZG21.fd` beside it is the arm64 firmware for Linux guests: no HFS+, no APFS, no `boot.efi`. The board name `VMM-x86_64` isn't written in either; it stands in `PlatformSupport.plist` of 11.5.2 and 12.0 beta 2.
 
-**Why it doesn't help us:**
+The Intel half is still complete in 27.3.1, a release that no Intel Mac runs.
 
-- The helper refuses "restricted devices" without `com.apple.private.virtualization`, which only Apple's programs may carry unless a Mac's protections are off. Zhuowei Zhang could sign with it in June 2021; whether that works on a current macOS we don't know.
-- No firmware for macOS comes with it. Hosts such as 13.6 and 14 ship `VZG11.fd` and `VZG21.fd`; we didn't look inside.
-- Our VMM starts macOS 10.9 to 26 on Intel with the public entitlement.
+### The way to a macOS guest, step by step
 
-macOS 15 and later weren't looked at for this part.
+1. **Platform.** `VZGenericPlatformConfiguration` has a private guest type. It starts as `_VZVirtualMachineGuestTypeLinux` (sent on as 1); `_setGuestType:` also takes `_VZVirtualMachineGuestTypeMacOS` (2). The Intel half alone has the second one.
+2. **SMC key.** For a macOS guest the framework opens the host's own SMC and reads the key `OSK0` from it. If that fails: "The host SMC keys are invalid."
+3. **Firmware.** `VZEFIBootLoader`, public since macOS 13, private as `_VZEFIBootLoader` in 12. Without another file it takes `VZG11.fd`.
+4. **Variables** in an `VZEFIVariableStore`, a flash chip in the VM.
+5. **Graphics.** `VZMacGraphicsDeviceConfiguration`, one display, the same class as on Apple silicon.
+6. **Storage, network, input.** The usual virtio and USB devices.
+7. The framework checks the configuration, then hands it to the helper `com.apple.Virtualization.VirtualMachine`, which checks again and builds the VM. The SMC sits at port 0x300 and holds `osk0` and `osk1`, as in VMware and QEMU.
+
+SMBIOS calls the VM "Apple Virtualization Generic Platform", for either guest.
+
+### Who may do what
+
+The helper reads the entitlements of the program that called it. The framework looks too, but only the helper's answer counts.
+
+| Entitlement | What it opens on an Intel host | Who gets it |
+|---|---|---|
+| `com.apple.security.virtualization` | VMs at all: Apple's firmware, virtio, USB, Mac graphics with one display | any program, signed by anyone |
+| `com.apple.vm.networking` | network that bridges to the host's | on request from Apple |
+| `com.apple.private.virtualization` | everything that is "restricted": **the macOS guest type and with it the SMC**, another firmware file, linear framebuffer, more displays, some serial, touch and pointing devices, a debugger's port, own devices | Apple's programs |
+| `com.apple.private.virtualization.security-research` (15.0 or later) | in place of the one above for the debugger's port, one kind of serial port and one kind of network. **Not** the macOS guest type | Apple's research tools |
+| `….private-vsock`, `….plugin`, `com.apple.private.usb.capture`, `com.apple.private.ggdsw.GPUProcessProtectedContent` | sockets, plugins, whole USB devices, protected video | Apple's programs |
+
+In 12 the EFI boot loader was itself restricted. In 13 it became public, with Apple's firmware only.
+
+A program of ours can carry `com.apple.private.…` only where macOS's check of entitlements is off: System Integrity Protection off **and** the boot argument `amfi_get_out_of_my_way=1` (said, not tried by us).
+
+### So, can it start macOS on an Intel host today?
+
+- **With nothing switched off:** no, as far as we can tell. Apple's firmware should find and start `boot.efi` (our guess), but the VM has no SMC, and macOS doesn't come up without one.
+- **With both protections off:** probably (our guess). All parts are there and fit, and nothing else asks for more.
+- We found nobody who describes this.
+
+One Intel Mac on 13 to 26 would settle it. **Step 1**, protections on: a small program with `VZEFIBootLoader`, an empty variable store, Mac graphics and a macOS installer's disk; see whether `boot.efi` draws and where it stops. **Step 2**, both protections off: the same with `_setGuestType:` macOS. Not planned while Intel is on hold.
+
+### What it's worth to our own VMM
+
+- **No faster start.** Our direct boot goes without any firmware.
+- **A better fallback.** A Mac firmware that reads HFS+ and APFS lies on every Intel host since 13.0. Our VMM could load it from there, in place of edk2 and OpenCore, if it offers the tables that the firmware asks for. Nothing of it may be passed on.
+- **Graphics.** The firmware's and macOS's driver for Apple's paravirtualized graphics belong to ParavirtualizedGraphics.framework, which is public. A VMM of our own can offer that device without the private entitlement.
+- **The SMC.** Apple does the same as we do: it copies the host's own key.
 
 ## Pedro's list of names
 
