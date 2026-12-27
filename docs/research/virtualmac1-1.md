@@ -112,7 +112,7 @@ ParavirtualizedGraphics, MobileDevice, CoreTypes, the installer and update frame
 
 One try on an Apple silicon Mac, with files of macOS 11.3 only, so no releases are mixed:
 
-1. Apple's `kmutil` joins `kernel.release.vmapple` with 11.3's drivers into a collection.
+1. Our own linker (`compat/virtualmac1/join.c`) joins `kernel.release.vmapple` with 193 of 11.3's drivers into a collection. **Seen:** for the M1's kernel of 11.3 it makes what Apple made, 65,500,222 bytes of code and data in 343 parts, none different. One driver, `AppleVPKeyStore`, asks for seven names that 11.3 doesn't offer, all for certificates from Apple's servers; they fail with an error instead.
 2. Our loader starts it with the device tree of a VirtualMac2,1 and 11.3's own recovery disk in memory.
 3. It has passed when the kernel's first line comes out of the serial port.
 
@@ -120,14 +120,13 @@ Compared with the Transition Kit's kernel it needs no new interrupt controller, 
 
 ## Open
 
-- Whether today's `kmutil` takes 11.3's drivers.
 - Whether 11.3's kernel starts on an M5; 12.0.1's does.
-- Apple's debug kit for 11.3 may hold the same kernel with symbols. It needs a developer sign-in, so it wasn't read.
+- Apple's debug kit for 11.3 may hold the same kernel with symbols. Dortania's mirror of the kits doesn't have it: its list (226 kits, read 27 December 2026) starts at macOS 13.0, and nothing of macOS 11 or 12 is in it (seen). From 13.0 on every kit has the VM kernel three times: release, development and kasan. A 11.3 kit needs a developer sign-in or another copy.
 - The disk of 12.0 beta 1 wasn't read, only its boot files. The 11.3 betas 3 and later weren't looked at for the kernel.
 
 ## Thanks
 
-Read, nothing copied: [The Apple Wiki](https://theapplewiki.com/wiki/VirtualMac2,1), which said that a device tree exists; [blacktop's list of 12.0 beta 1](https://gist.github.com/blacktop/c480ec1eeb87767e714e054f78128c42) and his
+Read, nothing copied: [Apple's dyld source](https://github.com/apple-oss-distributions/dyld), which shows how a kernel and its drivers are laid out in one file; [Dortania's KdkSupportPkg](https://github.com/dortania/KdkSupportPkg); [The Apple Wiki](https://theapplewiki.com/wiki/VirtualMac2,1), which said that a device tree exists; [blacktop's list of 12.0 beta 1](https://gist.github.com/blacktop/c480ec1eeb87767e714e054f78128c42) and his
 [darwin-xnu-build](https://github.com/blacktop/darwin-xnu-build); [Zhuowei Zhang's VirtualizationDemo](https://github.com/zhuowei/VirtualizationDemo); [macOSdb](https://github.com/starhaven-io/macOSdb) for the kernels' names and the addresses of beta images;
 [AppleDB](https://github.com/littlebyteorg/appledb) for the updates' addresses; [OpenCore Legacy Patcher](https://github.com/dortania/OpenCore-Legacy-Patcher), which knew `vma1` in 2021; [tmc/cove](https://github.com/tmc/cove);
 [vphone-cli](https://github.com/Lakr233/vphone-cli); [Steven Michaud](https://gist.github.com/steven-michaud/16cff5628850799e428a2f2c56029677) on `kmutil` and VM kernels; a [copy of SDK 12.0's stubs](https://github.com/hexops-graveyard/sdk-macos-12.0);
