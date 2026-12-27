@@ -30,8 +30,9 @@ def main():
     _, im, v = volume(build)
     have = drivers(v)
     few = [w for w in have if w.startswith("com.apple.kpi.")]
-    todo, many = [w for w in more if w in have] + few, []
-    print("not on this disk:", [w for w in more if w not in have])
+    apple = [w for w in chosen(have) if w not in more] if "apple" in more else []
+    todo, many = [w for w in more if w in have] + apple + few, []
+    print("not on this disk:", [w for w in more if w not in have and w != "apple"])
     while todo:
         w = todo.pop(0)
         if w not in many:
