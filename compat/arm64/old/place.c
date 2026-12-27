@@ -118,7 +118,7 @@ int old_switch_answered;
  * or writes S3_4_c15_c2_7, do the same with KEPT, a register that newer processors have and nothing else uses, and go on after it. Memory that is both writable and runnable is just that on these processors, so only
  * the number has to be kept. The kernel's own uses, which keep the number for each thread, move to KEPT too. Our instructions lie in the unused end of the kernel's code. */
 static int answer_switch(uint8_t *k, size_t klen, uint32_t kept) {
-    enum { LEN = 34 + 64 * 4, SWITCH = CHIP_REG(3, 4, 15, 2, 7), ESR = CHIP_REG(3, 0, 5, 2, 0), ELR = CHIP_REG(3, 0, 4, 0, 1), PAR = CHIP_REG(3, 0, 7, 4, 0), OUT = 30 };
+    enum { LEN = 36 + 64 * 4, SWITCH = CHIP_REG(3, 4, 15, 2, 7), ESR = CHIP_REG(3, 0, 5, 2, 0), ELR = CHIP_REG(3, 0, 4, 0, 1), PAR = CHIP_REG(3, 0, 7, 4, 0), OUT = 32 };
     uint64_t fo = 0, size = 0, va = 0, vectors = 0, off = 32;
     for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
         if (rd32(k + off) != LC_SEGMENT_64 || strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) continue;
@@ -148,29 +148,30 @@ static int answer_switch(uint8_t *k, size_t klen, uint32_t kept) {
     uint32_t c[LEN] = {
         0xa9bf07e0,                     /* stp x0, x1, [sp, #-16]! */
         MRS(ESR, 0), 0xd35afc00,        /* lsr x0, x0, #26 */
-        AWAY(0xb5000000, 3),            /* cbnz x0: not an unknown instruction */
+        0xf100001f, 0xfa581804,         /* cmp x0, #0; ccmp x0, #0x18, #4, ne */
+        AWAY(0x54000001, 5),            /* b.ne: neither an unknown instruction nor a register that the program may not use */
         MRS(ELR, 0), 0xd5087840,        /* at s1e0r, x0 */
         0xd5033fdf, MRS(PAR, 1),        /* isb */
-        AWAY(0x37000001, 8),            /* tbnz x1, #0: the program can't read its own instruction */
+        AWAY(0x37000001, 10),            /* tbnz x1, #0: the program can't read its own instruction */
         0xb8400800,                     /* ldtr w0, [x0] */
         0x52800001 | (MSR(SWITCH, 0) & 0xffff) << 5, 0x72a00001 | (MSR(SWITCH, 0) >> 16) << 5, 0x4a010000, /* w0 = instruction ^ "msr S3_4_c15_c2_7, x0" */
         0x528003e1, 0x72a00401, 0x6a21001f, /* bics wzr, w0, #0x20001f: may differ in the program's register and the direction */
-        AWAY(0x54000001, 16),
+        AWAY(0x54000001, 18),
         0xd3555401, 0xb37b0020, 0x92401400, /* x0 = direction << 5 | register */
-        0x10000000 | 1 | (34 - 20) << 5, 0x8b001021, 0xd61f0020, /* to the table's entry */
+        0x10000000 | 1 | (36 - 22) << 5, 0x8b001021, 0xd61f0020, /* to the table's entry */
         0xd503201f,
-        MRS(ELR, 0), 0x91001000, MSR(ELR, 0), 0xa8c107e0, 0xd69f03e0, /* 24: go on after it */
+        MRS(ELR, 0), 0x91001000, MSR(ELR, 0), 0xa8c107e0, 0xd69f03e0, /* 26: go on after it */
         0xd503201f,
         0xa8c107e0,                     /* OUT: as Apple wrote it */
     };
-    c[31] = BR(0x14000000, end + 31 * 4, next), c[32] = c[33] = 0xd503201f;
+    c[33] = BR(0x14000000, end + 33 * 4, next), c[34] = c[35] = 0xd503201f;
     for (uint32_t t = 0; t < 64; t++) {
-        uint32_t *e = c + 34 + 4 * t, r = t & 31, at = 34 + 4 * t, n = 0;
+        uint32_t *e = c + 36 + 4 * t, r = t & 31, at = 36 + 4 * t, n = 0;
         bool read = t & 32;
         if (r < 2 && !read) e[n++] = 0xf94003e1 | r << 10;
         if (r < 31 || !read) e[n++] = read ? MRS(kept, r < 2 ? 1 : r) : MSR(kept, r < 2 ? 1 : r);
         if (r < 2 && read) e[n++] = 0xf90003e1 | r << 10;
-        e[n] = 0x14000000 | ((24 - (at + n)) & 0x3ffffff);
+        e[n] = 0x14000000 | ((26 - (at + n)) & 0x3ffffff);
         while (++n < 4) e[n] = 0xd503201f;
     }
     if (!move_register(k, klen, SWITCH, kept)) return 0;
