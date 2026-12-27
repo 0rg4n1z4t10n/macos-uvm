@@ -132,6 +132,7 @@ echo "$out"
 check ":ro refuses a write in the guest (exit $st)" '[ $st != 0 ] && [ ! -e "$sh/guest.txt" ] && [ "$(uvm exec vt -- cat /tmp/uvm-ro/file 2>&1)" = changed-on-host ]'
 uvm exec vt -- /bin/sh -c "echo from-guest > $g/guest.txt && mkdir $g/d && echo deep > $g/d/f"; st=$?
 check "a write in the guest is seen on the host" '[ $st = 0 ] && [ "$(cat "$sh/guest.txt" "$sh/d/f" 2>&1 | tr "\n" " ")" = "from-guest deep " ]'
+uvm stop vt; uvm rm vt
 out=$(uvm run --rm -v "$sh:/src" "$IMG" -- /bin/sh -c "cat /src/file && echo from-guest-src > /src/written.txt" 2>&1); st=$?
 echo "$out"
 check "-v HOSTDIR:/src works on the read-only / and a file the guest writes there is on the Mac (exit $st)" '[ $st = 0 ] && grep -q changed-on-host <<< "$out" && [ "$(cat "$sh/written.txt" 2>&1)" = from-guest-src ]'
@@ -140,7 +141,6 @@ echo "$out"
 mount_s=$(sed -n 's/^timing: .*, mount \([0-9.]*\)s.*/\1/p' <<< "$out" | head -1)
 echo "INFO: two -v folders at new paths made and mounted by one uvm-init share in ${mount_s:-?} s"
 check "two -v folders at new paths are mounted by one uvm-init share (exit $st, mount ${mount_s:-?} s)" '[ $st = 0 ] && [ "$(grep -c changed-on-host <<< "$out")" = 2 ] && [ -n "$mount_s" ]'
-uvm stop vt; uvm rm vt
 store_img=$(uvm inspect "$IMG" | python3 -c 'import json, sys; print(json.load(sys.stdin)["path"])')
 if [ -f "$store_img/boot/agent-features" ]; then
   rm "$store_img/boot/agent-features"
