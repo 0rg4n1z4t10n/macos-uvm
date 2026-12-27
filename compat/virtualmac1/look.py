@@ -22,11 +22,15 @@ def slices(b):
 def volume(build):
     e = next(e for e in json.load(open("images.json")) if e["build"] == build)
     im = Image(e["url"])
-    disks = sorted(((s, f) for f, (m, p, s, a) in im.files.items() if f.endswith(".dmg") and not m), reverse=True)
+    disks = sorted(((s, f) for f, (m, p, s, a) in im.files.items() if f.endswith((".dmg", ".dmg.aea")) and not m), reverse=True)
     size, name = disks[0]
     at = im.files[name][3]
     h = im.part(at, 30)
-    return e, im, Volume(Disk(im.part, at + 30 + sum(struct.unpack_from("<2H", h, 26)), size))
+    at += 30 + sum(struct.unpack_from("<2H", h, 26))
+    if name.endswith(".aea"):
+        from aea import Covered
+        return e, im, Volume(Covered(im.part, at))
+    return e, im, Volume(Disk(im.part, at, size))
 
 
 if __name__ == "__main__":
