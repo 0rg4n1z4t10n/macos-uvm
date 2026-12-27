@@ -37,7 +37,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Open in the VM** opens one app. The VM's graphics card runs in our own process, where this Mac's compiled graphics programs can be kept for the next start.
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
 - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 24 times in four ways, in turns, and says how long each took from the click to the picture: as boot test 0.0.30 did it, as it is now, now with the graphics card in
-  Apple's own process, now with all calls for keys, as in 0.0.31. The first round isn't counted. Two more starts are watched closely at the end.
+  Apple's own process, as boot test 0.0.32 did it. All use the base disk of this version. The first round isn't counted. One more start, as it is now, is watched closely at the end.
 - **Remote > Session in the VM…** lets one SSH key into the test VM from outside. **Session in the VM for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
 
@@ -50,7 +50,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **What runs there** is an ordinary program of your user in macOS's sandbox (`src/lab.c` has the rules). It can write to one folder only, `~/Library/Caches/macos-uvm-boot-test/lab`, and read macOS's own files and this app's. It can't read your
   files, keychain, clipboard, camera, microphone, screen or the system's log, open apps, change settings, become administrator, or see this Mac's serial number, addresses or name. Its only network is Apple's download servers.
 - **It may use** the hypervisor, the graphics card, 40 GB of disk while 20 GB stay free, and half of the memory. Whoever passes a limit is ended with all the rest.
-- **Windows only if you tick the box.** Then it also sees the names of the apps that run, and which windows are open and where, not what is in them.
+- **Windows only if you tick the box.** The dialog shows the box and the time as you chose them last. Without windows, a program that would open one ends with a line instead. Then it also sees the names of the apps that run, and which windows are open and where, not what is in them.
 - **While the Mac has power**, a session keeps it awake, and with windows its display too. That ends with the session.
 - **One gap is known.** macOS's sandbox can't stop a program from asking how another program of yours was started, with its arguments and settings, and those sometimes hold passwords or tokens. Nothing of ours asks for that.
 - **Before anything opens**, the app tries to break each limit from the inside. If one of them doesn't hold on your Mac, nothing is opened. If only a number of this Mac can be read, like a
@@ -108,6 +108,9 @@ then waits forever. There are about 19 such calls. The test changes them in the 
 At each start Apple's Image4 driver writes about ten settings and looks every 10 ms whether the write is done, which costs up to 100 ms.
 Holding the settings ready beforehand doesn't help, because the driver writes them again each time. The test sets that wait to 0, also in
 memory only. The first line of the report keeps the wait, for comparison.
+
+The kernel compares each page of a signed file with its checksum when the page is first read. That check is left out, since the base disk is written by this app and can't be changed by the guest.
+`PAGE_CHECKS=on` puts it back. Signatures themselves are checked as before, so a program without a valid one still doesn't start.
 
 With the base on a disk, one branch in the kernel is skipped, also in memory only: the kernel stops for a root disk that Apple hasn't sealed, and
 ours is written anew without the parts for real Macs. With the base mapped as a RAM disk nothing needs to change.

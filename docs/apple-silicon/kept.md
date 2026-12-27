@@ -1,12 +1,12 @@
 # What a start leaves for the next one
 
 The first start of an app in the VM leaves two files on the Mac, and the Mac's own Metal leaves a third. All later VMs use them. On the owner's M5 Max they bring Terminal's first picture from 4.2 s to 2.25 s
-after the click ([measured.md](measured.md)).
+after the click ([measured.md](measured.md)). Boot test 0.0.33 keeps macOS's list of installed apps too, another 0.11 s.
 
 | In `kept/` | What it is | Made by | Used |
 |---|---|---|---|
 | `this-mac/` | Graphics programs that the Mac's graphics card can run, compiled from what the guest sends | Metal on the Mac, at any time (`MTLSetShaderCachePath`) | By Metal, in the process that runs the VM |
-| `graphics-APP-HASH` | Metal's own files (`com.apple.metal`) from the guest's cache folders, as a tar file, 2.8 MB | The guest, 4 s after the first picture | Unpacked in the guest right after our agent's first answer, before the window server starts |
+| `graphics-APP-HASH` | Metal's own files (`com.apple.metal`) and macOS's list of installed apps (`com.apple.LaunchServices.dv`, both of its files) from the guest's cache folders, as a tar file, 5.4 MB | The guest, 4 s after the first picture | Unpacked in the guest right after our agent's first answer, before the window server starts |
 | `ahead-APP-HASH` | Which parts of macOS's own files were in the guest's memory at the first picture: paths, offsets and lengths, 230 KB | `uvm-ahead list` | `uvm-ahead read` reads them with three threads, beside launchd: about 400 MB in 0.14 s |
 
 ## Why
@@ -38,7 +38,7 @@ puts the card back into Apple's own process, without the Mac's kept programs. A 
 
 ## Tried and left out
 
-- **Icons and the list of apps** (`com.apple.iconservices`, `com.apple.LaunchServices.dv`), kept the same way: nothing measurable on top.
+- **Icons** (`com.apple.iconservices`), kept the same way: nothing measurable on top. The list of apps was in this line too until 0.0.33: we had kept one of its two files, and the app started so late that the list was done by then.
 - **Having Terminal's icon drawn before Terminal asks:** the icon service has only a placeholder that early.
 - **macOS's disk mapped into the guest's memory** (`ROOT=memory`): launchd is 0.08 s faster and Terminal 0.2 s slower.
 - **One, two or four readers** for the list: no difference, so the way through the disk is the limit, not the processors.

@@ -1,7 +1,7 @@
 /* Stands in the guest for programs that Apple's launchd runs before its first service, one after the other. The original of each lies beside it, as NAME.apple.
  * The kernel's argument uvm.tasks=N says what is left out or done otherwise: 1 "mount -P 1", which finds nothing to mount here, and 2 auearlyboot, for the firmware of accessories, are left
  * out; 4 init_featureflags runs beside what comes next; 8 leaves out init_data_protection (there is no Secure Enclave), cc_fips_test (the self-test that a certificate asks for),
- * BootCacheControl (there is no list of what a start reads) and aidearlyboot (there is no neural engine). Without it each runs as Apple meant it.
+ * BootCacheControl (it plays back what the last start read, and nothing is left from one) and aidearlyboot (firmware of accessories, of which it finds none). Without it each runs as Apple meant it.
  * As rc.temporaryDataVolume it makes the folders of the data volume, for which recovery has a script. */
 #include <errno.h>
 #include <fcntl.h>

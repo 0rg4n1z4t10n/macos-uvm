@@ -1,5 +1,48 @@
 # Measured on a real Apple silicon Mac
 
+## Terminal in 1.1 s (boot test 0.0.33)
+
+The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode not readable, load 4 to 5 of 18 processors, ten starts of Terminal each in turns, without a first one. Milliseconds: middle (lowest, highest).
+
+| | As boot test 0.0.32 | 0.0.33 |
+|---|---|---|
+| A program for the app's windows | 71 (66, 73) | 3 (3, 3) |
+| The VM's start up to our agent's first answer | 90 (89, 92) | 84 (82, 88) |
+| launchd and the window server | 449 (427, 454) | 252 (245, 260) |
+| The app opens its first window in the VM | 758 (744, 784) | 720 (701, 728) |
+| Its first real picture is on the Mac | 253 (242, 262) | 88 (77, 105) |
+| **From the click to the picture** | **1690** (1680, 1710) | **1149** (1132, 1173) |
+
+In the new way the app starts while the window server is still busy, so its own step has more to wait for than before. Three starts each of other apps, the second and third: Disk Utility 0.82 s, Startup Disk 0.70 s.
+With every protection back on (`UVM_VMM_SECURE=1`) Terminal takes 4.1 to 4.2 s, two starts.
+
+What each step brought, measured one after the other on top of the ones before, in turns with the way before it:
+
+| Change | From the click to the picture, ms | Starts each |
+|---|---|---|
+| macOS's list of apps kept, the app starts once the window server answers, `open` beside it, the screen's size known | 1619 → 1250 | 8 |
+| The Mac's side asks the VM less often while launchd takes over | 1250 → 1233 | 7 |
+| The window server starts with launchd; seven programs before launchd's first service beside it or left out; no script for the data volume | 1233 → 1187 | 7 and 8 |
+| `uvm-init` without its 20 ms | launchd 291 → 279, nothing in all | 8 |
+| Memory taken over ahead by one more processor | 1238 → 1193, and 1215 → 1173 | 10 and 7 |
+| Signed pages not compared with their checksums | 1162 → 1131 | 10 |
+
+Without a gain: `wfi=0` 1230 against 1221 (8 each), six and eight processors 1119 and 1134 against 1124 (9 each), one set of keys 1240 against 1236 (10 each), six services started by hand 1127 and 1128 against 1139 (8 each).
+
+## The app itself, boot test 0.0.32
+
+The same Mac, 27 December 2026, from the app, in high power mode, five starts each in turns without the first round. Milliseconds.
+
+| | From the click to the picture |
+|---|---|
+| As 0.0.32 is | **1422** (1391, 1445) |
+| All calls for keys, as in 0.0.31 | 2481 (2467, 2502) |
+| The graphics card in Apple's own process | 2327 (2301, 2444) |
+| As 0.0.30 did it | 4046 (3998, 6370) |
+
+Where the 1422 go: 5 our helper, 70 a program for the windows, 124 the VM's start, 443 launchd and the window server, 254 "the app is told to start", 451 its first window, 68 the picture. The app is about 0.25 s faster than the
+sandbox, where macOS doesn't start the window's program ahead of time.
+
 ## The kernel's calls for keys, left out (boot test 0.0.32)
 
 The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode not readable, load 5 to 7 of 18 processors, eight starts of Terminal each in turns, without a first one. Milliseconds: middle (lowest, highest).

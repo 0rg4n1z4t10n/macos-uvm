@@ -251,3 +251,15 @@ The owner's report of 26 December 2026, evening. 0.0.28 is the first build with 
 | F6 | A new tab, or another one, in full screen and in a normal window | The window stays, nothing flickers | Full screen ended, and the window flickered. In full screen the next tab's window is a little narrower at first (2022 points of 2057), so the Mac took it for another window | 0.0.28: a window of the same app that covers at least 70 % of the old one's width and height takes its place. Test in `test_host.m` |
 | M8 | The VM's own menu bar in the whole screen | A click opens a menu | Nothing. Recovery's apps believe that their menu bar is at an infinite place, so the press that accessibility offers opens nothing, and leaves that menu empty | 0.0.28: a second program in the guest opens the menu at the right place and tells the app what was chosen (`window/bar_menu.h`). Seen in the session: opens, slides to the next menu, an entry acts |
 | D7 | The Dock's name while the whole screen shows | "macOS VM" | The app's | 0.0.28: the whole screen has a program of that name. Test in `test_host.m --apart` |
+
+## 0.0.29 to 0.0.33
+
+Speed came before windows in these builds. What changed for windows, and what was looked at in the sessions of 26 and 27 December 2026:
+
+| # | What | Should be | Was | Now |
+| --- | --- | --- | --- | --- |
+| G1 | What lies behind a window or a pane | Blurred through it | Blurred, with the graphics card in Apple's own process | Since 0.0.31 not: the card is in our process, which can keep compiled programs. Open, after the speed work ([kept.md](kept.md)) |
+| G2 | WebGL in a web page | A picture | A picture | Since 0.0.31 empty, for the same reason. Open |
+| X1 | A program for windows in a session of experiments without them | A line that says so | A crash report of macOS on the owner's screen | 0.0.33: it looks first whether it can reach the window server |
+| X2 | The box and the time in the experiments dialog | As they were last | Windows off and one hour each time | 0.0.33: remembered |
+| S1 | Terminal, Disk Utility, Startup Disk and Web Browser with all of 0.0.33's changes | Whole windows, menus and text | | Seen in the guest's own picture, 27 December. Web Browser without a page, since the sandbox has no network. Not yet by hand |

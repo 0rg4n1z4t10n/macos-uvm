@@ -65,6 +65,9 @@ costs in time is one line of the next report. Nothing here changes a file of App
 | `ROOT` | `disk`: one branch in the kernel is skipped | The kernel no longer stops for a root disk that Apple hasn't sealed | `memory`: the kernel stays as it is. It doesn't check a RAM disk either, so this doesn't prove what is on the base. A seal by Apple isn't possible for a disk that we write anew |
 | `DRIVER_LIST` | `short` since 0.0.31: a list without USB, Bluetooth and Apple's own keyboards ([driver-list.md](driver-list.md)) | Nothing. Such devices don't work with `short` | `apple` |
 | `NONCE_WAIT` | `off`: Image4's 10 ms wait is 0 | Nothing | `on` |
+| `PAGE_CHECKS` | `off` since 0.0.33: the kernel no longer compares each page of a signed file with its checksum when the page is first read ([loader.md](loader.md)) | A signed program whose contents were changed on a disk afterwards would run. The base and our layers are read-only for the guest, so this matters for programs that are copied into the VM. A signature that is missing or doesn't belong to the program's own list of checksums still stops it | `on` |
+| `MEMORY_AHEAD` | `2048` MB for a VM with windows since 0.0.33: one more processor, unknown to the guest, reads the first pages that the kernel will give out, so the Mac has handed them over by then | Nothing. It reads and never writes, runs only our five instructions, and is gone after 0.2 s. The Mac's memory is taken sooner, and up to 2 GB of it even if the guest wouldn't have needed them | `0` |
+| `UVM_TASKS` | `15` since 0.0.33, see below | Nothing found: run by hand in the VM, each of the programs left out says that it has nothing to do here, or only tests itself | `0` |
 | `STORAGE_WAIT` | `off` since 0.0.17: the key store goes on after 2.5 s without a storage that this machine doesn't have. `on` waits for it, as Apple's kernel does | Nothing: keys that need that storage aren't there | Before, only the three apps in a sandbox had it. RepairAssistant then hung on a real Mac, because the list of apps (`lsd`) asks `containermanagerd`, which waits for the key store. With it, all menus answer in 8 ms |
 
 Two things have no setting, because the VM doesn't start without them. Our own programs stand in the kernel's list of trusted code. And the calls for pointer-authentication keys go to our monitor. Code signing itself stays
@@ -265,3 +268,27 @@ mapped RAM disk.
 - **`KEYS=process` is the usual way again.** With the other calls gone it takes the same time as one set of keys for all: 1678 and 1681 ms, eight starts each. It's nearer to what Apple means.
 - **Two finds of the same night aren't used.** Both were ways round these calls: marking recovery's libraries as complete, so that no program checks all 24,240 classes, and having an idle processor touch the libraries' data
   early. Without the calls the first saves 0.02 s and would change a file of Apple's, so it isn't worth it.
+
+## 0.0.33
+
+From the click to Terminal's first picture: 1149 ms in place of 1690, ten starts each in turns ([measured.md](measured.md)).
+
+- **The app starts as soon as the window server answers.** A small program in the guest (`uvm-where --with`) waits for the window server and then starts the app at once. Before, the Mac asked for the state of the guest and gave the word.
+  The step "the app is told to start", 0.25 s, was gone with it. Half of that had been a wait in our own order.
+- **macOS's list of installed apps is kept** like the graphics programs ([kept.md](kept.md)). LaunchServices needs 0.6 s to write it, and Terminal waits for it. It only shows now that the app starts early.
+- **The Mac's `open` runs beside everything else.** It takes 65 ms to start the program that shows the windows, and nobody has to wait for it. If it fails, that program is started directly, as before.
+- **The size of the Mac's screen comes from the app that has it already.** Asking for it anew took each VM 25 ms.
+- **The window server starts with launchd's first services** (`RunAtLoad`), not when the first program asks for it. 22 ms.
+- **`uvm.tasks=8` leaves out four more programs that launchd runs one after the other before its first service.** `init_data_protection` prints "No SEP present on this device" and ends; `cc_fips_test` runs the self-tests that a certificate
+  asks for, on a library that works the same without them; `BootCacheControl` plays back what the last start read, and this data volume is empty at each start; `aidearlyboot` updates the firmware of accessories and says "No Early Boot Accessories".
+  launchd restarts the machine if one of these ends with an error, so our stand-in ends with 0. Without the argument Apple's own programs run.
+- **The data volume's folders are made by our own program** and no longer by a script, whose shell started `mkdir`, `chmod`, `mount` and `cp` one after the other: 45 ms.
+- **`uvm-init` no longer waits a flat 20 ms** before it becomes launchd, but only until its own services are gone (`guest/launchd-no-wait.patch`), 1 ms as a rule. Since it's arm64e, a Mac builds it, once
+  (`.github/workflows/apple-silicon-parts.yml`).
+- **Memory is taken over ahead** (`MEMORY_AHEAD`). The first touch of each 16 KB page in a VM costs an exit to the Mac. Threads of the Mac can't take that over, because what they touch still isn't in the VM's own page tables. A processor can.
+  45 ms. A second and a fourth such processor bring nothing more.
+- **The check of signed pages is left out** (`PAGE_CHECKS`). 30 ms.
+- **Tried and not used:** idle processors that never sleep (`wfi=0`), six and eight processors, one set of keys for all processes, and starting six services by hand before an app asks for them. The last one works, the services are up
+  0.3 to 0.5 s sooner, and the whole start gains 10 ms at most.
+- **A session of experiments without windows ends the window program with a line.** AppKit ends a program that can't reach the window server with a crash report, which then shows on the owner's screen.
+- **The comparison's close look is taken with the fast way,** and the ways of 0.0.30 and 0.0.32 keep their order and their waits, though not their base disk.
