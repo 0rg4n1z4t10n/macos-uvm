@@ -219,9 +219,13 @@ class Volume:
                 l, b = struct.unpack_from("<2Q", v)
                 yield struct.unpack_from("<Q", k, 8)[0], l & (1 << 56) - 1, b
 
+    @functools.lru_cache(200)
+    def places(self, oid):
+        return list(self.extents(oid))
+
     def stream(self, oid, at, n):
         out = bytearray(n)
-        for o, l, b in self.extents(oid):
+        for o, l, b in self.places(oid):
             s, e = max(at, o), min(at + n, o + l)
             if s < e and b:
                 x = self.at + b * self.bs + s - o
@@ -240,41 +244,8 @@ class Volume:
         return self.content(oid)
 
     def content(self, oid):
-        private, size, flags = self.inode(oid)
-        if not flags & 0x20:
-            return self.stream(private, 0, size)
-        x = self.xattrs(oid)
-        d = x["com.apple.decmpfs"][1]
-        kind, size = struct.unpack_from("<IQ", d, 4)
-
-        def one(b, want):
-            if kind in (3, 4):
-                return b[1:] if b[0] & 15 == 15 else zlib.decompress(b)
-            if kind in (7, 8):
-                return b[1:] if b[0] == 6 else lzvn(b, want)
-            if kind in (11, 12):
-                return b[1:] if b[0] == 0xFF else lzfse(b, want)
-            return b[1:]
-        if kind & 1:
-            return one(d[16:], size)
-        f, v = x["com.apple.ResourceFork"]
-        if f & 1:
-            rid, rs = struct.unpack_from("<2Q", v)
-            r = self.stream(rid, 0, rs)
-        else:
-            r = v
-        if kind == 4:
-            o, = struct.unpack_from(">I", r)
-            n, = struct.unpack_from("<I", r, o + 4)
-            t = [(o + 4 + a, b) for a, b in struct.iter_unpack("<2I", r[o + 8:o + 8 + 8 * n])]
-        else:
-            n = struct.unpack_from("<I", r)[0] // 4
-            u = struct.unpack_from("<%dI" % n, r)
-            t = [(a, b - a) for a, b in zip(u, u[1:])]
-        out = b"".join(one(r[a:a + l], min(65536, size - 65536 * i)) for i, (a, l) in enumerate(t) if l)
-        if len(out) != size:
-            raise ValueError("unpacked to %d of %d" % (len(out), size))
-        return out
+        f = File(self, oid)
+        return f.read(0, f.size)
 
     def walk(self, path):
         oid, kind = self.find(path)
@@ -287,6 +258,71 @@ class Volume:
                 yield p, o, k
 
 
+class File:
+    """Any range of a file, also of one that macOS keeps compressed, 64 KB at a time."""
+    def __init__(self, vol, oid):
+        self.vol, self.kept = vol, {}
+        self.private, self.size, flags = vol.inode(oid)
+        self.kind = 0
+        if not flags & 0x20:
+            return
+        x = vol.xattrs(oid)
+        d = x["com.apple.decmpfs"][1]
+        self.kind, self.size = struct.unpack_from("<IQ", d, 4)
+        if self.kind & 1:
+            self.table, self.rest = [(16, len(d) - 16)], lambda at, n: d[at:at + n]
+            return
+        f, v = x["com.apple.ResourceFork"]
+        if f & 1:
+            rid, = struct.unpack_from("<Q", v)
+            self.rest = lambda at, n: vol.stream(rid, at, n)
+        else:
+            self.rest = lambda at, n: v[at:at + n]
+        if self.kind == 4:
+            o, = struct.unpack_from(">I", self.rest(0, 4))
+            n, = struct.unpack_from("<I", self.rest(o + 4, 4))
+            self.table = [(o + 4 + a, b) for a, b in struct.iter_unpack("<2I", self.rest(o + 8, 8 * n))]
+        else:
+            n = struct.unpack_from("<I", self.rest(0, 4))[0] // 4
+            u = struct.unpack_from("<%dI" % n, self.rest(0, 4 * n))
+            self.table = [(a, b - a) for a, b in zip(u, u[1:])]
+
+    def unpack(self, b, i):
+        want = self.size if self.kind & 1 else min(65536, self.size - 65536 * i)
+        if self.kind in (3, 4):
+            out = b[1:] if b[0] & 15 == 15 else zlib.decompress(b)
+        elif self.kind in (7, 8):
+            out = b[1:] if b[0] == 6 else lzvn(b, want)
+        elif self.kind in (11, 12):
+            out = b[1:] if b[0] == 0xFF else lzfse(b, want)
+        else:
+            out = b[1:]
+        if len(out) != want:
+            raise ValueError("unpacked to %d of %d" % (len(out), want))
+        return out
+
+    def read(self, at, n):
+        n = max(0, min(n, self.size - at))
+        if not self.kind:
+            return self.vol.stream(self.private, at, n)
+        if not n:
+            return b""
+        if self.kind & 1:
+            return self.unpack(self.rest(*self.table[0]), 0)[at:at + n]
+        first, last = at >> 16, at + n - 1 >> 16
+        need = [i for i in range(first, last + 1) if i not in self.kept]
+        if len(self.kept) > 2000:
+            self.kept.clear()
+            need = range(first, last + 1)
+        if need:
+            a, z = self.table[need[0]][0], sum(self.table[need[-1]])
+            b = self.rest(a, z - a)
+            for i in need:
+                o, l = self.table[i]
+                self.kept[i] = self.unpack(b[o - a:o - a + l], i)
+        return b"".join(self.kept[i] for i in range(first, last + 1))[at - (first << 16):][:n]
+
+
 class Cache:
     """The dyld shared cache at PATH: single programs of it."""
     def __init__(self, vol, path):
@@ -295,31 +331,31 @@ class Cache:
         d = vol.dir(vol.find(folder)[0])
         for n in sorted(d):
             if n == name or n.startswith(name + ".") and not n.endswith((".map", ".symbols", ".atlas", ".dyldlinkedit")):
-                private, size, _ = vol.inode(d[n][0])
-                h = vol.stream(private, 0, 0x400)
+                f = File(vol, d[n][0])
+                h = f.read(0, 0x400)
                 at, count = struct.unpack_from("<2I", h, 16)
-                maps = list(struct.iter_unpack("<3Q2I", vol.stream(private, at, 32 * count)))
-                self.files.append((n, private, maps, h))
+                maps = list(struct.iter_unpack("<3Q2I", f.read(at, 32 * count)))
+                self.files.append((n, f, maps, h))
         self.vol = vol
-        n, private, maps, h = next(f for f in self.files if f[0] == name)
+        n, f, maps, h = next(x for x in self.files if x[0] == name)
         at, count = struct.unpack_from("<2I", h, 24)
         if not count:
             head = struct.unpack_from("<I", h, 16)[0]
             pairs = [struct.unpack_from("<2I", h, p) for p in range(0x180, min(head, 0x3F8), 4)]
             at, count = next(x for x in pairs if 1000 < x[1] < 6000 and head <= x[0] < 1 << 20 and not x[0] % 8)
         self.images = {}
-        table = vol.stream(private, at, 32 * count)
+        table = f.read(at, 32 * count)
         info = [struct.unpack_from("<3Q2I", table, 32 * i) for i in range(count)]
         low, high = min(i[3] for i in info), max(i[3] for i in info) + 1024
-        text = vol.stream(private, low, high - low)
+        text = f.read(low, high - low)
         for a, _, _, o, _ in info:
-            self.images[text[o - low:].split(b"\0", 1)[0].decode() if False else text[o - low:text.index(b"\0", o - low)].decode()] = a
+            self.images[text[o - low:text.index(b"\0", o - low)].decode()] = a
 
     def read(self, at, n):
-        for name, private, maps, _ in self.files:
+        for name, f, maps, _ in self.files:
             for a, size, off, _, _ in maps:
                 if a <= at < a + size:
-                    return self.vol.stream(private, off + at - a, min(n, a + size - at))
+                    return f.read(off + at - a, min(n, a + size - at))
         raise ValueError("outside the cache")
 
     def text(self, path):
