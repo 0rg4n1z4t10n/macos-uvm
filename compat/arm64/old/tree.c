@@ -1,9 +1,12 @@
 #include "chip.h"
 #include "place.h"
+#include "port.h"
 #include <stdio.h>
 #include <string.h>
 
 enum { AIC = 2 };
+
+bool old_port;
 
 static void list(dt_node *n, const char *name, const char *const *words) {
     char all[256];
@@ -33,6 +36,33 @@ static void lock(dt_node *root) {
 }
 
 int old_clocks = 1;
+
+/* A PCI host with one port. The calls to a GPIO controller and to a DMA translation that the driver wants go to the interrupt controller, which doesn't know them and does nothing: the port here needs no
+ * reset line, and devices see memory where the kernel does. */
+static void add_port(dt_node *io) {
+    dt_node *host = dt_ensure(io, "apcie"), *bridge = dt_ensure(io, "apcie/pci-bridge0");
+    uint64_t reg[18] = {PORT_SPACE, PORT_SPACE_SIZE};
+    for (unsigned i = 1; i < 9; i++) reg[2 * i] = PORT_REGS + i * PORT_BLOCK, reg[2 * i + 1] = PORT_BLOCK;
+    dt_set(host, "reg", reg, sizeof reg);
+    struct __attribute__((packed)) { uint32_t kind; uint64_t bus, here, size; } window = {0x02000000, PORT_MEMORY, PORT_MEMORY, PORT_MEMORY_SIZE};
+    dt_set(host, "ranges", &window, sizeof window);
+    LIST(host, "compatible", "apcie,t8027"), dt_setstr(host, "device_type", "pci"), cells(host, 3, 2);
+    dt_set32(host, "#ports", 1), SET(host, "bus-range", uint32_t, 0, 8), dt_set32(host, "lane-cfg", 0);
+    dt_set32(host, "interrupts", PORT_LINE), dt_set32(host, "interrupt-parent", AIC);
+    dt_set64(host, "msi-address", PORT_MESSAGE_ADDRESS), dt_set32(host, "#msi-vectors", PORT_MESSAGES), dt_set32(host, "msi-vector-offset", PORT_FIRST_MESSAGE), dt_set32(host, "msi-parent-controller", AIC);
+    static const char *const empty[] = {"apcie-phy-tunables", "apcie-common-tunables", "apcie-config-tunables", "apcie-axi2af-tunables", "apcie-phy-ip-tunables"};
+    for (size_t i = 0; i < sizeof empty / sizeof *empty; i++) dt_set(host, empty[i], "", 0);
+
+    dt_set32(bridge, "apcie-port", 0), dt_setstr(bridge, "device_type", "pci"), cells(bridge, 3, 2), SET(bridge, "reg", uint32_t, 0, 0, 0, 0, 0);
+    dt_set(bridge, "ranges", "", 0), dt_set(bridge, "pcie-rc-tunables", "", 0);
+    SET(bridge, "function-perst", uint32_t, AIC, 'N' << 24 | 'O' << 16 | 'N' << 8 | 'E', 0, 0), SET(bridge, "function-clkreq", uint32_t, AIC, 'N' << 24 | 'O' << 16 | 'N' << 8 | 'E', 0, 0);
+    SET(bridge, "function-dart_force_active", uint32_t, AIC, 'N' << 24 | 'O' << 16 | 'N' << 8 | 'E');
+    static const char *const off[] = {"t-refclk-to-perst", "perst-to-config", "clkreq-wait-time", "msi-vector-base"}, *const on[] = {"maximum-link-speed", "l2-entry-timeout", "ignore-link-speed-mismatch", "ignore-link-width-mismatch",
+        "disable-perst-to-config", "no-refclk-gating", "built-in"};
+    for (size_t i = 0; i < sizeof off / sizeof *off; i++) dt_set32(bridge, off[i], 0);
+    for (size_t i = 0; i < sizeof on / sizeof *on; i++) dt_set32(bridge, on[i], 1);
+    dt_set32(bridge, "#msi-vectors", PORT_MESSAGES);
+}
 
 dt_node *old_tree(void) {
     static const uint8_t empty[8 + 36 + 12] = {1, [8] = 'n', 'a', 'm', 'e', [40] = 12, [44] = 'd', 'e', 'v', 'i', 'c', 'e', '-', 't', 'r', 'e', 'e'};
@@ -93,6 +123,8 @@ dt_node *old_tree(void) {
     dt_node *uart = dt_ensure(root, "arm-io/uart0");
     LIST(uart, "compatible", "uart-1,samsung"), dt_setstr(uart, "device_type", "uart"), dt_set32(uart, "uart-version", 1), dt_set32(uart, "boot-console", 1);
     dt_set32(uart, "interrupts", CHIP_UART_LINE), dt_set32(uart, "interrupt-parent", AIC), dt_setrange(uart, "reg", CHIP_UART, 0x4000);
+
+    if (old_port) add_port(io);
 
     static const char *const rooms[] = {"pram", "vram"};
     for (int i = 0; i < 2; i++) dt_setstr(dt_ensure(root, rooms[i]), "device_type", rooms[i]), dt_setrange(dt_ensure(root, rooms[i]), "reg", 0, 0);

@@ -31,7 +31,7 @@ static uint64_t kept(chip_kept *k, bool write, uint64_t v) {
     return k->value;
 }
 
-static uint32_t waits(const chip *c, unsigned word) { return (c->line[word] | c->soft[word]) & ~c->mask[word]; }
+static uint32_t waits(const chip *c, unsigned word) { return (c->line[word] | c->soft[word] | __atomic_load_n(&c->pulse[word], __ATOMIC_SEQ_CST)) & ~c->mask[word]; }
 
 static uint32_t event(chip *c, int cpu) {
     uint32_t p = c->ipi[cpu] & ~c->ipi_mask[cpu];
@@ -45,6 +45,7 @@ static uint32_t event(chip *c, int cpu) {
             unsigned n = w * 32 + (unsigned)__builtin_ctz(b);
             if (!(c->target[n] >> cpu & 1)) continue;
             c->mask[w] |= 1u << n % 32;
+            __atomic_and_fetch(&c->pulse[w], ~(1u << n % 32), __ATOMIC_SEQ_CST);
             return 1u << 16 | n;
         }
     }
@@ -164,5 +165,7 @@ bool chip_irq(const chip *c, int cpu) {
             if (c->target[w * 32 + (unsigned)__builtin_ctz(b)] >> cpu & 1) return true;
     return false;
 }
+
+void chip_pulse(chip *c, unsigned line) { if (line < CHIP_LINES) __atomic_or_fetch(&c->pulse[line / 32], 1u << line % 32, __ATOMIC_SEQ_CST); }
 
 bool chip_fiq(const chip *c, int cpu) { return c->fast_ipi[cpu]; }

@@ -34,7 +34,7 @@ typedef struct chip {
 
     uint32_t lock_first, lock_last, lock_writes, lock;
 
-    uint32_t config, target[CHIP_LINES], soft[CHIP_LINES / 32], mask[CHIP_LINES / 32], line[CHIP_LINES / 32];
+    uint32_t config, target[CHIP_LINES], soft[CHIP_LINES / 32], mask[CHIP_LINES / 32], line[CHIP_LINES / 32], pulse[CHIP_LINES / 32];
     uint32_t ipi[CHIP_CPUS], ipi_mask[CHIP_CPUS];
 
     uint32_t uart[12];
@@ -54,4 +54,6 @@ void chip_line(chip *c, unsigned line, bool up);
 void chip_type(chip *c, uint8_t key);
 /* Does something wait for this processor, as an IRQ or as an FIQ? The architecture's timer, also an FIQ, isn't counted. */
 bool chip_irq(const chip *c, int cpu);
+/* An interrupt that a device raises once, as a message; from any thread. */
+void chip_pulse(chip *c, unsigned line);
 bool chip_fiq(const chip *c, int cpu);

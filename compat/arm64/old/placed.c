@@ -16,13 +16,14 @@ int main(int argc, char **argv) {
     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     boot_layout *l = calloc(1, sizeof *l);
     uint64_t readonly[2];
+    old_port = true;
     if (old_place(&m, &in, ram, l, readonly)) return printf("error: %s\n", l->error), 1;
     printf("Darwin %d, %d parts, %.1f MB at %#llx = %#llx, entry %#llx, tree %#llx + %llu, arguments %#llx, top %#llx, locked %#llx to %#llx, expects SSBS in %d places (%d changed), old settings store %d, sites %d, UUID %s\n", l->darwin,
            l->nkexts, l->kc_size / 1e6, (unsigned long long)l->kc_pa, (unsigned long long)l->kc_va, (unsigned long long)l->entry_pa, (unsigned long long)l->dt_pa, (unsigned long long)l->dt_size,
            (unsigned long long)l->bootargs_pa, (unsigned long long)l->top_pa, (unsigned long long)readonly[0], (unsigned long long)readonly[1], l->nssbs, without_ssbs(ram, l), l->old_nvram, l->nsites, l->kernel_uuid);
     dt_node *full = dt_parse(ram + (l->dt_pa - m.ram_base), l->dt_size);
     if (!full) return puts("error: the tree in memory can't be read"), 1;
-    dt_dump_shape(dt_path(full, "chosen/lock-regs"), 0);
+    dt_dump_shape(dt_path(full, "arm-io/apcie"), 0);
     printf("waits for a clock chip cut: %d\n", old_clock_waits);
     return 0;
 }
