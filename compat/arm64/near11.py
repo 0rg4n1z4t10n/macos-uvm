@@ -112,7 +112,7 @@ for one in sys.argv[2:]:
                 n = slots.get(r[0])
                 say = f"calls method {n:#x} (here {d.slot(tables[cls], n) if cls else '?'})" if n is not None else "calls a pointer"
             elif x.mnemonic in ("cbz", "cbnz", "tbz", "tbnz"):
-                say = f"{'if not set' if x.mnemonic in ('cbz', 'tbz') else 'if set'}, on to +{int(x.op_str.split('#')[-1], 16) - start:#x}"
+                say = f"{'if not set' if x.mnemonic in ('cbz', 'tbz') else 'if set'}, on to +{int(x.op_str.split('#')[-1], 16) - start:#x}" + (f" bit {r[1][1:]}" if x.mnemonic[0] == "t" else "")
             if x.mnemonic == "mov" and r[0] in ("w1", "w2", "w3", "x1", "x2") and r[-1].startswith("#"):
                 given[r[0][1]] = r[-1][1:]
             elif r and r[0] in ("w1", "w2", "w3", "x1", "x2") and x.mnemonic[:2] not in ("st", "cm", "bl"):
