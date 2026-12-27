@@ -10,3 +10,4 @@ vmm/hostbase/build/
 vmm/guest/build/
 vmm/net/build/
 /arm64-boot-test/stubs/
+/arm64-boot-test/hostfs-linux
