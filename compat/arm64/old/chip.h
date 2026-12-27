@@ -12,6 +12,8 @@
 #define CHIP_AIC 0x3b100000u
 #define CHIP_AIC_SIZE 0x8000u
 #define CHIP_CLOCK 0x3b108000u
+#define CHIP_PINS 0x35100000u
+#define CHIP_PIN_COUNT 32
 #define CHIP_UART_LINE 0x1b3u
 #define CHIP_CPUS 8
 #define CHIP_LINES 576
@@ -37,6 +39,8 @@ typedef struct chip {
     uint32_t config, target[CHIP_LINES], soft[CHIP_LINES / 32], mask[CHIP_LINES / 32], line[CHIP_LINES / 32], pulse[CHIP_LINES / 32];
     uint32_t ipi[CHIP_CPUS], ipi_mask[CHIP_CPUS];
 
+    uint32_t pin[CHIP_PIN_COUNT], power; /* pin N, driven high, starts processor N: a bit in power */
+
     uint32_t uart[12];
     uint8_t typed[256];
     unsigned typed_from, typed_to;
@@ -44,6 +48,9 @@ typedef struct chip {
     bool fast_ipi[CHIP_CPUS];
     chip_kept registers[CHIP_CPUS][CHIP_KEPT], unknown[CHIP_KEPT];
 } chip;
+
+/* Processors 0 to 3 are the first cluster, 4 to 7 the second. */
+static inline uint32_t old_affinity(int cpu) { return cpu < 4 ? (uint32_t)cpu : 0x100u | (uint32_t)(cpu - 4); }
 
 void chip_start(chip *c, int cpus, uint64_t readonly_from, uint64_t readonly_to, uint64_t ram_base);
 /* An access to a device's register, whose 1, 2, 4 or 8 bytes are at AT, counted from CHIP_BASE. */

@@ -77,7 +77,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
 
     const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000, usable = panic_pa - m->ram_base;
     out->dt_pa = out->kc_pa + out->kc_size;
-    dt_node *root = old_tree(), *chosen = dt_ensure(root, "chosen"), *map = dt_ensure(root, "chosen/memory-map"), *cpu = dt_path(root, "cpus/cpu0");
+    dt_node *root = old_tree(m->cpus), *chosen = dt_ensure(root, "chosen"), *map = dt_ensure(root, "chosen/memory-map"), *cpu = dt_path(root, "cpus/cpu0");
     dt_set64(chosen, "dram-base", m->ram_base), dt_set64(chosen, "dram-size", m->ram_size);
     dt_set(chosen, "random-seed", in->seed, sizeof in->seed), dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
     static const char *const ones[] = {"secure-boot", "effective-security-mode-ap", "effective-production-status-ap", "security-domain", "mix-n-match-prevention-status", "production-cert",

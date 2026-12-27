@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { AIC = 2 };
+enum { AIC = 2, PINS = 3 };
 
 bool old_port;
 
@@ -64,7 +64,7 @@ static void add_port(dt_node *io) {
     dt_set32(bridge, "#msi-vectors", PORT_MESSAGES);
 }
 
-dt_node *old_tree(void) {
+dt_node *old_tree(int cpus) {
     static const uint8_t empty[8 + 36 + 12] = {1, [8] = 'n', 'a', 'm', 'e', [40] = 12, [44] = 'd', 'e', 'v', 'i', 'c', 'e', '-', 't', 'r', 'e', 'e'};
     dt_node *root = dt_parse(empty, sizeof empty);
     if (!root) return NULL;
@@ -86,15 +86,22 @@ dt_node *old_tree(void) {
     for (size_t i = 0; i < sizeof bare / sizeof *bare; i++) dt_ensure(root, bare[i]);
 
     cells(dt_ensure(root, "cpus"), 1, 0);
-    dt_node *cpu = dt_ensure(root, "cpus/cpu0");
     static const char *const clocks[] = {"timebase-frequency", "clock-frequency", "bus-frequency", "peripheral-frequency", "memory-frequency", "fixed-frequency"};
-    for (size_t i = 0; i < sizeof clocks / sizeof *clocks; i++) dt_set32(cpu, clocks[i], 24000000);
-    dt_setstr(cpu, "device_type", "cpu"), dt_setstr(cpu, "state", "running"), LIST(cpu, "compatible", "apple,tempest", "ARM,v8"), dt_setstr(cpu, "cluster-type", "E");
-    dt_set32(cpu, "cpu-id", 0), dt_set32(cpu, "reg", 0), dt_set32(cpu, "cluster-id", 0), dt_set32(cpu, "die-id", 0), dt_set32(cpu, "l2-cache-id", 0), dt_set32(cpu, "l2-cache-size", 0x200000);
-    dt_set32(cpu, "AAPL,phandle", 0x11), dt_set32(cpu, "interrupt-parent", AIC), SET(cpu, "interrupts", uint32_t, 0x240, 0x8d, 0x241);
-    SET(cpu, "function-ipi_dispatch", uint32_t, AIC, 'I' << 24 | 'P' << 16 | 'I' << 8 | 'D', 0x240);
-    SET(cpu, "cpu-impl-reg", uint64_t, CHIP_BASE + 0x10050000, 0x10000), SET(cpu, "coresight-reg", uint64_t, CHIP_BASE + 0x10010000, 0x10000);
-    SET(cpu, "acc-impl-reg", uint64_t, CHIP_BASE + 0x10e00000, 0x40000), SET(cpu, "cpm-impl-reg", uint64_t, CHIP_BASE + 0x10e40000, 0x40000);
+    for (int n = 0; n < cpus && n < CHIP_CPUS; n++) {
+        char path[16];
+        snprintf(path, sizeof path, "cpus/cpu%d", n);
+        dt_node *cpu = dt_ensure(root, path);
+        uint32_t line = CHIP_LINES + 2 * (uint32_t)n, big = n > 3;
+        uint64_t part = CHIP_BASE + 0x10000000 + big * 0x1000000, own = part + (uint64_t)(n & 3) * 0x100000;
+        for (size_t i = 0; i < sizeof clocks / sizeof *clocks; i++) dt_set32(cpu, clocks[i], 24000000);
+        dt_setstr(cpu, "device_type", "cpu"), dt_setstr(cpu, "state", n ? "waiting" : "running"), LIST(cpu, "compatible", "apple,tempest", "ARM,v8"), dt_setstr(cpu, "cluster-type", big ? "P" : "E");
+        dt_set32(cpu, "cpu-id", (uint32_t)n), dt_set32(cpu, "reg", old_affinity(n)), dt_set32(cpu, "cluster-id", big), dt_set32(cpu, "die-id", 0), dt_set32(cpu, "l2-cache-id", big), dt_set32(cpu, "l2-cache-size", 0x200000);
+        dt_set32(cpu, "AAPL,phandle", 0x11 + (uint32_t)n), dt_set32(cpu, "interrupt-parent", AIC), SET(cpu, "interrupts", uint32_t, line, 0x8d + (uint32_t)n, line + 1);
+        SET(cpu, "function-ipi_dispatch", uint32_t, AIC, 'I' << 24 | 'P' << 16 | 'I' << 8 | 'D', line);
+        SET(cpu, "cpu-impl-reg", uint64_t, own + 0x50000, 0x10000), SET(cpu, "coresight-reg", uint64_t, own + 0x10000, 0x10000);
+        SET(cpu, "acc-impl-reg", uint64_t, part + 0xe00000, 0x40000), SET(cpu, "cpm-impl-reg", uint64_t, part + 0xe40000, 0x40000);
+        if (n) SET(cpu, "function-enable_core", uint32_t, PINS, 'G' << 24 | 'P' << 16 | 'I' << 8 | 'O', (uint32_t)n, 0);
+    }
 
     dt_node *memory = dt_ensure(root, "memory");
     dt_setstr(memory, "device_type", "memory"), dt_setrange(memory, "reg", 0, 0);
@@ -114,11 +121,19 @@ dt_node *old_tree(void) {
 
     dt_node *aic = dt_ensure(root, "arm-io/aic");
     LIST(aic, "compatible", "aic,1"), dt_setstr(aic, "device_type", "interrupt-controller"), dt_setstr(aic, "interrupt-controller", "master");
-    dt_set32(aic, "#interrupt-cells", 1), dt_set32(aic, "#address-cells", 0), dt_set32(aic, "AAPL,phandle", AIC), dt_set32(aic, "#main-cpus", 1), dt_set32(aic, "aic-version", 2);
+    dt_set32(aic, "#interrupt-cells", 1), dt_set32(aic, "#address-cells", 0), dt_set32(aic, "AAPL,phandle", AIC), dt_set32(aic, "#main-cpus", (uint32_t)cpus), dt_set32(aic, "aic-version", 2);
     dt_set(aic, "ipid-mask", (const uint8_t[72]){0}, 72), dt_set32(aic, "target-destinations", 1), dt_set32(aic, "#shared-timestamps", 1);
     SET(aic, "reg", uint64_t, CHIP_AIC, CHIP_AIC_SIZE, CHIP_CLOCK, 0x1000);
     dt_node *clock = dt_ensure(root, "arm-io/aic-timebase");
     LIST(clock, "compatible", "aic-timebase"), dt_setstr(clock, "device_type", "timer"), dt_setrange(clock, "reg", CHIP_CLOCK, 0x1000);
+
+    if (cpus > 1) {
+        dt_node *pins = dt_ensure(root, "arm-io/gpio");
+        LIST(pins, "compatible", "gpio,t8027", "gpio,s5l8960x"), dt_setstr(pins, "device_type", "interrupt-controller"), dt_setstr(pins, "role", "AP");
+        dt_set(pins, "interrupt-controller", "", 0), dt_set32(pins, "#interrupt-cells", 2), dt_set32(pins, "#address-cells", 0), dt_set32(pins, "AAPL,phandle", PINS), dt_set32(pins, "interrupt-parent", AIC);
+        dt_set32(pins, "#gpio-pins", CHIP_PIN_COUNT), dt_set32(pins, "#gpio-int-groups", 7), SET(pins, "interrupts", uint32_t, 0xc5, 0xc6, 0xc7, 0xc8, 0xc9, 0xca, 0xcb);
+        dt_setrange(pins, "reg", CHIP_PINS, 0x4000);
+    }
 
     dt_node *uart = dt_ensure(root, "arm-io/uart0");
     LIST(uart, "compatible", "uart-1,samsung"), dt_setstr(uart, "device_type", "uart"), dt_set32(uart, "uart-version", 1), dt_set32(uart, "boot-console", 1);

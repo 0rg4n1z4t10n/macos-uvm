@@ -13,7 +13,8 @@ enum { UART_CONTROL = 1, UART_STATE = 4, UART_ERRORS = 5, UART_FIFO = 6, UART_MO
 void chip_start(chip *c, int cpus, uint64_t from, uint64_t to, uint64_t ram) {
     c->cpus = cpus;
     memset(c->mask, 0xff, sizeof c->mask);
-    for (int i = 0; i < CHIP_CPUS; i++) c->ipi_mask[i] = OTHERS_IPI | OWN_IPI;
+    c->power = 1;
+    for (int i = 0; i < CHIP_CPUS; i++) c->mpidr[i] = old_affinity(i), c->ipi_mask[i] = OTHERS_IPI | OWN_IPI;
     c->lock_first = (uint32_t)((from - ram) >> 14), c->lock_last = (uint32_t)((to - 1 - ram) >> 14);
 }
 
@@ -104,6 +105,14 @@ static uint32_t uart(chip *c, uint32_t at, bool write, uint32_t v) {
     return c->uart[r];
 }
 
+/* A pin's register: bit 0 its level, bits 1 to 3 its use, of which 1 is an output. */
+static uint32_t pin(chip *c, uint32_t at, bool write, uint32_t v) {
+    if (at / 4 >= CHIP_PIN_COUNT) return 0;
+    if (!write) return c->pin[at / 4];
+    if ((v & 0xf) == 3 && (int)(at / 4) < c->cpus) c->power |= 1u << at / 4;
+    return c->pin[at / 4] = v;
+}
+
 static uint32_t lock(chip *c, uint32_t at, bool write, uint32_t v) {
     switch (at) {
     case LOCK_FIRST: return c->lock_first;
@@ -117,6 +126,7 @@ static uint32_t lock(chip *c, uint32_t at, bool write, uint32_t v) {
 static uint32_t word(chip *c, int cpu, uint64_t pc, uint32_t at, bool write, uint32_t v) {
     if (at < CHIP_LOCK + 0x4000) return lock(c, at - CHIP_LOCK, write, v);
     if (at - CHIP_UART < 0x4000) return uart(c, at - CHIP_UART, write, v);
+    if (at - CHIP_PINS < 0x4000) return pin(c, at - CHIP_PINS, write, v);
     if (at - CHIP_AIC < CHIP_AIC_SIZE) {
         uint32_t got = aic(c, cpu, at - CHIP_AIC, write, v);
         chip_kept *k = keep(c->unknown, at, pc);
