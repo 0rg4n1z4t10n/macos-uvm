@@ -1,7 +1,8 @@
 #!/bin/bash
-# run.sh [STEP...]: the first try of Intel code on this Mac. Everything goes to the terminal; nothing is written, downloaded or changed. Steps: engine bits jobs stops names
+# run.sh [STEP...]: the first try of Intel code on this Mac. Everything goes to the terminal; nothing is written, downloaded or changed but the programs' own permission to run. Steps: engine bits jobs stops names
 cd "$(dirname "$0")" || exit 1
 steps=${*:-engine bits jobs stops names}
+chmod +x engine bits names jobs.arm64 jobs.x86_64 stops.arm64 stops.x86_64
 
 try() {
   local limit=$1 name=$2; shift 2
@@ -35,8 +36,7 @@ for step in $steps; do
       try 60 "stops, Rosetta" ./stops.x86_64 ;;
     names)
       try 30 "names in Virtualization" ./names
-      try 20 "Rosetta's files here" ls -l /usr/libexec/rosetta /Library/Apple/usr/libexec/oah /Library/Apple/usr/share/rosetta /usr/local/libexec/rosetta
-      try 30 "Virtualization's own check of the emulator setting" ./names check ;;
+      try 20 "Rosetta's files here" ls -l /usr/libexec/rosetta /Library/Apple/usr/libexec/oah /Library/Apple/usr/share/rosetta /usr/local/libexec/rosetta ;;
     *) echo "no such step: $step" ;;
   esac
 done

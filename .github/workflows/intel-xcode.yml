@@ -1,0 +1,30 @@
+name: What Xcode's device service does with virtual machines
+
+# Reads names out of Xcode's CoreDevice on a Mac of GitHub's, which has Xcode, and prints devicectl's own help. Starts and changes nothing. run 1
+on:
+  push:
+    branches: [claude/project-thread-0yh58v]
+    paths: [.github/workflows/intel-xcode.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: macos-26
+    timeout-minutes: 6
+    steps:
+      - run: |
+          core=/Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A
+          find "$core" -type f -perm +111 | head -50
+          for f in "$core/XPCServices/CoreDeviceService.xpc/Contents/MacOS/CoreDeviceService" "$core/CoreDevice" "$core"/Resources/bin/*; do
+            [ -f "$f" ] || continue
+            echo "== $f"
+            codesign -d --entitlements - "$f" 2> /dev/null | grep -aiE 'virtual|vm\.|sumac' || true
+            otool -L "$f" | grep -iE 'virtual|hypervisor' || true
+            strings -a - "$f" | grep -iE 'virtuali[sz]ation|virtual ?mac|virtual-?machine|VZ[A-Z]|sumac|emulator|\bvma?\b' | grep -v '^_\$s.*Codable' | sort -u | cut -c1-240 | head -150
+          done
+          echo "== devicectl help"
+          xcrun devicectl help | head -60
+          xcrun devicectl list help 2>&1 | head -40
+          xcrun devicectl manage help 2>&1 | head -40
