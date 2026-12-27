@@ -8,9 +8,19 @@ import UVMVirtualization
 enum ImageOps {
     /// Pulls `ref` unless the local copy already has the remote manifest digest.
     static func pull(store: Store, ref: ImageReference, quiet: Bool) async throws -> LocalImage {
-        let remote = try ref.requireRemote()
+        var remote = try ref.requireRemote()
         let client = try RegistryClient(reference: remote)
-        let (manifest, digest, _) = try await client.fetchManifest(reference: remote.reference)
+        let found: (OCIManifest, String)
+        let arm64 = ImageNames.arm64(remote)
+        if VMM.guestArch == Arch.arm64, arm64 != remote, let fetched = try? await client.fetchManifest(reference: arm64.reference) {
+            if !quiet { Console.info("taking \(arm64), its image for Apple silicon") }
+            remote = arm64
+            found = (fetched.0, fetched.1)
+        } else {
+            let fetched = try await client.fetchManifest(reference: remote.reference)
+            found = (fetched.0, fetched.1)
+        }
+        let (manifest, digest) = found
         let image: LocalImage
         if store.hasImage(remote), let local = try? store.image(remote), local.meta.manifestDigest == digest {
             if !quiet { Console.info("\(remote) is up to date (\(digest.prefix(19)))") }
@@ -63,9 +73,14 @@ struct Push: AsyncParsableCommand {
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
         let local = try store.image(ref)
-        let remote = try ImageReference(parsing: target ?? image)
+        var remote = try ImageReference(parsing: target ?? image)
         if !dryRun { _ = try remote.requireRemote() }
         let config = try local.bundle.config()
+        if config.base?.layout == BaseImage.arm64Direct, remote.registry != nil {
+            let named = ImageNames.arm64(remote)
+            if named != remote { Console.info("an image for Apple silicon goes to \(named), beside the Intel one") }
+            remote = named
+        }
         try PushPolicy.check(config: config)
         if let base = config.base {
             let sources = local.bundle.bootDirectory.appendingPathComponent("sources.sha256")

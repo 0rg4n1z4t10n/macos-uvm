@@ -276,6 +276,14 @@ enum RecoveryBase {
 
     /// The base an image names, made on this Mac if it isn't there: Apple's recovery or this Mac's own files.
     static func made(store: Store, want: BaseImage, log: (String) -> Void) async throws -> (BaseImage, URL) {
+        if want.layout == BaseImage.arm64Direct {
+            let (base, dir) = try prepareArm64(store: store, log: log)
+            guard base.sha256 == want.sha256 else {
+                throw UVMError("this image was built on an Apple silicon base made from other parts (\(want.sha256.prefix(12))…, this uvm makes \(base.sha256.prefix(12))…): "
+                               + "build it again with this uvm, or use the uvm it was built with", tag: "base-mismatch")
+            }
+            return (base, dir)
+        }
         switch want.kind {
         case BaseImage.appleRecovery: return try await prepare(store: store, want: want, version: want.osVersion, log: log)
         case BaseImage.hostFiles: return try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
