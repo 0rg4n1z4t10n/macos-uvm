@@ -1,1 +1,1 @@
-{"command": "python3 -u compat/arm64/others.py compat/arm64/images.json \"$RUNNER_TEMP\" out '{\"root\": 11241220, \"halt\": 7353028, \"load\": 22313296, \"save\": 22314224, \"sleep\": 13121704}'", "for": "which functions of 12.0.1 two public projects change, next to ours"}
+{"command": "for v in 12.6.1 13.6 14.6.1 15.6.1 26.0; do /usr/bin/python3 compat/arm64/checks.py compat/arm64/images.json $v > \"$RUNNER_TEMP/$v.txt\" 2>&1 & done; wait; cat \"$RUNNER_TEMP\"/*.txt; echo done > out/done.txt", "for": "what asks for system protection and a sealed or RAM disk in 12 to 15"}

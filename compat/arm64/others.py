@@ -131,40 +131,45 @@ def kind(w):
     return "other code"
 
 
-im = Image(next(e["url"] for e in json.load(open(sys.argv[1])) if e["build"] == "21A559"))
-man = next(i["Manifest"] for i in plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"] if i["Info"]["DeviceClass"].lower() == "vma2macosap")
-with tempfile.TemporaryDirectory() as d:
-    kernel = unwrap(im.file(man["KernelCache"]["Info"]["Path"]), d, "k").read_bytes()
-K = Kernel(kernel)
-print("kernel", len(kernel), "names", len(K.names))
-seen = []
-for url in REPOS:
-    at = pathlib.Path(sys.argv[2], url.rsplit("/", 1)[1])
-    subprocess.run(["git", "clone", "-q", "--depth", "1", url, str(at)], check=True)
-    for f in sorted(p for p in at.rglob("*") if p.is_file() and "patches" in p.parts):
-        b = f.read_bytes()
-        size = number(b, 24) if b[:8] == b"BSDIFF40" else number(b, 16) if b[:16] == b"ENDSLEY/BSDIFF43" else None
-        print("==", at.name, f.relative_to(at), len(b), "bytes, form", b[:16].decode("latin-1").split("\0")[0] if size else "?", "result", size)
-        if "kernel" not in f.name.lower() or size != len(kernel):
-            continue
-        new = apply(b, kernel)
-        changed = [o for o in range(0, len(kernel) & ~4095, 4096) if new[o:o + 4096] != kernel[o:o + 4096]]
-        words = [o for p in changed for o in range(p, p + 4096, 4) if new[o:o + 4] != kernel[o:o + 4]]
-        groups = []
-        for o in words:
-            if groups and o - groups[-1][-1] <= 64:
-                groups[-1].append(o)
-            else:
-                groups.append([o])
-        print(len(words), "words in", len(groups), "places")
-        for g in groups:
-            name, v = K.where(g[0])
-            row = [at.name, name, len(g), sorted({kind(struct.unpack_from("<I", new, o)[0]) for o in g}) if "EXEC" in name or "TEXT" in name else ["data"], K.texts(g[0]) if "EXEC" in name else []]
-            seen.append(row)
-            print("  ", *row[1:], flush=True)
-print("== ours")
-for n, off in OURS.items():
-    if isinstance(off, int) and off:
-        o = K.offset(K.base + off)
-        print("  ", n, K.where(o)[0] if o else "?", K.texts(o) if o else "")
-pathlib.Path(sys.argv[3], "others.json").write_text(json.dumps(seen, indent=1))
+def main():
+    im = Image(next(e["url"] for e in json.load(open(sys.argv[1])) if e["build"] == "21A559"))
+    man = next(i["Manifest"] for i in plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"] if i["Info"]["DeviceClass"].lower() == "vma2macosap")
+    with tempfile.TemporaryDirectory() as d:
+        kernel = unwrap(im.file(man["KernelCache"]["Info"]["Path"]), d, "k").read_bytes()
+    K = Kernel(kernel)
+    print("kernel", len(kernel), "names", len(K.names))
+    seen = []
+    for url in REPOS:
+        at = pathlib.Path(sys.argv[2], url.rsplit("/", 1)[1])
+        subprocess.run(["git", "clone", "-q", "--depth", "1", url, str(at)], check=True)
+        for f in sorted(p for p in at.rglob("*") if p.is_file() and "patches" in p.parts):
+            b = f.read_bytes()
+            size = number(b, 24) if b[:8] == b"BSDIFF40" else number(b, 16) if b[:16] == b"ENDSLEY/BSDIFF43" else None
+            print("==", at.name, f.relative_to(at), len(b), "bytes, form", b[:16].decode("latin-1").split("\0")[0] if size else "?", "result", size)
+            if "kernel" not in f.name.lower() or size != len(kernel):
+                continue
+            new = apply(b, kernel)
+            changed = [o for o in range(0, len(kernel) & ~4095, 4096) if new[o:o + 4096] != kernel[o:o + 4096]]
+            words = [o for p in changed for o in range(p, p + 4096, 4) if new[o:o + 4] != kernel[o:o + 4]]
+            groups = []
+            for o in words:
+                if groups and o - groups[-1][-1] <= 64:
+                    groups[-1].append(o)
+                else:
+                    groups.append([o])
+            print(len(words), "words in", len(groups), "places")
+            for g in groups:
+                name, v = K.where(g[0])
+                row = [at.name, name, len(g), sorted({kind(struct.unpack_from("<I", new, o)[0]) for o in g}) if "EXEC" in name or "TEXT" in name else ["data"], K.texts(g[0]) if "EXEC" in name else []]
+                seen.append(row)
+                print("  ", *row[1:], flush=True)
+    print("== ours")
+    for n, off in OURS.items():
+        if isinstance(off, int) and off:
+            o = K.offset(K.base + off)
+            print("  ", n, K.where(o)[0] if o else "?", K.texts(o) if o else "")
+    pathlib.Path(sys.argv[3], "others.json").write_text(json.dumps(seen, indent=1))
+
+
+if __name__ == "__main__":
+    main()

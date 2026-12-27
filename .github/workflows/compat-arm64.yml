@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse 7zip > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse 7zip python3-numpy > /dev/null
       - run: jq -r .command compat/arm64/request.json > "$RUNNER_TEMP/command" && mkdir out && bash -euo pipefail "$RUNNER_TEMP/command"
       - if: always()
         run: compat/arm64/keep.sh out
