@@ -1,0 +1,34 @@
+12.6.1 21G217 022-14285-021.dmg 1821976216 bytes, 1821976216 unpacked, a disk image
+1593 functions
+[('__text', 274116), ('__auth_stubs', 6960), ('__init_offsets', 4), ('__objc_methlist', 428), ('__const', 376), ('__cstring', 67208), ('__launchd', 1), ('__objc_methname', 8), ('__objc_classname', 371), ('__objc_methtype', 8), ('__info_plist', 1231), ('__config', 10930), ('__dof_launchd', 2065), ('__unwind_info', 3756), ('__auth_got', 3480), ('__got', 392), ('__auth_ptr', 16), ('__const', 16360), ('__objc_classlist', 144), ('__objc_imageinfo', 8), ('__objc_const', 2592), ('__objc_selrefs', 8), ('__objc_classrefs', 144), ('__objc_superrefs', 144), ('__objc_data', 1440), ('__data', 1528), ('__os_assumes_log', 8), ('__crash_info', 64), ('__common', 2052), ('__bss', 3416)]
+__config ['ShutdownReportTimeout', 'SIGTERMTimeout', 'ExtensionWatchdog', 'SystemRoots', 'Bootstrap', 'Boot']
+Boot auearlyboot | auearlyboot --early-boot | {'PerformInBaseSystem': True, 'PerformAfterUserspaceReboot': True}
+Boot dirs_cleaner | dirs_cleaner /tmp /var/run | {'PerformAfterUserspaceReboot': True, 'RequireSuccess': True, 'RequireRun': True}
+Boot shutdown-stall | spindump -shutdownstall 2 -timelimit 5 | {}
+Boot mount-phase-1 | mount -P 1 | {'PerformInBaseSystem': True, 'SkipInNetBoot': True, 'AssumeSingleUserSuccess': True, 'RequireSuccess': True, 'RequireRun': True}
+Boot mount-phase-2 | mount -P 2 | {'PerformAfterUserspaceReboot': True, 'SkipInNetBoot': True, 'AssumeSingleUserSuccess': True, 'RequireSuccess': True, 'RequireRun': True}
+Boot bootroot | kextcache -Boot -U / | {'RebootOnExitCode': 72, 'PerformAfterUserspaceReboot': True}
+Boot cache-tag | BootCacheControl tag | {}
+Boot cache-start | BootCacheControl start | {'PerformAfterUserspaceReboot': True, 'PerformInBaseSystem': True}
+Boot tzinit | /usr/libexec/tzinit | {'PerformAfterUserspaceReboot': True}
+Boot shutdown_installer_tasks | /private/var/install/shutdown_installer_tasks | {'RequireSuccess': True, 'PerformAfterUserspaceReboot': True}
+Boot deferred_install | /private/var/install/deferred_install | {'RebootOnSuccess': True, 'RequireSuccess': True, 'PerformAfterUserspaceReboot': True}
+Boot rc.server | /etc/rc.server | {'PerformAfterUserspaceReboot': True}
+Boot rc.cdrom | rc.cdrom | {'PassLaunchBootModeAsArgument': True, 'PerformInBaseSystem': True}
+Boot rc.netboot | rc.netboot init | {'RequireSuccess': True}
+Boot dirhelper | dirhelper -machineBoot | {'PerformAfterUserspaceReboot': True}
+Boot fips | /usr/libexec/cc_fips_test | {'RequireSuccess': True, 'RequireRun': True, 'PerformAfterUserspaceReboot': True, 'PerformInBaseSystem': True}
+Boot data-protection | /usr/libexec/init_data_protection | {'RequireSuccess': True, 'AssumeSingleUserSuccess': True, 'PerformInBaseSystem': True}
+Boot fsck-safe | fsck -fy | {'SkipInNetBoot': True, 'RequireSuccess': True}
+Boot fsck | fsck -qL -R 1 | {'SkipInNetBoot': True, 'RequireSuccess': True, 'RequireRun': True}
+Boot systemstats | /usr/libexec/systemstats_boot | {'PerformAfterUserspaceReboot': True}
+Boot rootless-init | rootless-init -b | {'PerformAfterUserspaceReboot': True}
+Boot xpcroleaccountd | xpcroleaccountd -boot | {'PerformAfterUserspaceReboot': True}
+Boot rc.trampoline | /System/Library/CoreServices/rc.trampoline | {'PerformAfterUserspaceReboot': True}
+Boot init_featureflags | init_featureflags --boot | {'PerformAfterUserspaceReboot': True}
+Boot prng_seedctl | /usr/libexec/prng_seedctl | {'PerformAfterUserspaceReboot': True}
+Boot EndpointSecurity | /usr/libexec/endpointsecurityd --init | {'RequireSuccess': True, 'PerformAfterUserspaceReboot': True}
+Boot restore-datapartition | /usr/libexec/rc.temporaryDataVolume | {'PerformInBaseSystem': True, 'PerformInRestore': True, 'RequireSuccess': True}
+Boot darwinos-boot-task | /usr/libexec/darwinos-boot-task | {'RequireSuccess': True}
+Boot finish-obliteration | mobile_obliterator --init | {'RebootOnExitCode': 89}
+Boot finish-demo-restore | /Library/Apple/usr/libexec/finish_demo_restore | {'PerformAfterUserspaceReboot': True}
