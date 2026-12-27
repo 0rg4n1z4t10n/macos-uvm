@@ -15,6 +15,8 @@ A push that changes `request.json` runs its commands side by side (`.github/work
 | `firmware.py BUILD [FILE...]` | firmware files for PCs on a system disk, their drivers and words |
 | `intel.py BUILD` | what only the Intel half of Virtualization.framework has |
 | `vzcode.py BUILD helper\|framework ARCH WORD...` | which function uses a text, who calls it, what stands before a check; a function whole, by address or by Objective-C name |
+| `boot.py BUILD` | the boot ROMs for VMs side by side: instructions, texts, certificates |
+| `phones.py LIST BUILD:PRODUCT...` | names of VMs in images for iPhone, iPad, Apple TV and Vision Pro |
 | `aea.py`, `cryptexes.py`, `tree.py` | encrypted system disks of macOS 15 on, and the separate system part since macOS 13 |
 | `names.py BUILD` | names of virtual Macs in programs and settings |
 | `apfs.py`, `lzvn.c` | the reader: disk image, APFS, compressed files, shared cache |

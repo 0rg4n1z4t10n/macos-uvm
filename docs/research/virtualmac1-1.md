@@ -9,6 +9,8 @@ Research of 27 December 2026, on Linux only. The start of 11.3 on Pedro's Mac ca
 |---|---|
 | macOS 11 on Apple silicon with VirtualMac1,1 | **No.** It is the first name of the VM that became VirtualMac2,1. It exists only in the first macOS 12 betas, never in macOS 11 |
 | macOS 11 on Apple silicon at all | **Yes, and better than planned.** macOS **11.3 and 11.3.1** ship Apple's own VM kernel, `kernel.release.vmapple`, and nearly all drivers for it. Our note that macOS 11 has none was wrong. This beats the Transition Kit plan |
+| Something faster or freer through vresearch1 | **No.** It is Apple's machine for research on its cloud system and iOS, behind an entitlement, and no macOS is made for it |
+| iOS through VirtualMac1,1 | **No sign of it.** No public iOS image names a VM or has its drivers |
 | An official way to run macOS on Intel with VirtualMac1,1 | **No.** It is Apple silicon only |
 | Any official way on Intel | **Half open.** Since macOS 13 every Intel host has a real Mac firmware for VMs, and any program may start a VM with it. The other half, a "macOS guest" with the SMC chip that macOS asks for, needs an entitlement that Apple keeps for itself. Our own VMM stays the better way |
 
@@ -26,7 +28,10 @@ Research of 27 December 2026, on Linux only. The start of 11.3 on Pedro's Mac ca
 | Kernel | `kernelcache.release.vma1` | the same file | Seen |
 | Devices | | the same | Seen: of 817 values in each tree, five differ: model, compatible names, target, product id, build time |
 
-So both are one machine. The first one borrowed the M1's chip id, the second got a chip id of its own. **Our guess** at the reason: signatures for VMs should not count for real M1 Macs.
+| Certificate that the boot ROM trusts | **Apple Secure Boot Root CA - G2**, of 2014, as for real devices | **Apple DDI Secure Boot Root CA - G1**, of November 2020 | Seen in the two boot ROMs of 12.0 beta 2 |
+
+So both are one machine, and the first one poses as an M1. The two boot ROMs of 12.0 beta 2 are the same program, instruction by instruction, but for two things: the chip number (`0x8103` or `0xFE00`, one instruction) and that certificate (`boot.py`). Betas 2 to 4 even
+start VirtualMac2,1 with the kernel file named `vma1`, so the kernel doesn't tell them apart. **Our guess** at the reason for the change: files signed for a VM should never count for a real M1 Mac, nor the other way round.
 
 Some names of the first one live on in every later VM: `arm-io,vmapple1`, `pcie,vmapple1`, `gic,vmapple1` and `VMA1_BUTTONS`. That's why a search for "vmapple1" finds more than there is.
 
@@ -41,6 +46,65 @@ Some names of the first one live on in every later VM: `arm-io,vmapple1`, `pcie,
 
 Looked through: 148 restore images (11.0 beta 4 to 27.3.1) and 335 whole updates, 350 builds together. Beta 1 had no restore image. The Apple Wiki says that Apple's server signs nothing for VirtualMac1,1, so
 Apple's framework can't install it today. Zhuowei Zhang's demo of June 2021 chose between the two with `PlatformVersion` 1 or 2 in the hardware model.
+
+### The three machines that Apple's program knows
+
+The helper of Virtualization.framework holds a table with one row for each `PlatformVersion`. It is the same in 15.6.1, 26.6.2 and 27.3.1 (seen, `vzcode.py`):
+
+| PlatformVersion | Chip | Board | Host from | Boot ROM | Machine |
+|---|---|---|---|---|---|
+| 1 | `0x8103` | `0xF8` | 12 | `AVPBooter.vmapple1`, no longer there | VirtualMac1,1 |
+| 2 | `0xFE00` | `0x20` | 12 | `AVPBooter.vmapple2` | VirtualMac2,1, every macOS VM today |
+| 3 | `0xFE01` | `0x90` | **15** | `AVPBooter.vresearch1` | vresearch101, **marked as restricted** |
+
+There is no fourth row. VirtualMac2,3 (board `VMAC300AP`, said by AppleDB, marked internal) isn't in it.
+
+## vresearch1
+
+**What it is:** the third machine, made for Apple's *Virtual Research Environment*. Outside researchers check the system of Apple's cloud servers for Apple Intelligence (Private Cloud Compute) with it.
+
+| | | Evidence |
+|---|---|---|
+| Hosts | Apple silicon, macOS 15 on. `AVPSEPBooter.vresearch1.bin` since 15.0; `AVPBooter.vresearch1.bin` not yet in 15.0, but in 15.6.1 and in 26.0 to 27.3.1. Apple announced it for 15.1 | Seen; [Apple](https://security.apple.com/blog/pcc-security-research/) |
+| Names | board `vresearch101ap`, product ComputeModule14,2. As an iPhone: product iPhone99,11, board `VPHONE600AP`, "virtual machine for iPhone Research Environment", since the cloud system's version 26 | Said: The Apple Wiki, AppleDB |
+| Boot ROM | same iBoot version and same texts as vmapple2's, 0.2 to 8 % longer, same certificate (15.6.1) | Seen |
+| Secure enclave | a **virtual one**, with a boot ROM of its own. The other two machines have none | Seen; Apple |
+| Kernel | names itself `RELEASE_ARM64_VRESEARCH1`, not `VMAPPLE`, and brings SPTM and TXM, the guards of page tables and signatures that real devices have | Said: wh1te4ever, The Apple Wiki |
+| Starts | the cloud system, and iOS with parts of the cloud system's image | Apple; said: vphone-cli |
+| macOS | **No.** None of the 151 macOS images we read has a part or a signing entry for it | Seen |
+
+**Who may use it.** The helper asks for `com.apple.private.virtualization.security-research` or `com.apple.private.virtualization` before it sets up machine 3, a second processor such as the secure enclave, a debugger's port, or one kind of serial port. On other than Apple's own builds
+of macOS, "production mode" can be switched off with the second entitlement only. A boot ROM of one's own needs the second one too (all seen, 15.6.1). Apple's tools carry the first. The owner also has to run `csrutil allow-research-guests enable` in recovery
+(said: eclecticlight.co). Programs of others need System Integrity Protection off or loosened, and AMFI out of the way (said: vphone-cli).
+
+**What it's worth to us:**
+
+- **A faster start: no.** It goes the long way, boot ROM, iBoot, secure enclave. Our loader leaves all of that out.
+- **An official way to load our own kernel: no.** Its boot ROM trusts Apple's certificate like the others. It is open to research because Apple signs research versions of its own files.
+- **macOS guests: no**, there is no macOS for it.
+- **iOS guests: only as research on one's own Mac.** It works for others, with lowered protections and dozens of changes to Apple's boot files. Not something for a runner that people install with a DMG.
+- **Worth watching:** when a macOS image names chip `0xFE01` or a fourth row appears, Apple is moving macOS VMs on.
+
+Apple publishes source for this environment. Its licence binds everybody who downloads it: only on one Apple computer, for 90 days, only to check the cloud system. We don't use it, and nothing on this page comes from it.
+
+## iOS and VirtualMac1,1
+
+Read: 36 images for iPhone, iPad, Apple TV and Vision Pro, versions 14 to 27.4 beta: the manifest, the list of files and one kernel each (`phones.py`; the kernels of the older Apple TV can't be searched, and some early betas are gone from Apple's server).
+
+- **No image names a VM.** Neither VirtualMac1,1, VMA1, vmapple, vresearch nor iPhone99,11 stands in a manifest or file name (seen).
+- **No kernel has the VM's drivers.** So neither machine can start a public iOS image (seen).
+- **iOS itself was made ready for a VM, step by step** (seen, names in the kernel's file, most likely its sandbox rules):
+
+| iOS | New |
+|---|---|
+| 14.8 | only the question "am I in a VM?" (`hv_vmm_present`) |
+| 15.7.1 | the paravirtualized graphics and display |
+| 16.6.1 | the VM's neural engine |
+| 17.7 | `AppleVirtualPlatformHIDBridge`, the VM's keyboard and touch, and Apple's own Virtualization helper under `/AppleInternal` |
+| 18.6 | `AppleVirtualPlatform.IdentityService` |
+
+- **Did VirtualMac1,1 have to do with iOS?** Nothing says so. Its device tree calls it a Mac, and only macOS 12's first beta has parts for it. But with the M1's chip number and certificate, Apple's signing for the M1 fitted it without a change, and the M1 is in iPads too. **Our guess:** it was the quick
+first step, for macOS, and iOS came to VMs years later by another door, vresearch101.
 
 ## macOS 11.3 has a VM kernel
 
@@ -156,7 +220,7 @@ One Intel Mac on 13 to 26 would settle it. **Step 1**, protections on: a small p
 | VMA1MACOSAP, DeviceTree.vma1macosap.im4p | no | |
 | VMAMACOSAP, VMAAP, DeviceTree.vmamacosap.im4p, DeviceTree.vmaap.im4p | no | |
 | AVPBooter.vmapple.bin | no | |
-| AVPSEPBooter.vmapple1.bin, AVPSEPBooter.vmapple.bin | no | Apple's only one we know of is `AVPSEPBooter.vresearch1.bin`, for its research VMs (said: vphone-cli, tmc/cove) |
+| AVPSEPBooter.vmapple1.bin, AVPSEPBooter.vmapple.bin | no | Apple's only one is `AVPSEPBooter.vresearch1.bin`, for its research VMs (seen) |
 | VirtualMac2,3, VMAC300AP | not in public images | said: AppleDB, marked internal |
 
 "No" means: in no file name, manifest or `Restore.plist` of the images and updates above, nor in GitHub's code search. Inside programs we searched two builds, 11.5.2 and 12.0 beta 2, as plain and as UTF-16 text: Virtualization, Hypervisor,
@@ -182,5 +246,5 @@ Compared with the Transition Kit's kernel it needs no new interrupt controller, 
 Read, nothing copied: [Apple's dyld source](https://github.com/apple-oss-distributions/dyld), which shows how a kernel and its drivers are laid out in one file; [Dortania's KdkSupportPkg](https://github.com/dortania/KdkSupportPkg); [The Apple Wiki](https://theapplewiki.com/wiki/VirtualMac2,1), which said that a device tree exists; [blacktop's list of 12.0 beta 1](https://gist.github.com/blacktop/c480ec1eeb87767e714e054f78128c42) and his
 [darwin-xnu-build](https://github.com/blacktop/darwin-xnu-build); [Zhuowei Zhang's VirtualizationDemo](https://github.com/zhuowei/VirtualizationDemo); [macOSdb](https://github.com/starhaven-io/macOSdb) for the kernels' names and the addresses of beta images;
 [AppleDB](https://github.com/littlebyteorg/appledb) for the updates' addresses; [OpenCore Legacy Patcher](https://github.com/dortania/OpenCore-Legacy-Patcher), which knew `vma1` in 2021; [tmc/cove](https://github.com/tmc/cove);
-[vphone-cli](https://github.com/Lakr233/vphone-cli); [Steven Michaud](https://gist.github.com/steven-michaud/16cff5628850799e428a2f2c56029677) on `kmutil` and VM kernels; a [copy of SDK 12.0's stubs](https://github.com/hexops-graveyard/sdk-macos-12.0);
+[vphone-cli](https://github.com/Lakr233/vphone-cli); [wh1te4ever's write-up](https://github.com/wh1te4ever/super-tart-vphone-writeup) of the first iOS VM; The Apple Wiki on [iPhone99,11](https://theapplewiki.com/wiki/IPhone99,11) and [pccvre](https://theapplewiki.com/wiki/Pccvre); [eclecticlight.co](https://eclecticlight.co/2026/09/24/deep-reading-an-apple-intelligence-report-with-pccvre/) on research guests; [Steven Michaud](https://gist.github.com/steven-michaud/16cff5628850799e428a2f2c56029677) on `kmutil` and VM kernels; a [copy of SDK 12.0's stubs](https://github.com/hexops-graveyard/sdk-macos-12.0);
 [Apple's XNU source](https://github.com/apple-oss-distributions/xnu) and APFS reference; Apple's [Virtualization documentation](https://developer.apple.com/documentation/virtualization).
