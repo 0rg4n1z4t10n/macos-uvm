@@ -32,12 +32,15 @@ if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor(16) as many:
         first = list(many.map(lambda n: whole.first_name(z, remote, n), names))
     names = [n for n, f in zip(names, first) if not whole.OTHERS.match(f)]
-    part = collections.Counter()
+    part, holds = collections.Counter(), {}
     with concurrent.futures.ProcessPoolExecutor(os.cpu_count()) as pool:
         for name, (took, read) in zip(names, pool.map(one, [(url, n, out, True, True, False) for n in names])):
             if any(k == "F" for _, k, *_ in took):
                 part[name] = z.getinfo(name).file_size
             for path, k, *_ in took:
+                if k == "F":
+                    holds[path] = name, z.getinfo(name).file_size
                 if k == "F" and path.startswith("System/Library/Kernels/"):
                     print("  ", path, name.rsplit("/", 1)[-1])
+    json.dump(holds, open(out + ".parts", "w"))
     print("%d of %d parts hold drivers or kernels, %.2f GB together, in %.0f s" % (len(part), len(names), sum(part.values()) / 1e9, time.time() - start))
