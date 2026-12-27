@@ -4,7 +4,7 @@ name: VirtualMac1,1
 on:
   push:
     branches: [claude/project-thread-2fb9xf]
-    paths: [compat/virtualmac1/request.json]
+    paths: ['compat/virtualmac1/**', '!compat/virtualmac1/README.md']
 
 permissions:
   contents: read
