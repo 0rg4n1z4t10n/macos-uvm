@@ -1,1 +1,1 @@
-{"command": "compat/arm64/user.sh out sbin/launchd nothing-of-the-kind 12.6.1 13.6 14.6.1 15.6.1", "for": "what launchd runs before its services, from the list inside it"}
+{"command": "compat/arm64/user.sh out sbin/launchd \"_sandbox_|mac_syscall|root.translation|_statfs|is_basesystem|apfs|MNT|/System/Volumes/Data\" 12.6.1 14.6.1 15.6.1 | cut -c1-2600", "for": "when launchd asks Sandbox for root translation"}
