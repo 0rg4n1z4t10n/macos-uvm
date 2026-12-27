@@ -76,7 +76,9 @@ class Code(Kernel):
 
 
 def main():
-    images = json.load(open(sys.argv[1]))
+    images, show = json.load(open(sys.argv[1])), []
+    if sys.argv[-1].startswith("show="):
+        show = sys.argv.pop()[5:].split(",")
     for version in sys.argv[2:]:
         im = Image(next(e["url"] for e in images if e["version"] == version))
         man = next(i["Manifest"] for i in plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"] if i["Info"]["DeviceClass"].lower() == "vma2macosap")
@@ -87,7 +89,11 @@ def main():
         asked = {v: n for n, v in ids.items() if n in ASKED}
         stops = {v for n, v in ids.items() if n.startswith("_panic")}
         print({n: len(c.by.get(v, ())) for n, v in ids.items()})
-        for f in sorted(c.calls):
+        for f in sorted(c.calls) if show else ():
+            if c.name(f) not in show and not any(x.split("~")[1] in t for x in show if "~" in x for t in c.refs.get(f, [])):
+                continue
+            print("##", c.name(f), "called by", [c.name(x) for x in c.by.get(f, ())][:8], "\n   calls", " ".join("%s%s" % (c.name(t), "(" + c.flag(at) + ")" if t == ids.get("_csr_check") else "") for at, t in c.calls[f]), "\n   says", " ; ".join(c.refs.get(f, [])))
+        for f in sorted(c.calls) if not show else ():
             who = {asked[t] + "(" + (c.flag(at) if t == ids.get("_csr_check") else "") + ")" for at, t in c.calls[f] if t in asked}
             words = [t for t in c.refs.get(f, []) if TEXTS.search(t)]
             stop = any(t in stops for _, t in c.calls[f])
