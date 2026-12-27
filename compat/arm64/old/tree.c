@@ -99,6 +99,7 @@ dt_node *old_tree(int cpus) {
         dt_set32(cpu, "cpu-id", (uint32_t)n), dt_set32(cpu, "reg", old_affinity(n)), dt_set32(cpu, "cluster-id", big), dt_set32(cpu, "die-id", 0), dt_set32(cpu, "l2-cache-id", big), dt_set32(cpu, "l2-cache-size", 0x200000);
         dt_set32(cpu, "AAPL,phandle", 0x11 + (uint32_t)n), dt_set32(cpu, "interrupt-parent", AIC), SET(cpu, "interrupts", uint32_t, line, 0x8d + (uint32_t)n, line + 1);
         SET(cpu, "function-ipi_dispatch", uint32_t, AIC, 'I' << 24 | 'P' << 16 | 'I' << 8 | 'D', line);
+        if (cpus > 1) SET(cpu, "function-ipi_dispatch_other", uint32_t, AIC, 'I' << 24 | 'P' << 16 | 'I' << 8 | 'D', line + 1);
         SET(cpu, "cpu-impl-reg", uint64_t, own + 0x50000, 0x10000), SET(cpu, "coresight-reg", uint64_t, own + 0x10000, 0x10000);
         SET(cpu, "acc-impl-reg", uint64_t, part + 0xe00000, 0x40000), SET(cpu, "cpm-impl-reg", uint64_t, part + 0xe40000, 0x40000);
         if (n) SET(cpu, "function-enable_core", uint32_t, PINS, 'G' << 24 | 'P' << 16 | 'I' << 8 | 'O', (uint32_t)n, 0);
