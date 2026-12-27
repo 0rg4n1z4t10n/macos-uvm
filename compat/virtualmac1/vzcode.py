@@ -106,6 +106,8 @@ def methods(p):
         if not at:
             return
         size, n = struct.unpack("<2I", p.read(at, 8))
+        if n > 2000:
+            return
         small, size = size >> 31, size & 0xFFFC
         for i in range(n):
             m = at + 8 + i * size

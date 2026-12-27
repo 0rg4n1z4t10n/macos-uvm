@@ -1,1 +1,1 @@
-{"commands": ["python3 vzcode.py 21G217 helper x86_64 0x100079300 0x100067140 0x100078cb0 0x1000249b0", "python3 vzcode.py 26C91 helper x86_64 0x1002bca90 0x1002bcad0 0x100287f90", "python3 tree.py 26C91"], "for": "who checks what before Virtualization.framework makes a Mac of an Intel VM"}
+{"commands": ["python3 vzcode.py 21G217 framework x86_64 classes EFI|Guest|Generic|XNU|Boot|MacGraphics|SMC|Linear|StartOptions|MachO [Ss][Mm][Cc] ntitle GuestType romURL"], "for": "who checks what before Virtualization.framework makes a Mac of an Intel VM"}
