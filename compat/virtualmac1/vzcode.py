@@ -75,7 +75,10 @@ def from_cache(v, arch):
     link = next(x for x in p.parts if x[0] == "__LINKEDIT")
     p.list = p.functions(c.read(link[1] + p.starts[0] - link[3], p.starts[1]))
     base = min(m[0] for _, _, maps, _ in c.files for m in maps)
-    p.pointer = lambda x: (x & 0xFFFFFFFF) + (base & ~0xFFFFFFFF)
+    if arch.startswith("x86"):
+        p.pointer = lambda x: (x & 0xFFFFFFFFFF) + base
+    else:
+        p.pointer = lambda x: (x & 0xFFFFFFFF) + (base & ~0xFFFFFFFF)
     d = v.dir(v.find(FOLDER)[0])
     name = path.rsplit("/", 1)[1]
     f = File(v, d[name + ".symbols" if name + ".symbols" in d else name][0])

@@ -1,1 +1,1 @@
-{"commands": ["python3 vzcode.py 26C91 helper x86_64 calls:0x1002a92b0 calls:0x1002b8880", "python3 vzcode.py 26C91 helper x86_64 0x10029da90", "python3 vzcode.py 26C91 helper x86_64 0x1002b1380 boot-loader VZG11 [Rr]om macos parameter"], "for": "which devices only Apple's own programs may have in a VM on 27.3.1"}
+{"commands": ["python3 vzcode.py 21G217 framework x86_64 classes EFI|Guest|Generic|XNU|Boot|MacGraphics|SMC|Linear|StartOptions|MachO|MachineConfig 0x7ffb005b9b40 [Ss][Mm][Cc] ntitle GuestType romURL"], "for": "what a macOS guest needs on an Intel host"}
