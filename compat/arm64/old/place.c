@@ -47,7 +47,7 @@ static int no_clock_chip(uint8_t *k, size_t klen) {
                     }
                     for (uint64_t q = p - 64; q < p + 64; q += 4) { /* the platform's driver: 30, in seconds */
                         uint32_t w = rd32(k + fo + q);
-                        if ((w & 0x7fffffe0) == (0x52800000 | 30 << 5)) w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found += 2;
+                        if ((w & 0x7fffffe0) == (0x52800000 | 30 << 5) || (w & ~31u) == 0x321f0fe0 || (w & ~31u) == 0xb27f0fe0) w = 0xd2800000 | (w & 31), memcpy(k + fo + q, &w, 4), found += 2;
                     }
                 }
             }
