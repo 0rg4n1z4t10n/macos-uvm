@@ -49,7 +49,7 @@ typedef struct {
     char *note;
     size_t room;
     bool bad;
-    unsigned moved, bound, patched, unresolved, hidden;
+    unsigned moved, bound, patched, unresolved, stood_in;
 } work;
 
 static uint32_t r32(const void *p) { uint32_t v; memcpy(&v, p, 4); return v; }
@@ -358,15 +358,6 @@ static const symbol *resolve(work *w, part *p, const char *name) {
     return NULL;
 }
 
-/* macOS 11.3's AppleVPKeyStore asks for functions that AppleKeyStore has and keeps to itself, so Apple's linker can't join it. */
-static const symbol *hidden(work *w, part *p, const char *name) {
-    for (int i = 0; i < p->need_count; i++) {
-        const symbol *s = p->needs[i] > 0 ? look(&w->p[p->needs[i]].own, name) : NULL;
-        if (s) return w->hidden++, s;
-    }
-    return NULL;
-}
-
 /* Some drivers name only a part of their libraries and rely on those that the others name. */
 static bool widen(work *w, part *p) {
     for (int i = 0; i < p->need_count; i++) {
@@ -394,7 +385,6 @@ static bool read_pointers(work *w, part *p) {
         b[i].to = resolve(w, p, b[i].name);
         if (!b[i].to && (e & 0xff) == 0xfd) b[i].to = look(&p->out, b[i].name);
         if (!b[i].to && e & 0x100) b[i].to = look(&w->p[0].out, "_gOSKextUnresolved"), w->unresolved++;
-        if (!b[i].to) b[i].to = hidden(w, p, b[i].name);
     }
     for (uint32_t k = 0; k < r32(starts) && k < (uint32_t)p->segs; k++) {
         uint32_t o = r32(starts + 4 + 4 * k);
@@ -416,6 +406,7 @@ static bool read_pointers(work *w, part *p) {
                     uint32_t which = v & 0xffff;
                     if (which >= imports) return free(b), stop(w, "%s: its chain of pointers is broken", p->in->id);
                     int64_t plus = f.sign ? 0 : (int64_t)(v >> 32 << 45) >> 45;
+                    if (!b[which].to && p->in->loose) b[which].to = look(&w->p[0].out, f.sign ? "_enodev" : "_gOSKextUnresolved"), w->stood_in++;
                     f.bind = b[which].name, f.missing = !b[which].to, f.to = f.missing ? 0 : b[which].to->at + (uint64_t)plus;
                     w->bound++;
                 } else {
@@ -770,8 +761,8 @@ uint8_t *join(const join_part *in, int count, const char *sets, size_t sets_size
         t = describe(w, id);
         ok = t.n <= w->size[INFO] || stop(w, "the drivers' descriptions grew");
         if (ok) memcpy(w->image + w->start[INFO], t.text, t.n);
-        if (ok) snprintf(note, room, "%zu parts, %llu bytes, %u references moved, %zu pointers, %u of them to other parts, %u taken from the class above, %u optional names not there, %u names that a library keeps to itself", w->count,
-                 (unsigned long long)w->end, w->moved, w->fixes, w->bound, w->patched, w->unresolved, w->hidden);
+        if (ok) snprintf(note, room, "%zu parts, %llu bytes, %u references moved, %zu pointers, %u of them to other parts, %u taken from the class above, %u optional names not there, %u uses of names that nobody has", w->count,
+                 (unsigned long long)w->end, w->moved, w->fixes, w->bound, w->patched, w->unresolved, w->stood_in);
         *size = w->end;
     }
     uint8_t *image = ok ? w->image : (free(w->image), NULL);

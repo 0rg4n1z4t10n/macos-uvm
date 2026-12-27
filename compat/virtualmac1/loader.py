@@ -4,7 +4,7 @@ import ctypes, hashlib, os, pathlib, plistlib, struct, subprocess, sys
 from kexts import arm64e, chosen, drivers
 from look import volume
 from parts import im4p
-from same import join
+from same import LOOSE, join
 
 BRANCH, HERE = "claude/apple-silicon-boot-wmwqgu", os.getcwd()
 src = pathlib.Path("/tmp/boot")
@@ -35,7 +35,7 @@ subprocess.run(["/tmp/place11", "/tmp/kernel.raw", "/tmp/trustcache.raw", "/tmp/
 
 print("list of drivers:")
 top = "/System/Library/Extensions/"
-lines = [f"{n} {have[n]['path'][len(top):]}" for n in names]
+lines = [f"{n} {have[n]['path'][len(top):]}{' loose' * (n in LOOSE)}" for n in names]
 print("\n".join("LIST " + x for x in lines))
 
 from apfs import lzfse

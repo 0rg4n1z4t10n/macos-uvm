@@ -1,1 +1,1 @@
-{"commands":["python3 who.py 20E232 _aks_baa_scrt_root_cert _aks_validate_certificate _attest_get _attest_verify"],"for":"the names that AppleVPKeyStore of 11.3 asks for"}
+{"commands":["python3 same.py 20E232","python3 loader.py 20E232"],"for":"our own joining of a kernel with its drivers, beside what Apple made of the same files, and the boot test's loader with it"}

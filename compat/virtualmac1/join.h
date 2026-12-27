@@ -10,6 +10,7 @@ typedef struct {
     size_t exe_size;
     const char *about;
     size_t about_size;
+    int loose; /* Functions that no driver of this macOS offers fail with ENODEV, where Apple's linker gives up. */
 } join_part;
 
 /* The caller frees the result. On NULL, NOTE says why; otherwise it counts what was done. */

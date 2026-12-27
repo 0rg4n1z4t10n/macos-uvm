@@ -8,7 +8,10 @@ from parts import im4p
 
 
 class Part(ctypes.Structure):
-    _fields_ = [("id", ctypes.c_char_p), ("folder", ctypes.c_char_p), ("program", ctypes.c_char_p), ("exe", ctypes.c_char_p), ("exe_size", ctypes.c_size_t), ("about", ctypes.c_char_p), ("about_size", ctypes.c_size_t)]
+    _fields_ = [("id", ctypes.c_char_p), ("folder", ctypes.c_char_p), ("program", ctypes.c_char_p), ("exe", ctypes.c_char_p), ("exe_size", ctypes.c_size_t), ("about", ctypes.c_char_p), ("about_size", ctypes.c_size_t), ("loose", ctypes.c_int)]
+
+
+LOOSE = {"com.apple.driver.AppleVPKeyStore"}  # 11.3's asks for seven names that nobody offers; only the check of certificates from Apple uses them
 
 
 def library():
@@ -21,12 +24,12 @@ def library():
 def join(v, kernel, names, have, more=0):
     k = v.open("/System/Library/Kernels/" + kernel)
     sets = plistlib.dumps(plistlib.loads(segment(k, b"__LINKINFO").rstrip(b"\0")))
-    parts = [Part(b"com.apple.kernel", b"/System/Library/Kernels", kernel.encode(), k, len(k), None, 0)]
+    parts = [Part(b"com.apple.kernel", b"/System/Library/Kernels", kernel.encode(), k, len(k), None, 0, 0)]
     for n in names:
         d = have[n]
         exe = arm64e(v.open(d["exe"])) if d["exe"] and "OSKernelResource" not in d["info"] else None
         about = plistlib.dumps(dict(d["info"], Room="x" * more) if n == "com.apple.kpi.bsd" else d["info"])
-        parts.append(Part(n.encode(), d["path"].encode(), d["exe"][len(d["path"]) + 1:].encode() if d["exe"] else None, exe, len(exe or b""), about, len(about)))
+        parts.append(Part(n.encode(), d["path"].encode(), d["exe"][len(d["path"]) + 1:].encode() if d["exe"] else None, exe, len(exe or b""), about, len(about), n in LOOSE and "vmapple" in kernel))
     size, note = ctypes.c_size_t(), ctypes.create_string_buffer(2000)
     t = time.time()
     p = library().join((Part * len(parts))(*parts), len(parts), sets, len(sets), ctypes.byref(size), note, len(note))

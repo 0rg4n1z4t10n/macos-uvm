@@ -176,7 +176,7 @@ static NSData *joined(NSString *disk, NSString *list) {
         if (name && !exe) return fprintf(stderr, "%s has no program for this processor\n", w[0].UTF8String), nil;
         [kept addObjectsFromArray:@[w[0], folder, about, exe ?: @"", program]];
         parts[count++] = (join_part){.id = w[0].UTF8String, .folder = folder.UTF8String, .program = name ? [program substringFromIndex:at.length + 1].UTF8String : NULL, .exe = exe.bytes, .exe_size = exe.length,
-                                     .about = about.bytes, .about_size = about.length};
+                                     .about = about.bytes, .about_size = about.length, .loose = w.count > 2};
     }
     const uint8_t *k = kernel.bytes, *c = k + 32;
     NSData *sets;
