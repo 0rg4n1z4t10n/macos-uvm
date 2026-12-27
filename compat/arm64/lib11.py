@@ -122,6 +122,9 @@ for i, w in enumerate(words):
 md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
 
 
+others = {}
+
+
 def owner(va):
     i = bisect.bisect_right(starts, va) - 1
     return starts[i] if i >= 0 else None
@@ -138,8 +141,12 @@ def name(va):
         if x & 0x9F000000 == 0x90000000:
             page = (va & ~0xFFF) + (signed((x >> 5 & 0x7FFFF) << 2 | x >> 29 & 3, 21) << 12)
             to = page + (y >> 10 & 0xFFF) * (8 if y & 0xFFC00000 == 0xF9400000 else 1)
-            other = l.libraries[bisect.bisect_right(l.libraries, (to, "~")) - 1]
-            return "in " + other[1].rsplit("/", 1)[-1] + " %#x" % (to - other[0])
+            v, = struct.unpack("<Q", c.read(l.place(to), 8))
+            to = 0x180000000 + (v & 0xFFFFFFFF) if v >> 63 else v & 0x7FFFFFFFFFF
+            va, path = l.libraries[bisect.bisect_right(l.libraries, (to, "~")) - 1]
+            if path not in others:
+                others[path] = Library(c, path.rsplit("/", 1)[-1]).names
+            return others[path].get(to, "in " + path.rsplit("/", 1)[-1] + " %#x" % (to - va))
     near = owner(va) if base <= va < base + len(code) else None
     return "%s+%#x" % (l.names[near], va - near) if near else "%#x" % va
 
@@ -157,7 +164,9 @@ def tell(at):
             line = "uses " + name(uses[x.address])
         elif x.mnemonic in ("cmp", "tbz", "tbnz", "cbz", "cbnz", "ccmp") or x.mnemonic.startswith("b.") or x.mnemonic == "b":
             line = x.mnemonic + " " + re.sub(r"#0x([0-9a-f]{6,})", lambda m: "+%#x" % (int(m[1], 16) - at), x.op_str)
-        elif x.mnemonic in ("mov", "movz") and re.match(r"[wx][0-3], #", x.op_str):
+        elif x.mnemonic in ("mrs", "msr", "svc", "brk", "udf") or x.mnemonic[:3] == "blr" or x.op_str.startswith("s3_"):
+            line = x.mnemonic + " " + x.op_str
+        elif x.mnemonic in ("mov", "movz", "orr", "movk") and re.match(r"[wx][0-7], ", x.op_str):
             line = x.mnemonic + " " + x.op_str
         if line:
             shown += 1
