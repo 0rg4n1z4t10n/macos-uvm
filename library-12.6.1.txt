@@ -1,0 +1,10 @@
+12.6.1 21G217 022-14285-021.dmg 1821976216 bytes, 1821976216 unpacked, a disk image
+## /usr/lib/system/libsystem_sandbox.dylib 126 functions, 154 names
+# _rootless_check_trusted_internal 
+   _csr_check(0x2) 0? 0? _is_path_on_authenticated_root_volume bit0! _fgetattrlist(0x28,0x0) 0? ___error ___error _strerror 'fgetattrlist failed: #%d: %s' _rootless_log(0x7) bit6! bit25? 'file-write-data' 0? 'Sandbox' ___sandbox_ms(0x2) =0x1? =0x0? RETURN
+# _rootless_check_protected_flag 
+   _stat64 0? =0x80? _is_path_on_authenticated_root_volume 0? 0? 'com.apple.rootless' _getxattr(0x80,0x0,0x0) =0x1? __platform_strlen __platform_memcmp 0? RETURN(0x0) ___stack_chk_fail
+# _rootless_restricted_environment 
+   _csops(0x0,0x0,0x4) =0x0? RETURN
+# _rootless_preflight 
+   '/etc/' __platform_strlen __platform_strncmp 0? 0? '/private%s' _asprintf 0? 0? 0? __platform_strncmp 0? =0x2f? 0? _free RETURN _rootless_preflight.cold.1 ___stack_chk_fail
