@@ -3,6 +3,13 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.30:**
+  - **Apps open much faster from their second start on.** In the experiments on a real Mac, Terminal's first picture came 2.3 to 2.4 s after the click, instead of 4.2 to 4.3 s. The first start of each app after this update is still slow, since it makes what the later ones use.
+  - Three things are kept on this Mac for that: the graphics programs compiled for the VM, those compiled for this Mac's own card, and a list of what a start reads from macOS's disk (about 10 MB for each app). Nothing of what you do in the VM is in them. Remove Files deletes them too.
+  - The graphics card runs in our own process again. Title bars and menus have their colors, but what lies behind a window doesn't shine through any more.
+  - The kernel reads a shorter list of drivers, and three of macOS's small tasks at its start are left out or run beside the others.
+  - The program behind an app's window can no longer run a VM, and sessions of experiments have no limit on the number of VMs. Memory, disk, programs and time still have theirs.
+  - From the next update on, the VM's system disk stays as it is unless it really changed. This update makes it anew once more, about 20 s.
 - **New since 0.0.29:**
   - Experiments on This Mac: programs in the sandbox can ask the Mac's devices only for what the graphics card needs, by name. Before, the serial numbers of the disk and the battery and the Bluetooth address could be read on a real Mac, so the app rightly opened nothing.
   - If only such a number can still be read, the app says which kind and asks before it opens a session.

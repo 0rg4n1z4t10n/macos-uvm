@@ -15,7 +15,6 @@ typedef struct {
     FILE *log;           /* each command and what this side does, for the user */
     long long most_bytes, keep_free; /* the folder's size and what stays free on the disk */
     long long most_memory;
-    int most_vms;
     bool windows;        /* what runs in it may show windows. It then sees which windows other apps have, and where */
     const char *known;   /* kinds of this Mac's numbers and names, with commas, that the user has said may be read */
     void (*over)(const char *why);   /* a limit was passed: everything in the sandbox has ended already */

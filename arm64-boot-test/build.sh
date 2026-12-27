@@ -45,6 +45,8 @@ guest/build.sh "$app/Contents/Helpers" arm64
 clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore
 guest/gvproxy.sh "$app/Contents/Helpers" "$PWD/$out/dmg/gvproxy-licenses.txt"
 ln -s uvm-boot-test "$app/Contents/Helpers/uvm-start"
+cp $out/uvm-boot-test "$app/Contents/Helpers/uvm-windows"
+codesign -s - --force --options runtime --identifier uvm-windows "$app/Contents/Helpers/uvm-windows"
 codesign -s - --force --options runtime "$app/Contents/Helpers/gvproxy"
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>

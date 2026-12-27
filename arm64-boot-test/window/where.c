@@ -323,6 +323,12 @@ static int when(void) {
     return 0;
 }
 
+static double seconds(void) {
+    struct timeval t;
+    gettimeofday(&t, NULL);
+    return (double)t.tv_sec + t.tv_usec / 1e6;
+}
+
 int main(int argc, char **argv) {
     if (argc == 4 && !strcmp(argv[1], "--texts")) return texts(argv[2], argv[3]);
     if (argc > 2 && !strcmp(argv[1], "--run")) return find_libraries(), run(argv + 2);
@@ -334,9 +340,15 @@ int main(int argc, char **argv) {
         execv(argv[2], argv + 2);
         return 127;
     }
-    pid_t pids[4096];
+    /* "--watch SECONDS PAUSE_MS NAME...": all threads of the programs with these names, again and again, each time after the moment. */
+    double until = 0;
+    int pause = 0;
+    if (argc > 4 && !strcmp(argv[1], "--watch")) until = seconds() + atof(argv[2]), pause = atoi(argv[3]) * 1000, argv += 3, argc -= 3;
+    static pid_t pids[4096];
     find_libraries();
     printf("%d libraries, cache at %#llx\n", count, cache);
+again:
+    if (until) printf("@ %.3f\n", seconds());
     int n = proc_listallpids(pids, sizeof pids);
     for (int i = 0; i < n; i++) {
         char path[PROC_PIDPATHINFO_MAXSIZE] = "";
@@ -344,5 +356,6 @@ int main(int argc, char **argv) {
         for (int k = 1; k < argc; k++)
             if (strstr(path, argv[k])) { printf("%d %s\n", pids[i], path); show(pids[i], 0); fflush(stdout); break; }
     }
+    if (until && seconds() < until) { usleep((useconds_t)pause); goto again; }
     return 0;
 }

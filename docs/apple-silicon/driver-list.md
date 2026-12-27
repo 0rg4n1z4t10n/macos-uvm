@@ -3,7 +3,7 @@
 Apple's kernel carries a description of each of its drivers as text (`__PRELINK_INFO`): 2.1 MB in macOS 12.0.1, 3.3 MB in 27.3.1. It reads all of it at each start. On the
 owner's M5 Max that is most of a block of 36 to 37 ms, out of about 141 to the first command. The time follows from the profiles and Apple's source. The log says nothing inside the block.
 
-The fast start can use a list of 0.5 to 0.7 MB. **It is off until starts with it were measured on a Mac.** The gain is expected to be 22 to 29 ms. No start with it has run yet.
+The fast start can use a list of 0.5 to 0.7 MB. **It is the usual way since boot test 0.0.31.** On the owner's M5 Max, on mains power, 20 starts each way in turns: the first command after 105.9 ms in place of 128.7, sooner in 20 of 20 pairs (104.5 to 109.5 against 126.6 to 133.5). The same apps of recovery open.
 
 | | Fast start | Compatible start |
 |---|---|---|

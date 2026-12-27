@@ -1,4 +1,5 @@
 #include "gfx.h"
+#include "inside.h"
 #import <AppKit/AppKit.h>
 #import <IOSurface/IOSurfaceRef.h>
 #import <Metal/Metal.h>
@@ -232,10 +233,13 @@ int gfx_start(const gfx_config *c) {
     @autoreleasepool {
         C = *c;
         began = CFAbsoluteTimeGetCurrent();
+        inside_start();
         atexit(on_exit);
         for (const int *s = (const int[]){SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, 0}; *s; s++) signal(*s, on_crash);
         if (!NSClassFromString(@"PGMemoryMapDescriptor") || !NSClassFromString(@"PGIOSurfaceHostDevice"))
             return fprintf(stderr, "gfx: this macOS lacks the parts, 15.4 or later has them\n"), -1;
+        void (*keep_at)(NSString *) = dlsym(RTLD_DEFAULT, "MTLSetShaderCachePath");
+        if (getenv("UVM_SHADERS") && keep_at) keep_at(@(getenv("UVM_SHADERS")));
         gpu = MTLCreateSystemDefaultDevice();
         commands = [gpu newCommandQueue];
         frames = dispatch_queue_create("uvm.frames", DISPATCH_QUEUE_SERIAL);

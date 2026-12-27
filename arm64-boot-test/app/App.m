@@ -218,7 +218,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
          "They run as your user without administrator rights, in a sandbox: they can write only to ~/Library/Caches/macos-uvm-boot-test/lab, up to 40 GB, and can't read your files, keychain, clipboard, "
          "camera, microphone or screen, open apps, or reach your network or the internet, except Apple's download servers.\n\n"
          "ONE GAP that macOS's sandbox can't close: they can read how your other open programs were started. That can include passwords or tokens that somebody gave a program on its command line or in its settings.\n\n"
-         "They can use the hypervisor, for two VMs at most, the graphics card, "
+         "They can use the hypervisor, the graphics card, "
          "and up to half of the memory. While it has power, the Mac doesn't go to sleep meanwhile, and with windows its display stays on.\n\n"
          "Windows are off unless you tick the box. Timing an app up to its picture needs them. With it they can open windows here, and they can see the names of the apps that run, which windows are open and where, not what is in them.\n\n"
          "The app tries these limits first and opens nothing if one doesn't hold. If only a number of this Mac can be read, like a serial number, it asks you first. Each command shows here, but not text that is sent to a command to read. Stop, quitting the app or the end of the time ends everything that was started.",
@@ -280,7 +280,7 @@ static NSTextField *label(NSString *s, BOOL bold) {
         item.tag = (NSInteger)i;
     }
     [open.menu addItem:NSMenuItem.separatorItem];
-    [open.menu addItemWithTitle:@"Compare Ways to Start Terminal (4 minutes)" action:@selector(compare:) keyEquivalent:@""].target = self;
+    [open.menu addItemWithTitle:@"Compare Ways to Start Terminal (3 minutes)" action:@selector(compare:) keyEquivalent:@""].target = self;
     stop = [self button:@"Stop" action:@selector(stop:)];
     busy = [NSProgressIndicator new];
     busy.style = NSProgressIndicatorStyleSpinning;

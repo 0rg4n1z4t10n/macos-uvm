@@ -27,8 +27,6 @@
 int sandbox_check(pid_t pid, const char *operation, int type, ...);
 extern const int SANDBOX_CHECK_NO_REPORT;
 #define GLOBAL_NAME 2
-int csops(pid_t pid, unsigned int what, void *to, size_t size);
-#define CS_ENTITLEMENTS 7
 
 /* Everything that isn't named is refused. The last rule that fits decides. FOLDER itself stays as it is, so that nothing else can take its place. */
 static const char rules[] =
@@ -150,18 +148,6 @@ int lab_guard(const char *name, const char *other) {
     return end_all(name, other) ? 0 : 1;
 }
 
-/* What may have a VM is a program with the right to ask for one. */
-static bool may_have_vm(pid_t p) {
-    char text[16384] = "";
-    if (csops(p, CS_ENTITLEMENTS, text, sizeof text - 1) && errno != ERANGE) return false;
-    return memmem(text, sizeof text, "com.apple.security.hypervisor", 29);
-}
-
-static double started(pid_t p) {
-    struct proc_bsdinfo f;
-    return proc_pidinfo(p, PROC_PIDTBSDINFO, 0, &f, sizeof f) == sizeof f ? (double)f.pbi_start_tvsec + f.pbi_start_tvusec / 1e6 : 0;
-}
-
 static long long size_of(const char *folder) {
     char *const at[] = {(char *)folder, NULL};
     long long all = 0;
@@ -179,22 +165,14 @@ static void passed(const char *why) {
 
 static void *watch(void *arg) {
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
-        pid_t p[1024], vms[64];
-        int n = all_within(mark, not_ours, p, COUNT(p)), v = 0;
+        pid_t p[1024];
+        int n = all_within(mark, not_ours, p, COUNT(p));
         long long memory = 0;
         for (int i = 0; i < n; i++) {
             struct rusage_info_v2 u;
             if (!proc_pid_rusage(p[i], RUSAGE_INFO_V2, (rusage_info_t *)&u)) memory += (long long)u.ri_phys_footprint;
         }
         if (memory > now.most_memory) passed("its programs used more memory than is allowed together");
-        for (int i = 0; i < n && v < COUNT(vms); i++) if (may_have_vm(p[i])) vms[v++] = p[i];
-        while (v > now.most_vms) {
-            int newest = 0;
-            for (int i = 1; i < v; i++) if (started(vms[i]) > started(vms[newest])) newest = i;
-            kill(vms[newest], SIGKILL);
-            say("program %d is one VM too many and was ended", vms[newest]);
-            vms[newest] = vms[--v];
-        }
         if (n > 512) passed("more than 512 programs ran at once");
         if (turn % 20) continue;
         struct statfs s;

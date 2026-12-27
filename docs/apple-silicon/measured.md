@@ -152,3 +152,17 @@ disk. "First program" is the first instruction of macOS's own launchd. No comman
   restarts after about 80 ms, twice out of two. It says nothing about fewer checks. The next version compares each start with its label.
 - **After the first program, Apple's launchd is slow in this setup:** its first job starts after about 0.2 s more, the restore tool after
   0.4 s. With the log on, so these are upper limits.
+
+## 0.0.30's session: what is kept from an earlier start
+
+The owner's M5 Max, 27 December 2026, on mains power, power mode not readable from the sandbox, load about 3 of 18 processors. Each start opens Terminal, in turns, without a first one each. Milliseconds: the middle, and the
+lowest and highest. The sandbox adds about 0.25 s that the app doesn't have: macOS doesn't start the window's program there ahead of time.
+
+| | As 0.0.30 | Mac's and VM's compiled graphics programs kept | and fewer tasks | and reading ahead |
+|---|---|---|---|---|
+| launchd, the window server | 1268 (1244 to 1282) | 1058 (1015 to 1064) | 978 (956 to 982) | 858 (824 to 860) |
+| Terminal's first window | 1990 (1437 to 2007) | 788 (766 to 812) | 774 (768 to 803) | 628 (610 to 631) |
+| From the click to the picture | 4181 (3937 to 4233) | 2618 (2593 to 2699) | 2530 (2503 to 2592) | **2254 (2207 to 2301)** |
+
+The columns come from different rounds, each with its own comparison. All in one round, while the Mac had other work (load 4 to 8): 4295 (4126 to 4541) as 0.0.30, 4239 without anything kept, 2479 (2308 to 2574) with all of it.
+

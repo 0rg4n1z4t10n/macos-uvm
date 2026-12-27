@@ -55,7 +55,7 @@ check "but none of a disk or of the machine" test -z "$(grep -E 'BSD Name|Charac
 inside=$(on vm); check "the hypervisor answers inside as outside: $outside, $inside" test "$inside" = "$outside"
 on 'draw metal' > "$out/draw.txt" 2>&1; echo "graphics card: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong"; tail -3 "$out/draw.txt"
 for _ in 1 2 3; do on 'vm stay' > /dev/null 2>&1 & sleep 0.7; done; sleep 1
-check "a third VM is ended" test "$(pgrep -x vm | wc -l | tr -d ' ')" = 2
+check "three VMs run at once" test "$(pgrep -x vm | wc -l | tr -d ' ')" = 3
 hidden 900; check "a hidden program runs" runs 900
 on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7
 check "a full folder ends everything" gone 900; check "and says why" grep -q 'over: its folder is full' "$out/open.txt"
