@@ -1,0 +1,1 @@
+{"command": "python3 manifests.py out.jsonl; cat out.jsonl", "for": "which images name a virtual Mac"}

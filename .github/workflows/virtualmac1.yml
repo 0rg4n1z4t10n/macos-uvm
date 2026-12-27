@@ -1,0 +1,20 @@
+name: VirtualMac1,1
+
+# compat/virtualmac1 on Linux: the command in its request. Reads parts of Apple's public files by range, runs nothing of them and keeps nothing of them: names, sizes and numbers go to the log.
+on:
+  push:
+    branches: [claude/project-thread-2fb9xf]
+    paths: [compat/virtualmac1/request.json]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse 7zip > /dev/null
+      - working-directory: compat/virtualmac1
+        run: jq -r .command request.json > "$RUNNER_TEMP/command" && bash -euo pipefail "$RUNNER_TEMP/command"
