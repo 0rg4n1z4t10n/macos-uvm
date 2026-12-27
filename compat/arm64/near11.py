@@ -73,7 +73,9 @@ class Driver:
         if va in self.bound or not o:
             return self.bound.get(va)
         v = struct.unpack_from("<Q", self.b, o)[0]
-        return self.imports[v & 0xFFFF] if self.fixups and v >> 62 & 1 else self.names.get(v & 0xFFFFFFFF)
+        if self.fixups and v >> 62 & 1:
+            return self.imports[v & 0xFFFF] if v & 0xFFFF < len(self.imports) else None
+        return self.names.get(v & 0xFFFFFFFF)
 
     def slot(self, table, n):
         return self.held(table + 16 + n) or "?"
@@ -90,7 +92,7 @@ for one in sys.argv[2:]:
     text = next(s for s in d.segments if s[3] == "__TEXT_EXEC")
     tables = {}
     for lo, off, size, name in d.segments:
-        for va in range(lo, lo + size - 16 if name.startswith("__DATA") else lo, 8):
+        for va in range(lo, lo + size - 24 if name.startswith("__DATA") else lo, 8):
             first, second = d.held(va), d.held(va + 8)
             if first and second and second.endswith("D0Ev") and first[:-4] == second[:-4]:
                 tables[second[4:-4]] = va - 16
