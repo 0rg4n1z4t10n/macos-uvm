@@ -1,0 +1,14 @@
+12.6.1 21G217 022-14285-021.dmg 1821976216 bytes, 1821976216 unpacked, a disk image
+System | Mode=drwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=0
+System/Library/dyld | Mode=drwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=80
+System/Library/CoreServices/SystemVersion.plist | Mode=-r--r--r-- Characteristics=NO_RSRC_FORK User ID=0 Group ID=0
+System/Library/dyld/dyld_shared_cache_arm64e.map | Mode=-rwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=80
+System/Library/dyld/dyld_shared_cache_arm64e | Mode=-rwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=80
+System/Library/xpc/launchd.plist | Mode=-rw-r--r-- Characteristics=NO_RSRC_FORK User ID=0 Group ID=80
+bin/sh | Mode=-rwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=0
+sbin/mount | Mode=-r-xr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=0
+sbin/launchd | Mode=-rwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=0
+usr/lib | Mode=drwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=0
+usr/lib/dyld | Mode=-rwxr-xr-x Characteristics=NO_RSRC_FORK User ID=0 Group ID=0
+[('NO_RSRC_FORK', 56221), ('', 5)]
+no ReleaseType
