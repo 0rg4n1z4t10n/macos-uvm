@@ -324,5 +324,8 @@ Both only if the framework looks as we know it, down to the function's types. Ot
 - **WebGL isn't missing because of the card.** Recovery's library cache doesn't have WebKit's 3D library (`libANGLE-shared.dylib`), so Web Browser never had it. We had blamed the card in 0.0.31. Safari starts with the full system's
   libraries and showed WebGL until 0.0.30. At the new level that isn't tested yet.
 - **The kept files of 0.0.35 and before aren't used any more,** because the guest compiles for another card. The first start of each app makes new ones.
-- **Looked at in 120 pictures** of windows with seven materials and a menu, 60 at each level: none is drawn wrongly. In some the menu had closed by itself (7 at the new level, 1 at the old). With notes of the app's own events it happens at both
-  levels, each time right after another program takes the foreground, so it isn't the card. Which program that is, is open.
+- **Looked at in 120 pictures** of windows with seven materials and a menu, 60 at each level: none is drawn wrongly. In some the menu had closed by itself (7 at the new level, 1 at the old). A second series with notes of the app's own events: 3 of 58 and 1 of 50, each time
+  right after another program took the foreground. So it isn't a fault of drawing. Which program that is, is open.
+- **Tried and not used:** another rate for the VM's screen. 120 pictures a second instead of 60 took 37 ms longer (1220 against 1183), 30 and 20 looked 19 and 35 ms faster at first and not at all in a third series (1253 against 1246).
+- **All protections on, looked at once more.** The start ended early on the lab's system disk: `init_data_protection` is a link to `seputil`, and a hand-made change of that disk had written our program through the link, over Apple's. A disk
+  that the app makes isn't built that way, and the check on a Mac verifies Apple's signature on `seputil` there. Apple's program also ends well under the name `init_data_protection.apple`, which it has on our disk.

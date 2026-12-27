@@ -40,7 +40,8 @@ The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode n
 Again with 0.0.34's code on the Mac's side, load 3 to 5, ten starts each in turns: 1107 (1056, 1162), 0.0.33 1109 (1069, 1601), 0.0.32 1666 (1573, 1824). The system disk was still 0.0.33's.
 
 In the new way the app starts while the window server is still busy, so its own step has more to wait for than before. Three starts each of other apps, the second and third: Disk Utility 0.82 s, Startup Disk 0.70 s.
-With every protection back on (`UVM_VMM_SECURE=1`) Terminal takes 4.1 to 4.2 s, two starts.
+With every protection back on (`UVM_VMM_SECURE=1`) Terminal takes 5.3 s (5.25, 5.25 and 6.5 for the first of three starts, load 5, 0.0.36's code on 0.0.32's system disk). The 4.1 to 4.2 s that stood here were two starts in which launchd's small tasks were
+still left out (`UVM_TASKS=15`).
 
 What each step brought, measured one after the other on top of the ones before, in turns with the way before it:
 
