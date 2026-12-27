@@ -1,0 +1,21 @@
+lab: its folder holds 0.4 GB of 0
+port 49211
+lab: that is too much: files have to be deleted within 10 minutes, and nothing may be added before
+lab: connection 1 opens
+lab: 1: rm -f big
+lab: connection 1 is closed
+lab: connection 2 opens
+lab: 2: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 906'
+lab: connection 2 is closed
+lab: its folder holds 0.0 GB of 0
+lab: connection 3 opens
+lab: 3: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 902'
+lab: connection 3 is closed
+lab: connection 4 opens
+lab: 4: eat
+lab: connection 4 is closed
+lab: its programs used more memory than is allowed together, so everything in the sandbox was ended
+over: its programs used more memory than is allowed together
+lab: connection 5 opens
+lab: 5: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 901'
+lab: connection 5 is closed
