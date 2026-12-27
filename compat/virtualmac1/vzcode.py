@@ -241,18 +241,18 @@ def study(p, words, show=60):
                 last = (last + [f"{q.mnemonic} {q.op_str}" + (f" ; {t[:60]}" if t else "")])[-14:]
                 if q.op_str.endswith(hex(want)):
                     print("  ", hex(q.address), "after", seen[-3:], "|", " | ".join(last))
-    if words and words[0] == "table":  # rows that begin with 1, 2, 3
-        for n, a, z in p.lines:
-            if n == "__const" and z:
-                b = p.read(a, z)
-                for i in range(0, z - 0x200, 8):
-                    if b[i:i + 4] == b"\1\0\0\0":
-                        for step in range(0x48, 0xC0, 8):
-                            if b[i + step:i + step + 4] == b"\2\0\0\0" and b[i + 2 * step:i + 2 * step + 4] == b"\3\0\0\0" and len(set(b[i:i + step])) > 6:
-                                print("TABLE", hex(a + i), "step", hex(step))
-                                for k in range(6):
-                                    print("   ", b[i + k * step:i + (k + 1) * step].hex(" ", 4))
+    while words and words[0].startswith("bytes:"):  # bytes:ADDRESS:ROW:ROWS
+        a, step, rows = (int(x, 16) for x in words[0][6:].split(":"))
         words = words[1:]
+        for k in range(rows):
+            print("ROW", k, p.read(a + k * step, step).hex(" ", 4))
+    while words and words[0].startswith("find:"):  # find:HEX
+        b, words = bytes.fromhex(words[0][5:]), words[1:]
+        for n, a, z in p.lines:
+            if n in ("__const", "__data") and z:
+                d = p.read(a, z)
+                for m in re.finditer(re.escape(b), d):
+                    print("FOUND", n, hex(a + m.start()), d[max(0, m.start() - 0x90):m.start() + 0x1C0].hex(" ", 4))
     while words and words[0].startswith(("0x", "fn:")):  # one function whole
         if words[0][0] == "f":
             c, m = words[0][3:].split(".")
