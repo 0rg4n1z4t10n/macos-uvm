@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""reach.py CACHES LIBRARY FUNCTION [DEPTH]: which functions of a library in macOS's shared cache come to FUNCTION, by whom they call. One line per function: how many calls away, and through whom. A block counts as its
-owner's call. No code."""
+"""reach.py CACHES LIBRARY[,LIBRARY...] FUNCTION [DEPTH]: which functions of a library in macOS's shared cache come to FUNCTION, by whom they call. One line per function: how many calls away, and through whom. A block counts as its
+owner's call. Of a second library, those that call into the first one's, and so on. No code."""
 import re, sys
 from library import Library
 from links import Cache
@@ -34,11 +34,15 @@ def callers(cache, path, targets):
 
 def main():
     cache, depth = Cache(sys.argv[1]), int(sys.argv[4]) if len(sys.argv) > 4 else 99
-    far, _ = callers(cache, sys.argv[2], [sys.argv[3]])
-    print("##", sys.argv[2].split("/")[-1], len(far) - 1, "functions come to", sys.argv[3])
-    for f, (n, by) in sorted(far.items(), key=lambda x: (x[1][0], x[0])):
-        if 0 < n <= depth:
-            print(n, f, "<-", by)
+    far, first = {sys.argv[3]: (0, "")}, True
+    for path in sys.argv[2].split(","):
+        new, _ = callers(cache, path, list(far))
+        new = {f: x for f, x in new.items() if f not in far}
+        print("##", path.split("/")[-1], len(new), "functions come to", sys.argv[3] if first else "those")
+        for f, (n, by) in sorted(new.items(), key=lambda x: (x[1][0], x[0])):
+            if n <= depth:
+                print(n, f, "<-", by)
+        far, first = {**far, **new}, False
 
 
 if __name__ == "__main__":
