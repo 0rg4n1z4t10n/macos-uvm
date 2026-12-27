@@ -43,7 +43,11 @@ static int no_clock_chip(uint8_t *k, size_t klen) {
                         for (int i = 0; i < 3; i++) if ((rd32(k + fo + q) & ~31u) == parts[i]) part |= 1 << i;
                     for (uint64_t q = p; part == 7 && q < p + 64; q += 4) {
                         uint32_t w = rd32(k + fo + q);
-                        for (int i = 0; i < 3; i++) if ((w & ~31u) == parts[i]) w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found = 1;
+                        for (int i = 0; i < 3; i++) if ((w & ~31u) == parts[i]) w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found |= 1;
+                    }
+                    for (uint64_t q = p - 64; q < p + 64; q += 4) { /* the platform's driver: 30, in seconds */
+                        uint32_t w = rd32(k + fo + q);
+                        if ((w & 0x7fffffe0) == (0x52800000 | 30 << 5)) w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found += 2;
                     }
                 }
             }
