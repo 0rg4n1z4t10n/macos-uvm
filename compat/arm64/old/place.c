@@ -1,5 +1,10 @@
 #include "../src/loader.c"
 #include "place.h"
+#include "chip.h"
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 /* The settings store as the kernels of macOS 11 read it: parts with a name each, "2common" and "2system" since macOS 12. Without one the kernel stops at a missing table of settings. */
 static void set_settings(dt_node *chosen) {
@@ -57,6 +62,7 @@ static int no_clock_chip(uint8_t *k, size_t klen) {
 }
 
 int old_moved_register;
+uint32_t old_spare;
 
 /* The A12Z's register for the rights of pages (S3_4_c15_c2_1) is unknown to newer processors, so that each use of it leaves the VM, 43000 times before the first program. The kernel only wants to read back what it
  * wrote, and SPARE, a register that this kernel doesn't use, does that inside the VM. Returns how many instructions changed. */
@@ -91,8 +97,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     if (in->trustcache.len) memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
     readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
     old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
-    const char *spare = getenv("UVM_SPARE");
-    old_moved_register = spare ? move_register(AT(out->kc_pa), out->kc_size, (uint32_t)strtoul(spare, NULL, 0)) : 0;
+    old_moved_register = old_spare ? move_register(AT(out->kc_pa), out->kc_size, old_spare) : 0;
     const uint8_t *k = AT(out->kc_pa), *c = k + 32;
     uint64_t base = 0;
     uint32_t commands, size;
@@ -106,8 +111,11 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
         if (base && !strncmp((const char *)c + 8, "__PRELINK_INFO", 16)) readonly[1] = out->kc_pa + (va - base);
     }
 
-    const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000, usable = panic_pa - m->ram_base;
+    const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000, usable = panic_pa - (in->graphics ? VRAM : 0) - m->ram_base;
     out->dt_pa = out->kc_pa + out->kc_size;
+    old_card = in->graphics;
+    out->vram_size = in->graphics ? VRAM : 0;
+    for (uint32_t i = 0; i < 2 && in->graphics; i++) out->graphics[i].pa = CHIP_BASE + CHIP_CARD + i * CHIP_CARD_SIZE, out->graphics[i].len = CHIP_CARD_SIZE, out->graphics[i].irq = CHIP_CARD_LINE + i;
     dt_node *root = old_tree(m->cpus), *chosen = dt_ensure(root, "chosen"), *map = dt_ensure(root, "chosen/memory-map"), *cpu = dt_path(root, "cpus/cpu0");
     dt_set64(chosen, "dram-base", m->ram_base), dt_set64(chosen, "dram-size", m->ram_size);
     dt_set(chosen, "random-seed", in->seed, sizeof in->seed), dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
@@ -122,7 +130,8 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     dt_set64(asmb, "lp-sip0", in->sip_flags), dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
     dt_setrange(dt_ensure(root, "memory"), "reg", m->ram_base, m->ram_size);
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
-    dt_set32(cpu, "timebase-frequency", (uint32_t)m->timebase);
+    if (in->graphics) dt_setrange(dt_ensure(root, "vram"), "reg", panic_pa - VRAM, VRAM);
+    dt_set64(cpu, "timebase-frequency", m->timebase); /* the kernel reads 8 bytes */
     for (int round = 0; round < 2; round++) {
         dt_setrange(map, "TrustCache", out->tc_pa, in->trustcache.len + 8);
         dt_setrange(map, "DeviceTree", out->dt_pa, out->dt_size);
@@ -138,7 +147,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     if (fits) dt_write(root, AT(out->dt_pa));
     dt_free(root);
     if (!fits) FAIL("the guest has too little memory");
-    if (in->ramdisk.len) memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
+    if (in->ramdisk.len && !in->ramdisk_elsewhere) memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
 
     uint8_t *ba = AT(out->bootargs_pa);
     uint16_t rev[2] = {2, 2};
@@ -146,6 +155,23 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     uint32_t dt_len = (uint32_t)out->dt_size;
     memcpy(ba, rev, 4), memcpy(ba + 8, &out->virt_base, 8), memcpy(ba + 16, &m->ram_base, 8), memcpy(ba + 24, &usable, 8), memcpy(ba + 32, &out->top_pa, 8);
     memcpy(ba + 96, &dt_va, 8), memcpy(ba + 104, &dt_len, 4), memcpy(ba + 728, &m->ram_size, 8);
-    if (snprintf((char *)ba + 108, 608, "%s%s", in->ramdisk.len ? "rd=md0 " : "", in->bootargs) >= 608) FAIL("the kernel's arguments are too long");
+    if (snprintf((char *)ba + 108, 608, "%s%s%s", in->ramdisk.len && !in->root_volume ? "rd=md0 " : "", strstr(in->bootargs, "vm_compression_limit=") ? "" : "vm_compression_limit=131072 ", in->bootargs) >= 608) FAIL("the kernel's arguments are too long");
     return 0;
 }
+
+bool old_machine;
+uint64_t old_readonly[2];
+
+bool old_kernel(const char *file) {
+    int fd = open(file, O_RDONLY);
+    struct stat st;
+    if (fd < 0) return false;
+    void *k = fstat(fd, &st) ? MAP_FAILED : mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    close(fd);
+    if (k == MAP_FAILED) return false;
+    bool is = memmem(k, (size_t)st.st_size, "/RELEASE_ARM64_T8020", 20) != NULL;
+    munmap(k, (size_t)st.st_size);
+    return is;
+}
+
+int old_boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) { return old_place(m, in, ram, out, old_readonly); }

@@ -7,7 +7,7 @@
 
 enum { AIC = 2, PINS = 3 };
 
-bool old_port;
+bool old_port, old_card;
 
 static void list(dt_node *n, const char *name, const char *const *words) {
     char all[256];
@@ -95,7 +95,7 @@ dt_node *old_tree(int cpus) {
         dt_node *cpu = dt_ensure(root, path);
         uint32_t line = CHIP_LINES + 2 * (uint32_t)n, big = n > 3;
         uint64_t part = CHIP_BASE + 0x10000000 + big * 0x1000000, own = part + (uint64_t)(n & 3) * 0x100000;
-        for (size_t i = 0; i < sizeof clocks / sizeof *clocks; i++) dt_set(cpu, clocks[i], &(const uint64_t){24000000}, 8); /* the kernel reads 8 bytes */
+        for (size_t i = 0; i < sizeof clocks / sizeof *clocks; i++) dt_set64(cpu, clocks[i], 24000000);
         dt_setstr(cpu, "device_type", "cpu"), dt_setstr(cpu, "state", n ? "waiting" : "running"), LIST(cpu, "compatible", "apple,tempest", "ARM,v8"), dt_setstr(cpu, "cluster-type", big ? "P" : "E");
         dt_set32(cpu, "cpu-id", (uint32_t)n), dt_set32(cpu, "reg", old_affinity(n)), dt_set32(cpu, "cluster-id", big), dt_set32(cpu, "die-id", 0), dt_set32(cpu, "l2-cache-id", big), dt_set32(cpu, "l2-cache-size", 0x200000);
         dt_set32(cpu, "AAPL,phandle", 0x11 + (uint32_t)n), dt_set32(cpu, "interrupt-parent", AIC), SET(cpu, "interrupts", uint32_t, line, 0x8d + (uint32_t)n, line + 1);
@@ -145,6 +145,12 @@ dt_node *old_tree(int cpus) {
     dt_set32(uart, "interrupts", CHIP_UART_LINE), dt_set32(uart, "interrupt-parent", AIC), dt_setrange(uart, "reg", CHIP_UART, 0x4000);
 
     if (old_port) add_port(io);
+    static const char *const cards[] = {"gfx", "iosurface-mapper"}, *const names[] = {"paravirtualizedgraphics,gpu", "paravirtualizedgraphics,iosurface"};
+    for (uint32_t i = 0; i < 2 && old_card; i++) {
+        dt_node *card = dt_ensure(io, cards[i]);
+        LIST(card, "compatible", names[i]), dt_setstr(card, "device_type", cards[i]), dt_setrange(card, "reg", CHIP_CARD + i * CHIP_CARD_SIZE, CHIP_CARD_SIZE);
+        dt_set32(card, "interrupts", CHIP_CARD_LINE + i), dt_set32(card, "interrupt-parent", AIC);
+    }
 
     static const char *const rooms[] = {"pram", "vram"};
     for (int i = 0; i < 2; i++) dt_setstr(dt_ensure(root, rooms[i]), "device_type", rooms[i]), dt_setrange(dt_ensure(root, rooms[i]), "reg", 0, 0);

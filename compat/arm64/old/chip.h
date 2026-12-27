@@ -14,6 +14,10 @@
 #define CHIP_CLOCK 0x3b108000u
 #define CHIP_PINS 0x35100000u
 #define CHIP_PIN_COUNT 32
+/* The virtual graphics card and its surface mapper, as in Apple's machine for VMs, at a place that the A12Z leaves free. */
+#define CHIP_CARD 0x50000000u
+#define CHIP_CARD_SIZE 0x10000u
+#define CHIP_CARD_LINE 0x1a0u /* the mapper's is the next */
 #define CHIP_UART_LINE 0x1b3u
 #define CHIP_CPUS 8
 #define CHIP_LINES 576

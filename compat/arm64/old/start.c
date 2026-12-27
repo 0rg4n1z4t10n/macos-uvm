@@ -1,7 +1,7 @@
 /* uvm-old-start KERNEL [options]: starts a kernel of macOS 11 for the A12Z, joined with its drivers, in a VM of 1 to 8 processors, with that chip's own interrupt controller and serial port, and prints what
  * it says. A try up to the kernel's first words, with a time limit: it needs no root, writes nothing, and the VM is gone when it ends. */
 #include "chip.h"
-#include "place.h"
+#include "machine.h"
 #include "port.h"
 #include "pci.h"
 #include "../src/decode.h"
@@ -496,6 +496,10 @@ int main(int argc, char **argv) {
     m.timebase = get(0);
     memset(ram, 0, sizeof rate);
 
+    old_spare = spare_register();
+    uint64_t listed = 0;
+    hv_vcpu_config_get_feature_reg(hv_vcpu_config_create(), HV_FEATURE_REG_ID_AA64PFR0_EL1, &listed);
+    if (listed != sys(HV_SYS_REG_ID_AA64PFR0_EL1)) printf("note the processor is listed with %#llx and says %#llx\n", (unsigned long long)listed, (unsigned long long)sys(HV_SYS_REG_ID_AA64PFR0_EL1));
     uint64_t readonly[2];
     if (old_place(&m, &in, ram, &l, readonly)) return printf("error: %s\n", l.error), 1;
     int expected = l.nssbs, changed = without_ssbs(ram, &l);

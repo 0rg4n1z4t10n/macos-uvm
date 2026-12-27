@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""pieces11.py VERSION LIST PARTS: how little of a whole update has to be read for the A12Z's kernel and the drivers of LIST. Each archive is packed in pieces that can be read alone. PARTS is update11.py's list.
+"""pieces11.py VERSION LIST PARTS (or =PATTERN in place of LIST, for the files whose path it fits): how little of a whole update has to be read for the A12Z's kernel and the drivers of LIST. Each archive is packed in pieces that can be read alone. PARTS is update11.py's list.
 Prints the plan that uvm-fetch-old reads: "piece N PAYLOAD AT PACKED SIZE" and "file PATH FIRST-PIECE OFFSET SIZE SHA256", a file's bytes lying in its first piece at OFFSET and in the pieces after it. Numbers, names and hashes only."""
-import concurrent.futures, hashlib, json, lzma, os, struct, sys
+import concurrent.futures, hashlib, json, lzma, os, re, struct, sys
 from update11 import whole, zipfile
 
 KERNEL = "System/Library/Kernels/kernel.release.t8020"
@@ -9,6 +9,8 @@ KERNEL = "System/Library/Kernels/kernel.release.t8020"
 
 def needed(path, drivers):
     """What the linker reads of a driver: what it says of itself, and its program."""
+    if isinstance(drivers, str):
+        return re.search(drivers, path)
     if path == KERNEL:
         return True
     p = path.removeprefix("System/Library/Extensions/")
@@ -47,7 +49,7 @@ def look(job):
 
 
 if __name__ == "__main__":
-    url, drivers = whole.address(sys.argv[1]), {l.split()[1] for l in open(sys.argv[2])}
+    url, drivers = whole.address(sys.argv[1]), sys.argv[2][1:] if sys.argv[2][0] == "=" else {l.split()[1] for l in open(sys.argv[2])}
     names = sorted({n for path, (n, _) in json.load(open(sys.argv[3])).items() if needed(path, drivers)})
     total = count = files = 0
     with concurrent.futures.ProcessPoolExecutor(2) as pool:

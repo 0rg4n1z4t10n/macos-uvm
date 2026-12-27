@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     boot_layout *l = calloc(1, sizeof *l);
     uint64_t readonly[2];
-    old_port = true;
+    old_port = true, old_spare = CHIP_REG(3, 0, 13, 0, 7);
     if (old_place(&m, &in, ram, l, readonly)) return printf("error: %s\n", l->error), 1;
     printf("Darwin %d, %d parts, %.1f MB at %#llx = %#llx, entry %#llx, tree %#llx + %llu, arguments %#llx, top %#llx, locked %#llx to %#llx, expects SSBS in %d places (%d changed), old settings store %d, sites %d, UUID %s\n", l->darwin,
            l->nkexts, l->kc_size / 1e6, (unsigned long long)l->kc_pa, (unsigned long long)l->kc_va, (unsigned long long)l->entry_pa, (unsigned long long)l->dt_pa, (unsigned long long)l->dt_size,
