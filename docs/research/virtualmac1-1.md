@@ -70,6 +70,10 @@ Found while looking for the drivers. It isn't in the boot files of the image, wh
 | 2 | recovery disk mounted | the compressor asks for 16 times the memory in kernel addresses, as macOS does, but this kernel has only an iPhone kernel's 112 GB of them. `vm_compression_limit=131072` sets 2 GB |
 | 3 | launchd, `restored_external` | |
 
+Then our own agent on the same disk (seen, Apple silicon thread's log): **20 of 20 starts answer their first command after 120 to 130 ms**, with 1, 2, 4 and 8 processors, five starts each.
+
+One more difference to later releases: 11.3's driver gives a PCI device the interrupt 32 + device number, always. Later ones read the first number from the tree (`interrupt-base`).
+
 ### And 11.4 to 11.7?
 
 Apple's public kernel source has the VM's part from 11.4 on (`pexpert/pexpert/arm64/VMAPPLE.h`, tags xnu-7195.121.3 and 141.2; not in 11.3's). It isn't in the list of machines there, so the build files need a few lines.
@@ -125,7 +129,7 @@ Compared with the Transition Kit's kernel it needs no new interrupt controller, 
 
 ## Open
 
-- 11.3 with our agent and with more than one processor.
+- 11.3's NVRAM: its driver waits for a node `nvram,vmapple1` and needs no registers.
 - Apple's debug kit for 11.3 may hold the same kernel with symbols. Dortania's mirror of the kits doesn't have it: its list (226 kits, read 27 December 2026) starts at macOS 13.0, and nothing of macOS 11 or 12 is in it (seen). From 13.0 on every kit has the VM kernel three times: release, development and kasan. A 11.3 kit needs a developer sign-in or another copy.
 - The disk of 12.0 beta 1 wasn't read, only its boot files. The 11.3 betas 3 and later weren't looked at for the kernel.
 

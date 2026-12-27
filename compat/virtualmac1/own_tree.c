@@ -79,7 +79,7 @@ dt_node *own_tree(int cpus) {
 
     dt_node *pcie = dt_ensure(root, "arm-io/pcie");
     cells(pcie, 3, 2);
-    LIST(pcie, "compatible", "pcie,vmapple1"), dt_setstr(pcie, "device_type", "pci"), dt_set32(pcie, "device-interrupt-parent", GIC), dt_set32(pcie, "interrupt-base", 0x40);
+    LIST(pcie, "compatible", "pcie,vmapple1"), dt_setstr(pcie, "device_type", "pci"), dt_set32(pcie, "device-interrupt-parent", GIC), dt_set32(pcie, "interrupt-base", 0x20); /* later releases read it; 11.3 always takes 32 + device number, so the monitor has to */
     SET(pcie, "bus-range", uint32_t, 0, 8), SET(pcie, "dev-range", uint32_t, 0, 0xff), SET(pcie, "ranges", uint32_t, 0x2000000, 0x50000000, 0, 0x40000000, 0, 0x2fff0000, 0);
     dt_setrange(pcie, "reg", 0x30000000, 0x10000000);
 
