@@ -482,3 +482,9 @@ macOS 11.3 is the first version with a kernel for VMs, but Apple's restore image
 - **The program for an app's windows makes one window that nobody sees while the VM still starts**, and throws it away. In a start of 0.0.42 on the owner's Mac 42 ms went by between the news of Web Browser's window and the empty window on the screen, since the first window of a program has AppKit load what all later ones use. How much of the 42 ms that is, and whether the picture comes sooner too, is open: the VM draws in the meantime. `UVM_COLD_WINDOW=1` takes it back.
 
 None of them goes into a build before it's timed in turns on a real Mac.
+
+## A stop that doesn't wait (kept writes, after 0.0.44, not run yet)
+
+The first VM that kept its writes was asked to stop on the owner's Mac and was still there after 10 s, so it was turned off by force. The kernel's own way to halt first asks every program to end, waits up to 3 s for those that want to be asked and up to 10 s for those that are ended by force, then unmounts each disk. Which of them held it up wasn't seen before the session ended.
+
+With such a disk our first program now does it in another order: it ends all other programs, puts the system disk back to read-only, by force if a file is still open, and halts with `RB_QUICK`, which skips the kernel's rounds. HFS+ marks a volume as properly closed when it goes back to read-only, so the next start needs no check. If the disk doesn't go back, the kernel's own way follows, as before. A VM without kept writes, or one that launchd runs, stops as before.

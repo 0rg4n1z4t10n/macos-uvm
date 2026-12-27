@@ -1,0 +1,62 @@
+--- a/vmm/guest/agent.c	2026-12-27 17:46:34.600925818 +0000
++++ b/vmm/guest/agent.c	2026-12-27 17:46:34.620678939 +0000
+@@ -299,6 +299,7 @@
+ 		return;
+ 	}
+ 	sleep_ms(20);
++	halt_after_writes();
+ 	reboot(RB_HALT);
+ 	agent_log("reboot: %s", strerror(errno));
+ #endif
+--- a/vmm/guest/init.c	2026-12-27 17:46:34.600870549 +0000
++++ b/vmm/guest/init.c	2026-12-27 17:46:34.620526761 +0000
+@@ -615,9 +615,39 @@
+ 	sigprocmask(SIG_BLOCK, blocked, NULL);
+ }
+ 
++/* Where the system disk keeps what the VM writes: all others end, the disk goes back to read-only, which leaves it as after a proper stop, and the kernel halts without a second look. Its
++ * own way waits up to 10 s for every program that doesn't end at once. Comes back if the disk isn't such a one, or can't go back. */
++void halt_after_writes(void)
++{
++#ifdef __APPLE__
++	enum { AS_IT_IS = -1, AT_ONCE = 0x400 };
++	struct {
++		const char *device;
++		uid_t uid;
++		gid_t gid;
++		mode_t mask;
++		uint32_t encoding;
++		struct timezone zone;
++		int flags, journal_buffer, journal_flags, journal_disable;
++	} args = {.uid = (uid_t)AS_IT_IS, .gid = (gid_t)AS_IT_IS, .mask = (mode_t)AS_IT_IS, .encoding = (uint32_t)AS_IT_IS, .flags = AS_IT_IS};
++	struct statfs root;
++
++	if (statfs("/", &root) || root.f_flags & MNT_RDONLY || strcmp(root.f_fstypename, "hfs"))
++		return;
++	args.device = root.f_mntfromname;
++	kill(-1, SIGKILL);
++	usleep(10000);
++	if (mount("hfs", "/", MNT_UPDATE | MNT_RDONLY | MNT_NOATIME | MNT_FORCE, &args))
++		say("UVM-PID1 the system disk doesn't go back to read-only: %s\n", strerror(errno));
++	else
++		reboot(RB_HALT | AT_ONCE);
++#endif
++}
++
+ static void halt(void)
+ {
+ 	sync();
++	halt_after_writes();
+ 	if (reboot(RB_HALT) == 0 || errno == EBUSY)
+ 		while (1)
+ 			pause();
+--- a/vmm/guest/uvm.h	2026-12-27 17:46:34.601372143 +0000
++++ b/vmm/guest/uvm.h	2026-12-27 17:46:34.620719719 +0000
+@@ -12,6 +12,7 @@
+ int writable_main(int argc, char **argv);
+ /* Repairs the system disk, still read-only, if the last VM that wrote to it was turned off. False if that failed. */
+ bool system_disk_check(void);
++void halt_after_writes(void);
+ #define CHECK_LOG "/private/var/run/uvm-fsck.txt"
+ 
+ /* layers.c */
