@@ -8,6 +8,7 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
   - **Web Browser opens about 2 s sooner**, and so does every app that macOS runs in a sandbox.
   - An app that never ran in the VM before starts with what another app left for it, so its first start is faster too.
   - With every protection on (`UVM_VMM_SECURE=1`) apps in a sandbox open too, in macOS 26 and 27. Older versions don't start that way yet.
+  - A VM ends with the program that started it, also when that one is ended by force.
 - **New since 0.0.31:**
   - **Every start is faster.** The kernel no longer makes calls out of the VM that nobody can answer, two for each signed pointer in macOS's libraries. In the experiments on a real Mac, Terminal's first picture came 1.7 s after the click instead of 2.3 s, and the first command was answered after 0.10 s instead of 0.13 s.
   - Each program in the VM has its own keys for return addresses again, as on a real Mac. It costs no time any more.

@@ -60,6 +60,22 @@ sandbox is worse than none. So only one app gains, and it stays off.
 - **One thing to know for runners:** the first start's files go to later VMs. For VMs that must not trust each other the first start has to be a clean one, such as at the end of building an image. The boot test takes the
   first start of each app that you open.
 
+## Translated sandbox rules (`UVM_RULES=1`, off for now)
+
+macOS keeps the rules of each service's sandbox as text and translates that at every start of the service, 10 ms each, 25 for the window server, about 20 services in the start of an app. With this setting the system disk names our library
+(`guest/rules.c`) where macOS loads its translator. The first start leaves each result, with the service's name and all parameters, and later ones hand the same bytes to the kernel. A service that asks for anything else gets Apple's translator. The
+same setting keeps what macOS itself stores for an app in a sandbox (its container, without the app's own files) and for WebKit's helper.
+
+| 27.0, click to first real picture, middle of five | without | services' rules | and the apps' |
+|---|---|---|---|
+| Web Browser | 991 (967 to 1007) | 890 (876 to 910) | 851 (841 to 922) |
+| Disk Utility | 926 (924 to 958) | 855 (834 to 862) | 803 (799 to 826) |
+| Terminal | 1322 (1296 to 1327) | 1250 (1229 to 1288) | not measured |
+
+In the sandbox of an experiments session, on mains power (its power mode can't be read), load 5 to 8 and rising. A second copy of the old disk took 940 (914 to 963) with Disk Utility, so it isn't the copy.
+
+**Why it's off:** it has run in 27.0 only. In 26 and older the first service with our library in it crashes, cause unknown, so there the setting does nothing. In 27.3.1 it hasn't run yet: the session ended before that.
+
 ## When they're made anew
 
 The names hold a checksum of the Mac's macOS build, the recipe of the VM's system disk and, for `graphics`, of the card's settings. A new version of any of them leads to new files. Old ones stay until Remove Files.

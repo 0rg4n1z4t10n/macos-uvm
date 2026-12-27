@@ -15,6 +15,7 @@
 #include "stamp.h"
 #include "dt.h"
 #include "own.h"
+#include "rules.h"
 #ifdef __arm64__
 #include "hv.h"
 #endif
@@ -212,7 +213,11 @@ static void picture_from(NSString *name) {
 
 static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.img", i]); }
 
-/* A small disk with one script on the agent's PATH and the programs for windows. */
+static bool keeps(void);
+static NSString *kept(const char *what, const char *app, const char *how);
+static NSString *rules(void) { return kept("rules", "all", ""); }
+
+/* A small disk with one script on the agent's PATH, the programs for windows and the translated sandbox rules. */
 static int layer_make(int i);
 static int make_layer(int i) {
     NSString *name = [NSString stringWithFormat:@"layer-%d", i];
@@ -220,6 +225,7 @@ static int make_layer(int i) {
     for (NSString *n in @[@"hello", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"ios-hello"]) [files addObject:beside(n)];
     for (NSString *n in @[@"Info.plist", @"MacOS/Calculator", @"_CodeSignature/CodeResources"]) [files addObject:[@"/System/Applications/Calculator.app/Contents/" stringByAppendingString:n]];
     [files addObjectsFromArray:@[layer_path(i), [layer_path(i) stringByAppendingString:@".trust"]]];
+    if (keeps() && base_keeps_rules()) [files addObject:rules()];
     if (as_before(name, files, @"")) return 0;
     int bad = layer_make(i);
     if (!bad) remember(name, files, @"");
@@ -234,6 +240,7 @@ static int layer_make(int i) {
     [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
     [spec appendFormat:@"file\t%@\t/bin/%@\t755\n", tool, name];
     if (i == 1) {
+        if (keeps() && base_keeps_rules() && !access(rules().fileSystemRepresentation, R_OK)) [spec appendFormat:@"file\t%@\t/rules\t644\n", rules()];
         if ([NSFileManager.defaultManager fileExistsAtPath:calculator]) [spec appendFormat:@"tree\t%@\t/Calculator.app\tall\n", calculator];
         /* A small program of ours for iOS, to try in a session what such programs need. */
         NSDictionary *about = @{@"CFBundleIdentifier": @"io.github.0rg4n1z4t10n.macos-uvm.ios-hello", @"CFBundleName": @"Hello", @"CFBundleExecutable": @"Hello", @"CFBundlePackageType": @"APPL",
@@ -667,7 +674,7 @@ static void try_uvm_start(void) {
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"120", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1"}];
+        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"NET": @"1", @"SECONDS": @"120", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1"}];
         vm.environment = env;
         if (listener < 0 || ![vm launchAndReturnError:nil]) { printf("error: uvm-start didn't start\n"); break; }
         child = vm.processIdentifier;
@@ -740,13 +747,17 @@ static NSString *shell_line(const char *line) {
 #define OWN_FOLDER "/private/var/root/Library/Preferences"
 #define UNTOUCHED "test ! -e /private/tmp/uvm-touched"
 #define OWN_FILES UNTOUCHED " && cd " OWN_FOLDER " && tar -cf - . && " UNTOUCHED
-#define GRAPHICS_FILES "cd /; { find private/var/folders -type d; find private/var/folders -type f \\( -path '*/com.apple.metal/*' -o -path '*/com.apple.LaunchServices.dv/*' \\); } 2> /dev/null > /private/tmp/graphics-list; tar -n -cf - -T /private/tmp/graphics-list; rm /private/tmp/graphics-list"
+#define THESE_FILES(more_files, more) "cd /; { find private/var/folders -type d; find private/var/folders -type f \\( -path '*/com.apple.metal/*' -o -path '*/com.apple.LaunchServices.dv/*'" more_files " \\); " more \
+    "} 2> /dev/null > /private/tmp/graphics-list; tar -n -cf - -T /private/tmp/graphics-list; rm /private/tmp/graphics-list"
+#define GRAPHICS_FILES THESE_FILES("", "")
+/* With them, what macOS itself keeps of an app's translated sandbox rules: in the app's container, which is otherwise empty, and WebKit's. */
+#define GRAPHICS_AND_RULES THESE_FILES(" -o -name CompiledSandbox", "find private/var/root/Library/Containers -type d -o -type l -o -name .com.apple.containermanagerd.metadata.plist; ")
 static bool keeps(void) { return strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1"); }
 
 static bool old_waits(void) { return getenv("UVM_ONE_BY_ONE") != NULL; }
 
 static NSString *kept(const char *what, const char *app, const char *how) {
-    NSString *made_for = [NSString stringWithFormat:@"3 %s %@ %@", how, sysctl_text("kern.osversion"), [NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil]];
+    NSString *made_for = [NSString stringWithFormat:@"%d %s %@ %@", base_keeps_rules() ? 4 : 3, how, sysctl_text("kern.osversion"), [NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil]];
     uint64_t sum = 14695981039346656037ull;
     for (const char *c = made_for.UTF8String; *c; c++) sum = (sum ^ (uint8_t)*c) * 1099511628211ull;
     return in_cache([NSString stringWithFormat:@"kept/%s-%s-%016llx", what, app, sum]);
@@ -801,6 +812,17 @@ static void take_kept(NSString *file, const char *command) {
     if (to && (fclose(to) || !whole || rename(fresh.fileSystemRepresentation, file.fileSystemRepresentation))) whole = false, unlink(fresh.fileSystemRepresentation);
     printf("%s %s for the next starts\n", file.lastPathComponent.UTF8String, whole ? "is kept" : "couldn't be kept");
     free(piece);
+}
+
+/* What macOS's services had to translate in this start because no earlier one had. The VM's next disk of ours has it. */
+static void take_rules(void) {
+    if (!base_keeps_rules()) return;
+    NSString *fresh = [rules() stringByAppendingFormat:@".%d", getpid()];
+    take_kept(fresh, UNTOUCHED " && { cat /private/tmp/uvm-rules/[0-9a-f]* 2> /dev/null; true; } && " UNTOUCHED);
+    NSData *old = [NSData dataWithContentsOfFile:rules()], *new = [NSData dataWithContentsOfFile:fresh];
+    blob all = rules_add((blob){(uint8_t *)old.bytes, old.length}, (blob){(uint8_t *)new.bytes, new.length});
+    unlink(fresh.fileSystemRepresentation);
+    if (all.data) printf("sandbox rules kept: %zu KB\n", all.len >> 10), [[NSData dataWithBytesNoCopy:all.data length:all.len] writeToFile:rules() atomically:YES];
 }
 
 static void end_app(const char *why, bool details) {
@@ -934,7 +956,7 @@ static int open_app(const char *name) {
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d %s", full ? 8 : 1, atoi(getenv("UVM_TASKS") ?: strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? "15" : "0"), getenv("UVM_BOOT_ARGS") ?: ""],
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d %s", full ? 8 : 1, atoi(getenv("UVM_TASKS") ?: strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? "15" : "0"), getenv("UVM_BOOT_ARGS") ?: ""],
                                     @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @(card);
     if (keeps()) {
@@ -993,7 +1015,7 @@ static int open_app(const char *name) {
                 bool new_app = at && keeps() && (access(ahead.fileSystemRepresentation, F_OK) || access(graphics.fileSystemRepresentation, F_OK)), new_settings = at && starts_before < 2;
                 if (new_app) take_kept(ahead, BIN "uvm-ahead list");
                 if (new_app || new_settings) sleep(4);
-                if (new_app) take_kept(graphics, GRAPHICS_FILES);
+                if (new_app) take_kept(graphics, base_keeps_rules() ? GRAPHICS_AND_RULES : GRAPHICS_FILES), take_rules();
                 if (new_settings) take_kept(settings_of(name, starts_before + 1), OWN_FILES);
                 if (getenv("UVM_ONCE") && getenv("UVM_LOOK")) sleep(5), end_app("this start was only looked at", false);
                 else if (getenv("UVM_ONCE") && child > 0) kill(child, SIGQUIT);
@@ -1243,7 +1265,7 @@ static int remote_session(NSString *key, bool night) {
         vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
         vm.arguments = @[base_image(), @(dir)];
         NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
+        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"SECONDS": [NSString stringWithFormat:@"%ld", (long)(end - time(NULL)) + 1], @"DISKS": disks, @"UVM_GFX": @(remote_starts[start].card),
                                         @"MORE_BOOT_ARGS": [[NSString stringWithFormat:@"uvm.layers=%d", full ? 8 + rosetta_disk : 1] stringByAppendingString:@(remote_starts[start].args)], @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window"}];
         [env removeObjectForKey:@"NET"];
         [env removeObjectForKey:@"UVM_WHOLE"];

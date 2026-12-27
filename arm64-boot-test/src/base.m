@@ -1,7 +1,10 @@
 #import "base.h"
 #include "hidden.h"
 #include "own.h"
+#include "rules.h"
+#include <fcntl.h>
 #include <mach-o/dyld.h>
+#include <sys/mman.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -58,6 +61,9 @@ static int macos_of(NSString *root) { return [[NSDictionary dictionaryWithConten
 
 /* uvm-task is marked as arm64e, which saves a second mapping of the libraries. Up to macOS 26 a program with only the mark ends at once. */
 static NSString *task_for(NSString *root) { return macos_of(root) < 27 ? @"uvm-task-plain" : @"uvm-task"; }
+
+/* Kept translations of sandbox rules (guest/rules.c): UVM_RULES=1, and only from macOS 27 on, since older ones end a service with our library in it. */
+bool base_keeps_rules(void) { return !strcmp(getenv("UVM_RULES") ?: "0", "1"); }
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
     NSString *label = [@"com.github.uvm." stringByAppendingString:name];
@@ -184,6 +190,7 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
+    if (base_keeps_rules() && macos_of(root) >= 27) [s appendFormat:@"file\t%@/uvm-rules.dylib\t%s\t755\n", helpers, RULES_LIBRARY];
     [s appendString:tasks(root, helpers)];
     change_jobs(s, root, helpers);
     return s;
@@ -299,18 +306,19 @@ void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [fac
 static int base_make(NSString *helpers);
 int base_prepare(NSString *helpers) {
     NSMutableArray *files = [@[own_file()] mutableCopy];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
     for (NSString *n in @[@"base.img", @"base-trust.raw", @"base-volume.txt", @"base-recipe.txt"]) [files addObject:in_cache(n)];
-    if (as_before(@"base", files, @"")) return 0;
+    NSString *how = base_keeps_rules() ? @"rules" : @"";
+    if (as_before(@"base", files, how)) return 0;
     int bad = base_make(helpers);
-    if (!bad) remember(@"base", files, @"");
+    if (!bad) remember(@"base", files, how);
     return bad;
 }
 
 /* The kernel's list of trusted programs: Apple's and ours. It's quick to make, so new programs of ours in the layer don't cost a new disk. */
 static int trust_make(NSString *helpers) {
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-task-plain", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code && [n isEqual:@"uvm-remote"]) continue; /* only the test app has it */
@@ -318,7 +326,24 @@ static int trust_make(NSString *helpers) {
         list = trust_add(list, hash);
         if (!list.data) return fprintf(stderr, "error: the base's trust cache can't be read\n"), -1;
     }
+    blob changed = map_file(@"base-changed.raw");
+    for (size_t at = 0; at + 20 <= changed.len; at += 20) list = trust_add(list, changed.data + at);
     return [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES] ? 0 : -1;
+}
+
+/* With RULES, the library cache on the new disk loads guest/rules.c in place of Apple's translator for sandbox rules. */
+static int point_rules(NSString *disk, bool rules) {
+    unlink(in_cache(@"base-changed.raw").fileSystemRepresentation);
+    if (!rules) return 0;
+    int fd = open(disk.fileSystemRepresentation, O_RDWR | O_CLOEXEC);
+    struct stat s;
+    uint8_t *all = fd < 0 || fstat(fd, &s) ? MAP_FAILED : mmap(NULL, (size_t)s.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0), hashes[8][20];
+    if (fd >= 0) close(fd);
+    if (all == MAP_FAILED) return -1;
+    int n = rules_point(all, (size_t)s.st_size, hashes, 8);
+    munmap(all, (size_t)s.st_size);
+    printf("the library cache's translator of sandbox rules: %d changed\n", n);
+    return n < 0 || ![[NSData dataWithBytes:hashes length:20 * (size_t)n] writeToFile:in_cache(@"base-changed.raw") atomically:YES] ? -1 : 0;
 }
 
 static int base_make(NSString *helpers) {
@@ -326,7 +351,7 @@ static int base_make(NSString *helpers) {
     /* A higher number whenever this file writes something else to the disk. */
     NSMutableString *recipe = [[@"23 " stringByAppendingString:kept_jobs] mutableCopy];
     [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task"]) {
+    for (NSString *n in [@[@"uvm-init", @"uvm-net", @"uvm-task"] arrayByAddingObjectsFromArray:base_keeps_rules() ? @[@"uvm-rules.dylib"] : @[]]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
         for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
@@ -334,7 +359,6 @@ static int base_make(NSString *helpers) {
     }
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
-    if (trust_make(helpers)) return -1;
     NSString *at = mounted(@"base.dmg", @"uvm-base");
     if (!at) return -1;
     for (NSString *dir in @[@"/System/Applications", @"/System/Applications/Utilities"])
@@ -344,11 +368,12 @@ static int base_make(NSString *helpers) {
             run_tool(@[@"/usr/bin/codesign", @"-d", @"--xml", @"--entitlements", @"-", [NSString stringWithFormat:@"%@%@/%@", at, dir, n]], &rights);
             printf("app %s/%s, %s\n", dir.UTF8String, n.UTF8String, [rights containsString:@"com.apple.security.app-sandbox"] ? "in a sandbox" : "no sandbox");
         }
+    bool rules = base_keeps_rules() && macos_of(at) >= 27;
     [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
-    if (bad || !facts[@"volume"]) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
+    if (bad || !facts[@"volume"] || point_rules(disk, rules) || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);
     printf("%.1f MB downloaded by this step\n", (double)fetched_bytes() / 1e6);
     BOOL ok = [facts[@"volume"] writeToFile:in_cache(@"base-volume.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil] &&

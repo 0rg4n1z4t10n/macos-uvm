@@ -25,7 +25,7 @@ def main(listing, out):
             libraries[name] = []
     for name, symbols in libraries.items():
         if name.startswith("lib"):
-            home, path = pathlib.Path(out, name + ".tbd"), "/usr/lib/%s.dylib" % {"libobjc": "libobjc.A"}.get(name, name)
+            home, path = pathlib.Path(out, name + ".tbd"), "/usr/lib/%s.dylib" % {"libobjc": "libobjc.A", "libsandbox": "libsandbox.1"}.get(name, name)
         else:
             home = pathlib.Path(out, name + ".framework", name + ".tbd")
             path = "/System/Library/Frameworks/%s.framework/Versions/%s/%s" % (name, "C" if name in VERSION_C else "A", name)

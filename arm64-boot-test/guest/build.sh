@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds uvm-init, uvm-net, uvm-window, uvm-draw, uvm-where, uvm-ahead, uvm-bar.dylib and, for this Mac, hostfs into the folder $1.
-# uvm-net is uvm-init with Apple's entitlement to name network cards, uvm-window may post events, uvm-draw may look at the screen, uvm-where may look into other programs, uvm-bar.dylib is for the program of the menu bar, uvm-remote is the SSH server of a remote session. The guest accepts them because
+# Builds uvm-init, uvm-net, uvm-window, uvm-draw, uvm-where, uvm-ahead, uvm-bar.dylib, uvm-rules.dylib and, for this Mac, hostfs into the folder $1.
+# uvm-net is uvm-init with Apple's entitlement to name network cards, uvm-window may post events, uvm-draw may look at the screen, uvm-where may look into other programs, uvm-bar.dylib is for the program of the menu bar, uvm-rules.dylib keeps translated sandbox rules, uvm-remote is the SSH server of a remote session. The guest accepts them because
 # their hashes are in the trust cache. uvm-init is arm64e like Apple's own programs: the kernel keeps one mapping of the library cache for each kind of
 # processor code, and the first command would have to make a second one.
 set -euo pipefail
@@ -32,6 +32,9 @@ codesign -s - --force --entitlements "$here/any-entitlements.plist" "$out/uvm-an
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -dynamiclib -o "$out/uvm-bar.dylib" "$here/bar.c"
 python3 "$here/platform.py" "$out/uvm-bar.dylib" arm64e
 codesign -s - --force "$out/uvm-bar.dylib"
+clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -dynamiclib -install_name /usr/lib/uvm-rules.dylib -o "$out/uvm-rules.dylib" "$here/rules.c" -lsandbox
+python3 "$here/platform.py" "$out/uvm-rules.dylib" arm64e /usr/lib/libsandbox.1.dylib
+codesign -s - --force "$out/uvm-rules.dylib"
 if [ -z "${NO_REMOTE:-}" ]; then
   clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=15.0 -o "$out/ios-hello" "$here/ios-hello.m" -framework Foundation
   python3 "$here/platform.py" "$out/ios-hello" 2

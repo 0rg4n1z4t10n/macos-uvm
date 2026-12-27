@@ -33,7 +33,7 @@ static int usage(void) {
             "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
             "          KEYS (process: each program has its own pointer-authentication keys for return addresses; shared: one set for all),\n"
-            "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
+            "          SECONDS (0: no limit; else the VM is powered off by force after so many), END_WITH_PARENT=1 (powered off by force once the program that started it is gone)\n"
             "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all but the last:\n"
             "          SIP=on (off), ROOT=memory (disk: the kernel's check of the root disk is skipped), NONCE_WAIT=on (off),\n"
             "          KEY_CALLS=all (needed: the kernel's calls for keys that this machine hasn't got are left out, two for each signed pointer of the libraries),\n"
@@ -211,6 +211,12 @@ int start_vm(int argc, char **argv) {
     mark("its first line runs");
     events = atoi(setting("EVENTS_FD", "-1"));
     if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
+
+    pid_t parent = getppid();
+    if (getenv("END_WITH_PARENT")) dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        while (getppid() == parent) sleep(1);
+        vm_stop(VM_FORCED_OFF, "the program that started it is gone");
+    });
 
     bool secure = !strcmp(setting("UVM_VMM_SECURE", "0"), "1");
     bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", "process"), "process");

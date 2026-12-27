@@ -398,3 +398,15 @@ switch is the one for all kept files, `UVM_KEEP=0`.
   and 3.9 in 27.0, one start each.
 - **15 and older don't open with it yet.** With the system disk in memory (`ROOT=memory`) 13.6, 14.6.1 and 15.6.1 hang. The kernel of 13.6 says there that launchd's libraries aren't in the list of trusted code. With SIP on, 13.6 stops with a panic in its first
   second. 15.6.1 needs only `ROOT=disk` beside it and opens in 2.1 s. The other checks (`NONCE_WAIT`, `PAGE_CHECKS`, `DRIVER_LIST`) work in 13.6 and cost nothing that shows.
+
+## 0.0.41
+
+**Translated sandbox rules can be kept, off for now** (`UVM_RULES=1`, macOS 27 only): 0.07 to 0.12 s less for every app that we measured in 27.0. What it does, the figures and why it's off: [kept.md](kept.md). How it's done:
+
+- **The path of the translator is changed, not its code.** `libsystem_sandbox` loads `/usr/lib/libsandbox.1.dylib` by name. The name lies in the library cache once, with the same neighbors in all twelve versions, so `src/rules.c` finds it by them and needs no address. It writes
+  `/usr/lib/uvm-rules.dylib` there, renews the checksum of that page and tells the kernel to trust the new file. Only our own copy of the disk changes.
+- **The same bytes reach the kernel.** A result is used only if the service's name and all parameters are the same, character by character, and its checksum is right. It comes on our read-only disk, so a VM can't change it for the next one. Results are only taken from a start that no person has touched.
+- **Not chosen:** no rules at all (as fast, and it takes the protection away), shorter rules (half the gain, and other rules).
+
+**A VM ends with the program that started it** (`END_WITH_PARENT=1` for `uvm-start`, set by the app). Before, a VM whose starter was ended by force went on for up to 20 minutes, with its memory. `uvm-start` looks once a second.
+

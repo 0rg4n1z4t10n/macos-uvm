@@ -27,3 +27,4 @@ NSString *beside(NSString *name);
 int run_tool(NSArray<NSString *> *args, NSString **output);
 /* An app folder of that name in the cache with a copy of uvm-start, since the Dock takes a program's name from there. The path of the copy. */
 NSString *folder_for(NSString *app);
+bool base_keeps_rules(void);
