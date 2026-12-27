@@ -69,7 +69,7 @@ if __name__ == "__main__":
     a, _ = im4p(im.file(sorted(n for n in im.files if "kernelcache.release" in n)[0]))
     info = plistlib.loads(segment(a, b"__PRELINK_INFO").rstrip(b"\0"))["_PrelinkInfoDictionary"]
     have = drivers(v)
-    b = join(v, "kernel.release.t8101", [x["CFBundleIdentifier"] for x in info], have)
+    b = join(v, "kernel.release.t8101", [x["CFBundleIdentifier"] for x in info if x["CFBundleIdentifier"] in have], have)
     A, B = segments(a), segments(b)
     for n in A:
         print(f"{n:16} Apple {A[n][0]:x} +{A[n][1]:x}, ours", f"{B[n][0]:x} +{B[n][1]:x}" if n in B else "none")
