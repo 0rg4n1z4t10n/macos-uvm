@@ -35,6 +35,7 @@ for step in $steps; do
       try 60 "stops, Rosetta" ./stops.x86_64 ;;
     names)
       try 30 "names in Virtualization" ./names
+      try 20 "Rosetta's files here" ls -l /usr/libexec/rosetta /Library/Apple/usr/libexec/oah /Library/Apple/usr/share/rosetta /usr/local/libexec/rosetta
       try 30 "Virtualization's own check of the emulator setting" ./names check ;;
     *) echo "no such step: $step" ;;
   esac

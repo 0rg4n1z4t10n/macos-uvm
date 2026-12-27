@@ -1,14 +1,10 @@
 {
  "commands": [
-  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 code 0x1000bbd10 0x1000bc09c 0x1000b8b60",
-  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 code 0x10032871c",
-  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 code 0x10034d638",
-  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 texts [Ee]mulat|[Rr]osetta|[Mm]onitor|[Gg]uest.?[Tt]ype|x86|X86|EL2 access_cpu|construct_",
-  "python3 ../../../intel-guests/entitled/helper_code.py 23A344 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
-  "python3 ../../../intel-guests/entitled/helper_code.py 23G80 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
-  "python3 ../../../intel-guests/entitled/helper_code.py 24A348 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
-  "python3 ../../../intel-guests/entitled/helper_code.py 24F74 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
-  "python3 ../../../intel-guests/entitled/helper_code.py 25A354 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator",
-  "python3 ../../../intel-guests/entitled/helper_code.py 25G83 arm64 texts cpu_emulator|emulator_file|CPU.Emulator|cpu.emulator"
+  "python3 ../../../intel-guests/entitled/files.py 26C91 rosetta|/oah|runtime_system|[Rr]osetta|cpu_emulator|CPUEmulator",
+  "python3 ../../../intel-guests/entitled/files.py 25G83 rosetta|/oah|runtime_system|[Rr]osetta|cpu_emulator|CPUEmulator",
+  "python3 ../../../intel-guests/entitled/files.py 25A354 rosetta|/oah|runtime_system|[Rr]osetta|cpu_emulator|CPUEmulator",
+  "python3 ../../../intel-guests/entitled/files.py 26A5353q rosetta|/oah|runtime_system|[Rr]osetta|cpu_emulator|CPUEmulator",
+  "python3 ../../../intel-guests/entitled/files.py 26D5036l rosetta|/oah|runtime_system|[Rr]osetta|cpu_emulator|CPUEmulator",
+  "python3 ../../../intel-guests/entitled/helper_code.py 26C91 arm64 code 0x1000f5198"
  ]
 }
