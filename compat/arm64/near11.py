@@ -104,7 +104,7 @@ for one in sys.argv[2:]:
         name = d.names[start]
         cls = next((t for t in sorted(tables, key=len, reverse=True) if name.startswith("__ZN" + t)), None)
         print(f" {o} = {name} +{a - start:#x} of {end - start:#x}")
-        page, slots, given = {}, {}, {}
+        page, slots, given, kept = {}, {}, {}, {}
         for q in range(start, end, 4):
             x = d.code(q)
             if not x:
@@ -132,6 +132,30 @@ for one in sys.argv[2:]:
                 say = f"calls method {n:#x} (here {d.slot(tables[cls], n) if cls else '?'})" if n is not None else "calls a pointer"
             elif x.mnemonic in ("cbz", "cbnz", "tbz", "tbnz"):
                 say = f"{'if not set' if x.mnemonic in ('cbz', 'tbz') else 'if set'}, on to +{int(x.op_str.split('#')[-1], 16) - start:#x}" + (f" bit {r[1][1:]}" if x.mnemonic[0] == "t" else "")
+            for n in range(8) if q == start else ():
+                kept[f"x{n}"] = f"argument {n}"
+            wide = [y.replace("w", "x", 1) if y[:1] == "w" and y[1:].isdigit() else y for y in r]
+            if x.mnemonic[:2] == "cb" and wide[0] in kept:
+                say = (say or "") + f" ({kept[wide[0]]})"
+            elif x.mnemonic in ("cmp", "cmn", "tst", "ccmp"):
+                say = "compares " + ", ".join(kept.get(y, y if y[0] == "#" else "a value") for y in wide[:2])
+            elif x.mnemonic[:2] == "b.":
+                say = f"{x.mnemonic[2:]}: on to +{int(x.op_str[1:], 16) - start:#x}"
+            elif x.mnemonic == "b":
+                say = f"on to +{int(x.op_str[1:], 16) - start:#x}"
+            elif x.mnemonic.startswith("br"):
+                say = f"goes to method {slots.get(r[0], -1):#x} with " + ", ".join(f"{k}: {v}" for k, v in sorted(kept.items()) if k < "x5")
+            elif x.mnemonic[:3] == "ldr" and wide[1:2] and wide[1] in kept and "argument" in kept[wide[1]]:
+                say = f"reads {kept[wide[1]]} at {wide[2] if len(wide) > 2 else 0}"
+            if x.mnemonic == "bl" or x.mnemonic[:3] == "blr":
+                say = (say or "") + " with " + ", ".join(f"{k}: {kept[k]}" for k in ("x1", "x2", "x3", "x4", "x5") if k in kept)
+                kept = {k: v for k, v in kept.items() if int(k[1:]) > 18}
+            elif x.mnemonic in ("mov", "movz") and len(wide) == 2 and (wide[1] in kept or wide[1][0] == "#"):
+                kept[wide[0]] = kept.get(wide[1], wide[1])
+            elif x.mnemonic[:3] == "ldr" and wide[1:2] and wide[1] in kept:
+                kept[wide[0]] = f"[{kept[wide[1]]} at {wide[2] if len(wide) > 2 else 0}]"
+            elif x.mnemonic[:2] not in ("st", "cm", "cb", "tb", "b.", "ts", "cc") and x.mnemonic != "b":
+                kept.pop(wide[0], None)
             if x.mnemonic == "mov" and r[0] in ("w1", "w2", "w3", "x1", "x2") and r[-1].startswith("#"):
                 given[r[0][1]] = r[-1][1:]
             elif r and r[0] in ("w1", "w2", "w3", "x1", "x2") and x.mnemonic[:2] not in ("st", "cm", "bl"):
