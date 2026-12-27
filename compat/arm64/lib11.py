@@ -181,6 +181,17 @@ for p in sys.argv[3:]:
     if p.startswith("="):
         LIMIT = int(p[1:])
         continue
+    if p.startswith(">"):
+        away = {}
+        for i, w in enumerate(words):
+            if w >> 26 in (0x25, 5):
+                to = base + 4 * i + (signed(w & 0x3FFFFFF, 26) << 2)
+                if not base <= to < base + len(code) and l.place(to) is not None:
+                    away.setdefault(to, set()).add(owner(base + 4 * i))
+        for to, who in away.items():
+            if re.search(p[1:], name(to)):
+                print("calls of", name(to), sorted(l.names[x] for x in who if x))
+        continue
     if p.startswith("?"):
         print("names", p, [l.names[x] for x in starts if re.search(p[1:], l.names[x])][:LIMIT])
         continue
