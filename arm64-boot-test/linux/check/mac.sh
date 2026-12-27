@@ -40,6 +40,7 @@ tool=$app/Contents/Helpers
 "$tool/uvm-boot-test" probe > "$out/probe.txt" 2>&1; grep -q 0xfae9400f "$out/probe.txt" && say "the hypervisor answers as it does for our Mac builds" || no "probe"
 "$tool/hostfs" > /dev/null 2>&1; [ $? -lt 126 ] || no "hostfs doesn't start"
 # These carry entitlements that only the VM's macOS grants them; a normal Mac runs copies without.
+codesign -d --entitlements - "$tool/uvm-windows" 2> /dev/null | grep -q hypervisor && no "the program behind a window may run a VM" || say "the program behind a window may not run a VM"
 for p in uvm-draw uvm-window uvm-where hello; do cp "$tool/$p" "$t/$p" && codesign --force -s - "$t/$p" 2> /dev/null || no "$p can't be signed anew"; done
 "$t/uvm-draw" metal > "$out/draw.txt" 2>&1; code=$?; [ $code -lt 128 ] && say "uvm-draw metal: $(grep -c ': right' "$out/draw.txt") right, $(grep -c ': WRONG' "$out/draw.txt") wrong" || say "NOT TESTED: uvm-draw metal ended with $code"
 for p in uvm-window uvm-where hello; do
