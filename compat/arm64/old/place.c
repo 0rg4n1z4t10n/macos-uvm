@@ -1,6 +1,23 @@
 #include "../src/loader.c"
 #include "place.h"
 
+/* The settings store as the kernels of macOS 11 read it: parts with a name each, "2common" and "2system" since macOS 12. Without one the kernel stops at a missing table of settings. */
+static void set_settings(dt_node *chosen) {
+    uint8_t *b = calloc(1, NVRAM_BANK);
+    nvram_part(b, 0x5a, "nvram", 0x20);
+    b[20] = 1;
+    nvram_part(b + 0x20, 0x70, "common", 0x8000);
+    nvram_part(b + 0x8020, 0x70, "system", 0x4000);
+    nvram_part(b + 0xc020, 0x7f, "wwwwwwwwwwww", NVRAM_BANK - 0xc020);
+    uint32_t low = 1, high = 0;
+    for (size_t i = 20; i < NVRAM_BANK; i++) low = (low + b[i]) % 65521, high = (high + low) % 65521;
+    low |= high << 16;
+    memcpy(b + 16, &low, 4);
+    dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
+    dt_set32(chosen, "nvram-bank-size", NVRAM_BANK), dt_set32(chosen, "nvram-bank-count", 2), dt_set32(chosen, "nvram-current-bank", 0), dt_set32(chosen, "nvram-total-size", 2 * NVRAM_BANK);
+    free(b);
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -23,7 +40,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     dt_set64(chosen, "unique-chip-id", in->machine_id);
     dt_set(chosen, "boot-nonce", in->seed, 8), dt_set(chosen, "boot-manifest-hash", in->seed + 8, 48);
     dt_setstr(chosen, "firmware-version", "uvm-boot-test"), dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
-    set_nvram(chosen, out->old_nvram);
+    set_settings(chosen);
     dt_node *asmb = dt_ensure(root, "chosen/asmb");
     dt_set64(asmb, "lp-sip0", in->sip_flags), dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
     dt_setrange(dt_ensure(root, "memory"), "reg", m->ram_base, m->ram_size);
