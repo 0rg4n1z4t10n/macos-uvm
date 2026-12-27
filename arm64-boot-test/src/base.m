@@ -346,7 +346,7 @@ static int point_rules(NSString *disk, bool rules) {
 static int base_make(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"23 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"24 " stringByAppendingString:kept_jobs] mutableCopy];
     [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
     for (NSString *n in [@[@"uvm-init", @"uvm-net", @"uvm-task"] arrayByAddingObjectsFromArray:base_keeps_rules() ? @[@"uvm-rules.dylib"] : @[]]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];

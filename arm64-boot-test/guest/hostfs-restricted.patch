@@ -18,6 +18,16 @@
  	i->mtime = MTIME_NS(*st);
  	i->inode = st->st_ino;
  	i->size = i->host_size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
+@@ -590,7 +594,9 @@
+ 			if (stat(a, &st) < 0 || !S_ISREG(st.st_mode))
+ 				die("%s:%d: no file %s", path, number, a);
+ 			struct item *i = at_path(b, S_IFREG | 0644);
++			bool was = i->restricted || i->parent->restricted;
+ 			take_stat(i, &st);
++			i->restricted |= was; /* in macOS's own folders a file of ours counts as macOS's, as launchd asks of its list of services */
+ 			i->uid = i->gid = 0;
+ 			if (mode)
+ 				i->mode = S_IFREG | mode;
 @@ -858,7 +862,7 @@
  	be32(b, 0);
  	be32(b, i->uid);
