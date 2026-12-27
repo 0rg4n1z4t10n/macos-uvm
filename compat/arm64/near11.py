@@ -1,62 +1,113 @@
 #!/usr/bin/env python3
-"""near11.py BUILD BUNDLE EXECUTABLE:OFFSET...: which function of a driver holds an offset into its code segment, and what that function calls before and after it. Names and field offsets only, no code. Runs in the folder compat/virtualmac1."""
-import bisect, os, struct, sys
+"""near11.py BUILD BUNDLE EXECUTABLE:PLACE...: what a driver's function asks for and calls. PLACE is an offset into the code segment or a function's name. Prints names, field offsets and which answer leads where, no code. Runs in the folder compat/virtualmac1."""
+import bisect, struct, sys
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
 from kexts import arm64e
 from look import volume
 
-after = int(os.environ.get("AFTER", "0"), 16)
 _, im, v = volume(sys.argv[1])
 md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
+
+
+class Driver:
+    def __init__(self, path):
+        b = self.b = arm64e(v.open("/System/Library/Extensions/" + path))
+        self.segments, self.names, self.bound, p, symbols, ext = [], {}, {}, 32, [], (0, 0)
+        for _ in range(struct.unpack_from("<I", b, 16)[0]):
+            c, s = struct.unpack_from("<2I", b, p)
+            if c == 0x19:
+                va, _, at, size = struct.unpack_from("<4Q", b, p + 24)
+                self.segments.append((va, at, size, b[p + 8:p + 24].rstrip(b"\0").decode()))
+            if c == 2:
+                at, n, st, _ = struct.unpack_from("<4I", b, p + 8)
+                for i in range(n):
+                    x, kind, _, _, value = struct.unpack_from("<IBBHQ", b, at + 16 * i)
+                    name = b[st + x:b.index(b"\0", st + x)].decode()
+                    symbols.append(name)
+                    if kind & 0x0E == 0x0E and not kind & 0xE0 and value:
+                        self.names[value] = name
+            if c == 0xB:
+                ext = struct.unpack_from("<2I", b, p + 8 + 14 * 4)
+            p += s
+        for i in range(ext[1]):
+            at, what = struct.unpack_from("<iI", b, ext[0] + 8 * i)
+            if what >> 27 & 1:
+                self.bound[at] = symbols[what & 0xFFFFFF]
+        self.places = sorted(self.names)
+
+    def at(self, va):
+        return next((off + va - lo for lo, off, size, _ in self.segments if lo <= va < lo + size), None)
+
+    def code(self, va):
+        return next(md.disasm(self.b[self.at(va):][:4], va), None)
+
+    def target(self, va):
+        """The name of a function, through a stub if need be."""
+        if va in self.names:
+            return self.names[va]
+        page = {}
+        for q in range(va, va + 16, 4):
+            x = self.code(q)
+            if not x:
+                break
+            r = x.op_str.replace("[", "").replace("]", "").split(", ")
+            if x.mnemonic == "adrp":
+                page[r[0]] = int(r[1][1:], 16)
+            if x.mnemonic in ("add", "ldr") and r[1] in page:
+                page[r[0]] = page[r[1]] + (int(r[2][1:], 16) if len(r) > 2 else 0)
+                if page[r[0]] in self.bound:
+                    return self.bound[page[r[0]]]
+        return hex(va)
+
+    def slot(self, table, n):
+        va = table + 16 + n
+        if va in self.bound:
+            return self.bound[va]
+        o = self.at(va)
+        return self.names.get(struct.unpack_from("<Q", self.b, o)[0] & 0xFFFFFFFF, "?") if o else "?"
+
+
 for one in sys.argv[2:]:
-    path, _, offs = one.partition(":")
-    b = arm64e(v.open("/System/Library/Extensions/" + path))
-    p, names, text, segments = 32, {}, None, []
-    for _ in range(struct.unpack_from("<I", b, 16)[0]):
-        c, s = struct.unpack_from("<2I", b, p)
-        if c == 0x19:
-            name = b[p + 8:p + 24].rstrip(b"\0").decode()
-            va, _, at, size = struct.unpack_from("<4Q", b, p + 24)
-            segments.append((va, at, size))
-            if name == "__TEXT_EXEC":
-                text = (va, at, size)
-        if c == 2:
-            at, n, st, _ = struct.unpack_from("<4I", b, p + 8)
-            for i in range(n):
-                x, kind, _, _, value = struct.unpack_from("<IBBHQ", b, at + 16 * i)
-                if kind & 0x0E == 0x0E and not kind & 0xE0 and value:
-                    names[value] = b[st + x:b.index(b"\0", st + x)].decode()
-        p += s
-    places = sorted(names)
-    print(path, len(places), "names, code of", hex(text[2]))
-    for o in offs.split(","):
-        a = text[0] + int(o.strip("+"), 16)
-        i = bisect.bisect_right(places, a) - 1
-        start = places[i]
-        end = places[i + 1] if i + 1 < len(places) else a + 64
-        print(f" {o} = {names[start]} +{a - start:#x} of {end - start:#x}")
-        page, words = {}, []
+    path, _, where = one.partition(":")
+    d = Driver(path)
+    print(path, len(d.places), "names", len(d.bound), "bound")
+    text = next(s for s in d.segments if s[3] == "__TEXT_EXEC")
+    tables = {n[4:]: a for a, n in d.names.items() if n.startswith("__ZTV")}
+    for o in where.split(","):
+        a = next((x for x, n in d.names.items() if n == o), None) or text[0] + int(o, 16)
+        i = bisect.bisect_right(d.places, a) - 1
+        start = d.places[i]
+        end = d.places[i + 1] if i + 1 < len(d.places) else a + 64
+        name = d.names[start]
+        cls = next((t for t in sorted(tables, key=len, reverse=True) if name.startswith("__ZN" + t)), None)
+        print(f" {o} = {name} +{a - start:#x} of {end - start:#x}")
+        page, slots = {}, {}
         for q in range(start, end, 4):
-            for x in md.disasm(b[text[1] + q - text[0]:][:4], q):
-                r = x.op_str.split(", ")
-                if x.mnemonic == "adrp":
-                    page[r[0]] = int(r[1][1:], 16)
-                elif x.mnemonic == "adr":
-                    words.append((q - start, int(r[1][1:], 16)))
-                elif x.mnemonic == "add" and r[1] in page and r[-1].startswith("#"):
-                    words.append((q - start, page[r[1]] + int(r[-1][1:], 16)))
-        for at, va in words:
-            for lo, off, size in segments:
-                if lo <= va < lo + size:
-                    t = b[off + va - lo:][:80].split(b"\0")[0]
-                    if len(t) > 3 and all(31 < c < 127 for c in t):
-                        print(f"   +{at:#x} names \"{t.decode()}\"")
-        for q in range(max(start, a - (0x40 if after else 0x180)), min(end, a + after or a + 0x40), 4) if "+" not in o else ():
-            for x in md.disasm(b[text[1] + q - text[0]:][:4], q):
-                if x.mnemonic == "bl":
-                    t = int(x.op_str[1:], 16)
-                    print(f"   +{q - start:#x} calls {names.get(t, hex(t))}")
-                elif after and x.mnemonic in ("cbz", "cbnz", "tbz", "tbnz"):
-                    print(f"   +{q - start:#x} {'if not set' if x.mnemonic[-2:] == 'bz' else 'if set'}, on to +{int(x.op_str.split('#')[-1], 16) - start:#x}")
-                elif x.mnemonic.startswith(("blr", "aut", "xpac")) or (abs(q - a) < 0x40 and "[" in x.op_str and "sp" not in x.op_str):
-                    print(f"   +{q - start:#x} {x.mnemonic} {x.op_str}")
+            x = d.code(q)
+            if not x:
+                continue
+            r = x.op_str.replace("[", "").replace("]!", "").replace("]", "").split(", ")
+            say = None
+            if x.mnemonic == "adrp":
+                page[r[0]] = int(r[1][1:], 16)
+            elif x.mnemonic == "add" and r[1] in page and r[-1].startswith("#"):
+                va = page[r[0]] = page[r[1]] + int(r[-1][1:], 16)
+                f = d.at(va)
+                t = d.b[f:f + 90].split(b"\0")[0] if f else b""
+                if len(t) > 3 and all(31 < c < 127 or c == 10 for c in t):
+                    say = f"names {t.decode()!r}"
+            elif x.mnemonic == "ldr" and len(r) == 3 and r[1] == "x16" and r[2].startswith("#"):
+                slots[r[0]] = int(r[2][1:], 16)
+            elif x.mnemonic == "ldr" and len(r) == 2 and r[1] == "x16":
+                slots[r[0]] = 0
+            elif x.mnemonic == "ldr" and len(r) == 3 and r[1] == "x16" and "]!" in x.op_str:
+                slots[r[0]] = int(r[2][1:], 16)
+            elif x.mnemonic == "bl":
+                say = "calls " + d.target(int(x.op_str[1:], 16))
+            elif x.mnemonic.startswith("blr"):
+                n = slots.get(r[0])
+                say = f"calls method {n:#x} (here {d.slot(tables[cls], n) if cls else '?'})" if n is not None else "calls a pointer"
+            elif x.mnemonic in ("cbz", "cbnz", "tbz", "tbnz"):
+                say = f"{'if not set' if x.mnemonic in ('cbz', 'tbz') else 'if set'}, on to +{int(x.op_str.split('#')[-1], 16) - start:#x}"
+            if say:
+                print(f"   +{q - start:#x} {say}")
