@@ -40,6 +40,8 @@ typedef struct {
 #define MAX_SITES 64
 #define HALTED 2 /* the number of the hypervisor call put where the kernel halts; 1 asks for keys */
 #define MAX_KEXTS 512
+#define RELEASE_TYPE_SIZE 48
+#define MAX_SSBS 16
 
 typedef struct {
     uint64_t entry_pa, bootargs_pa, kc_pa, kc_va, kc_size, tc_pa, dt_pa, dt_size, ramdisk_pa, top_pa, virt_base;
@@ -58,6 +60,9 @@ typedef struct {
     uint64_t halt_va; /* the instruction after the kernel's last word at a shutdown, 0 if it wasn't found */
     uint64_t variant_va; /* what launchd has told the kernel about the kind of system, 0 if it wasn't found */
     uint64_t page_check_va; /* the function that compares a page of a signed file with its hash, 0 if it wasn't found */
+    uint64_t release_type_va; /* where launchd tells a kernel of macOS 12 to 15 that this is a restore system, 0 if it wasn't found or isn't needed */
+    int nssbs;
+    uint64_t ssbs_va[MAX_SSBS]; /* where a kernel up to macOS 13.0 expects a bit that newer processors don't have */
     int darwin; /* its version, 2104 for 21.4: 21 is macOS 12, 25 is 26; 0 if it doesn't say */
     bool old_nvram;
     int nkexts;
@@ -83,5 +88,9 @@ bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms);
 /* Programs ask libSystem whether they run in recovery (os_variant_is_basesystem). launchd finds out once and leaves the answer in the kernel, where the others read it. This changes
  * it to no, for programs that start later. False if launchd hasn't answered yet. */
 bool not_recovery(uint8_t *ram, const boot_layout *l);
+/* For a processor without FEAT_SSBS: the kernel no longer expects its bit in SCTLR_EL1. Returns in how many places. */
+int without_ssbs(uint8_t *ram, const boot_layout *l);
+/* Tells the kernel that it's a restore system, as Apple's launchd does later. False if it knows or the place wasn't found. */
+bool is_restore_system(uint8_t *ram, const boot_layout *l);
 
 const char *boot_symbol(const boot_layout *l, uint64_t pc);

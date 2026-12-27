@@ -265,6 +265,68 @@ bool pages_unchecked(uint8_t *ram, const boot_layout *l) {
     return l->page_check_va;
 }
 
+/* On the way to a program without pointer authentication, as the shell of macOS 12 is, a kernel up to macOS 13.0 changes SCTLR_EL1 and compares it with the value that it expects, in an
+ * endless loop if it's another one. The value has DSSBS, bit 44, which processors without FEAT_SSBS, as the M5, always read as 0. This finds where the bit gets into such a value:
+ * "movk xN, #0x1000, lsl #32" before "cmp xM, xN" and "b.ne .", where xM was read from the register. At its start the kernel builds both sides itself, and there the bit stays. */
+static void find_ssbs(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || !(rd32(k + off + 60) & 4) || fo > klen || fs > klen - fo) continue;
+        for (uint64_t p = 64; p + 4 <= fs; p += 4) {
+            const uint8_t *at = k + fo + p;
+            uint32_t cmp = rd32(at - 4);
+            if (rd32(at) != 0x54000001 || (cmp & 0xffe0fc1f) != 0xeb00001f) continue;
+            bool read = false;
+            for (int b = 8; b <= 64; b += 4) read = read || rd32(at - b) == (0xd5381000 | (cmp >> 5 & 31));
+            if (!read) continue;
+            for (int b = 8; b <= 24; b += 4) {
+                uint32_t w = rd32(at - b);
+                if (w != (0xf2c20000 | (cmp >> 16 & 31))) continue;
+                if (out->nssbs < MAX_SSBS) out->ssbs_va[out->nssbs++] = va + p - (uint64_t)b - lo + out->kc_va;
+                break;
+            }
+        }
+    }
+}
+
+int without_ssbs(uint8_t *ram, const boot_layout *l) {
+    for (int i = 0; i < l->nssbs; i++) {
+        uint8_t *at = ram + (l->ssbs_va[i] - l->virt_base);
+        uint32_t w = rd32(at) & ~(0xffffu << 5);
+        memcpy(at, &w, 4);
+    }
+    return l->nssbs;
+}
+
+/* The kernel's setting kern.osreleasetype. launchd writes "Restore" into it, from the disk's SystemVersion.plist, and Sandbox of macOS 12 to 15 reads it: until it says so, and without a
+ * protected disk, as with a RAM disk, Sandbox refuses all that isn't on APFS, /dev too. Apple's loader in process 1 then tries 1.65 s long to open /dev/null, before launchd can say a word.
+ * The setting's description names it: 40 bytes before the pointer to that text stands the pointer to the setting, then its size. */
+static void find_release_type(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    static const char words[] = "The ReleaseType from SystemVersion.plist";
+    const uint8_t *text = memmem(k, klen, words, sizeof words);
+    uint64_t at = text ? (uint64_t)(text - k) : 0, target = 0, off = 32;
+    for (uint32_t pass = 0; at && pass < 2; pass++, off = 32)
+        for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+            uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+            if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo) continue;
+            if (!pass && at - fo < fs) target = va + at - fo - lo;
+            for (uint64_t p = 40; pass && target && !(rd32(k + off + 60) & 4) && p + 8 <= fs; p += 8) {
+                uint64_t to = rd64(k + fo + p - 40) & 0x3fffffff;
+                if ((rd64(k + fo + p) & 0x3fffffff) != target || rd32(k + fo + p - 32) != RELEASE_TYPE_SIZE || to + RELEASE_TYPE_SIZE > out->kc_size) continue;
+                out->release_type_va = out->kc_va + to;
+                return;
+            }
+        }
+}
+
+bool is_restore_system(uint8_t *ram, const boot_layout *l) {
+    char *at = l->release_type_va ? (char *)(ram + (l->release_type_va - l->virt_base)) : NULL;
+    if (!at || *at) return false;
+    memcpy(at, "Restore", 8);
+    return true;
+}
+
 static int darwin_of(const uint8_t *k, size_t klen) {
     static const char words[] = "Darwin Kernel Version ";
     const char *at = memmem(k, klen, words, sizeof words - 1);
@@ -345,6 +407,8 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
     find_root_check(k, klen, lo, out);
     find_halt(k, klen, lo, out);
     find_page_check(k, klen, lo, out);
+    if (out->darwin && out->darwin < 2500) find_release_type(k, klen, lo, out);
+    if (out->darwin && out->darwin < 2300) find_ssbs(k, klen, lo, out);
     const uint8_t *mem = ram + kc_off;
     for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
         if (rd32(mem + o) != 0xd4000002) continue;

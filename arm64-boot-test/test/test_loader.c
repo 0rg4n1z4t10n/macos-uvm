@@ -56,6 +56,12 @@ static blob make_kernel(void) {
     /* The check of a signed page keeps where to write its answers; its panic is in a function of its own. */
     strcpy((char *)b.data + 0x5201, "offset not aligned to cshash boundary");
     w32(w32(w32(w32(w32(b.data + 0x4800, 0xd503237f), 0xaa0403f4), 0xaa0503f3), 0x9400003d), 0xd65f03c0);
+    /* A value built with DSSBS, compared, and the endless loop. Only the first is compared with what was read from the register. */
+    w32(b.data + 0x49fc, 0xd5381004);
+    for (int i = 0; i < 2; i++) w32(w32(w32(w32(w32(b.data + 0x4a00 + 0x80 * i, 0xd2928801), 0xf2ae8281), 0xf2c20001), 0xeb01009f), 0x54000001);
+    /* A setting of the kernel: where it is, its size and, 40 bytes on, its description, as pointers that the kernel still has to put right. */
+    strcpy((char *)b.data + 0x5401, "The ReleaseType from SystemVersion.plist");
+    w64(b.data + 0xa000, 0x0010000000012000), w64(b.data + 0xa008, 48), w64(b.data + 0xa028, 0x0020000000005401);
     w32(w32(w32(w32(b.data + 0x4900, 0xd503237f), 0xb0000001), 0x91080421), 0x94000100);
     return b;
 }
@@ -134,6 +140,8 @@ int main(void) {
     }
     assert(l.halt_va == l.kc_va + 0x440c && l.root_check_va == l.kc_va + 0x4500 && !l.sleep_va);
     assert(l.page_check_va == l.kc_va + 0x4800 && pages_unchecked(ram, &l) && r32(ram + (l.page_check_va - l.virt_base) + 16) == 0xd65f03c0);
+    assert(!l.nssbs);
+    assert(l.release_type_va == l.kc_va + 0x12000 && is_restore_system(ram, &l) && !strcmp((char *)ram + (l.release_type_va - l.virt_base), "Restore") && !is_restore_system(ram, &l));
     assert(l.nkexts == 1 && !strcmp(boot_symbol(&l, l.kc_va + 0x4200), "com.apple.kernel") && !boot_symbol(&l, l.kc_va));
     assert(l.tc_pa < l.kc_pa && l.load_start < l.tc_pa && l.dt_pa >= l.kc_pa + 0x14000 && l.ramdisk_pa > l.bootargs_pa);
     assert(rd(P(l.tc_pa)) == 0x800000001ull && *P(l.tc_pa + 8) == 0xaa);
@@ -145,6 +153,7 @@ int main(void) {
     memcpy(in.kernel.data + 0x5301 + 22, "22", 2);
     memset(ba, 0xff, 0x4000);
     assert(!boot_place(&m, &in, ram, &l) && l.darwin == 2206 && rd(ba + 728) == m.ram_size && !rd(ba + 720) && !rd(ba + 1144));
+    assert(l.nssbs == 1 && l.ssbs_va[0] == l.kc_va + 0x4a08 && without_ssbs(ram, &l) == 1 && r32(ram + (l.ssbs_va[0] - l.virt_base)) == 0xf2c00001);
     dt_node *t = dt_parse(P(l.dt_pa), l.dt_size);
     assert(!memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
     memcpy(in.kernel.data + 0x5301 + 22, "21.3", 4);
