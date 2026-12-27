@@ -1,0 +1,12 @@
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -148,7 +148,8 @@
+ 	sigset_t none;
+ 	sigemptyset(&none);
+ 	sigprocmask(SIG_SETMASK, &none, NULL);
+-	int fd = open("/dev/console", O_RDWR | O_NOCTTY);
++	/* Without O_NONBLOCK this waits for somebody at the other end, and macOS 12, 13.0 and 15 believe that nobody is there. */
++	int fd = open("/dev/console", O_RDWR | O_NOCTTY | O_NONBLOCK);
+ 	for (int i = 0; fd >= 0 && i < 3; i++)
+ 		dup2(fd, i);
+ 	int argc = 0;

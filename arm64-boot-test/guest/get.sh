@@ -12,3 +12,4 @@ patch -s -d build/guest -p1 < guest/hostfs-readable.patch
 patch -s -d build/guest -p1 < guest/layer-mount.patch
 patch -s -d build/guest -p1 < guest/launchd-no-wait.patch
 patch -s -d build/guest -p1 < guest/io-name.patch
+patch -s -d build/guest -p1 < guest/console-no-wait.patch
