@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""manifests.py OUT: which restore images on Apple's server name a virtual Mac, and how: file names in the image, identities in its manifest, products and boards in Restore.plist. Names and numbers only."""
+"""manifests.py IMAGES OUT: which restore images or whole updates on Apple's server name a virtual Mac, and how: file names in the image, identities in its manifest, products and boards in Restore.plist. Names and numbers only."""
 import concurrent.futures, json, plistlib, re, sys, urllib.error
 from image import Image
 
@@ -43,6 +43,6 @@ def look(e):
     return out
 
 
-with concurrent.futures.ThreadPoolExecutor(12) as pool, open(sys.argv[1], "w") as f:
-    for r in pool.map(look, json.load(open("images.json"))):
+with concurrent.futures.ThreadPoolExecutor(12) as pool, open(sys.argv[2], "w") as f:
+    for r in pool.map(look, json.load(open(sys.argv[1]))):
         f.write(json.dumps(r) + "\n")
