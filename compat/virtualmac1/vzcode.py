@@ -126,7 +126,7 @@ def methods(p):
             except (ValueError, UnicodeDecodeError):
                 pass
 
-    p.classes = {}
+    p.classes, bad = {}, []
     for section, at, size in p.lines:
         if section in ("__objc_classlist", "__objc_catlist"):
             for i in range(0, size, 8):
@@ -141,8 +141,10 @@ def methods(p):
                     p.classes[c] = name
                     lists(ptr(ro + 32), name, "-")
                     lists(ptr((ptr(ptr(c) + 32) & ~7) + 32), name, "+")
-                except (ValueError, UnicodeDecodeError):
-                    pass
+                except (ValueError, UnicodeDecodeError) as e:
+                    bad.append((section, hex(at + i), hex(q8(at + i)), hex(c), repr(e)[:80]))
+    if bad:
+        print("not read", len(bad), bad[:3])
 
 
 def study(p, words, show=60):
@@ -222,7 +224,7 @@ def study(p, words, show=60):
         i = bisect.bisect_right(p.list, a) - 1
         print("####", name(p.list[i]), "called by", [name(x) for x in sorted(calls.get(p.list[i], ()))][:12])
         md = Cs(CS_ARCH_X86, CS_MODE_64) if p.arch.startswith("x86") else Cs(CS_ARCH_ARM64, CS_MODE_ARM)
-        for n, q in enumerate(md.disasm(p.read(p.list[i], min(6000, p.list[i + 1] - p.list[i])), p.list[i])):
+        for n, q in enumerate(md.disasm(p.read(p.list[i], min(24000, p.list[i + 1] - p.list[i])), p.list[i])):
             t = ""
             m = re.search(r"\[rip ([+-]) (0x[0-9a-f]+)\]", q.op_str)
             if m:

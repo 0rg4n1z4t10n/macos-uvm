@@ -21,9 +21,7 @@ for k, x in items:
             print("child", k[:12].hex(), o, "+", d, "->", l, kids[0][0][:12].hex())
         except Exception as f:
             print("child", o, "+", d, repr(f))
-n = 0
-for k, x in w.scan(w.root, w.where, (0, 0), (1 << 60, 15), lambda k: ((h := struct.unpack_from("<Q", k)[0]) & (1 << 60) - 1, h >> 60)):
-    print(k[:40].hex(), x[:24].hex())
-    n += 1
-    if n > 25:
-        break
+print("root folder", sorted(w.dir(2)))
+F = "/System/Library/dyld"
+for f in sorted(w.dir(w.find(F)[0])):
+    print(f, w.find(F + "/" + f))

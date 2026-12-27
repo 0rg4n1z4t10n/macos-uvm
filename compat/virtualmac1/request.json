@@ -1,1 +1,1 @@
-{"commands": ["python3 vzcode.py 21G217 helper x86_64 calls:0x100067140 calls:0x100079300", "python3 vzcode.py 26C91 helper x86_64 calls:0x1002bca90 calls:0x1002bcad0", "python3 tree.py 26C91"], "for": "which devices only Apple's own programs may have in a VM"}
+{"commands": ["python3 vzcode.py 21G217 framework x86_64 0x7ffb005b7bd0", "python3 vzcode.py 21G217 framework x86_64 calls:0x7ffb005b9b40 0x7ffb005b9b40", "python3 tree.py 26C91"], "for": "what a macOS guest needs on an Intel host"}

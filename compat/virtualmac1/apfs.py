@@ -139,6 +139,14 @@ class Volume:
                 out.append((b[keys + k:keys + k + kl], b[end - v:end - v + vl]))
         return level, out
 
+    @functools.lru_cache(None)
+    def hashed(self, root, where):
+        """A tree with hashes numbers its nodes from its root."""
+        if root != self.root or where != self.where:
+            return self.hashed(self.root, self.where) if where == self.where and root > self.root else 0
+        flags, = struct.unpack_from("<I", self.raw(where(root)), self.bs - 40)
+        return root if flags & 0x80 and where(root) != root else 0
+
     def scan(self, root, where, low, high, key):
         """All records with low <= key(k) <= high."""
         level, items = self.node(self.raw(where(root)))
@@ -150,7 +158,8 @@ class Volume:
             return
         for i, k in enumerate(ks):
             if k <= high and (i + 1 == len(ks) or ks[i + 1] >= low):
-                yield from self.scan(struct.unpack_from("<Q", items[i][1])[0], where, low, high, key)
+                child, = struct.unpack_from("<Q", items[i][1])
+                yield from self.scan(child + self.hashed(root, where), where, low, high, key)
 
     def omap(self, at, xid=1 << 63):
         tree, = struct.unpack_from("<Q", self.raw(at), 48)
