@@ -1,5 +1,6 @@
 """The drivers on a build's system disk, and the list of those that Apple put into its first collection for a virtual Mac."""
-import json, plistlib, struct
+import json, plistlib, re, struct
+from apfs import File
 from image import Image
 from parts import im4p
 
@@ -14,6 +15,12 @@ def wanted():
             want.append(k[p + struct.unpack_from("<I", k, p + 24)[0]:p + s].split(b"\0")[0].decode())
         p += s
     return [w for w in want if not w.startswith("com.apple.kernel")]
+
+
+def rank(v, d):
+    """Of two drivers with one name, the one for Apple silicon counts, then the newer one."""
+    head = File(v, v.find(d["exe"])[0]).read(0, 4096) if d["exe"] else b""
+    return bool(arm64e(head)), [int(x) for x in re.findall(r"\d+", d["info"].get("CFBundleVersion", "0"))]
 
 
 def drivers(v):
@@ -32,7 +39,14 @@ def drivers(v):
                 continue
             i = plistlib.loads(v.open(base + "/Info.plist"))
             x = i.get("CFBundleExecutable")
-            have[i.get("CFBundleIdentifier")] = {"path": top, "exe": (base + "/MacOS/" if "MacOS" in inner else base + "/") + x if x else None, "info": i, "plist": base + "/Info.plist"}
+            one = {"path": top, "exe": (base + "/MacOS/" if "MacOS" in inner else base + "/") + x if x else None, "info": i, "plist": base + "/Info.plist"}
+            for q in [q for n, q in i.items() if n.startswith("IOKitPersonalities")]:
+                for y in q.values():
+                    y.setdefault("CFBundleIdentifier", i["CFBundleIdentifier"])
+                    y["IOPersonalityPublisher"] = i["CFBundleIdentifier"]
+            other = have.get(i.get("CFBundleIdentifier"))
+            if not other or rank(v, one) > rank(v, other):
+                have[i.get("CFBundleIdentifier")] = one
             if "PlugIns" in inner:
                 todo.append(base + "/PlugIns")
     return have
@@ -44,6 +58,6 @@ def arm64e(b):
         for i in range(struct.unpack_from(">I", b, 4)[0]):
             c, s, at, n, _ = struct.unpack_from(">5I", b, 8 + 20 * i)
             if c == 0x0100000C and s & 0xFF == 2:
-                return b[at:at + n]
+                return b[at:at + n] or b"?"
         return None
-    return b
+    return b if struct.unpack_from("<I", b, 4)[0] == 0x0100000C else None
