@@ -10,7 +10,7 @@ What each change does and why is in [`loader.md`](https://github.com/0rg4n1z4t10
 
 | macOS | Builds with a kernel for a VM | Restore images | Newest, as an update only | Builds without one |
 |---|---|---|---|---|
-| 11 | none | | | all 33 |
+| 11 | none ready-made; 11.3 and 11.3.1 hold one for VMs on their disk | 11.0.1 to 11.6 | 11.7.11 | see "macOS 11" below |
 | 12 | 27 | 12.0.1 to 12.6.1 | 12.7.6 | 12.4 21F2092 |
 | 13 | 30 | 13.0 to 13.6 | 13.7.8 | 13.4 22F2073, 13.4.1 22F2083, 13.6.2 (both) |
 | 14 | 32 | 14.0 to 14.6.1 | 14.8.10 | 14.1 23B2077, 14.1.1 23B2082, 14.1.2 23B2091 |
