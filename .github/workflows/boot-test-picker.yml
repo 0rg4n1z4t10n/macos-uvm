@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -yqq lzfse 7zip python3-cryptography python3-numpy > /dev/null
+          sudo apt-get update -qq; sudo apt-get install -yqq lzfse 7zip python3-cryptography python3-numpy > /dev/null; python3 -m pip install -q --break-system-packages capstone
           for b in 2fb9xf yqp5jv; do git fetch -q --depth 1 origin claude/project-thread-$b; git worktree add -q /tmp/$b FETCH_HEAD; done
           git fetch -q --depth 1 origin claude/apple-silicon-boot-wmwqgu
           cd /tmp/2fb9xf/compat/virtualmac1; from=/tmp/yqp5jv/compat; mkdir -p ../arm64; cp $from/arm64/*11.py $from/arm64/{catalogue,recovery}.py .; cp $from/arm64/{*.py,images.json} ../arm64/; cp -r $from/whole $from/ci $from/recoveries.json ..
