@@ -132,6 +132,18 @@ What it would give: no drawing with the graphics chip, only a screen. The window
 
 **Upkeep:** the driver changed little between 11.0.1 and 11.4 (by size), so one imitation could serve all. [guess]
 
+## The helper and the graphics card, side by side
+
+From the click to Terminal's first picture, later starts [tested]:
+
+| | With the helper, no graphics chip | With the graphics card (way 2) |
+|---|---|---|
+| 11.3 | 1.3 s | 1.52 to 1.53 s |
+| 11.2.3 | not measured | 3.03 to 3.10 s |
+| 11.0.1 | 2.3 s | being tried |
+
+So today an app opens a little sooner with the helper. Which parts take the time is being measured on Pedro's Mac: making the Metal device, loading the libraries and compilers, the first shaders, and the first picture. The reason goes here with those figures, and so does what the card wins once an app runs (scrolling, large windows, processor time).
+
 ## 7. Today's helper, no graphics chip
 
 A program of ours in the VM asks the window server for its picture and copies it to a plain screen (Apple's `AppleVirtualGraphics.kext` and a simple device of ours). Terminal opens 1.3 s after the click on 11.3 and 2.3 s on 11.0.1, Safari 1.9 s on 11.3. [tested]
@@ -182,6 +194,14 @@ Both libraries are only in the full cache, in the form that the cache gives them
 | Tables for errors and unwinding point across the regions | Adjusted |
 | One signature for the cache | A signature of ours, whose checksum joins the VM's list of trusted files |
 
+- **How far:** made for 11.0.1, 11.1, 11.2.3, 11.3 and 11.3.1 (84 KB and 285 KB as files). Each pointer, call, method list and text was compared with the cache, and three of LLVM's readers take the files. [Linux] That dyld itself takes them is [read] in its public source. The try on the Mac comes after 11.0.1's Terminal.
+- **Is it Apple's code, unharmed?** Three checks, each proving something else:
+  1. *What we read is what Apple signed.* Every 16 KB page that the program reads (307 to 313 for both libraries) matches the cache's own list of checksums. That list's checksum is in the trust list of Apple's restore image. 0 wrong on 11.0.1, 11.2.3 and 11.3. [Linux]
+  2. *What we write means the same.* `compat/arm64/lifted.py` reads the finished file and the cache by itself, without the program's own reading, and compares them word by word: 32 and 213 names, 1633 to 1646 loads of a method's name, 634 methods. All agree. [Linux]
+  3. *It's always the same file.* The same cache gives the same bytes, so our list can hold one SHA-256 for each file and release, and a file that differs is refused.
+
+  What none of them proves: that nothing outside these two was changed by us. The file is Apple's code in a form that Apple never shipped, so Apple's signature can't cover it. Ours does.
+- **The full cache needn't be downloaded.** Both libraries together need 5 MB of it. Apple's image is packed in larger pieces, so 36 to 97 MB would be fetched, not gigabytes. [Linux, counted, not built]
 - **Changes for the system:** two files on the VM's disk, at the paths where dyld looks for them anyway. No file of Apple's is altered. The code is Apple's, the file around it ours.
 - **Rule it breaks:** none by itself. Both libraries come from the same release as the rest.
 - **What it saves:** about 1.7 GB on the disk of each release, and no second library cache to fetch, prepare and keep.
@@ -212,6 +232,24 @@ Two weeks or more, most of it for the ready-made descriptions and the Objective-
 ### Way C: the full cache with holes
 
 The full cache stays as Apple made it, with Apple's signature, and the parts that nothing in recovery uses become empty space on the disk. Recovery's libraries and all that they need are 868 to 886 libraries of the full cache, 788 to 822 MB. [read] Less work than way B, but five times what way A adds to recovery's cache is not a saving. It would be the choice if programs need much more of the full system.
+
+### Is recovery's cache always a part of the full one?
+
+No, but nearly. Compared by name and by the build ID of each library [Linux]:
+
+| | Libraries in recovery's | The same build in the full one | Another build | Only in recovery's |
+|---|---|---|---|---|
+| 11.0.1 | 576 | 574 | 0 | AOSUILite, RecoveryOS |
+| 11.3 | 579 | 577 | 0 | AOSUILite, RecoveryOS |
+| 11.6 | 580 | 578 | 0 | AOSUILite, libemptyRecovery |
+| 12.0.1 | 615 | 612 | 0 | AOSUILite, libemptyRecovery, the font list for the recovery system |
+
+So a VM with the full cache in place of recovery's lacks these two or three. AOSUILite belongs to signing in with an Apple ID. [guess by its name] And since all shared libraries are of the same build, a library from the full cache fits recovery's.
+
+### Other tools, and other places
+
+- **Tools** that take libraries out of a cache: ipsw, dyldextractor, dylex and Apple's own dsc_extractor. They make files for reading, not for loading; dyldextractor says so itself. moraea/dsce, which OpenCore Legacy Patcher uses, makes loadable ones from macOS 12 on for Intel. It calls Apple silicon "unlikely" and names no licence, so only its description was read. It lists the same steps that our table above does, apart from signed pointers.
+- **Loose copies at Apple:** 146 kinds of small packages in Apple's update catalog for macOS 11 hold neither library as a file. One, the command line tools' SDK, has a list of MetalSerializer's names for linking, without the code. The whole updates and restore images have both only inside the full cache.
 
 ### Does the full cache slow anything down?
 

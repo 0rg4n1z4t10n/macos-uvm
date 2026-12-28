@@ -69,6 +69,9 @@ First commands with the small tool, which copies kernel and disk into memory at 
   in 9 of 9, 1.5 s after the click. One more surprise on the way: Apple's drawing library judges by the A12Z's chip number that pictures may be compressed, in a form that the borrowed Metal file refuses. Apple has a switch for that.
 - **Two libraries, not two gigabytes.** Pedro asked whether we couldn't add just the missing libraries to recovery's cache instead of using the full one. We had taken the full cache for granted. The list came out at two libraries with 0.2 MB, the same two
   in every release from 11.0.1 to 11.4. They exist only inside the cache, so a program of ours turns them back into ordinary files.
+- **Undoing a cache.** A library in the cache has lost its names: pointers are bare addresses, texts lie in one shared place, code takes shortcuts. The first run refused both files, because C++'s tables are pointed at 16 bytes past their start. The second passed. A second
+  program that reads the result by itself found no difference in meaning in any of five releases. And each page that went in could be traced to the trust list that Apple signs.
+- **The smaller cache isn't simply a part of the larger one.** Pedro asked. Recovery's has two or three libraries that the full system lacks. All others are the very same builds, which is what makes the borrowing between them safe.
 
 Read for this, nothing copied: QEMU's description of its standard VGA and `bochs-display` devices (docs/specs/standard-vga); VESA's E-EDID standard; Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
 
