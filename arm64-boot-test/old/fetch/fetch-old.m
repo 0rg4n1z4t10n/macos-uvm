@@ -15,6 +15,8 @@ static NSString *const IMAGES[][2] = {
     {@"11.0.1", @"https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-79706/93A4C43C-2B45-47AF-84EA-794F8886B85C/UniversalMac_11.0.1_20B29_Restore.ipsw"},
     {@"11.1", @"https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-86608/A64021D1-CE56-4ABE-BB05-566A951EE3D0/UniversalMac_11.1_20C69_Restore.ipsw"},
     {@"11.2.3", @"https://updates.cdn-apple.com/2021WinterFCS/fullrestores/071-14756/5676903C-6D55-4412-B9DF-969F15F5491A/UniversalMac_11.2.3_20D91_Restore.ipsw"},
+    {@"11.3", @"https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-29178/0E506A34-BA6B-40DF-AB6C-AAA981AD5953/UniversalMac_11.3_20E232_Restore.ipsw"},
+    {@"11.3.1", @"https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-32411/2A29A9DC-01C7-4A50-A6C4-9705269F780D/UniversalMac_11.3.1_20E241_Restore.ipsw"},
     {@"11.4", @"https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-00710/AB478B0E-D78C-4DFE-9BDA-5497969A5272/UniversalMac_11.4_20F71_Restore.ipsw"},
     {@"11.5.2", @"https://updates.cdn-apple.com/2021SummerFCS/fullrestores/071-78715/CFEE4AA0-C104-479B-BDE1-3BFA1DFE710C/UniversalMac_11.5.2_20G95_Restore.ipsw"},
     {@"11.6", @"https://updates.cdn-apple.com/2021FallFCS/fullrestores/071-97388/C361BF5E-0E01-47E5-8D30-5990BC3C9E29/UniversalMac_11.6_20G165_Restore.ipsw"},
@@ -287,7 +289,7 @@ round:
 
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc < 2) return fprintf(stderr, "usage: uvm-fetch-old FOLDER plan FILE (parts of 11.7.11), or FOLDER [LIST [VERSION]], VERSION one of 11.0.1 (as without it), 11.1, 11.2.3, 11.4, 11.5.2, 11.6, 11.7.11\n"), 64;
+        if (argc < 2) return fprintf(stderr, "usage: uvm-fetch-old FOLDER plan FILE (parts of 11.7.11), FOLDER take VERSION PATH... (files of the full system), or FOLDER [LIST [VERSION]], VERSION one of 11.0.1 (as without it), 11.1, 11.2.3, 11.4, 11.5.2, 11.6, 11.7.11\n"), 64;
         if (argc == 4 && !strcmp(argv[2], "plan")) {
             for (size_t i = 0; i < sizeof IMAGES / sizeof *IMAGES; i++) if ([IMAGES[i][0] isEqual:@"11.7.11"]) image = [NSURL URLWithString:IMAGES[i][1]];
             bool all = image && read_contents() && from_update(@(argv[3]), @(argv[1]), true);
@@ -299,7 +301,8 @@ int main(int argc, char **argv) {
         for (size_t i = 0; i < sizeof IMAGES / sizeof *IMAGES; i++) if ([version isEqual:IMAGES[i][0]]) image = [NSURL URLWithString:IMAGES[i][1]];
         if (!image) return fprintf(stderr, "no restore image is known for %s\n", version.UTF8String), 64;
         if (![image.scheme isEqual:@"https"] || ![image.host isEqual:@"updates.cdn-apple.com"]) return fprintf(stderr, "the restore image isn't on Apple's download server\n"), 1;
-        [files createDirectoryAtPath:disk withIntermediateDirectories:YES attributes:nil error:nil];
+        bool take = argc > 4 && !strcmp(argv[2], "take");
+        [files createDirectoryAtPath:take ? to : disk withIntermediateDirectories:YES attributes:nil error:nil];
         if (!read_contents()) return fprintf(stderr, "the restore image can't be read\n"), 1;
         bool update = [version isEqual:@"11.7.11"];
         NSData *manifest = update ? whole(@"AssetData/boot/BuildManifest.plist") : whole(@"BuildManifest.plist");
@@ -307,6 +310,21 @@ int main(int argc, char **argv) {
         for (NSDictionary *one in about[@"BuildIdentities"]) if (!pick && [one[@"Info"][@"DeviceClass"] isEqual:@"j274ap"] && (update || [one[@"Info"][@"RestoreBehavior"] isEqual:@"Erase"])) pick = one[@"Manifest"];
         if (!pick) return fprintf(stderr, "the restore image has no parts for the first Apple silicon Mac\n"), 1;
         printf("macOS %s %s\n", [about[@"ProductVersion"] UTF8String], [about[@"ProductBuildVersion"] UTF8String]);
+        if (take) {
+            piece_lzfse = by_lzfse, piece_zlib = by_zlib;
+            NSString *system = pick[@"OS"][@"Info"][@"Path"];
+            uint64_t base = place_of(system);
+            udif *u = base ? udif_open(from_disk, &base, entries[system][2].unsignedLongLongValue) : NULL;
+            volume *v = u ? volume_open(udif_read, u) : NULL;
+            if (!v) return fprintf(stderr, "the system in the restore image can't be read\n"), 1;
+            for (int i = 4; i < argc; i++) {
+                NSString *out = [to stringByAppendingPathComponent:@(argv[i])];
+                [files createDirectoryAtPath:out.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+                if (![files fileExistsAtPath:out] && volume_copy(v, argv[i], out.fileSystemRepresentation) < 0) return fprintf(stderr, "%s couldn't be taken\n", argv[i]), 1;
+                printf("%s, %llu MB fetched so far\n", argv[i], fetched >> 20);
+            }
+            return 0;
+        }
         NSDictionary *want = @{@"ramdisk.raw": @"RestoreRamDisk", @"trustcache.raw": @"RestoreTrustCache"};
         for (NSString *name in want) {
             NSString *file = [to stringByAppendingPathComponent:name];

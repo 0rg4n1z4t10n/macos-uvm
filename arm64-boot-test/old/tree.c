@@ -141,7 +141,9 @@ dt_node *old_tree(int cpus) {
     }
 
     dt_node *uart = dt_ensure(root, "arm-io/uart0");
-    LIST(uart, "compatible", "uart-1,samsung"), dt_setstr(uart, "device_type", "uart"), dt_set32(uart, "uart-version", 1), dt_set32(uart, "boot-console", 1);
+    /* This kernel writes every message to the serial port, two exits a letter, whatever "serial" says. Without a name that it knows it writes none. */
+    if (old_quiet) LIST(uart, "compatible", "uart-none"); else LIST(uart, "compatible", "uart-1,samsung");
+    dt_setstr(uart, "device_type", "uart"), dt_set32(uart, "uart-version", 1), dt_set32(uart, "boot-console", 1);
     dt_set32(uart, "interrupts", CHIP_UART_LINE), dt_set32(uart, "interrupt-parent", AIC), dt_setrange(uart, "reg", CHIP_UART, 0x4000);
 
     if (old_port) add_port(io);

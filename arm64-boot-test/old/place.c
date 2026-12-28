@@ -60,7 +60,21 @@ static int no_clock_chip(uint8_t *k, size_t klen) {
 }
 
 int old_moved_register;
-uint32_t old_spare, old_answer;
+uint32_t old_spares[OLD_SPARES], old_answer;
+bool old_quiet;
+
+/* The kernel checks that the few instructions that write these registers are still there: it has them as numbers of 64 bits, put together by "movk", and stops for ever when they differ. AT's number, if it's such an
+ * instruction for the register FROM, becomes the one for TO. */
+static int move_number(uint8_t *at, uint32_t from, uint32_t to) {
+    uint32_t high = rd32(at), low = rd32(at + 4);
+    if (high >> 21 != 0xf2a00000 >> 21 || low >> 21 != 0xf2800000 >> 21 || (high ^ low) & 31) return 0;
+    uint32_t w = (high >> 5 & 0xffff) << 16 | (low >> 5 & 0xffff);
+    if (w >> 22 != 0xd5000000 >> 22 || !(w >> 20 & 1) || (1u << 15 | (w >> 5 & 0x7fff)) != (from | 1u << 15)) return 0;
+    w = (w & ~(0x7fffu << 5)) | (to & 0x7fff) << 5;
+    high = (high & ~(0xffffu << 5)) | (w >> 16) << 5, low = (low & ~(0xffffu << 5)) | (w & 0xffff) << 5;
+    memcpy(at, &high, 4), memcpy(at + 4, &low, 4);
+    return 1;
+}
 
 /* Every use of the register FROM in the kernel becomes one of TO, unless the kernel uses TO itself. Returns how many instructions changed. */
 static int move_register(uint8_t *k, size_t klen, uint32_t from, uint32_t to) {
@@ -72,6 +86,7 @@ static int move_register(uint8_t *k, size_t klen, uint32_t from, uint32_t to) {
             if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo || !(rd32(k + off + 60) & 4)) continue;
             for (uint64_t p = 0; p + 4 <= fs; p += 4) {
                 uint32_t w = rd32(k + fo + p);
+                if (round && p + 8 <= fs) changed += move_number(k + fo + p, from, to);
                 if (w >> 22 != 0xd5000000 >> 22 || !(w >> 20 & 1)) continue;
                 uint32_t name = 1u << 15 | (w >> 5 & 0x7fff);
                 if (!round && name == (to | 1u << 15)) return 0;
@@ -79,6 +94,59 @@ static int move_register(uint8_t *k, size_t klen, uint32_t from, uint32_t to) {
             }
         }
     }
+    return changed;
+}
+
+/* At its start the kernel reads the first of these registers until the chip says that the key it mixes into all others is there. Nothing says so once the register is just a number. */
+static int no_key_wait(uint8_t *k, size_t klen, uint32_t at) {
+    int found = 0;
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo || !(rd32(k + off + 60) & 4)) continue;
+        for (uint64_t p = 0; p + 12 <= fs; p += 4) {
+            uint32_t w = rd32(k + fo + p), again = rd32(k + fo + p + 8);
+            if (w >> 20 != (0xd5000000 | at << 5 | 1u << 21) >> 20 || (w >> 5 & 0x7fff) != (at & 0x7fff) || (again & 0x7fffffe0) != (0x34000000 | (0x7fffeu << 5))) continue;
+            const uint32_t nothing = 0xd503201f;
+            memcpy(k + fo + p + 8, &nothing, 4), found++;
+        }
+    }
+    return found;
+}
+
+/* Every use of these registers goes: they read as 0, and what's written to them is dropped. */
+static int cut_registers(uint8_t *k, size_t klen, const uint32_t *which, size_t n) {
+    int changed = 0;
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo || !(rd32(k + off + 60) & 4)) continue;
+        for (uint64_t p = 0; p + 4 <= fs; p += 4) {
+            uint32_t w = rd32(k + fo + p);
+            if (w >> 22 != 0xd5000000 >> 22 || !(w >> 20 & 1)) continue;
+            for (size_t j = 0; j < n; j++) {
+                if ((1u << 15 | (w >> 5 & 0x7fff)) != which[j]) continue;
+                const uint32_t instead = w >> 21 & 1 ? 0xd2800000 | (w & 31) : 0xd503201f; /* mov, 0 or nop */
+                memcpy(k + fo + p, &instead, 4), changed++;
+            }
+        }
+    }
+    return changed;
+}
+
+/* Registers of the A12Z that newer processors don't have: each use leaves the VM, 3.2 million times in 6 s with Terminal. The kernel only wants to read back what it wrote, so four of them move to registers that it
+ * doesn't use and that the processor keeps for each VM. Two of those are the last breakpoints for debuggers, which such a VM then lacks. The others count what programs do and never count anything here. */
+static int answer_inside(uint8_t *k, size_t klen) {
+    static const uint32_t written[] = {CHIP_REG(3, 4, 15, 0, 4), CHIP_REG(3, 4, 15, 2, 1), CHIP_REG(3, 4, 15, 2, 0), CHIP_REG(3, 4, 15, 2, 6)},
+                          counters[] = {CHIP_REG(3, 2, 15, 0, 0), CHIP_REG(3, 2, 15, 1, 0), CHIP_REG(3, 1, 15, 0, 0), CHIP_REG(3, 1, 15, 1, 0)};
+    int changed = cut_registers(k, klen, counters, sizeof counters / sizeof *counters);
+    for (size_t i = 0, next = 0; i < sizeof written / sizeof *written; i++)
+        for (int moved = 0; !moved && next < OLD_SPARES && old_spares[next]; next++) {
+            if (!(old_spares[next] >> 14 & 1)) changed += cut_registers(k, klen, old_spares + next, 1);
+            moved = move_register(k, klen, written[i], old_spares[next]);
+            if (moved && !i) moved += no_key_wait(k, klen, old_spares[next]);
+            changed += moved;
+        }
     return changed;
 }
 
@@ -253,9 +321,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
     if (!in->sites) {
         old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
-        /* The A12Z's register for the rights of pages (S3_4_c15_c2_1) is unknown to newer processors, so that each use of it leaves the VM, 43000 times before the first program. The kernel only wants to read back what
-         * it wrote, and old_spare, a register that this kernel doesn't use, does that inside the VM. */
-        old_moved_register = old_spare ? move_register(AT(out->kc_pa), out->kc_size, CHIP_REG(3, 4, 15, 2, 1), old_spare) : 0;
+        old_moved_register = old_spares[0] ? answer_inside(AT(out->kc_pa), out->kc_size) : 0;
         old_switch_answered = old_answer ? answer_switch(AT(out->kc_pa), out->kc_size, old_answer, 0) : 0;
         old_no_switch = old_switch_answered ? 0 : no_memory_switch(AT(out->kc_pa), out->kc_size);
     }
@@ -277,6 +343,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     old_card = in->graphics;
     out->vram_size = in->graphics ? VRAM : 0;
     for (uint32_t i = 0; i < 2 && in->graphics; i++) out->graphics[i].pa = CHIP_BASE + CHIP_CARD + i * CHIP_CARD_SIZE, out->graphics[i].len = CHIP_CARD_SIZE, out->graphics[i].irq = CHIP_CARD_LINE + i;
+    old_quiet = strstr(in->bootargs, "serial=0") != NULL;
     dt_node *root = old_tree(m->cpus), *chosen = dt_ensure(root, "chosen"), *map = dt_ensure(root, "chosen/memory-map"), *cpu = dt_path(root, "cpus/cpu0");
     dt_set64(chosen, "dram-base", m->ram_base), dt_set64(chosen, "dram-size", m->ram_size);
     dt_set(chosen, "random-seed", in->seed, sizeof in->seed), dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);

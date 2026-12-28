@@ -30,18 +30,28 @@ The same Mac, 27 December 2026, in an experiments session, power mode not readab
 
 ## macOS 11, from the click to the first picture
 
-As above, pictures looked at. 11.0.1 to 11.3 draw with the processor.
+As above, pictures looked at. 11.0.1 to 11.6 draw with the processor. 11.3's times of 28 December are from the log, their pictures weren't looked at.
 
 | macOS | App | Processors | Starts | ms |
 |---|---|---|---|---|
 | 11.3 | Terminal | 2 | 5 | 1310 to 1350 |
 | 11.3 | Safari | 2 | 1 | 1890 |
+| 11.3 | Terminal, 28 December | 8 | 2 | 1025, 1037 |
+| 11.3 | Terminal, 28 December | 4 | 2 | 1017, 1056 |
+| 11.3 | Terminal, 28 December | 2 | 2 | 1137, 1152 |
 | 11.0.1 | Terminal | 4 | 3 | 2310 to 2340 |
+| 11.0.1 | Terminal, with the key store | 8 | 3 | 2247 to 2303 |
+| 11.0.1 | Safari | 8 | 1 | 3580 |
+| 11.1 | Terminal | 8 | 3 | 2274 to 2305 |
+| 11.2.3 | Terminal | 8 | 1, after a first one of 3091 | 2441 |
+| 11.6 | Terminal | 8 | 3 | 2436 to 2616 |
 | 11.0.1 | Terminal | 1 | 2 | 3360, 3510 |
 | 11.0.1 | Disk Utility | 4 | 1 | 2270 |
 | 11.7.11 | Safari | 4 | 15, some with other work in the VM | 3940 to 5090, most about 4000 |
 
 11.7.11's Terminal has no figure: its window is missing in every second picture.
+
+What the copying helper of 11.0.1 to 11.3 costs is in [note 55](../journey/notes/apple-silicon-55-what-the-helper-costs.md).
 
 ## Four ways to start on 27.3.1, 27 December 2026
 

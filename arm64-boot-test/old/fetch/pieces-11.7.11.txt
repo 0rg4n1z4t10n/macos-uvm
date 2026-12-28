@@ -436,4 +436,8 @@ file System/Library/Extensions/triggers.kext/Contents/Info.plist 41 5369086 1982
 file System/Library/Extensions/udf.kext/Contents/Info.plist 41 5372947 1778 68beca88aceb27240a483b564f26014e8d20aeb39fc01d2d24a469ac95e4b497
 file System/Library/Extensions/vecLib.kext/Contents/Info.plist 41 5376585 1933 f2fc81d19ed717061a4ed30d618be2a6281057b4f2ae1e1f6a636631a2f925d0
 file System/Library/Extensions/webdav_fs.kext/Contents/Info.plist 41 5399406 1812 164333012db6252316b8bdce2098f9c4b61b5341c8fa7c8ffccd81f9f65a80c1
-# 42 pieces, 61 MB, 396 files
+piece 42 payload.022 63618072 956696 8388608
+file System/Library/Extensions/AppleVirtualGraphics.kext/Contents/MacOS/AppleVirtualGraphics 42 57289 185344 8f0f2ff41b44d354dacafb7f194c172814cd4691f24cb984b6254e102d522644
+piece 43 payload.024 16602576 566480 8388608
+file System/Library/Extensions/AppleVirtualGraphics.kext/Contents/Info.plist 43 927301 2775 0ab98d0421ad8bc50ced30b7cb36a9573d606440f4f46541cd58bd7eb3b0bf13
+# 44 pieces, 62 MB, 398 files

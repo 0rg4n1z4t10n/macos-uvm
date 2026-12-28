@@ -400,7 +400,7 @@ static uint8_t *compressed(volume *v, uint64_t id, uint64_t *size) {
     if (!attribute_of(v, id, &about) || about.size < 16) goto out;
     unsigned kind = (unsigned)le(about.data + 4, 4);
     *size = le(about.data + 8, 8);
-    if (*size > 1ull << 31 || !(out = malloc((size_t)*size + 1))) goto out;
+    if (*size > 3ull << 30 || !(out = malloc((size_t)*size + 1))) goto out;
     bool ok = true;
     if (kind & 1) {
         ok = !*size || unfold(kind, about.data + 16, (size_t)about.size - 16, out, (size_t)*size);

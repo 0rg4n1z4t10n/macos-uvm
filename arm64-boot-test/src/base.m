@@ -375,6 +375,7 @@ static int base_make(NSString *helpers) {
         [recipe appendFormat:@" %llx", sum];
     }
     if (cache_changes() & CHANGE_ORDER) [recipe appendString:@" order"];
+    if (old_full_files().count) [recipe appendString:@" full"];
     if (room()) [recipe appendFormat:@" room %d", room()];
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;

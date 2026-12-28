@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     boot_layout *l = calloc(1, sizeof *l);
     uint64_t readonly[2];
-    old_port = true, old_spare = CHIP_REG(3, 0, 13, 0, 7), old_answer = CHIP_REG(3, 3, 13, 0, 7);
+    old_port = true, old_spares[0] = CHIP_REG(3, 0, 13, 0, 7), old_spares[1] = CHIP_REG(3, 3, 13, 0, 5), old_spares[2] = CHIP_REG(2, 0, 0, 5, 4), old_spares[3] = CHIP_REG(2, 0, 0, 4, 4), old_answer = CHIP_REG(3, 3, 13, 0, 7);
     double before = ms();
     if (old_place(&m, &in, ram, l, readonly)) return printf("error: %s\n", l->error), 1;
     double took = ms() - before;

@@ -8,7 +8,9 @@ dt_node *old_tree(int cpus);
 extern bool old_port, old_card;
 extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch, old_switch_answered; /* the last two are 1 when the change was made */
 /* Registers, as CHIP_REG names them, that keep 64 bits inside the VM on this Mac, or 0: for the rights of pages and for the switch of runnable memory. */
-extern uint32_t old_spare, old_answer;
+extern bool old_quiet; /* the kernel gets no serial port that it knows */
+enum { OLD_SPARES = 6 };
+extern uint32_t old_spares[OLD_SPARES], old_answer;
 /* Where the kernel's own exception vectors were found in its code. */
 extern uint64_t old_vectors;
 /* For Apple's kernels for VMs of macOS 11, as they lie in memory: programs get the A12Z's switch of runnable memory, kept in the register KEPT. 0 if it can't be done. */

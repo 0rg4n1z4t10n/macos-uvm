@@ -59,10 +59,12 @@ bool register_kept(uint32_t which) {
 }
 
 void old_registers(void) {
-    static const struct { const char *name; uint32_t which; } may[] = {{"scxtnum_el1", CHIP_REG(3, 0, 13, 0, 7)}, {"tpidr2_el0", CHIP_REG(3, 3, 13, 0, 5)}, {"dbgbvr5_el1", CHIP_REG(2, 0, 0, 5, 4)}};
+    static const uint32_t may[] = {CHIP_REG(3, 0, 13, 0, 7), CHIP_REG(3, 3, 13, 0, 5), CHIP_REG(3, 0, 2, 3, 0), CHIP_REG(3, 0, 2, 3, 1), CHIP_REG(2, 0, 0, 5, 4), CHIP_REG(2, 0, 0, 4, 4)};
+    /* SCXTNUM_EL1, TPIDR2_EL0, APGAKeyLo_EL1, APGAKeyHi_EL1, DBGBVR5_EL1, DBGBVR4_EL1 */
     const char *asked = getenv("UVM_SPARE");
-    old_answer = register_kept(CHIP_REG(3, 3, 13, 0, 7)) ? CHIP_REG(3, 3, 13, 0, 7) : 0, old_spare = 0;
-    for (size_t i = 0; asked && i < sizeof may / sizeof *may; i++) if (!strcmp(asked, may[i].name) && register_kept(may[i].which)) old_spare = may[i].which;
+    old_answer = register_kept(CHIP_REG(3, 3, 13, 0, 7)) ? CHIP_REG(3, 3, 13, 0, 7) : 0;
+    memset(old_spares, 0, sizeof old_spares);
+    for (size_t i = 0, n = 0; (!asked || atoi(asked)) && i < sizeof may / sizeof *may; i++) if (register_kept(may[i])) old_spares[n++] = may[i];
 }
 
 void old_pci(machine *m) {
