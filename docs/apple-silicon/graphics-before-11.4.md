@@ -74,7 +74,7 @@ All [read].
 - **Tried on Linux:** the kernels of all eight releases from 11.0.1 to 11.3.1, each joined with four drivers of 11.4: IOGPUFamily, IOMobileGraphicsFamily, AppleParavirtIOSurface and AppleParavirtGPUIOGPUFamily. All join and are placed in memory without a missing name. [Linux] 11.3's four drivers join as well.
 - **One gap:** IOSurface of 11.0.1 to 11.2.3 lacks a function that only the hardware cursor asks for. Four instructions of ours answer it.
 - **What it replaces:** IOGPUFamily and IOMobileGraphicsFamily, the shared bases for graphics chips and screens. In a VM only these drivers use them. IOSurface, on which 34 other drivers rest, stays the release's own.
-- **How far on the Mac** [tested]: Terminal, drawn by the graphics chip, on Apple's own screen and without the helper. The window's corners are black on both releases, as on 11.7.11, so that isn't caused by the borrowing.
+- **How far on the Mac** [tested]: Terminal, drawn by the graphics chip, on Apple's own screen and without the helper. The window's corners were black, as on 11.7.11, so that isn't caused by the borrowing; the cure is below.
 
   | From the click to Terminal's first picture | First start | Later starts | Starts that worked |
   |---|---|---|---|
@@ -89,8 +89,11 @@ All [read].
 - **Speed:** the Mac's graphics chip draws, as on 11.4 and later. 
 - **Why 11.0.1 took twice as long as 11.3:** its kernel is made for the A12Z and asks for that chip's own registers 3.2 million times in 6 s, each time leaving the VM. 11.3's asks four times. With the busiest registers kept inside the VM, 11.0.1 needs 1.60 to 1.67 s with the card instead of 3.0, and 1.02 s instead of 2.41 with the helper. [tested]
   Nothing of another release is involved, and it can be switched off. It should help 11.1 to 11.2.3 and 11.4 to 11.7 as well; 11.7.11 went from 2.34 to 1.04 s with the helper.
+- **The black window corners:** a rounded corner needs the color that's already behind the window. macOS asks the card whether a shader may read the picture that it's drawing on. Metal's own answer in 11.0.1, 11.3 and 11.4 is a fixed no, and the VM card's file has no answer of its own; 12's file has one. [read]
+  So the window server falls back on a way made for Intel Macs, which does nothing on Apple silicon. With the answer yes, given by a small library of ours in the window server, the corners are right on 11.3 and 11.0.1. [tested]
+  Cleaner is the card's own file, which we change anyway: one pointer and one instruction, 4 bytes, turn an answer that repeats Metal's own no into the missing yes. Every other answer stays the same. [Linux; the try on the Mac is next] It should also cure 11.4 to 11.7, which have the fault without any borrowing.
 - **Kind:** two added drivers and two in place of Apple's older ones. **Rule it breaks:** pieces of one release in another.
-- **Left:** one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. The black corners, and a VM that stalls when 11.2.3's window server is ended by hand.
+- **Left:** one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. A VM that stalls when 11.2.3's window server is ended by hand.
 
 ## 3. 11.3's or 11.4's kernel under the older system
 
