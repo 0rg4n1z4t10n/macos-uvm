@@ -16,7 +16,7 @@ From Apple's restore images and whole updates, by names only ([bundled.json](bun
 | 14.6.1 | 81 | 95 | 16 | 39 | 20 |
 | 13.6 | 76 | 90 | 16 | 35 | 19 |
 | 12.6.1 | 73 | 88 | 17 | 38 | 17 |
-| 11.7.11 | 72 | 80 | 0 | open | 16 |
+| 11.7.11 | 72 | 80 | not read | open | 16 |
 
 - **27.3.1** isn't in it: its images are encrypted, so its list comes from the running system (`uvm-apps list`).
 - **Safari** from 13 on is in a part of its own and is missing from the lists above, though not from the test.
