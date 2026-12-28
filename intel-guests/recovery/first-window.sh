@@ -16,7 +16,7 @@ strings -n 5 "$p" | grep -iE 'blue|\bBT|prev-lang|LCA|ambiguous|model|MacBook|ke
 echo "== what it links"; strings -n 5 "$p" | grep -E '^/System|^/usr' | sort -u | head -60
 echo "== launchd's jobs"
 find "$root/System/Library" "$root/usr" "$root/private/etc" -path '*xpc*' -name '*launchd*' -o -name 'com.apple.xpc.launchd*' -o -name 'launchd*.plist' 2> /dev/null | cut -c1-160 | head -20
-ls "$root/System/Library/LaunchDaemons" "$root/System/Library/LaunchAgents" "$root/Library/LaunchDaemons" 2>&1 | tr '\n' ' '; echo
+ls "$root/System/Library/LaunchDaemons" "$root/System/Library/LaunchAgents" 2>&1 | wc -l
 python3 - "$root/System/Library/LaunchDaemons" <<'END'
 import pathlib, plistlib, sys
 for p in sorted(pathlib.Path(sys.argv[1]).iterdir()):
@@ -24,4 +24,4 @@ for p in sorted(pathlib.Path(sys.argv[1]).iterdir()):
         d = plistlib.loads(p.read_bytes())
         print(p.name, {k: (sorted(v) if k == "MachServices" else v) for k, v in d.items() if k in ("Label", "ProgramArguments", "Program", "RunAtLoad", "KeepAlive", "MachServices", "LimitLoadToSessionType")})
 END
-for f in usr/bin/perl usr/bin/plutil usr/libexec/PlistBuddy usr/bin/od usr/bin/head usr/sbin/screencapture usr/bin/open bin/launchctl; do [ -e "$root/$f" ] && printf '%s ' "$f"; done; echo
+for f in System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal bin/sleep bin/ps bin/bash usr/bin/id usr/bin/uname usr/bin/sort usr/bin/grep usr/bin/perl usr/bin/plutil usr/libexec/PlistBuddy usr/bin/od usr/bin/head usr/sbin/screencapture usr/bin/open bin/launchctl; do [ -e "$root/$f" ] && printf '%s ' "$f" || printf '(no %s) ' "$f"; done; echo

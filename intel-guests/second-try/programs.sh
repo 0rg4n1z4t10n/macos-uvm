@@ -26,8 +26,23 @@ make -s -C "$top/vmm/guest" CROSS=1 build/old/{uvm-init,lookup,uvm-pid1.o}
 cp "$top"/vmm/guest/build/old/{uvm-init,lookup} "$out/guest/"
 "$ld" -arch x86_64 -static -platform_version macos 10.9 10.9 -adhoc_codesign -e _begin -o "$out/guest/uvm-pid1" "$top/vmm/guest/build/old/uvm-pid1.o" 2>&1 | grep -v "option '-F" || true
 
+mkdir "$work/intel"
+intel() { # LIBRARY PATH SYMBOL...
+  local name=$1 path=$2; shift 2
+  printf -- '--- !tapi-tbd\ntbd-version: 4\ntargets: [ x86_64-macos ]\ninstall-name: %s\nexports:\n  - targets: [ x86_64-macos ]\n    symbols: [ %s ]\n...\n' "$path" "$(IFS=,; echo "$*")" > "$work/intel/lib$name.tbd"
+}
+$zig -target x86_64-macos.10.13 -O2 -Wall -Wextra -fno-stack-protector -c -o "$work/intel/hand.o" "$top/intel-guests/hand/hand.c"
+undefined=$("${NM:-llvm-nm}" -u "$work/intel/hand.o" | awk '{print $NF}')
+frameworks=/System/Library/Frameworks
+intel CoreFoundation $frameworks/CoreFoundation.framework/Versions/A/CoreFoundation $(grep '^_CF' <<< "$undefined")
+intel CoreGraphics $frameworks/CoreGraphics.framework/Versions/A/CoreGraphics $(grep '^_CG' <<< "$undefined")
+intel System /usr/lib/libSystem.B.dylib dyld_stub_binder $(grep -v '^_C[FG]' <<< "$undefined")
+# Apple's linker leaves room for a signature in a program for Intel, zig's doesn't.
+"$ld" -arch x86_64 -platform_version macos 10.13 10.13 -adhoc_codesign -L"$work/intel" -lSystem -lCoreFoundation -lCoreGraphics -o "$out/guest/uvm-hand" "$work/intel/hand.o" 2>&1 | grep -v "option '-F" || true
+"$top/packaging/linux/bin/codesign" -s - --force --identifier uvm-hand --entitlements "$top/arm64-boot-test/guest/window-entitlements.plist" "$out/guest/uvm-hand"
+
 GOOS=darwin GOARCH=arm64 "$top/vmm/net/gvproxy/build.sh" "$out/gvproxy" "$out/LICENSES.gvproxy"
-cp "$here"/guest/{install.sh,steps,tools,build,net.yaml} "$out/guest/"
+cp "$here"/guest/{install.sh,install-window.sh,steps,window,tools,build,net.yaml} "$out/guest/"
 mkdir -p "$out/guest/uvm-src"
 cp "$here"/guest/src/* "$top/intel-guests/speed/speed.c" "$top/vmm/guest/"{lookup.c,json.h,dns_msg.h,net_dhcp.h,net_iokit.h,agent_int.h,uvm.h} "$out/guest/uvm-src/"
 for f in $(sed -n 's/^AGENT := //p' "$here/guest/src/Makefile"); do cp "$top/vmm/guest/$f.c" "$out/guest/uvm-src/"; done

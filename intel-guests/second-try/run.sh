@@ -7,10 +7,12 @@
 # agent: it starts with our own first program in place of launchd and answers commands from the Mac, on a network of its own that leads nowhere, 2 min; then
 # build: Apple's command line tools for that macOS, 0.4 GB from Apple's server once, and a part of uvm built with them in the VM, with random addresses
 # for programs and with fixed ones, 10 min; and
-# screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min. macOS up to 10.15 needs two values of this
-# Mac's SMC for that. Where a sandbox keeps the VMM from it, KEYS (default ~/smc-keys) is the file that holds them, 64 bytes.
+# screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min; and
+# window: the same with our agent as one of its services, which presses a key, opens Terminal and types into it, 4 min.
+# For the last two, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
+# that holds them, 64 bytes.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen}
+steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
@@ -53,21 +55,42 @@ ProductVersion=/sbin/mount; /bin/ls /; echo UVM-LAST; /sbin/reboot -q' \
   rm -f results/apple.img
 }
 
-# What vmm/hostbase/base-spec.sh does to a base of macOS 10.x, done by the recovery itself, once, from a shell: our first program is the disk's launchd.
-agent_base() {
-  local part n=0 made
-  made=$(cat guest/install.sh guest/uvm-init guest/lookup guest/uvm-pid1 | cksum)
-  [ -s "apple/$version/agent.img" ] && [ "$(cat "apple/$version/agent.sum" 2> /dev/null)" = "$made" ] && return
-  cp guest/install.sh results/parts.img
-  for part in uvm-init lookup uvm-pid1; do n=$((n + 1)); dd if="guest/$part" of=results/parts.img bs=1048576 seek=$n conv=notrunc 2> /dev/null; done
+# A disk with programs of ours that the recovery installs itself, once, from a shell: SCRIPT is what it runs there.
+made_base() { # NAME SCRIPT PROGRAM...
+  local name=$1 part n=0 made; shift
+  made=$(cd guest && cat "$@" | cksum)
+  [ -s "apple/$version/$name.img" ] && [ "$(cat "apple/$version/$name.sum" 2> /dev/null)" = "$made" ] && return
+  cp "guest/$1" results/parts.img
+  for part in "${@:2}"; do n=$((n + 1)); dd if="guest/$part" of=results/parts.img bs=1048576 seek=$n conv=notrunc 2> /dev/null; done
   dd if=/dev/zero of=results/parts.img bs=1 count=1 seek=4194303 conv=notrunc 2> /dev/null
-  cp -c "apple/$version/disk.img" results/agent.img 2> /dev/null || cp "apple/$version/disk.img" results/agent.img
+  copy "apple/$version/disk.img" results/made.img
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 SAY="(sh|bash|root)[^\n]*# \$=d=1;[ -e /dev/disk1s1 ]&&d=0;/sbin/mount -uw /;/bin/cat /dev/disk\$d>/s;exec /bin/sh /s" \
-    vm agent-base 90 '^UVM-BASE made' 1 2048 -s 3,ahci-hd,results/agent.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
+    vm "$name-base" 90 '^UVM-BASE made' 1 2048 -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
     -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v -s"
   rm -f results/parts.img
-  grep -q '[0-9] UVM-BASE made' results/agent-base.txt && mv results/agent.img "apple/$version/agent.img" && echo "$made" > "apple/$version/agent.sum"
+  grep -q '[0-9] UVM-BASE made' "results/$name-base.txt" && mv results/made.img "apple/$version/$name.img" && echo "$made" > "apple/$version/$name.sum"
 }
+# What vmm/hostbase/base-spec.sh does to a base of macOS 10.x: our first program is the disk's launchd.
+agent_base() { made_base agent install.sh uvm-init lookup uvm-pid1; }
+# Apple's recovery as it is, with our agent as one more job of its launchd.
+window_base() { made_base window install-window.sh uvm-init uvm-hand; }
+
+# What a start with a screen needs besides, OPTIONS for the VMM in screen_options and arguments of the kernel in screen_arguments.
+with_screen() { # FOLDER for the pictures
+  local keys=${KEYS:-$HOME/smc-keys}
+  rm -rf "$1"; mkdir "$1"
+  if [ -f "$keys" ]; then export UVM_VMM_SMC_KEYS=$keys; echo "screen: the file with keys is there, $(wc -c < "$keys" | tr -d ' ') bytes, for the case that the Mac gives none"; else echo "screen: no file $keys, the VMM only asks the Mac"; fi
+  export UVM_VMM_NVRAM=${SCREEN_NVRAM-prev-lang:kbd=en-US:0} UVM_VMM_CPU_MODEL=906ea
+  screen_options=(-s "4,fbuf,w=1280,h=800,dump=$1")
+  screen_arguments=${SCREEN_ARGUMENTS-lca_has_keyboard=1 lca_has_mouse=1}
+}
+pictures() { # FOLDER: Apple's sips turns them into PNGs
+  unset UVM_VMM_SMC_KEYS UVM_VMM_NVRAM
+  local picture
+  for picture in "$1"/*.ppm; do sips -s format png "$picture" --out "${picture%.ppm}.png" > /dev/null 2>&1 && rm "$picture"; done
+  ls "$1" | tr '\n' ' '; echo
+}
+what_came() { grep -aE 'applesmc:|DSMOS|panic\(|LCA\+BT|language hint|prev-lang|IOConsoleUsers: time' "$1" | sort -un | cut -c1-160 | head -20; }
 
 # A start of DISK that runs the commands of guest/STEPS. gvproxy is the other end of the network card: its answers come from its own table, and it opens no
 # port on the Mac.
@@ -206,17 +229,22 @@ for step in $steps; do
       done ;;
     screen)
       base || continue
-      cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img
-      rm -rf results/screen; mkdir results/screen
-      keys=${KEYS:-$HOME/smc-keys}
-      if [ -f "$keys" ]; then export UVM_VMM_SMC_KEYS=$keys; echo "screen: the file with keys is there, $(wc -c < "$keys" | tr -d ' ') bytes, for the case that the Mac gives none"; else echo "screen: no file $keys, the VMM only asks the Mac"; fi
-      UVM_VMM_NVRAM=${SCREEN_NVRAM-prev-lang:kbd=en-US:0} UVM_VMM_ENGINE_TALLY=results/screen-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_CPU_MODEL=906ea vm "screen" "${SCREEN:-100}" 'fbuf: picture changed' 4 4096 -s 3,ahci-hd,results/apple.img -s 4,fbuf,w=1280,h=800,dump=results/screen \
-        -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 ${SCREEN_ARGUMENTS-lca_has_keyboard=1 lca_has_mouse=1}"
-      unset UVM_VMM_SMC_KEYS
+      copy "apple/$version/disk.img" results/apple.img
+      with_screen results/screen
+      UVM_VMM_ENGINE_TALLY=results/screen-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "screen" "${SCREEN:-100}" 'fbuf: picture changed' 4 4096 -s 3,ahci-hd,results/apple.img \
+        "${screen_options[@]}" -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
       rm -f results/apple.img
-      grep -aE 'applesmc:|DSMOS|panic\(|LCA\+BT|language hint|prev-lang|IOConsoleUsers: time' results/screen.txt | sort -un | cut -c1-160 | head -20
-      for picture in results/screen/*.ppm; do sips -s format png "$picture" --out "${picture%.ppm}.png" > /dev/null 2>&1 && rm "$picture"; done
-      ls results/screen ;;
+      what_came results/screen.txt
+      pictures results/screen ;;
+    window)
+      base && window_base || { echo "window: no base, $(tail -1 results/window-base.txt)"; continue; }
+      copy "apple/$version/window.img" results/window.img
+      with_screen results/window
+      ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/window-tally.txt agent window 4 4096 "${WINDOW:-240}" window results/window.img "${screen_options[@]}"
+      rm -f results/window.img
+      what_came results/window.txt
+      grep -v '\$' results/window-steps.txt | head -80
+      pictures results/window ;;
     *) echo "no such step: $step" ;;
   esac
 done
