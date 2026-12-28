@@ -7,7 +7,8 @@
 # agent: it starts with our own first program in place of launchd and answers commands from the Mac, on a network of its own that leads nowhere, 2 min; then
 # build: Apple's command line tools for that macOS, 0.4 GB from Apple's server once, and a part of uvm built with them in the VM, with random addresses
 # for programs and with fixed ones, 10 min; and
-# screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min.
+# screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min. macOS up to 10.15 needs two values of this
+# Mac's SMC for that. Where a sandbox keeps the VMM from it, KEYS (default ~/smc-keys) is the file that smc-keys wrote.
 cd "$(dirname "$0")" || exit 1
 steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
@@ -207,9 +208,13 @@ for step in $steps; do
       base || continue
       cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img
       rm -rf results/screen; mkdir results/screen
+      keys=${KEYS:-$HOME/smc-keys}
+      if [ -f "$keys" ]; then export UVM_VMM_SMC_KEYS=$keys; echo "screen: keys from the file, $(wc -c < "$keys" | tr -d ' ') bytes"; else echo "screen: no file $keys, the VMM asks the Mac's SMC itself"; fi
       UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_CPU_MODEL=906ea vm "screen" "${SCREEN:-100}" 'fbuf: picture changed' 4 4096 -s 3,ahci-hd,results/apple.img -s 4,fbuf,w=1280,h=800,dump=results/screen \
         -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8"
+      unset UVM_VMM_SMC_KEYS
       rm -f results/apple.img
+      grep -aE 'applesmc:|DSMOS|panic\(' results/screen.txt | sort -u | head -5
       for picture in results/screen/*.ppm; do sips -s format png "$picture" --out "${picture%.ppm}.png" > /dev/null 2>&1 && rm "$picture"; done
       ls results/screen ;;
     *) echo "no such step: $step" ;;

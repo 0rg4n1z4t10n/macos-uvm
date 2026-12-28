@@ -134,13 +134,16 @@ So recovery of 10.14 and 10.15 has no program that needs the key. The driver ask
 | QEMU | Has the SMC as a device; the user gives it the key, else a dummy one that macOS refuses. Patches to ask the Mac's own SMC were sent to its list by Pedro ("hw/misc: applesmc: use host osk as default on macs", April 2022) and by Vladislav Yaroshchuk ("isa-applesmc: provide OSK forwarding on Apple hosts"); as far as we could see, neither went in |
 | Virtual Intel Mac, the app around the engine | Gives QEMU's device a key that stands in its source, and loads VirtualSMC through OpenCore as well |
 
-### For Pedro to decide
+### Pedro's decision
 
-1. **What it asks for:** the driver reads two values from the SMC, 32 bytes each, and compares or uses them as the key above. If the SMC says that it has no such value, the driver panics: "DSMOS: SMC read error K0: 132" [M]. An Apple silicon Mac has no such values.
+28 December 2026: the VM gets the two values from the Mac it runs on, as on Intel. Whether his M5 Max has them is being checked with [`smc-keys`](../../intel-guests/smc-keys/smc-keys.c).
+
+1. **What it asks for:** the driver reads two values from the SMC, 32 bytes each, and compares or uses them as the key above. If the SMC says that it has no such value, the driver panics: "DSMOS: SMC read error K0: 132" [M]. This page said here that an Apple silicon Mac has no such values. That was a guess written as a fact: the test ran in a sandbox that lets no program near the SMC, so it would have failed on any Mac. Pedro says that Apple silicon Macs have both.
 2. **When:** 24.6 s into the usual start of 10.15.7's recovery, about 6 s after macOS began to load its remaining drivers. In single user mode it never came, in 19 starts of up to 13 s [M]. Our conclusion [E]: nothing loads it there, so it wouldn't come later either. That was not seen.
 3. **What works without it:** everything before that point, so commands, compilers and the network, as the table below says. Windows and the services of a usual start need a system that goes on past it.
 4. **On an Intel Mac today:** our VMM asks that Mac's own SMC when the guest does, stores nothing and logs nothing. That is the Mac's own key on Apple's own hardware.
-5. **On Apple silicon today:** our VMM says that there is no key, and the driver stays as Apple made it. We supply no value, change nothing in the driver and don't look for the value. Whether anything else is wanted for windows of 10.15 and older is his decision. macOS 11 and later has no encrypted programs; whether its driver still asks has to be looked at before we promise windows there.
+5. **On Apple silicon:** the same, once the VMM may talk to the SMC. In the test session on Pedro's Mac a sandbox keeps it from that, so `smc-keys`, which he starts in Terminal, asks the SMC and leaves the values in a file for the session, readable by his user only; `UVM_VMM_SMC_KEYS` names it to the VMM. The finished tool needs no such file. Apple silicon Macs have several services of the class `AppleSMC`, and only one answers for keys, so the VMM asks each.
+   Neither the values nor anything made from them goes into this repository, its logs, releases or pages, and no other source for them is used. If a Mac has none, the guest hears "no such key", as before, and the driver stays as Apple made it. macOS 11 and later has no encrypted programs; whether its driver still asks has to be looked at before we promise windows there.
 
 ### How much of uvm's work comes before that driver
 

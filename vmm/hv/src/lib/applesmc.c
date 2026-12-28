@@ -2,13 +2,19 @@
  * uvm: Apple SMC at I/O ports 0x300 (data), 0x304 (command/status) and 0x31e
  * (error), enough for macOS's AppleSMC driver: key reads of REV, OSK0/OSK1,
  * NATJ, MSSP and MSSD. OSK0/OSK1 are read from this Mac's own SMC when the
- * guest first asks for them; they are never stored or logged.
+ * guest first asks for them; they are never stored or logged. Where a sandbox
+ * keeps the VMM from the SMC, UVM_VMM_SMC_KEYS names a file of 64 bytes that
+ * smc-keys (intel-guests/smc-keys) read from it.
  * Lets macOS boot without OpenCore injecting VirtualSMC.
  */
+#include <fcntl.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#include <unistd.h>
 #include <IOKit/IOKitLib.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/inout.h>
@@ -74,30 +80,56 @@ host_smc_read(io_connect_t c, const char *k, uint8_t out[32])
 	return (0);
 }
 
+static bool
+osk_from_file(const char *path, uint8_t osk[64])
+{
+	uint8_t all[65];
+	int fd = open(path, O_RDONLY | O_CLOEXEC);
+	bool good = fd >= 0 && read(fd, all, sizeof all) == 64;
+
+	if (fd >= 0)
+		close(fd);
+	if (good)
+		memcpy(osk, all, 64);
+	return (good);
+}
+
+/* Apple silicon Macs have several services of this class, and one of them answers for keys. */
+static bool
+osk_from_host(uint8_t osk[64])
+{
+	io_iterator_t all;
+	io_service_t s;
+	io_connect_t c;
+	bool good = false;
+
+	if (IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("AppleSMC"), &all) != KERN_SUCCESS)
+		return (false);
+	while (!good && (s = IOIteratorNext(all)) != 0) {
+		if (IOServiceOpen(s, mach_task_self(), 0, &c) == KERN_SUCCESS) {
+			good = host_smc_read(c, "OSK0", osk) == 0 && host_smc_read(c, "OSK1", osk + 32) == 0;
+			IOServiceClose(c);
+		}
+		IOObjectRelease(s);
+	}
+	IOObjectRelease(all);
+	return (good);
+}
+
 static void
 load_osk(void)
 {
-	io_service_t s;
-	io_connect_t c;
+	const char *file = getenv("UVM_VMM_SMC_KEYS");
 
 	if (smc.osk_state)
 		return;
-	smc.osk_state = -1;
-	s = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSMC"));
-	if (!s)
-		goto fail;
-	if (IOServiceOpen(s, mach_task_self(), 0, &c) != KERN_SUCCESS) {
-		IOObjectRelease(s);
-		goto fail;
-	}
-	if (host_smc_read(c, "OSK0", smc.osk) == 0 && host_smc_read(c, "OSK1", smc.osk + 32) == 0)
+	if (file != NULL ? osk_from_file(file, smc.osk) : osk_from_host(smc.osk)) {
 		smc.osk_state = 1;
-	IOServiceClose(c);
-	IOObjectRelease(s);
-	if (smc.osk_state == 1)
 		return;
-fail:
-	fprintf(stderr, "applesmc: this Mac's SMC keys are unavailable; macOS guests will not boot\n");
+	}
+	smc.osk_state = -1;
+	fprintf(stderr, "applesmc: %s; macOS guests will not boot\n",
+	    file != NULL ? "no SMC keys in the file that UVM_VMM_SMC_KEYS names" : "this Mac's SMC keys are unavailable");
 }
 
 static int

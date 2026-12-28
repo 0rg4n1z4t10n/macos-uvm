@@ -3,12 +3,13 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-typedef int io_service_t, io_connect_t;
+typedef int io_service_t, io_connect_t, io_iterator_t;
 #define KERN_SUCCESS 0
 #define kIOMainPortDefault 0
 #define mach_task_self() 0
 #define IOServiceMatching(n) 0
-#define IOServiceGetMatchingService(p, d) 1
+#define IOServiceGetMatchingServices(p, d, i) (*(i) = 2, KERN_SUCCESS)
+#define IOIteratorNext(i) ((i)-- > 0) /* two services */
 #define IOServiceOpen(s, t, n, c) (*(c) = 1, KERN_SUCCESS)
 #define IOServiceClose(c) ((void)(c))
 #define IOObjectRelease(s) ((void)(s))

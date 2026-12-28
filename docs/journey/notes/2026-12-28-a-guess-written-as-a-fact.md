@@ -1,0 +1,13 @@
+# A guess written as a fact
+
+*Intel macOS on Apple silicon, 28 December 2026*
+
+macOS 10.15's windows stop at a driver of Apple's that asks the Mac's system controller for two values. In our VM it got none and stopped the system. Our page said why: an Apple silicon Mac has no such values.
+
+Nobody had looked. The VMM had asked for them, inside a sandbox that we had written ourselves and that lets no program near the controller. It would have failed the same way on a Mac that has them. The answer we expected came back, and so we didn't ask what else could have caused it.
+
+Pedro read the line and knew better: Apple silicon Macs hold both. And he knows the subject. In 2022 he sent QEMU a patch that asks the Mac's own controller for them.
+
+So the VM is to get them from the Mac it runs on, as our Intel version always has. A small program asks, outside the sandbox, started by the owner of the Mac, and says only whether the values are there. While writing it we found a second reason why asking could have failed: these Macs have several services of the class that Intel Macs have once, and only one of them answers for keys. Our code took the first.
+
+What stays: the values come from the Mac and from nowhere else, and they don't appear in anything we publish.
