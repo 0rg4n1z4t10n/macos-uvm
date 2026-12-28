@@ -13,7 +13,7 @@
 # quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, QUICK (3) times from the same disk, 4 min, with programs at the same addresses
 # each time (FIXED=0 without); and
 # small: the same without eleven services of Apple's that start by themselves and that no window asks for, 4 min; and
-# linked: the same with a kernel file that has the drivers in it which such a start loads, made in the first of six starts, the last with Apple's again, by Apple's own kextcache, 6 min; and
+# linked: the same with a kernel file that has the drivers in it which such a start loads, made in the first of five starts, the last two with Apple's again, by Apple's own kextcache, 6 min; and
 # cached: as small, with a cache of the system's libraries as a full macOS has one, made once by Apple's own update_dyld_shared_cache, about 10 min; linked then has it too.
 # For those seven, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
@@ -89,7 +89,7 @@ agent_base() { made_base agent install.sh uvm-init lookup uvm-pid1; }
 files_list() {
   rm -rf results/tree
   ./recovery programs "apple/$version/disk.img" > "apple/$version/programs.txt" && /usr/bin/perl -MFile::Path=make_path -MFile::Copy -MFile::Basename -e '
-    my $program = shift; while (<>) { chomp; next unless m{^/(bin|sbin|usr|System)/}; make_path("results/tree" . dirname($_)); copy($program, "results/tree$_"); chmod 0755, "results/tree$_" }' \
+    my $program = shift; while (<>) { chomp; next unless m{^/(bin|sbin|usr|System)/(?!share/)}; make_path("results/tree" . dirname($_)); copy($program, "results/tree$_"); chmod 0755, "results/tree$_" }' \
     guest/uvm-pid1 "apple/$version/programs.txt" && /usr/bin/mkbom results/tree guest/files.bom
   echo "files.bom: $(wc -l < "apple/$version/programs.txt") names, $(/usr/bin/lsbom -f guest/files.bom | wc -l) files, $(/usr/bin/lsbom --arch x86_64 -f guest/files.bom | wc -l) of them programs, $(wc -c < guest/files.bom) bytes"
   rm -rf results/tree
@@ -100,19 +100,15 @@ window_base() {
   UVM_VMM_CPU_MODEL=906ea made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1" $([ "$1" != cached ] || echo files.bom)
 }
 
-# A disk that takes a kernel into the VM and two kernels with drivers out of it: a first block with the size, the kernel at 1 MB, the others at 32 and 96 MB.
+# A disk that takes a kernel into the VM and one with drivers out of it: a first block with the size, the kernel at 1 MB, the other at 32 MB.
 kernels_disk() {
   printf 'UVM-KERNEL %-500d\n' "$(wc -c < "apple/$version/kernel")" > results/kernels.img
   dd if="apple/$version/kernel" of=results/kernels.img bs=1048576 seek=1 conv=notrunc 2> /dev/null
-  dd if=/dev/zero of=results/kernels.img bs=1 count=1 seek=$((160 * 1048576 - 1)) conv=notrunc 2> /dev/null
+  dd if=/dev/zero of=results/kernels.img bs=1 count=1 seek=$((96 * 1048576 - 1)) conv=notrunc 2> /dev/null
 }
 kernels_out() {
-  local name at
-  for name in linked:32 all:96; do
-    at=${name#*:} name=${name%:*}
-    dd if=results/kernels.img of=results/packed bs=1048576 skip="$at" count=64 2> /dev/null
-    ./recovery kernel results/packed "apple/$version/$name.kc" && echo "linked: $name.kc, $(wc -c < "apple/$version/$name.kc") bytes" || rm -f "apple/$version/$name.kc"
-  done
+  dd if=results/kernels.img of=results/packed bs=1048576 skip=32 2> /dev/null
+  ./recovery kernel results/packed "apple/$version/linked.kc" && echo "linked: linked.kc, $(wc -c < "apple/$version/linked.kc") bytes" || rm -f "apple/$version/linked.kc"
   rm -f results/packed results/kernels.img
 }
 
@@ -296,14 +292,12 @@ for step in $steps; do
       unset MAKING MAKERS MAKING_MB
       copy "apple/$version/$changes.img" results/window.img
       # quick, small, cached and linked start more than once from the same disk, with what the starts before have left on it.
-      case $step in quick | small | cached) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5 6"; kernels_disk ;; *) turns=0 ;; esac
+      case $step in quick | small | cached) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5"; kernels_disk ;; *) turns=0 ;; esac
       for n in $turns; do
         name=$step steps_file=${changes/cached/small} disks=() KERNEL=; [ "$n" = 0 ] || name=$step-$n
         case $step-$n in
           linked-1) steps_file=linked-first disks=(-s 8,ahci-hd,results/kernels.img) ;;
           linked-[23]) KERNEL=linked ;;
-          linked-[45]) KERNEL=all ;;
-          linked-6) ;;
         esac
         [ -z "$KERNEL" ] || [ -s "apple/$version/$KERNEL.kc" ] || { echo "$name: no $KERNEL.kc"; continue; }
         with_screen results/$name
@@ -316,7 +310,7 @@ for step in $steps; do
         pictures results/$name
       done
       unset KERNEL
-      rm -f results/window.img results/linked.kept results/all.kept ;;
+      rm -f results/window.img results/linked.kept ;;
     *) echo "no such step: $step" ;;
   esac
 done

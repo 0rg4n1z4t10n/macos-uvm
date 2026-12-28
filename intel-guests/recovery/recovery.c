@@ -322,6 +322,8 @@ each_path(const u8 *key, const u8 *data, void *arg)
 			p->parent[id] = folder;
 		return false;
 	}
+	if (be(data + 42, 2) >> 12 == 012 || memcmp(data + 48, "slnk", 4) == 0)
+		return false;
 	if ((be(data + 42, 2) & 0111) == 0 && memcmp(data + 48, "hlnk", 4) != 0 && (length < 6 || strcmp(name + length - 6, ".dylib") != 0))
 		return false;
 	for (; folder != 2; folder = p->parent[folder]) {
