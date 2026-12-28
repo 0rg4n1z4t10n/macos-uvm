@@ -107,7 +107,7 @@ static bool vm_start(NSString *image, NSDictionary *settings, int wait_ms) {
     bool ready = false;
     /* A full system's agent comes with launchd and doesn't call, so it's asked. */
     char out[64];
-    for (int t = 0; !ready && t < wait_ms && vm.running; t += 100) {
+    for (time_t end = time(NULL) + wait_ms / 1000; !ready && time(NULL) < end && vm.running;) {
         ready = !ask_run(vsock, 3, 7070, "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"here\"]}", out, sizeof out, 1000);
         if (!ready) usleep(100000);
     }
@@ -167,7 +167,7 @@ static bool workshop(NSArray<NSString *> *disks) {
     NSString *layer = [first_folder stringByAppendingPathComponent:@"layer-1.img"];
     bool up = vm_start([first_folder stringByAppendingPathComponent:@"base.img"], @{@"DISKS": [[layer stringByAppendingString:@":ro,"] stringByAppendingString:[disks componentsJoinedByString:@","]],
         @"MORE_BOOT_ARGS": @"uvm.layers=1", @"WINDOWS": @"/usr/bin/false", @"SECONDS": @"3600"}, 60000);
-    NSString *wait = @"for i in $(seq 200); do /Volumes/layer-1/bin/uvm-where --with com.apple.DiskArbitration.diskarbitrationd && exit; sleep 0.1; done; exit 1";
+    NSString *wait = @"/Volumes/layer-1/bin/uvm-where --with com.apple.DiskArbitration.diskarbitrationd";
     if (!up) return wrong(@"the VM with Apple's tools didn't start"), false;
     for (int i = 0; i < 300; i++) if (!say(wait, nil, nil)) return true; else usleep(100000);
     return wrong(@"the VM with Apple's tools has no disks' service"), false;
@@ -298,7 +298,7 @@ static int libraries(void) {
     if (!there(@"app.raw") && !room_for(14, @"The libraries")) return -1;
     step(@"4 of 6: libraries and Safari, from Apple, and Apple's ticket for them");
     if (large(@"Cryptex1,SystemOS", @"osc") || large(@"Cryptex1,AppOS", @"app") || ticket(true)) return -1;
-    NSString *more = [NSString stringWithFormat:@"N=%@ SIZES='os:%lld app:%lld'", number(), size_of(@"osc.raw"), size_of(@"app.raw")];
+    NSString *more = [NSString stringWithFormat:@"N=%llx SIZES='os:%lld app:%lld'", strtoull(number().UTF8String, NULL, 16), size_of(@"osc.raw"), size_of(@"app.raw")];
     bool good = workshop(@[at(@"base.img"), [at(@"osc.raw") stringByAppendingString:@":ro"], [at(@"app.raw") stringByAppendingString:@":ro"]]);
     for (NSString *n in @[@"os.root_hash", @"os.trustcache", @"app.root_hash", @"app.trustcache"])
         good = good && bring(at([n stringByAppendingString:@".im4p"]), [n stringByReplacingOccurrencesOfString:@"." withString:@".dmg."]);
@@ -455,7 +455,7 @@ int full_open(NSString *version, NSString *first, NSString *app) {
         bool desktop = [said containsString:@"there"];
         printf(desktop ? "first window: its desktop\n" : "error: no desktop came within a minute\n");
         /* An app alone, without the desktop, is still to come. */
-        if (desktop && app && ![app containsString:@"'"]) say([NSString stringWithFormat:@"launchctl asuser 501 sudo -u tester open '%@'", app], nil, nil);
+        if (desktop && app && ![app containsString:@"'"]) say([NSString stringWithFormat:@"for i in 1 2; do launchctl asuser 501 sudo -u tester open '%@'; sleep 3; done", app], nil, nil); /* twice, since Finder comes to the front during the login */
         while (vm.running) sleep(1);
     }
     vm_end(0);
