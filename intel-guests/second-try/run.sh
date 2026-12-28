@@ -19,6 +19,7 @@
 # that holds them, 64 bytes.
 # old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
 # each started once to a shell, about 3 min each.
+# old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
 cd "$(dirname "$0")" || exit 1
 steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick small cached linked}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
@@ -275,15 +276,20 @@ for step in $steps; do
         rm -f results/agent.img results/tools.img
         grep -hE 'hello from|BUILT|SPEED|TIME' "results/build-$n-steps.txt" | grep -v '\$'
       done ;;
-    screen)
-      base || continue
-      copy "apple/$version/disk.img" results/apple.img
-      with_screen results/screen
-      UVM_VMM_ENGINE_TALLY=results/screen-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "screen" "${SCREEN:-100}" 'fbuf: picture changed' 4 4096 -s 3,ahci-hd,results/apple.img \
-        "${screen_options[@]}" -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
-      rm -f results/apple.img
-      what_came results/screen.txt
-      pictures results/screen ;;
+    screen | old-screen)
+      for version in $([ $step = screen ] && echo "${VERSION:-10.15.7}" || echo "${OLD:-10.12.6 10.11.6 10.10.5 10.9.5}"); do
+        VERSION=$version base || continue
+        name=$step; [ $step = screen ] || name=old-screen-$version
+        copy "apple/$version/disk.img" results/apple.img
+        with_screen results/$name
+        [ $step = screen ] || export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-0}
+        UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "${SCREEN:-$([ $step = screen ] && echo 100 || echo 150)}" 'fbuf: picture changed' 4 4096 \
+          -s 3,ahci-hd,results/apple.img "${screen_options[@]}" -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
+        rm -f results/apple.img
+        what_came results/$name.txt
+        pictures results/$name
+      done
+      unset version ;;
     window | alone | quick | small | cached | linked)
       changes=$step
       [ $step != linked ] || { [ -s "apple/${VERSION:-10.15.7}/cached.img" ] && changes=cached || changes=small; }
