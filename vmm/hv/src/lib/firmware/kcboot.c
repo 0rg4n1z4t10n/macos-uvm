@@ -38,6 +38,7 @@
 #else
 #define NANOSECONDS(st, which) ((st)->st_##which##tim.tv_nsec)
 #endif
+#include <xhyve/fbuf.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
@@ -1784,6 +1785,15 @@ prepared:
 	 * leaves all of it on but the protection of system files, without which AMFI refuses our process 1, signed ad hoc (session 110). */
 	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 : 0xfef;
 	ba->Video.v_display = 2;
+	uint64_t screen;
+	uint32_t width, height;
+	if (fbuf_screen(&screen, &width, &height)) {
+		ba->Video.v_display = 1;
+		ba->Video.v_rowBytes = width * 4, ba->Video.v_width = width, ba->Video.v_height = height, ba->Video.v_depth = 32;
+		ba->Video.v_baseAddr = screen;
+		uint32_t before_10_11[] = { (uint32_t)screen, 1, width * 4, width, height, 32 };
+		memcpy(ba->VideoV1, before_10_11, sizeof(before_10_11));
+	}
 	ba->KC_hdrs_vaddr = fileset ? mh_vm : 0;
 
 	uint64_t *gdt = gpa(gdt_pa);

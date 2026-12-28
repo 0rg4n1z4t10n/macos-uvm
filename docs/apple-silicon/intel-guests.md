@@ -158,7 +158,7 @@ What it takes until 10.15.7's own recovery shows its Utilities window, and Termi
 
 | Part | What there is | What's missing |
 |---|---|---|
-| Screen | `pci_fbuf.c`, a plain screen of 32 MB that the guest writes straight into. With our firmware, recovery drew on it on Intel Macs. The engine can give the guest such memory without a stop for each write (`engine_map_direct`), and the VMM already uses that call | The direct kernel start says "no screen". It has to put the screen's address and size into the kernel's boot arguments, about 20 lines |
+| Screen | `pci_fbuf.c`, a plain screen of 32 MB that the guest writes straight into. With our firmware, recovery drew on it on Intel Macs. The engine can give the guest such memory without a stop for each write (`engine_map_direct`), and the VMM already uses that call | Nothing: the direct kernel start now puts the screen into the kernel's boot arguments. On Linux, our 10.9.5 and 15.6 draw their progress bar on it [M] |
 | Drawing | The guest's processor draws. Apple's window server does that by itself when the card is a plain screen | Nothing for the first window. Speed is unknown; a full screen of 1280 x 800 is 4 MB |
 | Start | Single user mode today | The usual start without `-s`, where recovery's own launchd brings up the window server and Utilities. No program in 10.15.7's recovery is encrypted, so no key is needed. The first look shows which of its services wait for something that our VM lacks |
 | Picture on the Mac | `dump=DIR` writes the screen to a file every 5 s; the Apple silicon app shows a guest's screen from an `IOSurface` | The screen's memory has to be such a surface |
@@ -166,12 +166,12 @@ What it takes until 10.15.7's own recovery shows its Utilities window, and Termi
 
 **Order.**
 
-1. The boot arguments, tried on Linux with our own 10.9.5 and 15.6: their kernels write their messages on the screen, and the picture goes to a file.
-2. On his Mac, 5 min: 10.15.7 without `-s`, a picture every 5 s, no window yet. That answers the largest question, whether the window server starts.
+1. The boot arguments, tried on Linux with our own 10.9.5 and 15.6. **Done.**
+2. On his Mac, 2 min (`run.sh screen`): 10.15.7 without `-s`, a picture every 5 s, no window yet. That answers the largest question, whether the window server starts.
 3. The same picture live in a window, look only.
 4. Mouse and keys, then Terminal alone, one guest window to a Mac window, as the Apple silicon side does.
 
-Step 2 can go out with the next build. A real graphics card for the guest comes later and is a subject of its own.
+A real graphics card for the guest comes later and is a subject of its own.
 
 ## Shared with the Apple silicon monitor
 

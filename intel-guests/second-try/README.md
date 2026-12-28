@@ -13,6 +13,7 @@ The [first try](../first-try/README.md) ran the engine's own tests. This one run
 | `several` | Both with 4 processors, 5 times | 5 min | |
 | `apple` | Apple's own recovery system of 10.15.7, to a shell in single user mode, where it says its version and restarts. 4 starts, the second with the first one's translations. If the first doesn't get to the shell, two more models of processor are tried, then it ends | 10 min | 0.5 GB from Apple's server, once; about 5 GB of disk |
 | `speed` | The same twelve small jobs ([`speed.c`](../speed/speed.c)) natively, under Rosetta and in 10.15.7, there with an older and a newer model of processor, then each once more with the engine's count of where its time goes. The table is `results/speed.txt` | 5 min | What `apple` downloaded |
+| `screen` | 10.15.7's recovery starts as it would on a Mac, with 4 processors and a plain screen. A picture of that screen every 5 s in `results/screen/`; nothing shows on the Mac itself | 2 min | The same |
 
 - **Changes:** nothing on the Mac. What it writes is in `results/` and `apple/` beside it; delete the folder to be rid of all. `VERSION=10.13.6 ./run.sh apple` takes another release (10.13.6, 10.14.6 or 10.15.7).
 - **When a start stands still:** it's ended after its time, and the last lines of its file say where each processor was, with its callers' addresses.

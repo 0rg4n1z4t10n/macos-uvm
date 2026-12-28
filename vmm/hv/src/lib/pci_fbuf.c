@@ -41,6 +41,7 @@
 #include <xhyve/support/misc.h>
 #include <xhyve/support/pcireg.h>
 #include <xhyve/pci_emul.h>
+#include <xhyve/fbuf.h>
 
 #define	DMEMSZ		128
 #define	FB_SIZE		(32 * 1024 * 1024)
@@ -183,6 +184,15 @@ fbuf_dumper(void *arg)
 		fclose(f);
 	}
 	return (NULL);
+}
+
+bool
+fbuf_screen(uint64_t *address, uint32_t *width, uint32_t *height)
+{
+	if (fbuf_one == NULL || fbuf_one->fbaddr == 0)
+		return (false);
+	*address = fbuf_one->fbaddr, *width = fbuf_one->regs.width, *height = fbuf_one->regs.height;
+	return (true);
 }
 
 static int
