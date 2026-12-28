@@ -1,6 +1,8 @@
 # 11. Apple silicon: 0.14 s, and windows
 
-24 December 01:30 to 25 December 21:33 UTC. The notes that the Apple silicon stream wrote itself, with more detail, are in [notes/](../notes/).
+24 December 01:30 to 25 December 21:33 UTC, and what became of it by 28 December. The notes that the Apple silicon stream wrote itself, with more detail, are in [notes/](../notes/).
+
+Times of *windows* on this page begin with the VM's start and end inside the VM. From 26 December on they count from the click ([chapter 15](15-app-start.md)).
 
 ## Apple's kernel without Apple's firmware
 
@@ -103,8 +105,17 @@ The lesson, in that stream's words: "we read the code from the symptom's side ('
 - Closing the last window ended the app at first. The owner: "we shouldn't change any application behavior". Now the guest's app decides.
 - A click on the Dock icon ended with error -600, though it worked: our helper then sent Cmd+N, which would be wrong in an app where that does something else. One more of Apple's services makes the real request work.
 
-## What doesn't work yet
+## What became of it
 
-On 25 December in the evening Web Browser, Safari and Calculator didn't open, overlapping windows showed parts of each other, and an app's menus were missing. The night that followed is [chapter 14](14-safari.md). Still open:
+On the evening of 25 December Web Browser, Safari and Calculator didn't open, overlapping windows showed parts of each other, and an app's menus were missing. The night that followed is [chapter 14](14-safari.md).
 
-- `uvm` itself still runs full macOS images on Apple silicon; the fast start lives in the test app so far.
+- **uvm 0.0.12**, 26 December 21:58: the app as a preview for Apple silicon, a DMG beside the package. It keeps 5.5 GB of Apple's files in a folder of its own and has a button that deletes them.
+- **uvm 0.0.13**, 28 December 04:29: `uvm` itself runs on Apple silicon, from one package for both kinds of Mac. `uvm recovery base` makes the base, `uvm run --rm recovery:arm64 -- COMMAND` starts a VM. On the M5 Max a whole such run takes **0.26 to 0.28 s**, *log* (`uvm-0.0.13-try-output.txt`), and what a VM writes is kept over stop and start.
+- That release needed two tries. The first, on 26 December at 23:46, failed its own check: files in `/opt` were gone after a restart, because `/opt` is a link into a folder in memory. Nobody had tried that folder.
+- **One fault that no Linux test could find:** on an Apple silicon Mac `uvm` first took the start program of the Intel VMM, which the package ships for the other Macs ([note](../notes/uvm-arm64-01-one-contract.md)).
+
+GitHub's Apple silicon Macs can't start these VMs. So every start here is the owner's Mac, and nobody has seen it on another one.
+
+What came next: [app starts counted from the click](15-app-start.md), [macOS 11 to 27](16-macos-11-to-27.md), [Intel macOS on this Mac](17-intel-on-apple-silicon.md) and [all of macOS, not only recovery](18-full-macos.md).
+
+**Still missing:** pushing an image from Apple silicon, runners there, and an answer for Macs other than an M5 Max.

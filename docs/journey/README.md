@@ -1,6 +1,10 @@
 # The journey of macos-uvm
 
-In four days, 23 to 26 December 2026, from an empty repository to macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Intel Macs**, 2 to 5 s on the others, and in **0.14 s on an M5 Max**, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator, a real GitHub Actions job, and Terminal, Calculator and a web browser in windows of the Mac.
+In six days, 23 to 28 December 2026, from an empty repository to:
+
+- **Intel Macs:** macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Macs**, 2 to 5 s on the others, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator and a real GitHub Actions job.
+- **An M5 Max:** the first command after **0.10 to 0.15 s**, Terminal, Web Browser and Safari of the VM in windows of the Mac within **0.7 to 2 s of the click**, Apple's recovery systems from macOS 11.0.1 to 27.3.1, and all of macOS 12.6.1 to 27.3.1 with its desktop in 4 to 8 s.
+- **Intel macOS on that same Mac:** 10.9.5 to 10.12.6 up to a shell, and 10.15.7 with windows.
 
 The history of this project from its first day, kept as the base for a write-up: what was tried, what happened, what was wrong, what fixed it and how that was shown.
 
@@ -21,18 +25,38 @@ The history of this project from its first day, kept as the base for a write-up:
   12. [A shell in the VM on the owner's Mac](chapters/12-remote-session.md)
   13. [Working with few Macs](chapters/13-few-macs.md)
   14. [Safari in a window of the Mac](chapters/14-safari.md)
-- [data/](data/): every timed VM start and every workflow run, as tables
+  15. [From the click to the picture](chapters/15-app-start.md)
+  16. [macOS 11 to 27 on Apple silicon, and a graphics card for 11](chapters/16-macos-11-to-27.md)
+  17. [Intel macOS on an Apple silicon Mac](chapters/17-intel-on-apple-silicon.md)
+  18. [All of macOS, from 27 down](chapters/18-full-macos.md)
+- [data/](data/): every timed VM start on GitHub's Macs and every workflow run, as tables, to 28 December
 - [pictures/](pictures/): the screenshots shown in the chapters
 - [dead-ends.md](dead-ends.md): ways that led nowhere and guesses that were wrong, with what disproved them
 - [open-questions.md](open-questions.md): what nobody has explained or checked yet
 - [notes/](notes/): short notes that a work stream writes when it finds something new
 
-How to read the figures:
+## How far the story goes
+
+The work goes on while this is written. The chapters cover each branch up to this commit:
+
+| Branch, `claude/…` | Commit | Time | What it holds |
+|---|---|---|---|
+| `apple-silicon-boot-wmwqgu` | `a874e3bf` | 28 Dec 19:39 | Apple silicon: starts, windows, app speed, all of macOS |
+| `project-thread-0yh58v` | `0b9cced5` | 28 Dec 19:39 | Intel macOS on Apple silicon |
+| `project-thread-yqp5jv` | `7bb5873d` | 28 Dec 05:17 | macOS versions, macOS 11's kernels and drivers |
+| `project-thread-2fb9xf` | `6551659b` | 27 Dec 18:45 | VirtualMac1,1 |
+| `master` | `70649662` | 28 Dec 03:49 | `uvm` itself, release 0.0.13 |
+| `uvm-arm64-nnsngh` | `d35663d5` | 27 Dec 16:33 | `uvm` on Apple silicon |
+| `host-base-i8co8m` | `181c0d78` | 26 Dec 22:41 | The Mac's own files, silent Macs |
+| `own-kernel-e8u16e` | `c192c335` | 26 Dec 22:49 | Our own kernel, prepared kernels |
+| `project-thread-apw05t` | `a2f59ad8` | 26 Dec 22:16 | Developer tools |
+
+## How to read it
 
 | Mark | Meaning |
 |---|---|
-| **log** | read from a log; the log is named |
-| **report** | reported by the work stream that ran it, not read again by somebody else |
+| **log** | read from a log by whoever wrote the chapter; the log is named |
+| **report** | reported by the work stream that ran it, not read again by somebody else. Nearly all figures of 27 and 28 December are of this kind |
 | **M5 Max** | measured on the project owner's own Mac, an Apple M5 Max |
 | **estimate** | worked out, not measured |
 

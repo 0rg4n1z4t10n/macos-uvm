@@ -76,4 +76,15 @@ From 24 December 01:34 the work was split into streams with a branch each: VMM, 
 - **Write no machine's identity into a log.** Each session's log began with a line about its Mac, serial number and addresses included, and the logs are public. Found and stopped on 26 December.
 - **Test on turns.** Two settings are only compared on the same Mac, one start each in turns, because Macs differ by a factor of two and slow down during a session.
 
-Source: [what-runs-where.md](../../what-runs-where.md), [pkg-on-linux.md](../../pkg-on-linux.md).
+## Twelve starts for each Mac
+
+GitHub's Macs wear out by VM starts: 120 of 152 fell silent, most at the 15th to 20th. Since the evening of 26 December every session counts its starts and stops at twelve. What wears them out is something that each new virtual processor uses up: one VM whose four processors were kept got through 200 rounds on one Mac ([note](../notes/host-files-03-silent-macs.md)).
+
+## A Mac that isn't GitHub's
+
+From 27 December on GitHub's Macs had hardly a part any more. They can't start the Apple silicon VMs, and the owner's M5 Max can. For two days it worked through experiments in sessions that the owner opens ([chapter 15](15-app-start.md#a-lab-on-the-owners-mac)), while Linux machines read Apple's kernels and disks beforehand, so that a Mac's minute went to a start and not to a search. What that taught:
+
+- **Limits end sessions too.** Several ended by our own rules for memory and disk. The app counted each copy of a disk in full, our scripts as nothing; since 0.0.47 it asks macOS where each piece of a file lies and counts each place once.
+- **A test Mac is somebody's Mac.** One of our programs crashed at night, and macOS showed its report on the owner's screen.
+
+Source: [what-runs-where.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-jbhtcc/docs/what-runs-where.md), [pkg-on-linux.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-jbhtcc/docs/pkg-on-linux.md).

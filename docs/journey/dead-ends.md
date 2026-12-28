@@ -16,6 +16,12 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | An agent without the C library | A faster start of our program | 0.3 to 0.4 s at most, never built |
 | `launchd`'s restore mode | 11.7 ms in somebody else's log | Slower here than our own process 1 |
 | Docker, Podman and the Android emulator inside the VM | On the list of applications | Needs a VM in the VM; not possible on Apple silicon, months of work on Intel |
+| Kept settings for Terminal alone | 1,234 → 830 ms, the night's largest cut for one app | The owner: not for single apps. The form for any app helps only Terminal |
+| Pointing out macOS's library cache as complete, and touching its pages early | 0.2 s each at first | Both cured a symptom. Once the calls out of the VM were gone, they were worth 0.02 s |
+| The full system's library cache for macOS 11's graphics | 2.4 GB for two missing libraries | Two small files of 0.4 MB do it |
+| A monitor around Rosetta for Intel guests | Apple's own translator | 16 to 24 µs for each stop; about 5 would have been bearable |
+| Apple's hidden setting for a processor emulator | It looked like a way in | It wants a file that Apple ships nowhere |
+| Installing macOS 27 with Apple's framework on the owner's Mac | The usual way to a full system | It can't run in our sandbox, and wasn't needed: our own disk has Apple's seal |
 
 ## Speed that wasn't
 
@@ -33,6 +39,16 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | 2 MB pages as one entry of the page tables | | Each try lost its Mac |
 | The processor's newer interrupt controller mode with timer deadlines | | Two Macs lost at the third such start |
 | Clock register bit "update in progress" | 3 of 3 starts never came up | To save 2,000 stops |
+| Disk in memory, fewer tasks, a shorter driver list, all three (0.0.29) | 3,725 to 3,774 ms against 3,755 | Nothing visible. Two of them did help once a larger swing was gone: a "nothing" only says that the gain is smaller than the noise |
+| A screen of 120, 240 or 480 pictures a second | 707 to 724 ms against 710 | Nothing |
+| WebKit's kept rules, in a folder that macOS trusts | 712 against 708 ms | Nothing |
+| A kept list of keyboards | 1,056 against 1,050 ms | Nothing, though it saves 25 ms of work |
+| Without macOS's old logging service, 127 ms of work | 741 against 745 ms | Nobody waits for it |
+| Reading ahead only the pages that were used | 13 to 24 ms slower | Some pages count as unused and are needed |
+| Start disk in memory; no window made ahead; plain threads | 40 ms in Disk Utility only; nothing; nothing | One stays as a choice |
+| Fixed addresses in Apple's Intel kernel | 12.6 ms with and without | The changed functions are never called. A setting for debuggers does it |
+| Kept translations handed on between ended processes | Nothing in a test like a build | Sharing them by page did it: 6.6 → 3.8 s |
+| A library cache for Intel 10.15's recovery | 10.0 s against 7.8 | Nobody used it: the files on the disk go first |
 
 ## Guesses that were wrong
 
@@ -62,6 +78,26 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | The iOS UI test timed out | The phone is too slow | Three causes: a simulator run by root, a service we had left out, tests begun too early |
 | A start "ended by itself" | The VM | Our script looked for the VMM once with `pgrep` and missed it (inferred from one log) |
 | Safari must not know that it is in recovery | Every program was told so | The keeper of containers ended at once. One variable less for Safari is enough |
+| Terminal opens in about 3 s | That is what the user waits | 3.8 to 28.9 s from the click. We had counted neither our own work before the start nor the picture |
+| Twelve versions answered 60 of 60 times | They work | In 12 to 15 nothing in `/dev` worked; `echo` doesn't need it |
+| A task of `launchd` always takes 0.21 s | It waits for the disk | Work: two calls out of the VM for each pointer. A wait would vary |
+| Menus can't be see-through with the card in our process | Only Apple's own process may do that | A flag promised the VM more memory than it gets |
+| Web drawings in 3D stay empty | The graphics card | Recovery has no library for them |
+| Apps in a sandbox need two seconds more | macOS is slow there | A pause of our own |
+| Safari crashed for want of a symbol | Two disks appear in the wrong order | The Mac's own symbols, put there by us, were in the way. It opened when they were hidden |
+| macOS 11 has no kernel for a VM | 33 builds searched, in their boot files | 11.3 has one, on the disk inside the image |
+| 11.4's graphics drivers don't fit 11.0.1 to 11.2.3 | Other call numbers, other shared parts | We had counted a table with gaps; and two shared drivers can come along |
+| Our copying helper is faster than a graphics card | A card has to be set up | The test threw away the compiled programs before each start |
+| 11.3 freezes when text scrolls | Our helper | One bit in Apple's `libdispatch`, which Apple cured in 13 |
+| A missing interrupt keeps 11.3's screen black | The card's driver | It was raised each time; the driver never woke who waited, and an idle picture covered the rest |
+| Apple silicon Macs lack the two keys | Our VMM had asked | It had asked from inside a sandbox that forbids it. The M5 really lacks them, but that took four more tries to know |
+| Intel 10.15's first window needs 125 s | The translation | 90 s of it are Apple waiting for a Bluetooth keyboard |
+| `lca_has_keyboard` ends that wait | The program's text names it | It is read after the wait |
+| The icon program crashes in all of macOS 27 | Our graphics card writes into its memory | A file damaged by our own power cuts, copied with every disk (inferred) |
+| macOS 14 and 15 show a grey desktop | Our graphics can't show films | The picture was taken during the shutdown |
+| The kernel wants a ticket for the system volume | It says "authenticate" | It wants Apple's record of the hash, 208 bytes, as a Mac's firmware hands it over |
+| 12.6.1 can't find a volume | It isn't there | It is hidden from programs until all drivers have settled |
+| The test folder has room left | `du` said so | The app counted 35 GB more. Neither counted what the disk really gave |
 
 ## Claims we had to take back
 
@@ -70,6 +106,11 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 - **"The first command is 1.2 s slower because of us"**: part of that was the test's own client, which started a new Python each time.
 - **"As fast as Apple's kernel or faster"**: three rounds that overlap show neither.
 - **"10.8.5 isn't reliable"**: right when said; one compiler setting later it did 21 of 21.
+- **"Terminal opens in about 3 seconds"**, and every app figure before 0.0.28: counted from the VM's start.
+- **7.9 s for a first window on 11.3, and a first window on 11.0.1**: the windows were black. A rule of our clock counted any picture after five seconds.
+- **"0.5 s faster without a graphics card"**: 0.05 s, and slower at work.
+- **"Our graphics can't show video"**, said for some hours, about 15.6.1.
+- **"11.4 is the first macOS with a graphics driver for VMs"** holds for complete ones only: 11.3 lacks a single file, which its first three betas still have.
 
 ## What they have in common
 
@@ -77,3 +118,7 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 2. **A dump beats a guess.** The two longest hunts, the direct boot and the 30 s of black, ended once we saw who waits and who calls.
 3. **Look for your own mistake first**: old builds, leftover processes, labels in the wrong order, old scripts.
 4. **A stop that looks like speed's enemy may be somebody's safety net.** The 30 s timer was one: without it the screen would have stayed black for ever.
+5. **Ask of each figure what the test did before the start**, not only what it did after it. Three of the wrong results above came from a folder that the test had emptied or a clock that began too late.
+6. **A "no" needs a "yes" beside it.** A search that finds nothing, a question that gets refused, a check that finds two things the same: each fooled us once, and each was settled by a case with a known answer.
+7. **How much a program works says little about what it costs.** Only what the person's app waits for counts.
+8. **A single start by a patient script isn't a user.** Kept rules, the black windows and the crash of Safari all passed our tests and failed under the owner's hand.

@@ -1,10 +1,10 @@
 # Data kept from the logs
 
-GitHub deletes the logs of a run after 90 days, and the `vmm-logs/…` branches are only kept as long as somebody wants them. These two tables were taken on 25 December 2026, 21:35 UTC.
+GitHub deletes the logs of a run after 90 days, and the `vmm-logs/…` branches are only kept as long as somebody wants them. These two tables were taken on 25 December 2026, 21:35 UTC, and went on to 28 December, 19:50.
 
 ## rows.tsv
 
-Every timed start of a VM that our test scripts wrote down on GitHub's Intel Macs: 3,009 lines, one for each start (and some headings), taken from all log branches.
+Every timed start of a VM that our test scripts wrote down on GitHub's Intel Macs: 3,345 lines, one for each start (and some headings), taken from the log branches. Starts on the owner's Mac aren't in it: their figures are in the notes and in `docs/apple-silicon/measured.md` on the Apple silicon branch.
 Three columns: the log branch without `vmm-logs/`, the file in it, and the line itself, with double spaces removed.
 
 A line is `ROW name figures | details | settings`. The figures are seconds from the start of the VMM. Which ones they are changed with the scripts:
@@ -21,5 +21,5 @@ Two starts can only be compared when they come from the same file, better still 
 
 ## runs.tsv
 
-All 2,268 runs of this repository's workflows from 23 December 2026, 00:42 UTC on, with branch, commit, times, attempts, result and title. "cancelled" is mostly not a failure:
+All 3,683 runs of this repository's workflows from 23 December 2026, 00:42 UTC on, with branch, commit, times, attempts, result and title. "cancelled" is mostly not a failure:
 a waiting run was replaced by a newer push, or our own queue for Macs took it out and started it again later.

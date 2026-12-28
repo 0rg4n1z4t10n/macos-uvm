@@ -144,3 +144,59 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 05:53 to 21:01 | Everything else stands still: the account's allowance for the week is used up | | |
 | 15:44 | The owner wants the Apple silicon work on master, and quicker releases | | project chat |
 | 21:21 | Why GitHub's Macs fall silent: they wear out by VM starts | 120 of 152 Macs lost, most at the 15th to 20th VM | [silent-macs.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/host-base-i8co8m/docs/silent-macs.md), counted from the logs |
+| 21:30 | The research on the other processor: what can run Intel code in a VM, and what can't | an open engine is the one way | [note](notes/other-processor-01-research.md) |
+| 21:40 | One VM's four processors reused for 200 rounds on one of GitHub's Macs, which stayed up | others fell silent after 25 VMs | `056.log`, run 52010843493, report |
+| 21:58 | **Release 0.0.12**: a preview for Apple silicon beside the package | | release v0.0.12 |
+| 22:18 | The owner's order of work: start speed first, then every macOS from 11 to 27 on Apple silicon | | project chat |
+| 22:33 | **Counted from the click for the first time** | Terminal 28.9 s right after installing, 3.9 and 3.8 s after that | M5 Max, boot test 0.0.28, log |
+| 22:53 | Work on Intel Macs is halted, to save the account's allowance | | project chat |
+| 23:46 | 0.0.13's first try fails its own check: files in `/opt` are lost at a restart | | 8c637e62, report |
+
+## 27 December: start speed, twelve versions, macOS 11
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| 01:06 | A lab in a sandbox opens on the owner's Mac, after it had refused at its first try | | M5 Max, boot test 0.0.30 |
+| 02:09 | Compiled graphics programs are kept | Terminal 3,966 → 2,630 → 2,245 ms | boot test 0.0.31, session, report |
+| 02:56 | Two calls out of the VM for each signed pointer are left out | 2,342 → 1,681 ms; first command 135 → 104 | 0.0.32, session, report |
+| 04:17 | Waits removed | 1,690 → **1,149 ms** | 0.0.33, session, report |
+| 05:25 | macOS 12 to 15 have a working `/dev`; the test now works in a shell | 60 of 60 in twelve versions | 0.0.34, report |
+| 06:23 | See-through menus again, with the graphics card in our own process | 1,149 against 1,151 ms | 0.0.36, report |
+| 07:40 | The cut for Terminal alone is taken out again, at the owner's word | 830 ms, back to about 1,150 | 0.0.39 |
+| 08:29 | The key store's pause, 2.5 s, becomes 50 ms | Web Browser 2,988 → 839 to 882 ms | report |
+| 08:36 | **Terminal, Disk Utility and the browser open in twelve recovery systems, 12.0.1 to 27.3.1** | | session, report |
+| 14:16 | Kept sandbox rules in every version | Web Browser 813 → 696 ms | 0.0.42, report |
+| 15:39 | Safari opens again; the crash was our doing | | 0.0.43, report |
+| 16:35 | One switch turns every protection on, from 12.6.1 to 27.3.1 | | 0.0.44, report |
+| 16:43 | **macOS 11.3's own kernel for VMs starts** | first command 110 to 122 ms, 38 of 38 | [chapter 16](chapters/16-macos-11-to-27.md), report |
+| 20:18 | `uvm` itself runs a command in a VM on the owner's Mac | 0.52 s | test build of 0.0.13, report |
+| 20:47 | **macOS 11.0.1, 11.1, 11.2.3, 11.6 and 11.7.11 answer**, on the kernel for an iPad's chip | 140 to 143 ms, 10 of 10 each | report |
+| 21:44 | Windows on 11.7.11 with the graphics card | | report |
+| 22:43 | Work on Intel may go on where it helps | | project chat |
+| 23:30 | Pictures on 11.0.1 and 11.3, by a helper that copies the screen | Terminal 2.3 and 1.3 s | report |
+| 23:43 | **Intel code runs in a VM on the M5 Max** | 1.09 times Rosetta's time, nine jobs | report |
+
+## 28 December: Intel macOS on Apple silicon, all of macOS
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| 01:32 | A fault of Apple's in `libdispatch` found and cured in 11.0.1 to 12.6.1 | one bit; 14 of 14 runs without a freeze | d0f5c904, report |
+| 02:00 to 04:30 | 11.4's graphics drivers draw in 11.3, 11.2.3 and 11.0.1, in test VMs | 9 of 9, 11 of 11, 10 of 10 | report |
+| 03:37 | Our own builds of the 10.9.5 and 15.6 kernels start on an emulated ARM machine | | [note](notes/2026-12-28-intel-kernel-on-arm-linux.md) |
+| 04:29 | **Release 0.0.13**: `uvm` on Apple silicon, one package for both kinds of Mac, shared folders on Intel | `uvm run --rm` 0.26 to 0.28 s | release v0.0.13; `uvm-0.0.13-try-output.txt`, log |
+| 04:49 | **Apple's Intel recovery of 10.15.7 answers commands on the M5 Max** | 1.17 to 1.35 s, 4 of 4 | log |
+| 05:17 | 27.3.1's system volume, sealed in our VM, has the hash that Apple signs | 46.5 s | report |
+| 05:41 | **All of macOS 27.3.1 starts**; first command 05:46 | 179 processes | report |
+| 06:12 | **27.3.1's desktop** | | M5 Max, picture 25 |
+| 06:18 | Our agent in Intel 10.15.7 | first command after 0.49 to 0.61 s, 4 of 4 | `agent-build-2/summary.txt`, log |
+| 06:57 | The session on the owner's Mac ends by our own limit for its folder | | report |
+| 14:17 to 15:14 | The two keys: the M5's controller doesn't know them, shown with a control | 3,796 keys listed, none of the two | [chapter 17](chapters/17-intel-on-apple-silicon.md#the-two-keys) |
+| 14:59 | **The first window of an Intel macOS on Apple silicon** | after 125 s, 90 of them waiting for Bluetooth | picture 22, report |
+| 16:10 | Apple's signing service answers our request for a ticket, after six refusals | | report |
+| About 17:00 | Intel 10.9.5 (Mavericks), 10.10.5, 10.11.6 and 10.12.6 reach a shell | 1.1 to 2.2 s | report |
+| 17:29 | 26.6.2's desktop | 7.7 s, first command 2.2 | `26.6.2-times.txt`, log |
+| 17:40 | The kernel checks Apple's seal by itself; the jump over that check is gone | | 143e7c54 |
+| 17:58 | The owner's final goal: every macOS released since 10.0.0 | | project chat |
+| 17:58, 18:09 | 14.6.1's and 15.6.1's desktops | 6.0 and 5.8 s | `14.6.1-times.txt`, `15.6.1-times.txt`, log |
+| 19:37 | Intel 10.15.7's Terminal | 7.0 s | 93c832cb, report |
+| 19:39 | 13.6's and 12.6.1's desktops | 5.3 and 4.3 s | `13.6-times.txt`, `12.6.1-times.txt`, log |

@@ -77,15 +77,24 @@ The guest's screen can take the place of the app windows, in a window or in full
 
 ## What the owner found in 0.0.26
 
-On 26 December, afternoon. Still wrong:
+On 26 December, afternoon. What was wrong, and what became of it:
 
 - The arrow keys stopped for a while in Terminal and came back; nobody knows what did it.
-- **Full screen:** the app doesn't know that it is in full screen, a new tab leaves it, and other windows show pieces of the one in front.
-- The guest's menu bar shows, but a click on it does nothing.
-- Exposé and Cmd+\` bring a window to the front on the Mac only.
-- One Dock icon stands for all of the VM's apps, and the start gives no sign until the first window. The owner asked for one icon for each app, and one that bounces while the VM starts.
+- **Full screen:** the app doesn't know that it is in full screen, a new tab leaves it, and other windows show pieces of the one in front. *The last two cured in 0.0.27 and 0.0.28.* Each tab is a window of its own. The VM swaps them in one step, but the next one starts out 35 points narrower, and our side took it for another window.
+- The guest's menu bar shows, but a click on it does nothing. *Cured.* Asked for the place of its menu bar, every app in recovery answers "at infinity", though the widths are right. A program of ours opens the menus there now ([note 20](../notes/apple-silicon-20-a-menu-bar-at-infinity.md)).
+- Exposé and Cmd+\` bring a window to the front on the Mac only, and Exposé showed the window in front inside the one behind. *The second part cured:* the VM's window server draws any single window by itself when asked, covered or not, in 25 ms ([note 21](../notes/apple-silicon-21-what-lies-under-a-window.md)).
+- One Dock icon stands for all of the VM's apps, and the start gives no sign until the first window. The owner asked for one icon for each app, and one that bounces while the VM starts. *Cured in 0.0.28:* macOS launches a small program for each app, which says that it has started only once its window is there.
 
-The owner's report doesn't mention Safari's pages, the shape of menus or the clipboard, so those are proven in the session at most.
+The owner's report doesn't mention Safari's pages, the shape of menus or the clipboard.
+
+From 22:18 that evening start speed went before window faults, by the owner's word, so the rest of the list waits.
+
+## Safari after that
+
+- 0.0.42, 27 December: the owner opened the full Safari and it crashed after two seconds, for want of a symbol. We had caused it two days before ([chapter 15](15-app-start.md#speed-that-broke-something-and-its-cure)). With 0.0.43 it loaded apple.com on the owner's Mac.
+- 28 December, 0.0.46: from the click to its first picture 1.97 to 1.99 s.
+- In the older recovery systems it opens from 11.0.1 on ([chapter 16](16-macos-11-to-27.md#safari)).
+- **3D drawings in pages** stay empty in recovery's Web Browser. We had blamed the graphics card. The library for them isn't on a recovery system at all, and our test had never told "drawn wrongly" from "never drawn".
 
 ## App Store, iOS programs, Rosetta
 
