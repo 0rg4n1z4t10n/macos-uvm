@@ -1,6 +1,6 @@
 name: Apple's command line tools for the Intel guests
 
-# Looks at what Apple's servers have, and keeps none of it. run 3
+# Looks at what Apple's servers have, and keeps none of it. run 4
 on:
   push:
     branches: ['claude/project-thread-0yh58v']
@@ -24,15 +24,6 @@ jobs:
       - name: The tools
         run: |
           gcc -O2 -Wall -Wextra -Werror -D_GNU_SOURCE intel-guests/tools/payload.c -lz -llzma -o payload
-          curl -fsS https://swcdn.apple.com/content/downloads/46/21/001-89745-A_56FM390IW5/v1um2qppgfdnam2e9cdqcqu2r6k8aa3lis/CLTools_macOSNMOS_SDK.pkg -o s.pkg
-          python3 - <<'END'
-          import hashlib, struct, zlib
-          d = open("s.pkg", "rb").read(); h, _, c, u = struct.unpack(">HHQQ", d[4:24]); t = d[h:h+c]; x = zlib.decompress(t)
-          print(len(d), "whole", hashlib.sha1(d).hexdigest(), "list", hashlib.sha1(t).hexdigest(), "plain", hashlib.sha1(x).hexdigest()); print(x.decode()[:1500])
-          print({n: x.count(n) for n in (b"<checksum", b"X509Certificate>", b"<signature", b"Payload")})
-          END
-          curl -fsS --compressed -o c https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog
-          python3 -c 'import plistlib; print(plistlib.load(open("c", "rb"))["Products"]["001-89745"])'
           mkdir packages root; intel-guests/tools/fetch.sh packages; ls -l packages | awk '{print $5, $9}'
           for p in CLTools_Executables CLTools_macOSNMOS_SDK; do
             time ./payload packages/$p.pkg $p.list > $p.cpio
