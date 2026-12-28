@@ -221,7 +221,7 @@ static NSInteger ask(NSString *title, NSString *more, NSArray<NSString *> *butto
     NSInteger pressed = ask(@"Let experiments run on this Mac?",
         @"Whoever has the private half of this key can run programs on this Mac, not only in a VM, to try and time new versions of the VM.\n\n"
          "They run as your user without administrator rights, in a sandbox: they can write only to ~/Library/Caches/macos-uvm-boot-test/lab, up to 256 GB while 16 GB of the disk stay free, and can't read your files, keychain, clipboard, "
-         "camera, microphone or screen, open apps, or reach your network or the internet, except Apple's download servers and its signing service.\n\n"
+         "camera, microphone or screen, open apps, or reach your network or the internet, except a few of Apple's servers (downloads, recovery and signing).\n\n"
          "ONE GAP that macOS's sandbox can't close: they can read how your other open programs were started. That can include passwords or tokens that somebody gave a program on its command line or in its settings.\n\n"
          "They can use the hypervisor, the graphics card, "
          "and up to half of the memory. The Mac stays awake meanwhile, on battery down to 20 %, and with windows its display stays on.\n\n"

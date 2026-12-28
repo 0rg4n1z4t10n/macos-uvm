@@ -6,7 +6,7 @@ out=$1 bad=0 t=$HOME/Library/Caches/macos-uvm-lab-test; rm -rf "$t"; mkdir -p "$
 right() { echo "right: $*"; }; wrong() { echo "WRONG: $*"; bad=1; }
 runs() { pgrep -f "sleep $1" > /dev/null; }; gone() { ! runs "$1"; }
 check() { local what=$1; shift; if "$@"; then right "$what"; else wrong "$what"; fi; }
-clang -O1 -Wall -Wno-deprecated-declarations -o "$t/app/test_lab" test/test_lab.c src/lab.c || exit 1
+clang -O1 -Wall -Wno-deprecated-declarations -o "$t/app/test_lab" test/test_lab.c src/lab.c src/lab-count.c || exit 1
 (cd guest/remote && CGO_ENABLED=0 go build -o "$t/app/uvm-remote" .) || exit 1
 rm -f /tmp/key* /tmp/other*; ssh-keygen -q -t ed25519 -N '' -f /tmp/key; ssh-keygen -q -t ed25519 -N '' -f /tmp/other; key=$(cut -d' ' -f1,2 /tmp/key.pub)
 lab() { "$t/app/test_lab" "$1" "$t/lab" "$t" "$t/app" "$t/app/uvm-remote" "$key" ${2:+"$2"}; }
@@ -17,6 +17,8 @@ begin() { rm -f "$t/hold"; mkfifo "$t/hold"; (exec "$t/app/test_lab" open "$t/la
 hidden() { on "perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep $1'"; sleep 0.5; }
 
 echo "== awake"; clang -O1 -Wall -fobjc-arc -o "$t/test_awake" test/test_awake.m src/awake.m -framework Foundation -framework IOKit && "$t/test_awake" || bad=1
+
+echo "== the count"; clang -O1 -Wall -o "$t/test_count" test/test_lab_count_mac.c src/lab-count.c && "$t/test_count" "$t" || bad=1; rm -rf "$t/count"
 
 echo "a secret" | pbcopy
 echo "== without windows"; lab limits > "$out/limits.txt" 2>&1 || bad=1; cat "$out/limits.txt"
@@ -53,6 +55,7 @@ check "no home folder" test -z "$(on "ls /Users/$USER" 2> /dev/null)"
 check "Apple's download server answers" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)")" = 206
 check "so does its signing service" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect}' https://gs.apple.com/")" = 200
 check "but only by https and by that name" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect} ' https://gs.apple.com:80/ https://www.gs.apple.com/ https://gs.apple.com.example.com/; https_proxy= http_proxy= curl -s -m 5 -o /dev/null -w '%{http_code}' http://gs.apple.com/")" = "403 403 403 000"
+check "its servers for recoveries answer, one of them by http alone" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect} ' https://osrecovery.apple.com/ https://swdist.apple.com/ https://oscdn.apple.com/; curl -s -m 20 -p -x \$https_proxy -o /dev/null -w '%{http_connect}' http://oscdn.apple.com/")" = "200 200 403 200"
 on 'ioreg -l -w0' | grep -oE '"[^"]+" = ' | sort | uniq -c | sort -rn > "$out/properties.txt"; echo "properties that can be read of macOS's devices: $(wc -l < "$out/properties.txt")"
 check "some of the devices' properties can be read" grep -q '"IOClass"' "$out/properties.txt"
 check "but none of a disk or of the machine" test -z "$(grep -E 'BSD Name|Characteristics|IOPlatform|IOMedia|Removable|IOMAC|IOObjectClass' "$out/properties.txt")"

@@ -20,7 +20,7 @@ for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "
 src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
-[ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c src/awake.m} -framework IOKit) && flags+=(${LAB:+-DLAB})
+[ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c src/lab-count.c src/awake.m} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
 if [ -n "$mac" ]; then swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift

@@ -1,4 +1,5 @@
 #include "lab.h"
+#include "lab-count-mac.h"
 #include "lab-room.h"
 #include <arpa/inet.h>
 #include <errno.h>
@@ -76,7 +77,8 @@ static const char for_windows[] =
     " (global-name \"com.apple.distributed_notifications@Uv3\") (global-name \"com.apple.tsm.uiserver\") (global-name \"com.apple.window_proxies\") (global-name \"com.apple.iconservices\")"
     " (global-name \"com.apple.CARenderServer\") (xpc-service-name \"com.apple.hiservices-xpcservice\"))";
 
-static const char *const hosts[] = {"updates.cdn-apple.com", "swcdn.apple.com", "swscan.apple.com", "gdmf.apple.com", "wkms-public.apple.com", "fcs-keys-pub-prod.cdn-apple.com", "gs.apple.com"};
+static const char *const hosts[] = {"updates.cdn-apple.com:443", "swcdn.apple.com:443", "swscan.apple.com:443", "swdist.apple.com:443", "gdmf.apple.com:443", "wkms-public.apple.com:443", "fcs-keys-pub-prod.cdn-apple.com:443", "gs.apple.com:443",
+    "osrecovery.apple.com:443", "oscdn.apple.com:80" /* it has no https; what comes from it is checked by Apple's signature */};
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
 static lab now;
@@ -149,15 +151,6 @@ int lab_guard(const char *name, const char *other) {
     return end_all(name, other) ? 0 : 1;
 }
 
-static long long size_of(const char *folder) {
-    char *const at[] = {(char *)folder, NULL};
-    long long all = 0;
-    FTS *f = fts_open(at, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV, NULL);
-    for (FTSENT *e; f && (e = fts_read(f));) if (e->fts_info == FTS_F || e->fts_info == FTS_D) all += (long long)e->fts_statp->st_blocks * 512;
-    if (f) fts_close(f);
-    return all;
-}
-
 static void passed(const char *why) {
     end_all(mark, not_ours);
     say("%s, so everything in the sandbox was ended", why);
@@ -184,7 +177,7 @@ static void *watch(void *arg) {
         struct statfs s;
         if (!statfs(now.folder, &s) && (long long)s.f_bavail * s.f_bsize < now.keep_free) passed("the Mac's disk is nearly full");
         else {
-            long long size = size_of(now.folder);
+            long long size = count_folder(now.folder);
             struct timespec t;
             clock_gettime(CLOCK_MONOTONIC, &t);
             int is = room_check(&room, size, now.most_bytes, (double)t.tv_sec);
@@ -237,11 +230,12 @@ static void *one_download(void *arg) {
         n += (int)k, ask[n] = 0;
     }
     bool good = false;
-    int whole = 0;
-    if (sscanf(ask, "CONNECT %255[A-Za-z0-9.-]:443 HTTP/1.%n", host, &whole) == 1 && whole) for (int i = 0; i < COUNT(hosts); i++) good |= !strcmp(host, hosts[i]);
+    if (sscanf(ask, "CONNECT %255[A-Za-z0-9.:-] HTTP/1.", host) == 1) for (int i = 0; i < COUNT(hosts); i++) good |= !strcmp(host, hosts[i]);
+    char *port = strrchr(host, ':');
+    if (good) *port++ = 0;
     bool room = !atomic_load(&short_of_room);
     struct addrinfo want = {.ai_socktype = SOCK_STREAM}, *all = NULL;
-    if (good && room && !getaddrinfo(host, "443", &want, &all))
+    if (good && room && !getaddrinfo(host, port, &want, &all))
         for (struct addrinfo *a = all; a && out < 0; a = a->ai_next) {
             if (!outside_world(a->ai_addr) || (out = socket(a->ai_family, SOCK_STREAM, 0)) < 0) continue;
             if (connect(out, a->ai_addr, a->ai_addrlen)) close(out), out = -1;
