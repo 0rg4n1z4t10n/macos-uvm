@@ -328,6 +328,27 @@ There is no yardstick on an Intel Mac: on GitHub's we have only macOS 15's recov
 
 What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` runs `/etc/rc.install`, which starts the language program. The window server has no "start at once", launchd brings it up when the first program asks for it. So an own fast start needs neither the installer's scripts nor the language program, only the jobs that a window asks for.
 
+## All of an Intel macOS, not only its recovery
+
+28 December 2026, read on Linux in Apple's full installers; nothing started yet.
+
+| Release | Download | Apple's package of the system | Unpacked | Files and folders |
+|---|---|---|---|---|
+| 10.15.7 | 7.7 GB | `Core.pkg`, 7.5 GB | 14.5 GB | 489,250 |
+| 10.14.6 | 5.5 GB | 5.3 GB | 12.2 GB | 461,386 |
+| 10.13.6 | 4.7 GB | 4.5 GB | 10.8 GB | 423,210 |
+
+**How the disk is made.** Apple's installer needs a Mac that it knows, its services and a restart. What it does with the system is little: it unpacks one package and runs a few small scripts. So the release's own recovery, started in the VM to a shell, makes an HFS+ volume and unpacks that package with Apple's `ditto`. Then:
+
+- 10.15 keeps the files that change (`/private`, `/Library` and others) as a template, for its second volume. They are copied to where they belong, as there is one volume here.
+- Apple's own `update_dyld_shared_cache` makes the library cache, which isn't in the package. The list of files that it goes by is in the package.
+- "Set-up done" is one empty file. A test user comes from Apple's `sysadminctl` at the first start and logs in by itself.
+- Our agent is one more service of launchd. The kernel is the one on the disk, unchanged.
+
+**What differs from a Mac's own 10.15.7:** HFS+ in place of APFS, one volume in place of two, and no recovery beside it. Apple's own recovery of that release runs from HFS+ too, on the same kernel.
+
+**The check:** Apple's signature on the package around it all, by `pkgutil`, and the sum in it for the disk image. Apple's list of the installer's pieces (`InstallESDDmg.chunklist`) fits neither the package nor the image in it, in 10.15.7 and 10.13.6.
+
 ## What is broken, to fix before this goes to master
 
 Pedro's word of 28 December: move fast here, then fix everything before a merge.
