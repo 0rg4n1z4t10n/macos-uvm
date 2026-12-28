@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 30
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 31
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -29,11 +29,13 @@ jobs:
           for f in $(find esd -maxdepth 1 -type f -size +100M); do 7z x -y -oesd "$f" | tail -5 || true; rm "$f"; done
           find esd -type f -size +100k -printf '%s %P\n' | sort -rn | head -60 || true
           find esd -name '*.pkg' -o -name '*.mpkg' | sort | while read -r p; do
-            n=$(basename "$p"); rm -rf x; 7z x -y -ox "$p" > /dev/null 2>&1 || true
+            n=$(basename "$p"); chmod -R u+w x 2> /dev/null; rm -rf x; mkdir x; for f in PackageInfo Payload Scripts Distribution Bom; do "$top/intel-guests/full/xar.py" "$p" $f x/$f || true; done; find x -empty -type f -delete
             echo "== $n $(stat -c %s "$p") $(grep -o 'installKBytes="[0-9]*"' x/PackageInfo 2> /dev/null | head -1) $(ls x | tr '\n' ' ')"
             [ ! -f x/Payload ] || python3 "$top/intel-guests/full/payload.py" x/Payload "list.$n" || true
+            [ ! -f x/PackageInfo ] || head -c 1500 x/PackageInfo
             [ ! -f x/Scripts ] || { mkdir -p s; (cd s && rm -rf ./* && gzip -dc ../x/Scripts | cpio -idm --quiet 2> /dev/null; find . -type f -size +0 | head -20 | tr '\n' ' '); echo; }
           done
+          [ ! -f x/Distribution ] || { grep -o 'pkg-ref id="[^"]*"[^>]*' x/Distribution | sort -u | head -20; grep -c . x/Distribution; }
           rm -rf esd x
           "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} base.dmg && ./recovery base.dmg out > /dev/null; ./recovery programs out/disk.img | sort > in-recovery
           cut -d' ' -f3- list.* | sed 's|^|/|' | sort -u > in-packages; wc -l in-packages in-recovery
