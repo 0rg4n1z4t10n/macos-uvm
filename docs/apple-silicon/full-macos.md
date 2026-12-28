@@ -60,7 +60,7 @@ unpacking at each start), build the disk ourselves, give each program its own ke
 
 From Apple's own lists in the images [L]; disk means before the VM writes anything. 27 keeps its libraries for Intel programs in a part of their own (6.5 GB), which B leaves out at first.
 
-**The test folder on Pedro's Mac** may hold 128 GB and has about 105. B needs 17 GB for the disk, and 11 more while the system's image lies beside it. So either 5 GB go first, or the image is read straight from Apple's server while it's copied, which our reader does for 11's images already and would have to learn for 27's
+**The test folder on Pedro's Mac** could hold 128 GB when this was planned (192 since boot test 0.0.46) and had about 105. B needs 17 GB for the disk, and 11 more while the system's image lies beside it. So either 5 GB go first, or the image is read straight from Apple's server while it's copied, which our reader does for 11's images already and would have to learn for 27's
 encrypted form. A needs 43 GB for a while. Nothing is deleted for this yet. After each release its disk goes before the next one comes; its settings, logs and checksums stay.
 
 What could go, 101 GB of tries, all of which can be made or fetched from Apple again [M]:

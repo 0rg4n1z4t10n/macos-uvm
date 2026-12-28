@@ -515,3 +515,7 @@ From macOS 12 on `/System/Volumes/Data` and `/Volumes` are volumes in memory (tm
 - **The key store of Apple's chips is in 11.0.1's to 11.2.3's kernel** (`drivers-keys-11.0.txt`): Safari ends without it. Terminal starts as fast with it (2247, 2282, 2303 ms against 3031, 2294, 2333).
 - **`/Library/Keychains/SupplementalsAssets`** is made with the other folders at the start (`guest/task.c`): 11.2.3's trustd ends without it and may not make it.
 - **An experiment session refuses new downloads once its folder is 90 % full** (`src/lab-room.h`). The hard limits stay and end everything as before. A session ended by itself in the night of 28 December, probably at such a limit, just after 14 GB of copies had been made for a test that could load more. The one who works in it can't read the log from inside, but sees the refused download ("507") while there's still time to delete.
+
+## 0.0.46
+
+**Experiments on this Mac may use 192 GB instead of 128.** The owner's own choice on 28 December 2026, so that a night's work doesn't end at the limit again: one full macOS needs 20 GB for its disk and up to 38 while it's made, beside the older versions that are there. The 16 GB that stay free, the memory limit and the end of downloads at 90 % (now about 173 GB) stay as they were.
