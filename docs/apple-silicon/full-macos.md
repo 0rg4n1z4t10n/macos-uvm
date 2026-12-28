@@ -1,6 +1,6 @@
 # All of macOS on Apple silicon, from 27 down: the plan
 
-28 December 2026. A plan only: nothing here has run. It follows the first tries with Intel guests. The rule for it is Pedro's: **start the system almost unchanged, and give each change its reason.** A trimmed, fast form comes later.
+28 December 2026. A plan, of which the first of three tries has passed on Pedro's Mac: 27.3.1's system volume, sealed in our VM, equals the hash that Apple signs. It follows the first tries with Intel guests. The rule for it is Pedro's: **start the system almost unchanged, and give each change its reason.** A trimmed, fast form comes later.
 
 **[M]** measured on Pedro's Mac with recovery, **[L]** read in Apple's images, **[O]** published by others, **[G]** guess.
 
@@ -89,6 +89,8 @@ Order: 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6, 12.6.1, 11.7.11, then the first bui
 ## The first three tries on the Mac
 
 1. **Build the system volume.** 27.3.1's restore disk in our VM, the system's image beside it, a new disk to write on. Copy, seal, compare the hash with Apple's. *Asks:* do Apple's tools work without Apple's installer around them?
+   **Passed [M].** Apple's encrypted system part (11.3 GB) opens to a disk of 14.4 GB with one unsealed volume, so nothing has to be copied: a copy of the file, made 20 GB, is sealed in place. `mtree` sets the times from Apple's list in 10 s, `apfs_sealvolume` seals it in 47 s and finds Apple's signed hash.
+   Then it mounts as sealed. With one byte added to one file it refuses, as it should.
 2. **Start it.** Our loader hands over the kernel, the trust lists and the seal's hash; Data is new and nearly empty. No window, everything written to the console. *Passes* when the system volume mounts with its seal, launchd starts and a service of the full system answers.
 3. **First command, then the desktop.** The three files on the Data volume, our agent as a service, a command's answer; then the login window or, with automatic login, the Finder. *Counts:* time from the start to the first answer, and which services wait for more than a second.
 

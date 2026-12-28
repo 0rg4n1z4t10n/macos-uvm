@@ -91,7 +91,8 @@ All [read].
   Nothing of another release is involved, and it can be switched off. It should help 11.1 to 11.2.3 and 11.4 to 11.7 as well; 11.7.11 went from 2.34 to 1.04 s with the helper.
 - **The black window corners:** a rounded corner needs the color that's already behind the window. macOS asks the card whether a shader may read the picture that it's drawing on. Metal's own answer in 11.0.1, 11.3 and 11.4 is a fixed no, and the VM card's file has no answer of its own; 12's file has one. [read]
   So the window server falls back on a way made for Intel Macs, which does nothing on Apple silicon. With the answer yes, given by a small library of ours in the window server, the corners are right on 11.3 and 11.0.1. [tested]
-  Cleaner is the card's own file, which we change anyway: one pointer and one instruction, 4 bytes, turn an answer that repeats Metal's own no into the missing yes. Every other answer stays the same. [Linux; the try on the Mac is next] It should also cure 11.4 to 11.7, which have the fault without any borrowing.
+  Cleaner is the card's own file, which we change anyway: one pointer and one instruction, 4 bytes, turn an answer that repeats Metal's own no into the missing yes. Every other answer stays the same. [Linux] On the Mac it cures the corners of 11.3 and 11.0.1 without our library, and Terminal opens as fast as before (1.07 s and 1.08 s, 3 starts each in turns). [tested]
+  11.7.11's own file takes the same change, but nothing has been drawn with it yet.
 - **Kind:** two added drivers and two in place of Apple's older ones. **Rule it breaks:** pieces of one release in another.
 - **Left:** one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. A VM that stalls when 11.2.3's window server is ended by hand.
 
