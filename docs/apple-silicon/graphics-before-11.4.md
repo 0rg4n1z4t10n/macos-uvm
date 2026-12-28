@@ -244,12 +244,14 @@ No, but nearly. Compared by name and by the build ID of each library [Linux]:
 | 11.6 | 580 | 578 | 0 | AOSUILite, libemptyRecovery |
 | 12.0.1 | 615 | 612 | 0 | AOSUILite, libemptyRecovery, the font list for the recovery system |
 
+13 to 27 follow: Apple packs their caches in ways that our Linux reader can't open, so they're compared on Pedro's Mac.
+
 So a VM with the full cache in place of recovery's lacks these two or three. AOSUILite belongs to signing in with an Apple ID. [guess by its name] And since all shared libraries are of the same build, a library from the full cache fits recovery's.
 
 ### Other tools, and other places
 
 - **Tools** that take libraries out of a cache: ipsw, dyldextractor, dylex and Apple's own dsc_extractor. They make files for reading, not for loading; dyldextractor says so itself. moraea/dsce, which OpenCore Legacy Patcher uses, makes loadable ones from macOS 12 on for Intel. It calls Apple silicon "unlikely" and names no licence, so only its description was read. It lists the same steps that our table above does, apart from signed pointers.
-- **Loose copies at Apple:** 146 kinds of small packages in Apple's update catalog for macOS 11 hold neither library as a file. One, the command line tools' SDK, has a list of MetalSerializer's names for linking, without the code. The whole updates and restore images have both only inside the full cache.
+- **Loose copies at Apple:** 146 kinds of small packages in Apple's update catalog for macOS 11 hold neither library as a file. One, the command line tools' SDK, has a list of MetalSerializer's names for linking, without the code. On the system disks of 11.0.1, 11.2.3, 11.3 beta 1, 11.3 and 11.4 the two folders where they belong are there, but empty of code: both exist only inside the full cache.
 
 ### Does the full cache slow anything down?
 
