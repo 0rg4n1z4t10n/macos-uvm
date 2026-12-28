@@ -311,7 +311,7 @@ The program asks for a Bluetooth controller for 30 s before it decides anything,
 |---|---|---|---|
 | `quick` | The cures above, all at once | 11.6 s | 8.5 and 8.8 s |
 | `small` | Eleven services less that no window asks for: push messages, Find My, Wi-Fi's firmware and the like | 10.3 s | 7.8 and 7.9 s |
-| `linked`, on `small`'s disk | The drivers that such a start loads are linked into the kernel file already, by Apple's own `kextcache`, run once in the VM on the kernel without its drivers | 7.7 s, with Apple's kernel | 7.0 s, against 8.0 s for Apple's kernel in the same round |
+| `linked`, on `small`'s disk | The drivers that such a start loads are linked into the kernel file already, by Apple's own `kextcache`, run once in the VM on the kernel without its drivers | 11.4 s, with Apple's kernel file | 7.7 and 7.0 s, against 8.0 s for Apple's kernel file in the same round; in a second round 7.4 and 6.7 s against 7.5 and 7.9 s |
 
 Tried and dropped: fixed addresses for programs, so that last start's translations fit again (`UVM_VMM_FIXED_ADDRESSES=1`), brought nothing here. Only the kernel's translations and those of libraries that all programs share are kept, and in this recovery there are none of the second kind. `kextcache` with `-all-personalities` took 11.4 s.
 
@@ -327,6 +327,17 @@ There is room for it in 10.11 to 10.15 (650 to 700 MB free); in 10.9.5 and 10.10
 There is no yardstick on an Intel Mac: on GitHub's we have only macOS 15's recovery with windows, whose language window took 140 to 160 s there and which doesn't look for Bluetooth.
 
 What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` runs `/etc/rc.install`, which starts the language program. The window server has no "start at once", launchd brings it up when the first program asks for it. So an own fast start needs neither the installer's scripts nor the language program, only the jobs that a window asks for.
+
+## What is broken, to fix before this goes to master
+
+Pedro's word of 28 December: move fast here, then fix everything before a merge.
+
+- `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
+- `small` leaves out eleven services; which programs miss them isn't tested.
+- One first start on a new disk took 36 s and not 10; not explained.
+- The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
+- 10.9.5 stands still for 5 s in launchd.
+- Windows are tried in 10.15.7 only.
 
 ## Shared with the Apple silicon monitor
 

@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 25
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 26
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -12,23 +12,30 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { version: [10.15.7, 10.14.6, 10.13.6] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip libbz2-dev > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip zlib1g-dev libbz2-dev > /dev/null
       - run: |
-          sudo apt-get install -y -qq zlib1g-dev llvm > /dev/null; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
-          for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.11.6 10.10.5 10.9.5; do
-            intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; echo "== $v"; stat -c %s out/boot.kc
-            python3 -c "
-          import mmap, struct
-          file = open('out/disk.img', 'rb'); d = mmap.mmap(file.fileno(), 0, access=1)
-          for at in [d.find(b'H+\\0\\x04', i * 512 + 1024, i * 512 + 1028) for i in range(0, 1 << 17)]:
-              if at > 0:
-                  b, t, f = struct.unpack('>3I', d[at + 40:at + 52]); print('volume at', at - 1024, 'MB', b * t >> 20, 'free MB', b * f >> 20, 'disk MB', len(d) >> 20); break
-          " | sed 's/^/  /'
-            7z x -y -oparts out/disk.img > /dev/null 2>&1 || true
-            r=$(find parts -maxdepth 1 -name '*Base System'); echo 'static unsigned char empty[4096]; static const unsigned empty_len = sizeof(empty);' > empty.h
-            gcc -static -O2 -D_GNU_SOURCE -I. intel-guests/stubs/stubs.c -o "$r/stubs" && sudo chroot "$r" /stubs /overlay /usr/lib /System/Library
-            find "$r/overlay" -type f | wc -l;             sudo rm -rf base.dmg out parts
+          top=$PWD; sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w && cd /mnt/w; df -h . / | cat
+          gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
+          "$top/intel-guests/full/product.sh" ${{ matrix.version }} | tee product
+          url=$(awk '/InstallESDDmg.pkg/ { print $2 }' product); curl -fsS --retry 5 -C - -o esd.dmg "${url/#http:/https:}"; head -c 64 esd.dmg | file -; tail -c 512 esd.dmg | head -c 4; echo
+          7z l esd.dmg | tail -20
+          7z x -y -oesd esd.dmg > /dev/null 2>&1 || true; rm esd.dmg
+          find esd -name '*.hfs' -type f | while read -r f; do 7z x -y -oesd "$f" > /dev/null 2>&1 || true; rm -f "$f"; done
+          find esd -type f -size +100k -printf '%s %P\n' | sort -rn | head -60
+          find esd -name '*.pkg' -o -name '*.mpkg' | sort | while read -r p; do
+            n=$(basename "$p"); rm -rf x; 7z x -y -ox "$p" > /dev/null 2>&1 || true
+            echo "== $n $(stat -c %s "$p") $(grep -o 'installKBytes="[0-9]*"' x/PackageInfo 2> /dev/null | head -1) $(ls x | tr '\n' ' ')"
+            [ ! -f x/Payload ] || python3 "$top/intel-guests/full/payload.py" x/Payload "list.$n" || true
+            [ ! -f x/Scripts ] || { mkdir -p s; (cd s && rm -rf ./* && gzip -dc ../x/Scripts | cpio -idm --quiet 2> /dev/null; find . -type f -size +0 | head -20 | tr '\n' ' '); echo; }
           done
+          rm -rf esd x
+          "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} base.dmg && ./recovery base.dmg out > /dev/null; ./recovery programs out/disk.img | sort > in-recovery
+          cut -d' ' -f3- list.* | sed 's|^|/|' | sort -u > in-packages; wc -l in-packages in-recovery
+          echo "programs of the recovery that no package has:"; comm -13 in-packages in-recovery | cut -d/ -f1-5 | sort | uniq -c | sort -rn | head -40
+          for k in /usr/lib/dyld /sbin/launchd /System/Library/Kernels/kernel /System/Library/PrelinkedKernels/prelinkedkernel /private/var/db/dyld/dyld_shared_cache_x86_64h /usr/bin/update_dyld_shared_cache /private/etc/passwd /private/var/db/dslocal/nodes/Default/users/root.plist /System/Library/CoreServices/SystemVersion.plist /System/Library/LaunchDaemons/com.apple.WindowServer.plist; do grep -qxF "$k" in-packages && echo "have $k: $(grep -lF " ${k#/}" list.* | tr '\n' ' ')" || echo "LACK $k"; done
