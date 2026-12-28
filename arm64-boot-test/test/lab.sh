@@ -51,6 +51,8 @@ echo "some data" | on 'cat > file'; check "a file arrives" grep -q "some data" "
 check "the command is in the log" grep -q "cat > file" /tmp/lab.log
 check "no home folder" test -z "$(on "ls /Users/$USER" 2> /dev/null)"
 check "Apple's download server answers" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)")" = 206
+check "so does its signing service" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect}' https://gs.apple.com/")" = 200
+check "but only by https and by that name" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect} ' https://gs.apple.com:80/ https://www.gs.apple.com/ https://gs.apple.com.example.com/; https_proxy= http_proxy= curl -s -m 5 -o /dev/null -w '%{http_code}' http://gs.apple.com/")" = "403 403 403 000"
 on 'ioreg -l -w0' | grep -oE '"[^"]+" = ' | sort | uniq -c | sort -rn > "$out/properties.txt"; echo "properties that can be read of macOS's devices: $(wc -l < "$out/properties.txt")"
 check "some of the devices' properties can be read" grep -q '"IOClass"' "$out/properties.txt"
 check "but none of a disk or of the machine" test -z "$(grep -E 'BSD Name|Characteristics|IOPlatform|IOMedia|Removable|IOMAC|IOObjectClass' "$out/properties.txt")"
@@ -60,14 +62,14 @@ for _ in 1 2 3; do on 'vm stay' > /dev/null 2>&1 & sleep 0.7; done; sleep 1
 check "three VMs run at once" test "$(pgrep -x vm | wc -l | tr -d ' ')" = 3
 hidden 900; check "a hidden program runs" runs 900
 answer() { on "curl -s -m 20 -o /dev/null -w '%{http_connect} %{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)"; }
-on 'dd if=/dev/zero of=much bs=1m count=280' > /dev/null 2>&1; sleep 6; check "a nearly full folder gets no new download" test "$(answer)" = "507 000"
+on 'dd if=/dev/zero of=much bs=1m count=280' > /dev/null 2>&1; sleep 8; check "a nearly full folder gets no new download" test "$(answer)" = "507 000"
 check "and says so" grep -q 'more than 90 % of that is used' "$out/open.txt"; check "what runs in it is ended" gone 900
 check "but the session stays, and tells each command" test "$(on 'echo still here' 2>&1 | tr '\n' ' ')" = "The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted. still here "
-hidden 907; sleep 6; check "and what begins then may go on, to delete" runs 907
-on 'rm much'; sleep 6; check "after a deletion downloads begin again" test "$(answer)" = "200 206"; hidden 900
+hidden 907; sleep 8; check "and what begins then may go on, to delete" runs 907
+on 'rm much'; for _ in {1..15}; do grep -q "downloads may begin again" "$out/open.txt" && break; sleep 1; done; check "after a deletion downloads begin again" test "$(answer)" = "200 206"; hidden 900
 for _ in 1 2 3; do grep -q over: "$out/open.txt" || on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7; done
 check "a full folder ends everything" gone 900; check "and says why" grep -q 'over: its folder is full' "$out/open.txt"
-begin 300 open-full.txt; hidden 905; sleep 6
+begin 300 open-full.txt; hidden 905; sleep 8
 check "a session opens over its limit, and says so" grep -q 'that is too much' /tmp/lab.log; check "and what runs in it stays" runs 905
 on 'dd if=/dev/zero of=more bs=1m count=60' > /dev/null 2>&1; sleep 7; check "but nothing may grow in it" gone 905
 rm -f "$t/lab/more"; exec 7>&-; sleep 1; begin 300 open-room.txt; on 'rm -f big' > /dev/null 2>&1; hidden 906; sleep 7; check "after a deletion it goes on" runs 906

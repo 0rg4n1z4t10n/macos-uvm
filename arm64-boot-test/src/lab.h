@@ -4,7 +4,7 @@
 #include <sys/types.h>
 
 /* Experiments on this Mac for the holder of one SSH key: commands run as the user, but in a sandbox (lab.c has its rules) that may write to one folder, reads macOS's own files
- * and ours, and reaches no network but a few of Apple's download servers, through a proxy here. This side is outside of the sandbox and starts, watches and ends what runs in it. */
+ * and ours, and reaches no network but a few of Apple's download servers and its signing service, through a proxy here. This side is outside of the sandbox and starts, watches and ends what runs in it. */
 #define LAB_ASKS "it opens only if you say that these may be read: " /* and the kinds, at the end of a session's limits; its status is LAB_ASKED then */
 #define LAB_ASKED 3
 typedef struct {
