@@ -8,7 +8,7 @@ import near11, same
 from kexts import arm64e, drivers
 from look import volume
 E = "/System/Library/Extensions/"
-BORROWED = more or ["com.apple.iokit.IOGPUFamily", "com.apple.iokit.IOMobileGraphicsFamily", "com.apple.driver.AppleParavirtIOSurface", "com.apple.driver.AppleParavirtGPUIOGPUFamily"]
+BORROWED = more or ["com.apple.iokit.IOGPUFamily", "com.apple.iokit.IOMobileGraphicsFamily", "com.apple.driver.AppleParavirtGPUIOGPUFamily"]
 
 
 class Both:
@@ -21,7 +21,7 @@ class Both:
 
 own, other = volume(taker)[2], volume(giver)[2]
 have, theirs = drivers(own), drivers(other)
-names = [l.split()[0] for l in open(listed)]
+names = [l.split()[0] for l in open(listed) if l[0] != "-"]
 names = [n for n in names if n in have]
 print("not in", taker, [l.split()[0] for l in open(listed) if l.split()[0] not in have])
 todo = list(BORROWED)
