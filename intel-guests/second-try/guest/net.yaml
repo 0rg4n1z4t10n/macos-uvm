@@ -1,0 +1,8 @@
+stack:
+  nat:
+    192.168.127.254: 192.0.2.1
+  dns:
+    - name: uvm.test.
+      records:
+        - name: gateway
+          ip: 192.168.127.1
