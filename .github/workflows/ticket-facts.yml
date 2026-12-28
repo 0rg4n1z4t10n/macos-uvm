@@ -16,6 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir /tmp/o; python3 arm64-boot-test/rig/ticket-facts.py 14.6.1 26.6.2 27.3.1 > /tmp/o/facts.txt 2>&1; cd /tmp/o; git init -q; git add -A
+          mkdir /tmp/o; python3 arm64-boot-test/rig/ticket-facts.py 14.6.1 26.6.2 27.3.1 > /tmp/o/facts.txt 2>&1 || true; cd /tmp/o; git init -q; git add -A
           git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm facts; git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-ticket"
         env: {T: "${{ github.token }}"}

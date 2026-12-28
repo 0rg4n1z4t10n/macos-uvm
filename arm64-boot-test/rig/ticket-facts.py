@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ticket-facts.py: what a ticket from Apple's signing service would name for a VM of some macOS versions: the names, numbers and rules in the restore image's manifest. Hashes are printed as their length only."""
+"""ticket-facts.py: what a ticket from Apple's signing service would name for a VM of some macOS versions: the names, numbers and rules in the restore image's manifest. Of hashes only the length is printed."""
 import importlib.util
 import pathlib
 import plistlib
