@@ -61,9 +61,9 @@ among(const char *name, const char *several)
 	return (false);
 }
 
-/* Whether PROGRAM has a window of a program's kind; lists all with NULL. */
+/* Whether PROGRAM has a window of a program's kind, or any with ANY; lists all with NULL. */
 static bool
-windows(const char *program)
+windows(const char *program, bool any)
 {
 	ref all = CGWindowListCopyWindowInfo(ON_SCREEN, 0), number = key("kCGWindowNumber"), layer = key("kCGWindowLayer"), owner = key("kCGWindowOwnerName"), bounds = key("kCGWindowBounds");
 	bool found = false;
@@ -82,21 +82,21 @@ windows(const char *program)
 		if (program == NULL)
 			printf("%d %d %.0f %.0f %.0f %.0f %s\n", n, l, r.at.x, r.at.y, r.size.x, r.size.y, name);
 		else
-			found |= among(name, program) && l == 0 && r.size.x > 100 && r.size.y > 60 && printf("%s ", name) > 0;
+			found |= among(name, program) && (any || l == 0) && r.size.x > 100 && r.size.y > 60 && printf("%s ", name) > 0;
 	}
 	return (found);
 }
 
 /* A look in a process of its own, as asking a window server that isn't there yet can end or hold the one that asks. */
 static bool
-look(const char *program)
+look(const char *program, bool any)
 {
 	int status = 0;
 	pid_t p = fork();
 
 	if (p == 0) {
 		alarm(5);
-		bool there = windows(program);
+		bool there = windows(program, any);
 		fflush(stdout);
 		_exit(there ? 0 : 1);
 	}
@@ -141,12 +141,12 @@ main(int argc, char **argv)
 	const char *what = argc > 1 ? argv[1] : "";
 
 	if (strcmp(what, "windows") == 0) {
-		windows(NULL);
+		windows(NULL, false);
 	} else if (strcmp(what, "drivers") == 0) {
 		drivers();
-	} else if (strcmp(what, "wait") == 0 && argc == 4) {
+	} else if ((strcmp(what, "wait") == 0 || strcmp(what, "any") == 0) && argc == 4) {
 		double began = now();
-		while (!look(argv[3])) {
+		while (!look(argv[3], what[0] == 'a')) {
 			if (now() - began > atof(argv[2]))
 				return (printf("no window of %s after %s s\n", argv[3], argv[2]), 1);
 			usleep(100000);
@@ -172,7 +172,7 @@ main(int argc, char **argv)
 			}
 		}
 	} else {
-		fprintf(stderr, "usage: uvm-hand windows | wait SECONDS PROGRAM | click X Y | move X Y | key CODE [COMMAND] | type TEXT | drivers\n");
+		fprintf(stderr, "usage: uvm-hand windows | wait SECONDS PROGRAM | any SECONDS PROGRAM | click X Y | move X Y | key CODE [COMMAND] | type TEXT | drivers\n");
 		return (2);
 	}
 	return (0);
