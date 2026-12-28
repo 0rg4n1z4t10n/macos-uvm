@@ -35,6 +35,7 @@ class Image:
     read = 0
 
 
-kexts.File = File
-look.volume = lambda folder: (None, Image, Folder(folder))
-import join11
+if __name__ == "__main__":
+    kexts.File = File
+    look.volume = lambda folder: (None, Image, Folder(folder))
+    import join11

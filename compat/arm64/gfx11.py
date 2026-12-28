@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """gfx11.py TAKER GIVER LIST OUT [DRIVER...]: joins the A12Z's kernel of the build TAKER with its own drivers of LIST and with the graphics drivers for VMs of the build GIVER, which take the place of the TAKER's of the same name.
-Says what they need, what isn't there, and which classes of the TAKER's they were built against in another shape. Runs in the folder compat/virtualmac1. Names, numbers and sizes only."""
+Says what they need, what isn't there, and which classes of the TAKER's they were built against in another shape. GIVER may be a folder that update11.py filled. Runs in the folder compat/virtualmac1. Names, numbers and sizes only."""
 import re, sys
 taker, giver, listed, out = sys.argv[1:5]
 more, sys.argv = sys.argv[5:], [sys.argv[0], taker]
-import near11, same
+import join11f, kexts, near11, same
 from kexts import arm64e, drivers
 from look import volume
 E = "/System/Library/Extensions/"
-BORROWED = more or ["com.apple.iokit.IOGPUFamily", "com.apple.iokit.IOMobileGraphicsFamily", "com.apple.iokit.AppleParavirtIOSurface", "com.apple.driver.AppleParavirtGPUIOGPUFamily"]
+BORROWED = [n for n in more if n[0] != "+"] or ["com.apple.iokit.IOGPUFamily", "com.apple.iokit.IOMobileGraphicsFamily", "com.apple.iokit.AppleParavirtIOSurface", "com.apple.driver.AppleParavirtGPUIOGPUFamily"]
 
 
 class Both:
@@ -19,7 +19,20 @@ class Both:
         return self.other.open(path[1:]) if path[0] == "@" else self.own.open(path)
 
 
-own, other = volume(taker)[2], volume(giver)[2]
+def file(v, path):
+    return (join11f.File if isinstance(v, join11f.Folder) else apfs_file)(v, path)
+
+
+apfs_file, kexts.File = kexts.File, file
+
+
+def opened_at(where):
+    if "/" not in where:
+        return volume(where)[2]
+    return join11f.Folder(where)
+
+
+own, other = opened_at(taker), opened_at(giver)
 have, theirs = drivers(own), drivers(other)
 names = [l.split()[0] for l in open(listed) if l[0] != "-"]
 names = [n for n in names if n in have]
