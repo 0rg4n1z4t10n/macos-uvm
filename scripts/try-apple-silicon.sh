@@ -34,7 +34,7 @@ NET=user uvm run --rm recovery:arm64 -- /bin/sh -c \
   "curl -s -m 15 -o /dev/null -w 'internet %{http_code}\n' http://www.apple.com/
    curl -s -m 5 http://$mac:$port/ > /dev/null && echo reached-the-mac || echo mac-refused
    curl -s -m 5 http://192.168.127.254:$port/ > /dev/null && echo reached-the-host || echo host-refused" > "$work/net.txt" 2>&1
-kill $listener 2> /dev/null
+kill $listener 2> /dev/null; wait $listener 2> /dev/null
 tail -4 "$work/net.txt"
 check "with NET=user the VM reaches the internet" 'grep -qE "^internet [23]0[0-9]$" "$work/net.txt"'
 check "it can't reach this Mac's own address" 'grep -q "^mac-refused$" "$work/net.txt" && ! grep -q "to $mac" "$work/reached"'
