@@ -18,6 +18,7 @@
 #include "own.h"
 #include "../old/place.h"
 #include "rules.h"
+#include "use.h"
 #ifdef __arm64__
 #include "hv.h"
 #endif
@@ -64,7 +65,7 @@ void save_guest_clock_rate(uint64_t hz) {
 #define CARD_APART "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari [MACOS VERSION] | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps|delete MACOS VERSION | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
                     "       uvm-boot-test tunnel-set-up NAME | tunnel-remove | remote \"PUBLIC KEY\"\n"
@@ -940,29 +941,89 @@ static int guest_line(const char *dir, const char *line) {
     return status;
 }
 
+#define AS_RECOVERY "export __OSINSTALL_ENVIRONMENT=1 HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; cd /; "
+#define SCREENS "/Volumes/recovery-screens/"
+/* What recovery itself shows first: its list of utilities, under the names that Apple gave it. Terminal comes after it, so that there is always a way in. */
+#define WHOLE SHELL(TO_FILE("( " AS_RECOVERY "for a in " SCREENS "*Springboard.app " SCREENS "*Utilities.app /System/Applications/Utilities/Terminal.app; do " \
+                            "[ -d \\\"$a\\\" ] && echo opens $a && " BIN "uvm-where --run \\\"$(ls -d \\\"$a\\\"/Contents/MacOS/* | head -1)\\\"; done )", "/private/tmp/s") "true")
+
+static int start_app(const char *name, const char *title, const char *start, bool full, bool screens, bool whole);
+
 static int open_app(const char *name) {
-    const char *start = NULL, *title = NULL;
-    for (int i = 0; i < COUNT(apps); i++) if (!strcmp(apps[i].name, name)) start = apps[i].json, title = apps[i].title;
-    if (!start) return usage();
-    /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
-    bool full = !strcmp(name, "safari") || !strcmp(name, "calculator");
+    for (int i = 0; i < COUNT(apps); i++)
+        /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
+        if (!strcmp(apps[i].name, name)) return start_app(name, apps[i].title, apps[i].json, !strcmp(name, "safari") || !strcmp(name, "calculator"), false, false);
+    if (!strcmp(name, "whole")) return start_app(name, "macOS Recovery", WHOLE, false, true, true);
+    if (strncmp(name, "app:/", 5)) return usage();
+    /* The path of any app of this recovery. What is kept of its starts goes by its name, as for those above. */
+    NSString *path = @(name + 4), *is = path.lastPathComponent.stringByDeletingPathExtension, *place = screens_place(path);
+    NSString *key = [path hasPrefix:@"/Applications/Safari"] ? @"web-browser" : [is.lowercaseString stringByReplacingOccurrencesOfString:@" " withString:@"-"];
+    if (![path.pathExtension isEqual:@"app"] || [path rangeOfString:@"'"].length || [path rangeOfString:@"/../"].length) return usage();
+    NSString *line = [NSString stringWithFormat:@TO_FILE("( " AS_RECOVERY "a='%@'; [ -d \"$a\" ] || { echo not in this system; exit 9; }; " BIN "uvm-where --run \"$(ls -d \"$a\"/Contents/MacOS/* | head -1)\" )", "/private/tmp/s") "true", place ?: path];
+    return start_app(strdup(key.UTF8String), strdup(is.UTF8String), strdup(shell_line(line.UTF8String).UTF8String), false, place != nil, false);
+}
+
+/* All that a start of this version's recovery needs. */
+static int make_all(bool steps) {
+    if (fetch_all(nil)) return -1;
+    if (steps) done_with("Apple's parts are here");
+    if (prepare_kernel()) return -1;
+    if (steps) done_with("the kernel's file");
+    if (base_prepare(beside(@""))) return -1;
+    if (steps) done_with("the base disk");
+    if (make_layer(1)) return -1;
+    if (steps) done_with("the disk with our programs and Calculator");
+    return 0;
+}
+
+static int say_apps(void) {
+    NSArray *all = base_apps(beside(@""));
+    for (NSArray *a in all) printf("app\t%s\n", [a componentsJoinedByString:@"\t"].UTF8String);
+    return all.count ? 0 : 1;
+}
+
+static int get_version(void) {
+    if (use_begin(in_cache(@"").fileSystemRepresentation)) return 1;
+    int making = use_making(in_cache(@"").fileSystemRepresentation), bad = make_all(false) || screens_prepare(beside(@"")) || say_apps();
+    use_made(making);
+    base_clean();
+    printf(bad ? "stopped: this version isn't ready\n" : "ready\n");
+    return bad;
+}
+
+/* Deletes one version's files, unless a VM or an experiment uses them. The first version's folder also holds the others and the session's. */
+static int delete_version(void) {
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSString *at = in_cache(@"");
+    NSArray *stay = getenv("UVM_MACOS") ? @[] : @[@"lab", @"other-macos", @"lab-log.txt", @"vm-running", @"disk-short", @"full-macos"];
+    if (!use_none(at.fileSystemRepresentation)) return printf("error: a VM uses this version's files, so they stay\n"), 1;
+    NSArray *all = [files contentsOfDirectoryAtPath:at error:nil];
+    const char *big[256];
+    int n = 0;
+    for (NSString *f in all) if ([@[@"img", @"dmg", @"raw", @"aea", @"part"] containsObject:f.pathExtension] && n < COUNT(big)) big[n++] = strdup([at stringByAppendingPathComponent:f].fileSystemRepresentation);
+    if (use_open(big, n)) return printf("error: a program still uses this version's files, so they stay\n"), 1;
+    for (NSString *f in all)
+        if (![stay containsObject:f] && ![f hasPrefix:@".in-use"] && ![files removeItemAtPath:[at stringByAppendingPathComponent:f] error:nil]) return printf("error: %s couldn't be deleted\n", f.UTF8String), 1;
+    if (!stay.count) [files removeItemAtPath:at error:nil];
+    printf("deleted\n");
+    return 0;
+}
+
+static int start_app(const char *name, const char *title, const char *start, bool full, bool screens, bool whole) {
     char dir[NEW_FOLDER], out[4096];
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
-    NSString *waits = access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK) ? nil : first_app(@(title));
+    if (use_begin(in_cache(@"").fileSystemRepresentation)) return 1;
+    NSString *waits = whole || access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK) ? nil : first_app(@(title));
     done_with("a program for the app's windows");
-    bool stopped = fetch_all(nil);
-    done_with("Apple's parts are here");
-    stopped = stopped || prepare_kernel();
-    done_with("the kernel's file");
-    stopped = stopped || base_prepare(beside(@""));
-    done_with("the base disk");
-    stopped = stopped || make_layer(1);
-    done_with("the disk with our programs and Calculator");
+    int making = use_making(in_cache(@"").fileSystemRepresentation);
+    bool stopped = make_all(true);
     if (full && !stopped) stopped = safari_prepare(beside(@"")), done_with("the disks with the full system's libraries");
+    if (screens && !stopped) stopped = screens_prepare(beside(@"")), done_with("the disk with recovery's own screens");
+    use_made(making);
     if (stopped) return printf("stopped: the disks couldn't be made\n"), 1;
-    if (!waits) waits = first_app(@(title)), done_with("a program for the app's windows, after the download");
+    if (!waits && !whole) waits = first_app(@(title)), done_with("a program for the app's windows, after the download");
     if (!new_folder(dir)) return 1;
     snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
     mkdir(app_socket, 0700);
@@ -972,13 +1033,14 @@ static int open_app(const char *name) {
     NSString *graphics = kept("graphics", name, card), *ahead = kept("ahead", name, "");
     int listener = ask_listen(app_socket, 7071);
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
-    for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
+    NSArray *more = full ? SAFARI_DISKS : screens ? @[@"recovery-screens.img"] : @[];
+    for (NSString *d in more) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
     NSTask *vm = [NSTask new];
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d %s", full ? 1 + (int)SAFARI_DISKS.count : 1, atoi(getenv("UVM_TASKS") ?: strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? "15" : "0"), getenv("UVM_BOOT_ARGS") ?: ""],
-                                    @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"NET": @"1", @"SECONDS": @(getenv("UVM_SECONDS") ?: "1200"), @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d %s", 1 + (int)more.count, atoi(getenv("UVM_TASKS") ?: strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? "15" : "0"), getenv("UVM_BOOT_ARGS") ?: ""],
+                                    @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": [@(dir) stringByAppendingPathComponent:@"screen.png"]}];
     env[@"UVM_GFX"] = @(card);
     if (keeps()) {
         env[@"UVM_SHADERS"] = in_cache(@"kept/this-mac");
@@ -987,6 +1049,7 @@ static int open_app(const char *name) {
     env[@"UVM_STAMP"] = @"1";
     env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", click_ms()];
     if (waits) env[@"UVM_FIRST"] = waits;
+    if (whole) env[@"UVM_WHOLE"] = @"always";
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
@@ -1043,7 +1106,8 @@ static int open_app(const char *name) {
                 if (new_settings) take_kept(settings_of(name, starts_before + 1), OWN_FILES);
                 if (getenv("UVM_ONCE") && getenv("UVM_LOOK")) sleep(5), end_app("this start was only looked at", false);
                 else if (getenv("UVM_ONCE") && child > 0) kill(child, SIGQUIT);
-            } else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
+            } else if (none > 0 && whole) printf("no window opened yet. The whole screen stays until you press Stop\n");
+            else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
         });
         dispatch_async(dispatch_get_global_queue(0, 0), ^{
             static char said[1 << 17];
@@ -1056,12 +1120,14 @@ static int open_app(const char *name) {
                 if (!in_guest(SERVER_NEWS, said, sizeof said, 5000) && strlen(said) > 2) printf("== what it said up to then\n%s\n", said);
             }
         });
+        while (whole && vm.running) sleep(1);
         while (vm.running && in_guest(SHELL("tail -1 /private/tmp/s | grep -q '^ended with' && exit 7"), out, sizeof out, 5000) != 7) sleep(1);
         if (vm.running) end_app("the app ended", !atomic_load(&window_seen));
         status = !atomic_load(&window_seen);
     }
     [vm waitUntilExit];
     child = 0;
+    rename([@(dir) stringByAppendingPathComponent:@"screen.png"].fileSystemRepresentation, in_cache(@"screen.png").fileSystemRepresentation);
     printf("== what uvm-start said meanwhile. Apple's lines without a time have that of the line before\n");
     char head[STAMP_LENGTH + 1];
     stamp(head, wall_ms());
@@ -1464,6 +1530,10 @@ int main(int argc, char **argv) {
             if (argc > 3 && !other_macos(argv[3])) return usage();
             done_at("macOS lets the helper program run", line_one);
             return open_app(argv[2]);
+        }
+        if (([cmd isEqual:@"get"] || [cmd isEqual:@"apps"] || [cmd isEqual:@"delete"]) && argc == 3) {
+            if (!other_macos(argv[2])) return usage();
+            return [cmd isEqual:@"get"] ? get_version() : [cmd isEqual:@"delete"] ? delete_version() : say_apps();
         }
         if ([cmd isEqual:@"guest"] && argc > 3) return guest_line(argv[2], argv[3]);
         if ([cmd isEqual:@"compare"] && argc > 2) return compare(argv[2]);

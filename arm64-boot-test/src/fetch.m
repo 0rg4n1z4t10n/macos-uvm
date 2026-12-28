@@ -5,6 +5,7 @@
 #endif
 #include <compression.h>
 #include <sys/mman.h>
+#include <sys/mount.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdatomic.h>
@@ -336,38 +337,64 @@ static int unpack_large(NSString *packed, NSString *to, uint64_t size) {
     return now == COMPRESSION_STATUS_END ? 0 : -1;
 }
 
-/* Copies one part to a file as it arrives. */
+/* What stays free on the Mac's disk. A download waits for room and says so, and what it has stays for the next try. */
+#define KEEP_FREE (16ull << 30)
+#define ROOM_WAIT 600
+static bool has_room(uint64_t more) {
+    struct statfs s;
+    if (getenv("UVM_LAB")) return true; /* a session's own limits hold there */
+    for (int waited = 0; !statfs(cache_dir().fileSystemRepresentation, &s) && (uint64_t)s.f_bavail * s.f_bsize < KEEP_FREE + more; waited += 5) {
+        double lacks = (double)(KEEP_FREE + more - (uint64_t)s.f_bavail * s.f_bsize) / 1e9;
+        if (waited >= ROOM_WAIT) return fprintf(stderr, "error: the disk still lacks %.1f GB with 16 GB kept free, so this stops. What is here stays, and the next start goes on from there\n", lacks), false;
+        if (waited % 60 == 0) printf("waiting for room: the disk lacks %.1f GB with 16 GB kept free. This goes on by itself once they are there\n", lacks), fflush(stdout);
+        sleep(5);
+    }
+    return true;
+}
+
+/* Copies one part to a file as it arrives. NAME.map says which pieces are there, so that a new try fetches only the rest. */
 static int store_large(NSString *name, NSString *path) {
     NSArray<NSNumber *> *e = entries[path];
     NSData *lh = e ? get(e[3].unsignedLongLongValue, 30) : nil;
     if (!lh || le(lh.bytes, 4) != 0x04034b50) return -1;
     const uint8_t *l = lh.bytes;
-    const uint64_t at = e[3].unsignedLongLongValue + 30 + le(l + 26, 2) + le(l + 28, 2), len = e[1].unsignedLongLongValue, step = 32 << 20;
-    NSString *part = in_cache([name stringByAppendingString:@".part"]);
-    [NSFileManager.defaultManager createFileAtPath:part contents:nil attributes:nil];
-    int fd = open(part.fileSystemRepresentation, O_WRONLY);
-    if (fd < 0) return -1;
+    const uint64_t at = e[3].unsignedLongLongValue + 30 + le(l + 26, 2) + le(l + 28, 2), len = e[1].unsignedLongLongValue, step = 32 << 20, pieces = (len + step - 1) / step;
+    NSString *part = in_cache([name stringByAppendingString:@".part"]), *map = in_cache([name stringByAppendingString:@".map"]), *whose = [NSString stringWithFormat:@"%@ %@ %llu\n", image.absoluteString, path, len];
+    NSData *before = [NSData dataWithContentsOfFile:map], *head = [whose dataUsingEncoding:NSUTF8StringEncoding];
+    bool goes_on = before.length == head.length + pieces && !memcmp(before.bytes, head.bytes, head.length) && !access(part.fileSystemRepresentation, W_OK);
+    NSMutableData *there = goes_on ? [before mutableCopy] : [head mutableCopy];
+    if (!goes_on) [there increaseLengthBy:pieces];
+    int fd = open(part.fileSystemRepresentation, O_RDWR | O_CREAT | (goes_on ? 0 : O_TRUNC), 0644), marks = open(map.fileSystemRepresentation, O_RDWR | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0 || marks < 0 || pwrite(marks, there.bytes, there.length, 0) != (ssize_t)there.length) return close(fd), close(marks), -1;
+    const uint8_t *has = (const uint8_t *)there.bytes + head.length;
+    const off_t first_mark = (off_t)head.length;
     __block atomic_int bad = 0;
-    __block atomic_ullong done = 0;
+    __block atomic_ullong done = 0, now = 0;
+    for (uint64_t i = 0; i < pieces; i++) if (has[i]) done += MIN(step, len - i * step);
+    if (done) printf("%llu of %llu MB are here from an earlier try\n", (unsigned long long)done >> 20, len >> 20);
     dispatch_semaphore_t slots = dispatch_semaphore_create(4);
     dispatch_group_t g = dispatch_group_create();
     for (uint64_t o = 0; o < len && !bad; o += step) {
+        if (has[o / step]) continue;
+        if (!has_room(4 * step)) { bad = 1; break; }
         dispatch_semaphore_wait(slots, DISPATCH_TIME_FOREVER);
         dispatch_group_async(g, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             @autoreleasepool {
                 const uint64_t n = MIN(step, len - o);
                 NSHTTPURLResponse *h = nil;
                 NSData *d = request(@"GET", [NSString stringWithFormat:@"bytes=%llu-%llu", at + o, at + o + n - 1], &h);
-                if (h.statusCode != 206 || d.length != n || pwrite(fd, d.bytes, n, (off_t)o) != (ssize_t)n) bad = 1;
-                printf("progress %llu of %llu MB\n", (atomic_fetch_add(&done, n) + n) >> 20, len >> 20);
+                if (h.statusCode != 206 || d.length != n || pwrite(fd, d.bytes, n, (off_t)o) != (ssize_t)n || pwrite(marks, "\1", 1, first_mark + (off_t)(o / step)) != 1) bad = 1;
+                else atomic_fetch_add(&now, n), printf("progress %llu of %llu MB\n", (atomic_fetch_add(&done, n) + n) >> 20, len >> 20);
             }
             dispatch_semaphore_signal(slots);
         });
     }
     dispatch_group_wait(g, DISPATCH_TIME_FOREVER);
-    close(fd);
-    downloaded += done;
-    if (!bad && e[0].intValue) {
+    close(fd), close(marks);
+    downloaded += now;
+    if (bad) return -1;
+    unlink(map.fileSystemRepresentation);
+    if (e[0].intValue) {
         NSString *packed = part;
         part = in_cache([name stringByAppendingString:@".plain"]);
         if (unpack_large(packed, part, e[2].unsignedLongLongValue)) bad = fprintf(stderr, "couldn't unpack %s\n", path.UTF8String);

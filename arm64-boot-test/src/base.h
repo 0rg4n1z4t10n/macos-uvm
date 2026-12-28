@@ -18,6 +18,13 @@ void remember(NSString *name, NSArray<NSString *> *files, NSString *more);
 NSString *own_file(void);
 /* Closes Apple's disk images and deletes temporary files that a start ended by force has left. */
 void base_clean(void);
+/* A place in the temporary folder for this program alone. */
+NSString *temporary(NSString *name);
+/* What apps the version's recovery holds: kind ("app", "own screen", "part"), name, folder, program. Empty before its files are here. */
+NSArray<NSArray<NSString *> *> *base_apps(NSString *helpers);
+/* A disk with recovery's own screens, such as its list of utilities, and where one of them is then, or nil for other programs. */
+int screens_prepare(NSString *helpers);
+NSString *screens_place(NSString *path);
 /* A new folder, path at most 32 bytes, for a VM's sockets. */
 #define NEW_FOLDER 80
 bool new_folder(char *path); /* room for NEW_FOLDER letters */

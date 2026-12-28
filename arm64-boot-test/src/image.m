@@ -22,7 +22,7 @@ machine plain_machine(int cpus) {
 
 int prepare(NSString *program) {
     NSFileManager *fm = NSFileManager.defaultManager;
-    NSString *disk = in_cache(@"own-ramdisk.raw"), *at = [NSTemporaryDirectory() stringByAppendingPathComponent:@"uvm-own"];
+    NSString *disk = in_cache(@"own-ramdisk.raw"), *at = temporary(@"own");
     NSData *code = [NSData dataWithContentsOfFile:program];
     uint8_t hash[20];
     blob b = {(uint8_t *)code.bytes, code.length}, cache = map_file(@"trustcache.raw");

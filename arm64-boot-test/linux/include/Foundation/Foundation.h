@@ -232,6 +232,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (void)appendData:(NSData *)d;
 - (void)appendBytes:(const void *)b length:(NSUInteger)n;
 - (void)replaceBytesInRange:(NSRange)r withBytes:(const void *)b length:(NSUInteger)n;
+- (void)increaseLengthBy:(NSUInteger)n;
 @end
 
 @interface NSCharacterSet : NSObject
@@ -264,7 +265,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 @interface NSURL : NSObject
 @property (readonly, strong) NSNumber *port;
-@property (readonly, copy) NSString *scheme, *host, *path;
+@property (readonly, copy) NSString *scheme, *host, *path, *absoluteString;
 + (NSURL *)URLWithString:(NSString *)s;
 + (NSURL *)fileURLWithPath:(NSString *)p;
 @end

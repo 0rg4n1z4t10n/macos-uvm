@@ -3,8 +3,10 @@
 #include "hidden.h"
 #include "own.h"
 #include "rules.h"
+#include <errno.h>
 #include <fcntl.h>
 #include <mach-o/dyld.h>
+#include <signal.h>
 #include <sys/mman.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
@@ -228,7 +230,8 @@ static void close_image(NSString *at) {
     if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL)) run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL);
 }
 
-static NSString *temporary(NSString *name) { return [NSTemporaryDirectory() stringByAppendingPathComponent:name]; }
+/* Each program has places of its own, since several may run at once. */
+NSString *temporary(NSString *name) { return [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"uvm-%d-%@", getpid(), name]]; }
 
 static bool is_mounted(NSString *at) {
     struct statfs s;
@@ -236,26 +239,41 @@ static bool is_mounted(NSString *at) {
     return realpath(at.fileSystemRepresentation, real) && !statfs(real, &s) && !strcmp(s.f_mntonname, real);
 }
 
+/* Whether NAME begins with the number of a program, after PREFIX, that is this one or runs no more. */
+static bool left_over(NSString *name, NSString *prefix, bool other) {
+    if (![name hasPrefix:prefix]) return false;
+    int pid = [name substringFromIndex:prefix.length].intValue;
+    return pid ? pid == getpid() || (kill(pid, 0) && errno == ESRCH) : other;
+}
+
 void base_clean(void) {
-    for (NSString *n in @[@"uvm-base", @"uvm-own", @"uvm-system", @"uvm-safari"])
-        if (is_mounted(temporary(n))) close_image(temporary(n));
-    for (NSString *n in @[@"uvm-base", @"uvm-own", @"uvm-system", @"uvm-safari", @"uvm-layer-1", @"uvm-layer-2"])
-        if (!is_mounted(temporary(n))) [NSFileManager.defaultManager removeItemAtPath:temporary(n) error:nil];
-    [NSFileManager.defaultManager removeItemAtPath:@FOLDERS error:nil];
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSString *tmp = NSTemporaryDirectory();
+    for (NSString *n in [files contentsOfDirectoryAtPath:tmp error:nil]) {
+        /* Up to 0.0.47 the names had no number. */
+        if (!left_over(n, @"uvm-", [@[@"uvm-base", @"uvm-own", @"uvm-system", @"uvm-safari", @"uvm-fit"] containsObject:n])) continue;
+        NSString *at = [tmp stringByAppendingPathComponent:n];
+        if (is_mounted(at)) close_image(at);
+        if (!is_mounted(at)) [files removeItemAtPath:at error:nil];
+    }
+    for (NSString *n in [files contentsOfDirectoryAtPath:@FOLDERS error:nil])
+        if (left_over(n, @"", false)) [files removeItemAtPath:[@FOLDERS stringByAppendingPathComponent:n] error:nil];
+    rmdir(FOLDERS);
 }
 
 bool new_folder(char *path) {
     /* A short place, since the name of a socket has room for 104 letters. In an experiment session only its own folder can be written. */
     const char *at = getenv("UVM_FOLDERS") ?: FOLDERS;
     mkdir(at, 0700);
-    return snprintf(path, NEW_FOLDER, "%s/XXXXXX", at) < NEW_FOLDER && mkdtemp(path);
+    return snprintf(path, NEW_FOLDER, "%s/%d.XXXXXX", at, getpid()) < NEW_FOLDER && mkdtemp(path);
 }
 
 static NSString *mounted(NSString *image, NSString *name) {
     NSString *at = temporary(name);
     if (is_mounted(at)) close_image(at);
     [NSFileManager.defaultManager createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
-    if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-readonly", @"-mountpoint", at, in_cache(image)], NULL))
+    NSArray *kind = [image isEqual:@"base.img"] ? @[@"-imagekey", @"diskimage-class=CRawDiskImage"] : @[];
+    if (run_tool([[@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-readonly"] arrayByAddingObjectsFromArray:kind] arrayByAddingObjectsFromArray:@[@"-mountpoint", at, in_cache(image)]], NULL))
         return fprintf(stderr, "error: %s can't be opened\n", image.UTF8String), nil;
     char real[4096];
     return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
@@ -363,6 +381,57 @@ static int trust_full(void) {
     return !all.length || [all writeToFile:in_cache(@"base-changed.raw") atomically:YES] ? 0 : -1;
 }
 
+/* The apps that this recovery holds, one in each line: "app", "own screen" for those that recovery itself opens, or "part" for the rest, then name, folder and program. */
+#define APPS_FILE @"apps-1.txt"
+#define OWN_SCREENS @"/System/Installation/CDIS"
+static void apps_note(NSString *root) {
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSMutableString *all = [NSMutableString string];
+    NSDictionary *kinds = @{@"/System/Applications": @"app", @"/System/Applications/Utilities": @"app", @"/Applications": @"app", @"/Applications/Utilities": @"app", @"/System/Library/CoreServices/Applications": @"app",
+                            OWN_SCREENS: @"own screen", @"/System/Library/CoreServices": @"part"};
+    for (NSString *at in [kinds.allKeys sortedArrayUsingSelector:@selector(compare:)])
+        for (NSString *n in [[files contentsOfDirectoryAtPath:[root stringByAppendingString:at] error:nil] sortedArrayUsingSelector:@selector(compare:)]) {
+            NSString *app = [at stringByAppendingPathComponent:n], *here = [root stringByAppendingString:app];
+            NSDictionary *info = [n hasSuffix:@".app"] ? [NSDictionary dictionaryWithContentsOfFile:[here stringByAppendingString:@"/Contents/Info.plist"]] : nil;
+            NSString *program = info[@"CFBundleExecutable"];
+            if (!program || [app containsString:@"\t"] || [program containsString:@"\t"]) continue;
+            bool hidden_one = [info[@"LSUIElement"] boolValue] || [info[@"LSBackgroundOnly"] boolValue] || [info[@"NSBGOnly"] boolValue];
+            if (hidden_one && [kinds[at] isEqual:@"part"]) continue;
+            [all appendFormat:@"%@\t%@\t%@\t%@\n", kinds[at], n.stringByDeletingPathExtension, app, [app stringByAppendingFormat:@"/Contents/MacOS/%@", program]];
+        }
+    write_file(APPS_FILE, [all dataUsingEncoding:NSUTF8StringEncoding]);
+}
+
+NSArray<NSArray<NSString *> *> *base_apps(NSString *helpers) {
+    if (access(in_cache(APPS_FILE).fileSystemRepresentation, R_OK)) {
+        bool whole = !access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK);
+        NSString *at = mounted(whole ? @"base.dmg" : @"base.img", @"base");
+        if (at) apps_note(at), close_image(at);
+    }
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSString *l in [[NSString stringWithContentsOfFile:in_cache(APPS_FILE) encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"]) {
+        NSArray *w = [l componentsSeparatedByString:@"\t"];
+        if (w.count == 4) [all addObject:w];
+    }
+    return all;
+}
+
+/* The system disk leaves recovery's own screens out, since programs tell by their folder that they run in recovery. This brings them on a disk of their own, at /Volumes/recovery-screens. */
+int screens_prepare(NSString *helpers) {
+    static NSString *const name = @"recovery-screens";
+    if (!access(in_cache([name stringByAppendingString:@".img"]).fileSystemRepresentation, R_OK)) return 0;
+    if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
+    NSString *at = mounted(@"base.dmg", @"base");
+    if (!at) return -1;
+    int bad = make_layer_image(name, @"{\"order\": 20}\n", [NSString stringWithFormat:@"tree\t%@%@\t/\tall\n", at, OWN_SCREENS], helpers);
+    close_image(at);
+    return bad;
+}
+
+NSString *screens_place(NSString *path) {
+    return [path hasPrefix:OWN_SCREENS] ? [@"/Volumes/recovery-screens" stringByAppendingString:[path substringFromIndex:OWN_SCREENS.length]] : nil;
+}
+
 static int base_make(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
@@ -379,7 +448,7 @@ static int base_make(NSString *helpers) {
     if (room()) [recipe appendFormat:@" room %d", room()];
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
-    NSString *at = mounted(@"base.dmg", @"uvm-base");
+    NSString *at = mounted(@"base.dmg", @"base");
     if (!at) return -1;
     for (NSString *dir in @[@"/System/Applications", @"/System/Applications/Utilities"])
         for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[at stringByAppendingString:dir] error:nil]) {
@@ -388,11 +457,14 @@ static int base_make(NSString *helpers) {
             run_tool(@[@"/usr/bin/codesign", @"-d", @"--xml", @"--entitlements", @"-", [NSString stringWithFormat:@"%@%@/%@", at, dir, n]], &rights);
             printf("app %s/%s, %s\n", dir.UTF8String, n.UTF8String, [rights containsString:@"com.apple.security.app-sandbox"] ? "in a sandbox" : "no sandbox");
         }
+    apps_note(at);
     [[NSString stringWithFormat:room() ? @"room\t%d\n%@" : @"%2$@", room(), spec_of(at, helpers)] writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
+    /* A VM may still run from the disk that this one replaces. */
+    NSString *fresh = [disk stringByAppendingString:@".new"];
+    int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, fresh], &made);
     close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
-    if (bad || !facts[@"volume"] || change_caches(disk) || trust_full() || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
+    if (bad || !facts[@"volume"] || change_caches(fresh) || rename(fresh.fileSystemRepresentation, disk.fileSystemRepresentation) || trust_full() || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);
     printf("%.1f MB downloaded by this step\n", (double)fetched_bytes() / 1e6);
     BOOL ok = [facts[@"volume"] writeToFile:in_cache(@"base-volume.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil] &&
@@ -423,7 +495,7 @@ static int fit_prepare(NSString *helpers) {
     unlink(in_cache(@"glyphs.img").fileSystemRepresentation);
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
-    NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
+    NSString *base = mounted(@"base.dmg", @"base"), *system = base ? mounted(@"system.img", @"system") : nil;
     if (!system) return -1;
     NSFileManager *files = NSFileManager.defaultManager;
     NSMutableString *spec = [NSMutableString stringWithFormat:@"tree\t%@%@\t/\tall\n", base, fonts];
@@ -446,7 +518,7 @@ static int fit_prepare(NSString *helpers) {
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
     }
     for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {
-        NSString *disk = mounted([kind.lowercaseString stringByAppendingString:@".img"], @"uvm-fit");
+        NSString *disk = mounted([kind.lowercaseString stringByAppendingString:@".img"], @"fit");
         bad = bad || !disk || hidden([base stringByAppendingFormat:@"/System/Library/%@", kind].fileSystemRepresentation, disk.fileSystemRepresentation);
         close_image(disk);
     }
@@ -506,7 +578,7 @@ int safari_prepare(NSString *helpers) {
     blob both = trust_merge(map_file(@"system-trustcache.raw"), map_file(@"safari-trustcache.raw"));
     if (!both.data) return fprintf(stderr, "error: Safari's trust caches can't be read\n"), -1;
     [[NSData dataWithBytesNoCopy:both.data length:both.len] writeToFile:in_cache(@"system.img.trust") atomically:YES];
-    NSString *system = mounted(@"system.dmg", @"uvm-system"), *app = system ? mounted(@"safari.dmg", @"uvm-safari") : nil;
+    NSString *system = mounted(@"system.dmg", @"system"), *app = system ? mounted(@"safari.dmg", @"safari") : nil;
     if (!app) return -1;
     NSString *libraries = @"/System/Library/dyld", *from = [system stringByAppendingString:libraries];
     NSMutableString *spec = [NSMutableString stringWithFormat:@"tree\t%@\t/\tall\n", from];
