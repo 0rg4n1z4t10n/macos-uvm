@@ -37,3 +37,26 @@ static inline int room_count_due(long long free_now, long long free_then, long l
     long long by = free_now > free_then ? free_now - free_then : free_then - free_now;
     return since < 0 || since >= 60 || by > most / 100;
 }
+
+/* The Mac's disk has less than KEEP free, or nearly: the user may be downloading. The session gets ROOM_SECONDS to delete files of its own. Whatever makes its folder grow meanwhile ends at once, and
+ * after that time all that runs in it, but the session stays open for deletions. */
+typedef struct { int is, late; double since; long long size; } lab_low;
+enum { LOW_NO, LOW_BEGINS, LOW_GOES_ON, LOW_GROWS, LOW_LATE, LOW_OVER };
+#define LOW_NEARLY (256ll << 20)
+
+/* SIZE_THEN is what the folder held at the last count, or -1. */
+static inline int room_low(lab_low *l, long long free_now, long long keep, long long size, long long size_then, double seconds) {
+    if (free_now >= keep + LOW_NEARLY) {
+        int was = l->is;
+        *l = (lab_low){0};
+        return was ? LOW_OVER : LOW_NO;
+    }
+    if (!l->is) {
+        *l = (lab_low){1, 0, seconds, size};
+        return size_then >= 0 && size > size_then + ROOM_LOGS ? LOW_GROWS : LOW_BEGINS;
+    }
+    if (size > l->size + ROOM_LOGS) return l->size = size, LOW_GROWS;
+    if (size < l->size) l->size = size;
+    if (!l->late && seconds >= l->since + ROOM_SECONDS) return l->late = 1, LOW_LATE;
+    return LOW_GOES_ON;
+}

@@ -157,12 +157,32 @@ static void passed(const char *why) {
     if (now.over) now.over(why);
 }
 
-static atomic_bool short_of_room;
+static atomic_bool short_of_room, short_of_disk;
 #define NEARLY_FULL "The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted."
+#define DISK_SHORT "The Mac's disk is nearly full, perhaps because its user downloads something. Please delete what this session can spare. What makes its folder grow is ended, and no new download begins until there is room."
+
+/* "yes" or "no" in a file that the session can read and not write. */
+static void tell_short(bool is) {
+    char path[PATH_MAX + 16];
+    snprintf(path, sizeof path, "%s/disk-short", ours_is);
+    int f = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+    if (f >= 0) (void)!write(f, is ? "yes\n" : "no\n", is ? 4 : 3), close(f);
+    atomic_store(&short_of_disk, is);
+}
+
+static void disk_is_low(int is, long long free_now) {
+    double left = (double)free_now / (1 << 30);
+    if (is == LOW_BEGINS || is == LOW_GROWS) tell_short(true);
+    if (is == LOW_BEGINS) say("the Mac's disk has only %.1f GB free. The session has %d minutes to delete files, and downloads nothing meanwhile", left, ROOM_SECONDS / 60);
+    if (is == LOW_GROWS) end_all(mark, not_ours), say("the Mac's disk has only %.1f GB free and the session's folder grew, so what ran in it was ended. The session stays open, so files can be deleted", left);
+    if (is == LOW_LATE) end_all(mark, not_ours), say("the Mac's disk still has only %.1f GB free, so what ran in the session was ended. The session stays open, so files can be deleted", left);
+    if (is == LOW_OVER) tell_short(false), say("the Mac's disk has room again: %.1f GB free", left);
+}
 
 static void *watch(void *arg) {
     lab_room room = {0};
-    long long next = 0, free_then = 0;
+    lab_low low = {0};
+    long long next = 0, free_then = 0, size_then = -1;
     double counted = -1;
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
         pid_t p[1024];
@@ -174,16 +194,18 @@ static void *watch(void *arg) {
         }
         if (memory > now.most_memory) passed("its programs used more memory than is allowed together");
         if (n > 512) passed("more than 512 programs ran at once");
-        if (turn % 20) continue;
+        if (turn % (low.is ? 4 : 20)) continue;
         struct statfs s;
-        if (!statfs(now.folder, &s) && (long long)s.f_bavail * s.f_bsize < now.keep_free) passed("the Mac's disk is nearly full");
-        else {
+        if (!statfs(now.folder, &s)) {
             struct timespec t;
             clock_gettime(CLOCK_MONOTONIC, &t);
             long long free_now = (long long)s.f_bavail * s.f_bsize;
-            if (!room_count_due(free_now, free_then, now.most_bytes, counted < 0 ? -1 : (double)t.tv_sec - counted)) continue;
+            bool nearly = low.is || free_now < now.keep_free + LOW_NEARLY;
+            if (!nearly && !room_count_due(free_now, free_then, now.most_bytes, counted < 0 ? -1 : (double)t.tv_sec - counted)) continue;
             long long size = count_folder_in(folder_is, ours_is);
             free_then = free_now, counted = (double)t.tv_sec;
+            disk_is_low(room_low(&low, free_now, now.keep_free, size, size_then, (double)t.tv_sec), free_now);
+            size_then = size;
             int is = room_check(&room, size, now.most_bytes, (double)t.tv_sec);
             if (!turn || is != ROOM_FINE) say("its folder holds %.1f GB of %.0f", (double)size / (1 << 30), (double)now.most_bytes / (1 << 30));
             bool less = room_is_short(size, now.most_bytes);
@@ -237,7 +259,7 @@ static void *one_download(void *arg) {
     if (sscanf(ask, "CONNECT %255[A-Za-z0-9.:-] HTTP/1.", host) == 1) for (int i = 0; i < COUNT(hosts); i++) good |= !strcmp(host, hosts[i]);
     char *port = strrchr(host, ':');
     if (good) *port++ = 0;
-    bool room = !atomic_load(&short_of_room);
+    bool disk = atomic_load(&short_of_disk), room = !disk && !atomic_load(&short_of_room);
     struct addrinfo want = {.ai_socktype = SOCK_STREAM}, *all = NULL;
     if (good && room && !getaddrinfo(host, port, &want, &all))
         for (struct addrinfo *a = all; a && out < 0; a = a->ai_next) {
@@ -248,7 +270,7 @@ static void *one_download(void *arg) {
     const char *answer = !good ? "HTTP/1.1 403 Forbidden\r\n\r\n" : !room ? "HTTP/1.1 507 Insufficient Storage\r\n\r\n" : out < 0 ? "HTTP/1.1 502 Bad Gateway\r\n\r\n" : "HTTP/1.1 200 OK\r\n\r\n";
     long long back = 0;
     if (!good) say("a connection was refused: %.80s", strtok(ask, "\r\n") ?: "nothing asked");
-    else if (!room) say("no download from %s: the folder is nearly full", host);
+    else if (!room) say("no download from %s: the %s is nearly full", host, disk ? "Mac's disk" : "folder");
     (void)!write(c, answer, strlen(answer));
     if (out >= 0) both_ways(c, out, &back), close(out), say("%.1f MB from %s", (double)back / 1e6, host);
     close(c);
@@ -310,7 +332,7 @@ static void *one_connection(void *arg) {
     if (pipe(said)) return close(c), NULL;
     pthread_mutex_lock(&children_lock);
     for (int i = 0; i < COUNT(children) && slot < 0; i++) if (!children[i]) slot = i;
-    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, atomic_load(&short_of_room) ? NEARLY_FULL : NULL, NULL}, c, c, said[1]));
+    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, atomic_load(&short_of_disk) ? DISK_SHORT : atomic_load(&short_of_room) ? NEARLY_FULL : NULL, NULL}, c, c, said[1]));
     pthread_mutex_unlock(&children_lock);
     close(c), close(said[1]);
     say(p ? "connection %d opens" : "connection %d can't be served", n);
@@ -407,6 +429,7 @@ void lab_close(void) {
     end_children();
     bool ended = end_all(mark, not_ours);
     end_children();
+    tell_short(false);
     say(ended ? "the session is closed, and nothing that it started runs any more" : "the session is closed, but some of its programs couldn't be ended");
     if (guard >= 0) close(guard);
 }
