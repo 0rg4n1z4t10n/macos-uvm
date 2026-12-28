@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 12
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 13
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -21,12 +21,11 @@ jobs:
           intel-guests/recovery/fetch.sh 10.15.7 base.dmg && dmg2img -s base.dmg base.img && rm base.dmg
           7z x -y -oparts base.img > /dev/null 2>&1 || true
           r=$(dirname "$(find parts -type d -path '*System/Installation' | head -1)")/..
-          for f in usr/sbin/kextcache usr/sbin/kextstat usr/sbin/kextutil usr/sbin/kextfind usr/libexec/kextd sbin/kextload usr/sbin/spctl; do [ -e "$r/$f" ] && printf '%s ' $f || printf '(no %s) ' $f; done; echo
-          find "$r/System/Library/Caches" "$r/System/Library/PrelinkedKernels" "$r/Library/Extensions" -maxdepth 6 | sed "s|^$r||" | head -40
-          ls "$r/System/Library/Extensions" | wc -l; find "$r/System/Library/Extensions" -name Info.plist | wc -l
-          find "$r/System/Installation" -maxdepth 3 | sed "s|^$r||" | head -60
-          p=$(find parts -path '*Utilities/Terminal.app/Contents/MacOS/Terminal' | head -1)
-          strings -n 6 "$p" | grep -iE 'OSINSTALL|login|/bin/|SHELL' | sort -u | head -40
-          intel-guests/recovery/words.py "$p" OSINSTALL_ENV /usr/bin/login login | cut -c1-140 | head -150
-          strings -n 6 "$r/usr/sbin/kextcache" | grep -E '^ *-|prelinked|system-caches' | sort -u | head -60
-          grep -vE '^ *#|^ *$' "$r/etc/rc.cdrom" | cut -c1-150 | head -150
+          for f in usr/lib/dyld sbin/launchd; do echo "== $f"; strings -n 6 "$r/$f" | grep -iE 'aslr|bootargs|boot-args|slide' | sort -u | head -30; done
+          intel-guests/recovery/words.py "$r/usr/lib/dyld" disable_aslr kern.bootargs | cut -c1-140 | head -150
+          sudo apt-get install -y -qq zlib1g-dev llvm > /dev/null; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          for v in 10.9.5 10.10.5 10.11.6 10.12.6 10.13.6 10.14.6 10.15.7; do
+            intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; echo "== $v"
+            llvm-nm out/boot.kc 2> /dev/null | grep -iE 'aslr' | head -20
+            rm -rf base.dmg out
+          done
