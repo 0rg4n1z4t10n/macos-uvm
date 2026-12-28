@@ -51,6 +51,7 @@ check "another key gets nothing" test -z "$(way /tmp/other 'echo in' 2> /dev/nul
 check "a shell isn't given" test -z "$(echo echo in | on -T 2> /dev/null)"
 echo "some data" | on 'cat > file'; check "a file arrives" grep -q "some data" "$t/lab/file"
 check "the command is in the log" grep -q "cat > file" /tmp/lab.log
+cp "$t/test_count" "$t/lab/bin/"; on 'mkdir inside; test_count inside; rm -r inside' > "$out/count-inside.txt" 2>&1; cat "$out/count-inside.txt"; check "the count is as fair from the inside" grep -q "^right: 60 MB of the copy changed" "$out/count-inside.txt"
 check "no home folder" test -z "$(on "ls /Users/$USER" 2> /dev/null)"
 check "Apple's download server answers" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)")" = 206
 check "so does its signing service" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect}' https://gs.apple.com/")" = 200
