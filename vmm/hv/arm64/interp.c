@@ -516,7 +516,7 @@ condition(struct cpu *c, int cc)
 /* Stack */
 
 static int stack_size(struct cpu *c) { return c->mode == 64 ? 8 : c->s.seg[X_SS].access & X_SEG_DB && (c->s.cr0 & CR0_PE) ? 4 : 2; }
-static int word(struct cpu *c) { return c->mode == 64 ? (c->op16 ? 2 : 8) : c->opsize; }
+static int word(struct cpu *c) { return c->mode == 64 ? (c->op16 && !(c->rex & 8) ? 2 : 8) : c->opsize; }
 
 static void
 move_sp(struct cpu *c, u64 by)
@@ -1400,6 +1400,8 @@ sse_move(struct cpu *c, u8 op)
 	}
 	modrm(c);
 	needs_fpu(c);
+	if (c->rm_mem && size == 16 && (ea(c, 0) & 15) && op != 0x10 && op != 0x11 && c->rep != 0xf3)
+		gp(c, 0);
 	bool gpr = op == 0x6e || (op == 0x7e && c->rep != 0xf3);
 	if (store_it) {
 		memcpy(v, c->s.xmm[c->reg], (size_t)size);
@@ -1525,7 +1527,8 @@ two_byte(struct cpu *c)
 			set_rm(c, get_reg(c, c->reg, bytes), bytes, 0);
 		} else {
 			bool rex = c->has_rex;
-			set_rm(c, v, bytes, 0);
+			if (c->rm_mem)
+				set_rm(c, v, bytes, 0);
 			c->has_rex = true;
 			set_reg(c, X_RAX, v, bytes);
 			c->has_rex = rex;

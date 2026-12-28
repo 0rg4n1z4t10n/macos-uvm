@@ -252,14 +252,15 @@ read_fork(const struct volume *v, const u8 *fork, uint32_t file, uint64_t *size)
 	return out;
 }
 
-struct look { uint32_t parent; const char *name; size_t length; const u8 *found; };
+struct look { uint32_t parent;	/* 0: in any folder */
+	 const char *name; size_t length; const u8 *found; };
 
 static bool
 by_name(const u8 *key, const u8 *data, void *arg)
 {
 	struct look *l = arg;
 
-	if (be(key + 2, 4) != l->parent || be(key + 6, 2) != l->length || (data[1] != 1 && data[1] != 2))
+	if ((l->parent != 0 && be(key + 2, 4) != l->parent) || be(key + 6, 2) != l->length || (data[1] != 1 && data[1] != 2))
 		return false;
 	for (size_t i = 0; i < l->length; i++)
 		if (key[8 + 2 * i] != 0 || key[9 + 2 * i] != (u8)l->name[i])
@@ -278,9 +279,16 @@ read_file(const struct volume *v, const char *path, uint64_t *size)
 		struct look l = { folder, path, n, NULL };
 		if (!records(v->catalog, v->catalog_size, by_name, &l))
 			return NULL;
-		if (path[n] == '\0')
-			return l.found[1] == 2 ? read_fork(v, l.found + 88, (uint32_t)be(l.found + 8, 4), size) : NULL;
-		if (l.found[1] != 1)
+		if (path[n] == '\0' && l.found[1] == 2) {
+			if (memcmp(l.found + 48, "hlnkhfs+", 8) == 0) {	/* a second name: the file itself is in a folder of its own */
+				char node[24];
+				l = (struct look){ 0, node, (size_t)snprintf(node, sizeof(node), "iNode%u", (unsigned)be(l.found + 44, 4)), NULL };
+				if (!records(v->catalog, v->catalog_size, by_name, &l) || l.found[1] != 2)
+					return NULL;
+			}
+			return read_fork(v, l.found + 88, (uint32_t)be(l.found + 8, 4), size);
+		}
+		if (path[n] == '\0' || l.found[1] != 1)
 			return NULL;
 		folder = (uint32_t)be(l.found + 8, 4);
 		path += n + 1;
@@ -423,7 +431,7 @@ unpack_kernel(u8 *in, uint64_t *size)
 		in = out, n = made;
 	}
 	if (n < 32 || le(in, 4) != 0xfeedfacf || le(in + 4, 4) != 0x01000007)
-		end("not an Intel kernel");
+		end("not an Intel kernel: %llu bytes, %08llx", (unsigned long long)n, n < 4 ? 0 : (unsigned long long)be(in, 4));
 	*size = n;
 	return in;
 }
@@ -499,7 +507,7 @@ main(int argc, char **argv)
 	uint64_t length;
 	v.extents = read_fork(&v, header + 192, 3, &length), v.extents_size = length;
 	v.catalog = read_fork(&v, header + 272, 4, &length), v.catalog_size = length;
-	for (size_t i = 0; kernel == NULL && i < sizeof(kernels) / sizeof(*kernels); i++)
+	for (size_t i = 0; (kernel == NULL || n == 0) && i < sizeof(kernels) / sizeof(*kernels); i++)
 		kernel = read_file(&v, kernels[i], &n);
 	if (kernel == NULL)
 		end("no kernel in it");

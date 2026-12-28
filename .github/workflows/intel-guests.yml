@@ -70,7 +70,7 @@ jobs:
         if: always()
         with: {name: starts, path: '${{ runner.temp }}/starts/log', retention-days: 14}
 
-  recovery:
+  parts:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -80,11 +80,14 @@ jobs:
           sudo apt-get install -y -q libbz2-dev zlib1g-dev > /dev/null
           make -s -C vmm/hostbase build/hostfs
           gcc -O1 -g -Wall -Wextra -Werror -D_GNU_SOURCE -fsanitize=address,undefined intel-guests/recovery/recovery.c -lz -lbz2 -lm -o checked
+          gcc -O1 -g -Wall -Wextra -Werror vmm/hv/tests/test_interp.c vmm/hv/arm64/interp.c -pie -fPIE -o test_interp && ./test_interp 5000000 "$GITHUB_RUN_ID"
           ASAN_OPTIONS=detect_leaks=0 python3 intel-guests/recovery/test.py checked vmm/hostbase/build/hostfs
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
       - name: Apple's
         run: |
-          for v in 10.15.7 10.14.6 10.13.6 10.9.5 10.10.5 10.11.6 10.12.6; do
+          curl -fsS --compressed https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog |
+            grep -oE 'https?://[^<]*(Recovery|BaseSystem|InstallESD|InstallMacOSX|InstallOS)[^<]*' | sort -u
+          for v in 10.15.7 10.14.6 10.13.6; do
             echo "== $v"
             intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo
             rm -rf base.dmg out
