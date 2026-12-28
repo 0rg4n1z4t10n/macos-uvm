@@ -63,6 +63,11 @@ jobs:
           aarch64-linux-gnu-strip -o "$RUNNER_TEMP/starts/uvm-vmm-core" vmm/hv/build/uvm-vmm-core
           cp "$RUNNER_TEMP/tk/testkernel.kc" "$RUNNER_TEMP/starts/test-kernel.kc"
           cp kernels/{init,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
+          "$RUNNER_TEMP/engine/cc" -O2 -std=gnu11 -D_GNU_SOURCE -w -static -Iintel-guests/engine/linux/include -I"$RUNNER_TEMP/engine/include" \
+            intel-guests/engine/test/covers.c vmm/hv/arm64/interp.c "$RUNNER_TEMP"/engine/work/o/{translate,x86_decode,emit_int,emit_sse,emit_x87,recip_tables,api_atomics}.o \
+            -fuse-ld=lld -lm -o "$RUNNER_TEMP/covers"
+      - uses: actions/upload-artifact@v4
+        with: {name: covers, path: '${{ runner.temp }}/covers', retention-days: 14}
       - name: Start
         run: KERNEL=$PWD/kernels/Image BUSYBOX=$PWD/kernels/busybox intel-guests/engine/test/starts.sh "$RUNNER_TEMP/starts" | tee "$RUNNER_TEMP/said" && sed 's/^/- /' "$RUNNER_TEMP/said" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
@@ -90,3 +95,26 @@ jobs:
             intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo
             rm -rf base.dmg out
           done
+
+  covers:
+    needs: starts
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: {version: [10.15.7, 10.14.6, 10.13.6]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: covers}
+      - name: Instructions that nothing of ours knows
+        run: |
+          sudo apt-get install -y -q qemu-user-static libbz2-dev zlib1g-dev > /dev/null
+          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          chmod +x covers
+          intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg && ./recovery base.dmg out && rm base.dmg
+          echo "== the kernel and its drivers"
+          intel-guests/engine/test/covers.py 'qemu-aarch64-static ./covers' out/boot.kc
+          echo "== one program or library in ten of the system"
+          EVERY=10 intel-guests/engine/test/covers.py 'qemu-aarch64-static ./covers' out/disk.img
