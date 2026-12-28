@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 13
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 14
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -17,15 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip libbz2-dev > /dev/null
       - run: |
-          python3 -m pip install -q capstone
-          intel-guests/recovery/fetch.sh 10.15.7 base.dmg && dmg2img -s base.dmg base.img && rm base.dmg
-          7z x -y -oparts base.img > /dev/null 2>&1 || true
-          r=$(dirname "$(find parts -type d -path '*System/Installation' | head -1)")/..
-          for f in usr/lib/dyld sbin/launchd; do echo "== $f"; strings -n 6 "$r/$f" | grep -iE 'aslr|bootargs|boot-args|slide' | sort -u | head -30; done
-          intel-guests/recovery/words.py "$r/usr/lib/dyld" disable_aslr kern.bootargs | cut -c1-140 | head -150
           sudo apt-get install -y -qq zlib1g-dev llvm > /dev/null; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
-          for v in 10.9.5 10.10.5 10.11.6 10.12.6 10.13.6 10.14.6 10.15.7; do
-            intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; echo "== $v"
-            llvm-nm out/boot.kc 2> /dev/null | grep -iE 'aslr' | head -20
+          for v in 10.15.7 10.9.5; do
+            intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; echo "== $v"; stat -c %s out/boot.kc
+            llvm-objdump --macho --private-headers out/boot.kc | grep -A10 "cmd LC_SEGMENT_64" | grep -E "segname|vmaddr|vmsize|fileoff|filesize|nsects" | paste -sd' ' | sed 's/segname/\n/g' | tr -s ' '
+            llvm-objdump --macho --private-headers out/boot.kc | grep -A4 "sectname __\(info\|text\|kernel\|kexts\)" | grep -E "sectname|segname|size" | paste -sd' ' | sed 's/sectname/\n/g' | tr -s ' '
+            llvm-objdump --macho --private-headers out/boot.kc | grep -A12 -E "cmd LC_(SYMTAB|DYSYMTAB|UUID|UNIXTHREAD)$" | grep -E "off|size|cmd|nsyms|nlocrel" | head -30
+            strings -n 8 out/boot.kc | grep -E "OSBundleRequired" | wc -l
+            [ $v = 10.9.5 ] || { 7z x -y -oparts out/disk.img > /dev/null 2>&1 || true; k=$(find parts -path '*usr/sbin/kextcache' | head -1); strings -n 4 "$k" | sed -n '/Usage/,/^$/p' | head -20; strings -n 6 "$k" | grep -E '^-%s|^%1.s|^ *%1|^        ' | head -90; }
             rm -rf base.dmg out
           done
