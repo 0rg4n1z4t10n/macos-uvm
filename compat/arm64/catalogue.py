@@ -111,7 +111,7 @@ def cached(vol):
     return set()
 
 
-def from_update(url, folder):
+def from_update(url, folder, everything):
     here = os.path.dirname(os.path.abspath(__file__))
     import multiprocessing, update11
     whole = update11.whole
@@ -120,11 +120,11 @@ def from_update(url, folder):
     names = [n for n in z.namelist() if re.search(r"payloadv2/payload\.\d+$", n)]
     with concurrent.futures.ThreadPoolExecutor(16) as many: first = list(many.map(lambda n: whole.first_name(z, remote, n), names))
     order = sorted(zip(first, names)); keep = []
-    # Each part goes on where the one before it, by name, ends.
+    # Each part goes on where the one before it, by name, ends; not so in 13 and 14.
     for i, (a, n) in enumerate(order):
         b = order[i + 1][0] if i + 1 < len(order) else "~"
         if whole.OTHERS.match(a): continue
-        if PLAIN.match(a) or PLAIN.match(b) or any(a <= w <= b for w in ("Applications/", "System/Applications/", "System/Library/CoreServices/", "System/Library/LaunchAgents/", "System/Library/LaunchDaemons/", "System/Installation/CDIS/")): keep.append(n)
+        if everything or PLAIN.match(a) or PLAIN.match(b) or any(a <= w <= b for w in ("Applications/", "System/Applications/", "System/Library/CoreServices/", "System/Library/LaunchAgents/", "System/Library/LaunchDaemons/", "System/Installation/CDIS/")): keep.append(n)
     print("  update: %d of %d parts, %.1f GB" % (len(keep), len(names), sum(z.getinfo(n).file_size for n in keep) / 1e9), flush=True)
     os.makedirs(folder); got = collections.Counter()
     with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), multiprocessing.get_context("fork")) as pool:
@@ -143,7 +143,7 @@ def main():
     if e and major == 12:
         _, im, v = volume(e["build"]); full = Apfs(v); full_apps = apps(full); full_jobs, count = jobs(full)
     else:
-        full = from_update(updates[version], os.path.join(d, "full")); full_apps = apps(full); full_jobs, count = jobs(full)
+        full = from_update(updates[version], os.path.join(d, "full"), 13 <= major <= 15); full_apps = apps(full); full_jobs, count = jobs(full)
     for a in extra: a["path"] = "/System/Cryptexes/App" + a["path"]
     have = {a["id"] for a in full_apps}
     full_apps += [a for a in extra if a["id"] not in have]
