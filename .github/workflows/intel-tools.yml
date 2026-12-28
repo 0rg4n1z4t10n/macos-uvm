@@ -1,6 +1,6 @@
 name: Apple's command line tools for the Intel guests
 
-# Looks at what Apple's servers have, and keeps none of it. run 5
+# Looks at what Apple's servers have, and keeps none of it. run 6
 on:
   push:
     branches: ['claude/project-thread-0yh58v']
@@ -21,14 +21,11 @@ jobs:
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           intel-guests/recovery/fetch.sh 10.15.7 base.dmg && ./recovery base.dmg out && rm base.dmg
           7z l -slt out/disk.img | sed -n 's/^Path = \(.*HFS[^/]*\|[^/]*\)\///p' > names; wc -l names; grep -m3 libSystem names || head -5 names
-      - name: The tools, as run.sh takes them out
+      - name: Who calls what decides on random addresses
         run: |
-          gcc -O2 -Wall -Wextra -Werror -D_GNU_SOURCE intel-guests/tools/payload.c -lz -llzma -o payload
-          mkdir -p apple/packages results root/tools; intel-guests/tools/fetch.sh apple/packages
-          mkdir guest; echo > guest/x
-          sed -n '/ .\/payload apple/,/ || return$/p' intel-guests/second-try/run.sh | sed 's/find uvm-src/find x/; s/ || return$//' > part; cat part; . ./part
-          for f in results/tools-[123].img; do dd if=/dev/zero of="$f" bs=1 count=1 seek=$((($(wc -c < "$f") / 1048576 + 1) * 1048576 - 1)) conv=notrunc 2> /dev/null; (cd root/tools; cpio -idm --quiet < "../../$f"); ls -l "$f" | awk '{print $5}'; done
-          du -sm root/tools; wc -l results/*.txt; t=Library/Developer/CommandLineTools
-          for d in root/tools/$t root/tools/$t/usr root/tools/$t/SDKs/MacOSX11.1.sdk/{,usr,usr/lib,System/Library}; do du -m -d1 $d | sort -rn | head -8; done
-          python3 -I intel-guests/tools/needs.py root/tools names $t/usr/bin/{clang,ld,make} | grep -c MISSING || true
-          ls -l root/tools/$t/usr/lib/clang/*/ root/tools/$t/SDKs; file root/tools/$t/usr/bin/{clang,make,ld}
+          for v in 10.15.7 10.14.6 10.13.6; do
+            echo "== $v"
+            [ -s out/boot.kc ] || { intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out && rm base.dmg; }
+            python3 -I intel-guests/recovery/calls.py out/boot.kc _vm_map_get_max_aslr_slide_pages _vm_map_get_max_loader_aslr_slide_pages _load_machfile _random _vm_map_page_shift
+            rm -rf out
+          done
