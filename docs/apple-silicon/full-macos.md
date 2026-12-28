@@ -167,7 +167,7 @@ Measured on an M5 Max on 28 December 2026, from a disk where the test user had l
 - **The system volume's own check** needs no change in the kernel either. A Mac's firmware checks Apple's signature on the volume's hash and hands the hash over in the device tree: `system-volume-auth-blob` under `/chosen/secure-boot-hashes`. It wants the whole 208 bytes of Apple's `SystemVolume` part (what is inside the `im4p`), not one of the hashes in it and not the signed form. Then the kernel reads the volume's seal itself and says "successfully validated on-disk root hash". With anything else it stops ("could not validate root hash"). 26.6.2 and 27.3.1 both pass, and no ticket is needed for it. Our loader doesn't check the signature on the hash as a Mac's firmware does. The hash comes from Apple's download.
 - **The welcome assistant.** With 27's settings for a user who has seen it all, 26.6.2 still showed it. `loginwindow` starts it when `MiniBuddyLaunch` is set, and the assistant writes that per machine (`ByHost/com.apple.loginwindow...plist`), which goes before the user's own setting of the same name. `defaults -currentHost write com.apple.loginwindow MiniBuddyLaunch -bool false` ends it for good. Neither `~/.skipbuddy` nor the user's own setting does. After that the desktop comes with the Dock, the Finder and the widgets.
 
-## 15.6.1, 14.6.1 and what the older versions need
+## 15.6.1 to 12.6.1, and what the older versions need
 
 The steps of 26.6.2 worked for 14.6.1 at the first try: the restore disk's tools of 27.3.1, the same places on Preboot, the hash in the device tree, the second kind of ticket (Apple still signs it). The first kind of ticket isn't needed by any version so far.
 
@@ -176,10 +176,19 @@ The steps of 26.6.2 worked for 14.6.1 at the first try: the restore disk's tools
 - **Time.** 11 minutes from the download to the first start, 80 s of it for the seal.
 - **The background is a film** in 14 and 15, and it shows. We first took it for missing, because our picture came from the moment of the shutdown, when the background is already gone. QuickTime Player plays the same film (4K, HEVC) in 15.6.1.
 
+- **13.6: the hash of the second ticket.** 13 compares the ticket for its libraries with the machine's boot policy. The hash (SHA-384 of the ticket, 48 bytes) goes to `/chosen/asmb` as `lp-spih`. Without it: "manifest constraint violated: spih".
+- **13.6 and 12.6.1: a settings store.** `AppleImage4` writes a nonce when it starts and first waits for the resource `IONVRAM`, which only the driver of a settings store publishes. Our machine passes the settings as a block (`nvram-proxy-data`) and has no such driver. apfs then gives up on `AppleImage4` after 10 s. The boot policy's driver waits for the same resource, so setting a user's password hangs. For now two changed words in the kernel's memory make `AppleImage4` publish the resource itself (three in 12.6.1). In 12.6.1 its description also names the resource as a condition for starting (`IOResourceMatch`), so that says `IOKit` instead. A real store, as Apple's VMs have it on a second virtio disk, would make all of this unnecessary. Not built yet.
+- **12.6.1: the hidden disk.** Its kernel hides every disk but the root's from programs until all drivers are quiet, and launchd's first step needs the helper volumes (`xART`, `iSCPreboot`, `Hardware`) before that. They lie on a disk of their own here. One changed word in `IOService::doServiceMatch` leaves them visible. With the helper volumes as a partition of the system's disk, as on a Mac, no change would be needed. Not built yet.
+- **12.6.1 has no images with libraries and no second ticket.** The libraries are on the system volume.
+
 | Version | First command | Dock | Finder | Desktop's picture | Load |
 |---|---|---|---|---|---|
 | 26.6.2 (25G83), 6 starts | 2.2 s | 4.2 s | 5.1 s | 7.7 s (6.3 to 8.8) | 4.7 to 7.0 |
 | 15.6.1 (24G90) | 2.4 s | 3.7 s | 3.8 s | 5.8 s (5.1 to 6.3) | 4.7 to 8.5 |
 | 14.6.1 (23G93) | 2.3 s | 3.2 s | 3.6 s | 6.0 s (5.6 to 6.3) | 5.2 to 6.4 |
+| 13.6 (22G120) | 2.7 s | 3.1 s | 3.2 s | 5.3 s (5.1 to 8.1) | 3.0 to 3.6 |
+| 12.6.1 (21G217) | 0.64 s | 2.6 s | 2.7 s | 4.3 s (4.3 to 4.8) | 5.2 to 6.7 |
 
 Medians of five starts each on an M5 Max, 28 December 2026, from the VM's start, with a user who had logged in before. The desktop's picture is the first full one, and the background can still follow after it.
+
+12.6.1's first command comes 1.6 to 2 s earlier than that of every later version. It's the only one here without library images to check and mount before process 1 goes on; whether that is where the time goes isn't measured yet.
