@@ -334,19 +334,21 @@ static int trust_make(NSString *helpers) {
     return [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES] ? 0 : -1;
 }
 
-/* With RULES, the library cache on the new disk loads guest/rules.c in place of Apple's translator for sandbox rules. */
-static int point_rules(NSString *disk, bool rules) {
+/* What the library caches on the new disk have changed, see rules.h. */
+static int cache_changes(void) { return (base_keeps_rules() ? CHANGE_RULES : 0) | (strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? CHANGE_ORDER : 0); }
+
+static int change_caches(NSString *disk) {
     unlink(in_cache(@"base-changed.raw").fileSystemRepresentation);
-    if (!rules) return 0;
+    if (!cache_changes()) return 0;
     int fd = open(disk.fileSystemRepresentation, O_RDWR | O_CLOEXEC);
     struct stat s;
     uint8_t *all = fd < 0 || fstat(fd, &s) ? MAP_FAILED : mmap(NULL, (size_t)s.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0), hashes[8][20];
     if (fd >= 0) close(fd);
     if (all == MAP_FAILED) return -1;
-    int n = rules_point(all, (size_t)s.st_size, hashes, 8);
+    int n = caches_change(all, (size_t)s.st_size, cache_changes(), hashes, 8);
     munmap(all, (size_t)s.st_size);
-    printf("the library cache's translator of sandbox rules: %d changed\n", n);
-    return n < 0 || ![[NSData dataWithBytes:hashes length:20 * (size_t)n] writeToFile:in_cache(@"base-changed.raw") atomically:YES] ? -1 : 0;
+    printf("library caches: %d changed\n", n);
+    return n < 0 || (n && ![[NSData dataWithBytes:hashes length:20 * (size_t)n] writeToFile:in_cache(@"base-changed.raw") atomically:YES]) ? -1 : 0;
 }
 
 /* What macOS 11's disk has from the full system is signed by Apple, but not in recovery's list. */
@@ -364,7 +366,7 @@ static int trust_full(void) {
 static int base_make(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"24 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"25 " stringByAppendingString:kept_jobs] mutableCopy];
     [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
     for (NSString *n in [@[@"uvm-init", @"uvm-net", @"uvm-task"] arrayByAddingObjectsFromArray:base_keeps_rules() ? @[@"uvm-rules.dylib"] : @[]]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
@@ -372,6 +374,7 @@ static int base_make(NSString *helpers) {
         for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
         [recipe appendFormat:@" %llx", sum];
     }
+    if (cache_changes() & CHANGE_ORDER) [recipe appendString:@" order"];
     if (room()) [recipe appendFormat:@" room %d", room()];
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
@@ -384,12 +387,11 @@ static int base_make(NSString *helpers) {
             run_tool(@[@"/usr/bin/codesign", @"-d", @"--xml", @"--entitlements", @"-", [NSString stringWithFormat:@"%@%@/%@", at, dir, n]], &rights);
             printf("app %s/%s, %s\n", dir.UTF8String, n.UTF8String, [rights containsString:@"com.apple.security.app-sandbox"] ? "in a sandbox" : "no sandbox");
         }
-    bool rules = base_keeps_rules();
     [[NSString stringWithFormat:room() ? @"room\t%d\n%@" : @"%2$@", room(), spec_of(at, helpers)] writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
-    if (bad || !facts[@"volume"] || point_rules(disk, rules) || trust_full() || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
+    if (bad || !facts[@"volume"] || change_caches(disk) || trust_full() || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);
     printf("%.1f MB downloaded by this step\n", (double)fetched_bytes() / 1e6);
     BOOL ok = [facts[@"volume"] writeToFile:in_cache(@"base-volume.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil] &&

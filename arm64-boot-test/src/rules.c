@@ -18,6 +18,10 @@ static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v;
 static uint32_t be32(const uint8_t *p) { return __builtin_bswap32(rd32(p)); }
 static uint64_t rd64(const uint8_t *p) { uint64_t v; memcpy(&v, p, 8); return v; }
 
+/* add x0, x9, x8, lsl #7; add x8, x0, #0x70; mov w9, #-1; ldadd w9, w8, [x8]; ldr w1, [x0, #0x54]: only in _dispatch_worker_thread2, the same from 11.0.1 to 12.6.1. */
+static const uint32_t worker[] = {0x8b081d20, 0x9101c008, 0x12800009, 0xb8290108, 0xb9405401};
+enum { WORKER_COUNTS = 3, ACQUIRE = 1 << 23 };
+
 /* The checksum of the page at AT of the cache F in its code directory. */
 static int sum_again(blob f, uint64_t at) {
     uint64_t s = rd64(f.data + 40), len = rd64(f.data + 48);
@@ -39,7 +43,7 @@ static int sum_again(blob f, uint64_t at) {
     return done ? 0 : -1;
 }
 
-int rules_point(uint8_t *disk, size_t len, uint8_t (*hashes)[20], int room) {
+int caches_change(uint8_t *disk, size_t len, int what, uint8_t (*hashes)[20], int room) {
     int files = 0;
     for (size_t h = 0; h + 4096 <= len; h += 4096) {
         if (memcmp(disk + h, "dyld_v1  arm64e", 16)) continue;
@@ -47,10 +51,17 @@ int rules_point(uint8_t *disk, size_t len, uint8_t (*hashes)[20], int room) {
         if (size < 4096 || size > len - h) continue;
         blob f = {disk + h, size};
         bool changed = false;
-        for (uint8_t *at = f.data, *p; (p = memmem(at, (size_t)(f.data + size - at), place, sizeof place)); at = p + 1) {
+        for (uint8_t *at = f.data, *p; what & CHANGE_RULES && (p = memmem(at, (size_t)(f.data + size - at), place, sizeof place)); at = p + 1) {
             memset(p, 0, sizeof APPLES);
             memcpy(p, RULES_LIBRARY, sizeof RULES_LIBRARY);
             for (const uint8_t *e = p; e <= p + sizeof APPLES; e += sizeof APPLES) if (sum_again(f, (uint64_t)(e - f.data))) return -1;
+            changed = true;
+        }
+        for (uint8_t *at = f.data, *p; what & CHANGE_ORDER && (p = memmem(at, (size_t)(f.data + size - at), worker, sizeof worker)); at = p + 4) {
+            uint32_t ordered = worker[WORKER_COUNTS] | ACQUIRE;
+            if ((p - f.data) % 4) continue;
+            memcpy(p + 4 * WORKER_COUNTS, &ordered, 4);
+            if (sum_again(f, (uint64_t)(p + 4 * WORKER_COUNTS - f.data))) return -1;
             changed = true;
         }
         if (changed && (files == room || cache_hash(f, hashes[files++]))) return -1;

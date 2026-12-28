@@ -34,18 +34,29 @@ int main(void) {
         size_t path = (size_t[]){3 * PAGE + 100, 3 * PAGE - 12, 2 * PAGE - 31}[cut];
         cache(disk + PAGE, 0), cache(disk + second, path);
         memcpy(before, disk, len);
-        assert(rules_point(disk, len, hashes, 2) == 1);
+        assert(caches_change(disk, len, CHANGE_RULES, hashes, 2) == 1);
         assert(!strcmp((char *)disk + second + path + 2, RULES_LIBRARY) && !strcmp((char *)disk + second + path + 2 + 28, "%s"));
         sums_right(disk + PAGE), sums_right(disk + second);
         assert(!memcmp(disk, before, second));
         SHA256(disk + second + SIGN + 20, CODE, h);
         memcpy(want, h, 20);
         assert(!memcmp(want, hashes[0], 20));
-        assert(rules_point(disk, len, hashes, 2) == 0);
+        assert(caches_change(disk, len, CHANGE_RULES, hashes, 2) == 0);
     }
+    static const uint32_t counts[] = {0x8b081d20, 0x9101c008, 0x12800009, 0xb8290108, 0xb9405401};
+    cache(disk + second, 500);
+    memcpy(disk + second + 2 * PAGE - 12, counts, sizeof counts);
+    assert(!memcmp(memcpy(before, disk, len), disk, len) && caches_change(disk, len, CHANGE_ORDER, hashes, 2) == 1);
+    for (size_t i = 0, n = 0; i < second + SIGN; i++) if (disk[i] != before[i]) assert(!n++ && i == second + 2 * PAGE + 2 && disk[i] == 0xa9 && before[i] == 0x29);
+    uint32_t now;
+    memcpy(&now, disk + second + 2 * PAGE, 4);
+    assert(now == 0xb8a90108);
+    SHA256(disk + second + 2 * PAGE, PAGE, h);
+    assert(!memcmp(h, disk + second + SIGN + 20 + HASHES + 32 * 2, 32) && caches_change(disk, len, CHANGE_ORDER, hashes, 2) == 0);
+
     cache(disk + second, 500);
     disk[second + SIGN + 20 + 37] = 1;
-    assert(rules_point(disk, len, hashes, 2) == -1);
+    assert(caches_change(disk, len, CHANGE_RULES, hashes, 2) == -1);
 
     size_t a, b, c;
     rule *x = rule_make("one\nK=V\n", NULL, 0, "bytes", 5, &a), *y = rule_make("two\n", "name", 5, "other bytes", 11, &b), *z = rule_make("one\nK=W\n", NULL, 0, "third", 5, &c);
