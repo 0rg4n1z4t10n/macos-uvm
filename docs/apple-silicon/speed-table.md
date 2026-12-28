@@ -37,7 +37,8 @@ From the VM's start, with a user who had logged in before. Seconds, middle of th
 
 | macOS | First command | Dock | Finder | Desktop's first full picture | Terminal, from the click | Terminal without a desktop | Load |
 |---|---|---|---|---|---|---|---|
-| 27.3.1, 8 starts | 2.0 | 5.4 | – | 7.4, or 6.6 with the card's compiled programs kept | – | – | 4 to 6 |
+| 27.3.1 since 28 December, eight processors, agent in Apple's folder, no clock wait, 8 starts | **1.0** | **3.8** | 4.4 | **5.8** first picture, 6.3 whole | – | – | 6 to 8 |
+| 27.3.1 before, 8 starts | 2.0 | 5.4 | – | 7.4, or 6.6 with the card's compiled programs kept | – | – | 4 to 6 |
 | 26.6.2, 6 starts | 2.2 | 4.2 | 5.1 | 7.7 (6.3 to 8.8) | – | – | 4.7 to 7.0 |
 | 15.6.1, 5 starts | 2.4 | 3.7 | 3.8 | 5.8 (5.1 to 6.3) | – | – | 4.7 to 8.5 |
 | 14.6.1, 5 starts | 2.3 | 3.2 | 3.6 | 6.0 (5.6 to 6.3) | – | – | 5.2 to 6.4 |

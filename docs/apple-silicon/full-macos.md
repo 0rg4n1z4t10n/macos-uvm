@@ -157,7 +157,21 @@ Measured on an M5 Max on 28 December 2026, from a disk where the test user had l
 1. The tree has `/arm-io/timesync` with `local-clock` 0. The driver then does at once what it did after 2 s: it counts by the processor's clock.
 2. The driver then takes a number from the first network card, and waits one more second for further cards. That second is one instruction in the driver, the only place in it where a second is given to a call (checked in 11.3, 11.7.11, 12.6.1, 13.6, 14.6.1, 15.6.1, 26.6.2 and 27.3.1). It's changed in the VM's memory to 0.05 ms.
 
-The driver's service is there 0.96 s after the kernel's start instead of 1.93 s (27.3.1, one start each, from the system's own log). What it brings to the Dock and the desktop is still to be measured.
+The driver's service is there 0.96 s after the kernel's start instead of 1.93 s (27.3.1, one start each, from the system's own log). Measured in 27.3.1 on an M5 Max with eight processors, eight starts each in turns and in both orders, load 6 to 8 from other work:
+
+| | with Apple's wait | without |
+|---|---|---|
+| the Dock runs | 4.95 s (4.17 to 5.24) | **3.78 s** (3.20 to 4.60) |
+| the desktop's first picture | 6.80 s (6.44 to 7.06) | **5.81 s** (5.10 to 6.31) |
+| the whole picture | 7.47 s (7.05 to 8.31) | **6.35 s** (5.80 to 6.81) |
+
+**The first command: 1.0 s instead of 2.0.** Since macOS 13 launchd starts what lies in `/Library/LaunchDaemons` only after the list of background items is there (Login Items in System Settings). What lies in `/Library/Apple/System/Library/LaunchDaemons`, Apple's own folder on the Data volume for add-ons, doesn't wait. Our agent's plist lies there now, with the `restricted` mark that Apple's own files there have. The system volume stays unchanged.
+
+| | in `/Library/LaunchDaemons` | in Apple's folder | the same, eight processors |
+|---|---|---|---|
+| 27.3.1, first command | 2.0 s (10 starts) | – | **1.01 s** (0.93 to 1.05, 16 starts) |
+| 13.6, first command | 2.42 s (2.27 to 2.84, 3 starts) | 0.63 s (0.62 to 0.64, 3 starts) | **0.63 s** (3 starts) |
+| 13.6, the Dock runs | 2.78 s (2.77 to 3.12) | 2.88 s (2.84 to 3.05) | **2.43 s** (2.35 to 2.59) |
 
 **An open fault: the logo that stays.** In about a quarter of the starts the Apple logo stays for more than 14 s, up to 22. The login window then waits for the window server, and that for a job on the graphics card (`desktop_window_effects_update`, 150 to 430 ms each). It isn't the kept programs (2 of 8 with them, 2 of 8 without), nor a VM that has been idle, and the Mac's own graphics card was quick at the same time.
 

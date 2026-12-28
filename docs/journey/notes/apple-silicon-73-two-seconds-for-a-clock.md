@@ -10,4 +10,6 @@ It looks for a clock device that a real Mac has. Our virtual machine has none, s
 
 The login didn't come one moment earlier. The driver now went on to its next step, taking a number from the first network card, and there it gives other cards one more second to show up. Before, the two seconds had covered that one. Only with both waits gone was the service there after 0.96 s instead of 1.93, and the login got as far 1.2 s earlier.
 
+Then the stopwatch from outside, eight starts each in turns: the Dock after 3.8 s instead of 5.0, the first picture of the desktop after 5.8 instead of 6.8. For a minute the figures seemed to say the opposite. The switch is called `CLOCK_WAIT`, and `on` means that Apple's wait is back, which we had read the wrong way round.
+
 What we took from it: a wait can stand in the shadow of a longer one. When taking out a pause changes nothing, look what stands where it stood.
