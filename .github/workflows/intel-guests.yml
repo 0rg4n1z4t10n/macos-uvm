@@ -64,7 +64,7 @@ jobs:
           cp "$RUNNER_TEMP/tk/testkernel.kc" "$RUNNER_TEMP/starts/test-kernel.kc"
           cp kernels/{init,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
           "$RUNNER_TEMP/engine/cc" -O2 -std=gnu11 -D_GNU_SOURCE -w -static -Iintel-guests/engine/linux/include -I"$RUNNER_TEMP/engine/include" \
-            intel-guests/engine/test/covers.c vmm/hv/arm64/interp.c "$RUNNER_TEMP"/engine/work/o/{translate,x86_decode,emit_int,emit_sse,emit_x87,recip_tables,api_atomics}.o \
+            intel-guests/engine/test/covers.c vmm/hv/arm64/{interp,x87}.c "$RUNNER_TEMP"/engine/work/o/{translate,x86_decode,emit_int,emit_sse,emit_x87,recip_tables,api_atomics}.o \
             -fuse-ld=lld -lm -o "$RUNNER_TEMP/covers"
       - uses: actions/upload-artifact@v4
         with: {name: covers, path: '${{ runner.temp }}/covers', retention-days: 14}
@@ -85,7 +85,8 @@ jobs:
           sudo apt-get install -y -q libbz2-dev zlib1g-dev > /dev/null
           make -s -C vmm/hostbase build/hostfs
           gcc -O1 -g -Wall -Wextra -Werror -D_GNU_SOURCE -fsanitize=address,undefined intel-guests/recovery/recovery.c -lz -lbz2 -lm -o checked
-          gcc -O1 -g -Wall -Wextra -Werror vmm/hv/tests/test_interp.c vmm/hv/arm64/interp.c -pie -fPIE -o test_interp && ./test_interp 5000000 "$GITHUB_RUN_ID"
+          gcc -O2 -Wall -Wextra -Werror vmm/hv/tests/test_x87.c vmm/hv/arm64/x87.c -o test_x87 && ./test_x87 5000000 "$GITHUB_RUN_ID"
+          gcc -O1 -g -Wall -Wextra -Werror vmm/hv/tests/test_interp.c vmm/hv/arm64/{interp,x87}.c -pie -fPIE -o test_interp && ./test_interp 5000000 "$GITHUB_RUN_ID"
           ASAN_OPTIONS=detect_leaks=0 python3 intel-guests/recovery/test.py checked vmm/hostbase/build/hostfs
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
       - name: Apple's

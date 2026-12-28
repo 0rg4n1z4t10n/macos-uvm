@@ -1,4 +1,5 @@
 #include "interp.h"
+#include "x87.h"
 #include <setjmp.h>
 #include <string.h>
 
@@ -1452,7 +1453,7 @@ two_byte(struct cpu *c)
 		break;
 	case 0x06: kernel_only(c); s->cr0 &= ~CR0_TS; break;
 	case 0x08: case 0x09: kernel_only(c); break;
-	case 0x0b: ud(c);
+	case 0x0b: case 0xb9: case 0xff: ud(c);
 	case 0x0d: case 0x18 ... 0x1f: modrm(c); break;
 	case 0x20: case 0x22:
 		modrm(c);
@@ -1622,7 +1623,7 @@ x87(struct cpu *c, u8 op)
 		store(c, ea(c, 0), (u16)(c->s.fsw | c->s.fp_top << 11), 2);
 	} else if (op == 0xdf && !c->rm_mem && c->reg == 4 && (c->rm & 7) == 0) {
 		c->s.gpr[X_RAX] = (c->s.gpr[X_RAX] & ~0xffffull) | (u16)(c->s.fsw | c->s.fp_top << 11);
-	} else {
+	} else if (op != 0xd9 || c->rm_mem || !x87_function(&c->s, (u8)(0xc0 | (c->reg & 7) << 3 | (c->rm & 7)))) {
 		unknown(c);
 	}
 }
@@ -1918,6 +1919,7 @@ step(struct cpu *c)
 		load_cs(c, (u16)a, s->cpl);
 		s->rip = v;
 		break;
+	case 0xf1: enter_handler(c, 1, false, 0, false); break;
 	case 0xf4: kernel_only(c); return X86_HLT;
 	case 0xf5: s->rflags ^= CF; break;
 	case 0xf6: case 0xf7: modrm(c); group_f7(c, bytes); break;

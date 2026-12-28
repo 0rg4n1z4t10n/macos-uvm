@@ -119,6 +119,19 @@ CHECK(115, cpuid_osxsave, "cpuid-osxsave")
 	return lo == (avx ? 7u : 3u);
 }
 
+CHECK(117, fpu_functions, "fpu-functions")
+{
+	long out[5] = { 0 };
+
+	__asm__ volatile("fninit; fld1; fld1; fpatan; fildq %5; fmulp; fldl2e; fmulp; fistpq %0\n"
+	    "	fld1; fld1; fpatan; fadd %%st(0); fsincos; fildq %5; fmulp; fistpq %1; fildq %5; fmulp; fistpq %2\n"
+	    "	fld1; fld1; fpatan; fptan; fsubrp; fildq %5; fmulp; fistpq %3\n"
+	    "	fld1; fildq %5; fyl2x; fld1; fchs; f2xm1; fmulp; fistpq %4; fninit"
+	    : "=m"(out[0]), "=m"(out[1]), "=m"(out[2]), "=m"(out[3]), "=m"(out[4]) : "m"((long){ 1l << 40 }));
+	REQUIRE(out[0] == 1245845669302 && out[1] == 0 && out[2] == 1l << 40 && out[3] == 0 && out[4] == -20, "%ld %ld %ld %ld %ld", out[0], out[1], out[2], out[3], out[4]);
+	return true;
+}
+
 CHECK(116, fpu_state, "fpu-state")
 {
 	uint32_t r[4];
