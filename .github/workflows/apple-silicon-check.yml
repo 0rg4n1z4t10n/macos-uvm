@@ -109,6 +109,16 @@ jobs:
           tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true
           "$h/uvm-boot-test" delete $v; test ! -e "$c/other-macos/$v"
           mkdir -p "$c/lab"; touch "$c/lab/keep"; "$h/uvm-boot-test" delete 27.3.1; test -e "$c/lab/keep"; test ! -e "$c/base.img"; ls -A "$c"
+      - name: What a full macOS is made of opens, for an image that Apple encrypted and for one that it didn't
+        if: ${{ !cancelled() }}
+        run: |
+          h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; [ -x "$h/uvm-ticket" ] || exit 0
+          for v in 26.6.2 13.6; do
+            UVM_FIRST_FOLDER=/tmp/first "$h/uvm-boot-test" full parts $v > /tmp/check/full-$v.txt 2>&1 || { tail -20 /tmp/check/full-$v.txt; exit 1; }
+            f=/tmp/first/full-macos/$v; grep "not sent" /tmp/check/full-$v.txt; ls -l $f | awk '{ print $5, $9 }'; ! ls $f/ticket | grep im4m; grep -c "type=file" $f/list/mtree.txt
+            hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/app-$v $f/app.raw; find /tmp/app-$v -maxdepth 3 -name Safari.app | grep Safari
+            cmp $f/root_hash.bin <(tail -c 208 $f/root_hash.bin); hdiutil detach -quiet /tmp/app-$v; rm -rf $f
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:

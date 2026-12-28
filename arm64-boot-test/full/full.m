@@ -243,12 +243,13 @@ static NSString *number(void) {
 }
 
 /* One request to Apple's signing service, for the two images with libraries. It holds what Apple's manifest says of them, the made-up number and random numbers, and nothing of this Mac. */
-static int ticket(void) {
+static int ticket(bool send) {
     static const uint8_t apple_root[32] = {0xb0, 0xb1, 0x73, 0x0e, 0xcb, 0xc7, 0xff, 0x45, 0x05, 0x14, 0x2c, 0x49, 0xf1, 0x29, 0x5e, 0x6e, 0xda, 0x6b, 0xca, 0xed, 0x7e, 0x2c, 0x68, 0xc5, 0xbe, 0x91, 0xb5, 0xa1, 0x10, 0x01, 0xf0, 0x24};
     NSString *im4m = @"ticket/cryptex1-Cryptex1-Ticket.im4m";
     if (there(im4m)) return 0;
     NSArray *ask = @[beside(@"uvm-ticket"), now->version, image_address(now->version), [@"0x" stringByAppendingString:number()], at(@"ticket"), @"cryptex1"];
     if (run(ask, @{@"DRY": @"1"}, at(@"ticket.txt"))) return wrong(@"the request to Apple's signing service couldn't be made");
+    if (!send) return printf("%s", [NSString stringWithContentsOfFile:at(@"ticket.txt") encoding:NSUTF8StringEncoding error:nil].UTF8String), find_certificate("/System/Library/Keychains/SystemRootCertificates.keychain", apple_root) ? 0 : -1;
     char *root = find_certificate("/System/Library/Keychains/SystemRootCertificates.keychain", apple_root);
     if (!root) return wrong(@"macOS's list of certificates lacks Apple's own");
     bool kept = keep(@"apple-root.pem", root, strlen(root));
@@ -296,7 +297,7 @@ static int libraries(void) {
     if (!now->libraries || there(@"libraries.txt")) return 0;
     if (!there(@"app.raw") && !room_for(14, @"The libraries")) return -1;
     step(@"4 of 6: libraries and Safari, from Apple, and Apple's ticket for them");
-    if (large(@"Cryptex1,SystemOS", @"osc") || large(@"Cryptex1,AppOS", @"app") || ticket()) return -1;
+    if (large(@"Cryptex1,SystemOS", @"osc") || large(@"Cryptex1,AppOS", @"app") || ticket(true)) return -1;
     NSString *more = [NSString stringWithFormat:@"N=%@ SIZES='os:%lld app:%lld'", number(), size_of(@"osc.raw"), size_of(@"app.raw")];
     bool good = workshop(@[at(@"base.img"), [at(@"osc.raw") stringByAppendingString:@":ro"], [at(@"app.raw") stringByAppendingString:@":ro"]]);
     for (NSString *n in @[@"os.root_hash", @"os.trustcache", @"app.root_hash", @"app.trustcache"])
@@ -395,6 +396,14 @@ static int begin(NSString *version, NSString *first) {
     first_folder = first, folder = full_folder(first, version);
     [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
     return use_begin(folder.fileSystemRepresentation) || use_begin(first.fileSystemRepresentation) ? -1 : 0;
+}
+
+int full_parts(NSString *version, NSString *first) {
+    if (begin(version, first)) return 1;
+    use_folder(folder);
+    int bad = small_parts() || (now->libraries && (large(@"Cryptex1,AppOS", @"app") || ticket(false)));
+    printf(bad ? "stopped\n" : "ready\n");
+    return bad ? 1 : 0;
 }
 
 int full_make(NSString *version, NSString *first) {

@@ -1548,6 +1548,7 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"full"] && argc >= 4 && full_known(@(argv[3]))) {
             NSString *first = getenv("UVM_FIRST_FOLDER") ? @(getenv("UVM_FIRST_FOLDER")) : cache_dir();
             if (![@(argv[3]) isEqual:@"27.3.1"]) setenv("UVM_MACOS", argv[3], 1);
+            if (!strcmp(argv[2], "parts")) return full_parts(@(argv[3]), first);
             if (!strcmp(argv[2], "get")) return full_make(@(argv[3]), first);
             if (!strcmp(argv[2], "open")) return full_open(@(argv[3]), first, argc > 4 ? @(argv[4]) : nil);
             if (!strcmp(argv[2], "delete")) return full_delete(@(argv[3]), first);
