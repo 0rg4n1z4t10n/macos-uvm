@@ -123,7 +123,7 @@ Without that driver's answer the kernel prints "Waiting for DSMOS..." and the pr
 | 10.14.6 | 1,446 | None |
 | 10.13.6 | 1,424 | One, `fontd` |
 @@
-So recovery of 10.14 and 10.15 needs no key for its programs, and the question is about the full systems of 10.15 and older. But the driver itself may already stop the system when the SMC has no key; the first start on his Mac shows it.
+So recovery of 10.14 and 10.15 needs no key for its programs, and the question is about the full systems of 10.15 and older. The driver itself didn't stop the system either: 10.15.7's recovery starts to a shell on his Mac with an SMC that says it has no key [M].
 
 **How others do it.**
 
@@ -151,6 +151,27 @@ Our Intel VMM starts 10.9.5's recovery up to the first command in about 5 s on G
 
 The file holds translated code of Apple's kernel and libraries. It stays on the Mac where it was made and never goes into an image, a registry or a release. It holds no state of a VM, so it isn't a saved VM.
 A VM may read it, not write it: one guest must never plant code for the next.
+
+## A first window: the plan
+
+What it takes until 10.15.7's own recovery shows its Utilities window, and Terminal from there, in a window on the Mac. 28 December 2026, a plan; nothing of it has run on Apple silicon.
+
+| Part | What there is | What's missing |
+|---|---|---|
+| Screen | `pci_fbuf.c`, a plain screen of 32 MB that the guest writes straight into. With our firmware, recovery drew on it on Intel Macs. The engine can give the guest such memory without a stop for each write (`engine_map_direct`), and the VMM already uses that call | The direct kernel start says "no screen". It has to put the screen's address and size into the kernel's boot arguments, about 20 lines |
+| Drawing | The guest's processor draws. Apple's window server does that by itself when the card is a plain screen | Nothing for the first window. Speed is unknown; a full screen of 1280 x 800 is 4 MB |
+| Start | Single user mode today | The usual start without `-s`, where recovery's own launchd brings up the window server and Utilities. No program in 10.15.7's recovery is encrypted, so no key is needed. The first look shows which of its services wait for something that our VM lacks |
+| Picture on the Mac | `dump=DIR` writes the screen to a file every 5 s; the Apple silicon app shows a guest's screen from an `IOSurface` | The screen's memory has to be such a surface |
+| Mouse and keys | `uvm-window` posts them inside the Apple silicon guest, through our agent | The same program for Intel and 10.15. A USB mouse and keyboard would leave the guest unchanged, but our VMM has no USB |
+
+**Order.**
+
+1. The boot arguments, tried on Linux with our own 10.9.5 and 15.6: their kernels write their messages on the screen, and the picture goes to a file.
+2. On his Mac, 5 min: 10.15.7 without `-s`, a picture every 5 s, no window yet. That answers the largest question, whether the window server starts.
+3. The same picture live in a window, look only.
+4. Mouse and keys, then Terminal alone, one guest window to a Mac window, as the Apple silicon side does.
+
+Step 2 can go out with the next build. A real graphics card for the guest comes later and is a subject of its own.
 
 ## Shared with the Apple silicon monitor
 
