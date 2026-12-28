@@ -43,7 +43,8 @@ bool other_macos(const char *version) {
         setenv("UVM_MACOS", version, 1);
         /* The guest's own way with sandbox rules is made for 12 and later. The start disk stays in memory, since macOS 11 finds no memory disk for its own files. */
         setenv("UVM_RULES", "0", 1), setenv("ROOT", "memory", 0), setenv("ROOM", "512", 0);
-        if (old_plain_screen(@(version))) setenv("SCREEN", "plain", 0);
+        /* Without a graphics card its window server draws in up to 8 pieces, and with fewer processors it soon waits for ever for one of them. */
+        if (old_plain_screen(@(version))) setenv("SCREEN", "plain", 0), setenv("CPUS", "8", 0);
         return true;
     }
     if (!image_of(@(version))) return false;

@@ -45,6 +45,10 @@ FRAMEWORK size_t CGImageGetBitsPerPixel(CGImageRef);
 FRAMEWORK size_t CGImageGetBitsPerComponent(CGImageRef);
 FRAMEWORK CGBitmapInfo CGImageGetBitmapInfo(CGImageRef);
 FRAMEWORK CGDataProviderRef CGImageGetDataProvider(CGImageRef);
+typedef const struct __CFData *CFDataRef;
+FRAMEWORK const uint8_t *CFDataGetBytePtr(CFDataRef);
+FRAMEWORK long CFDataGetLength(CFDataRef);
+FRAMEWORK CFDataRef CGDataProviderCopyData(CGDataProviderRef);
 
 typedef uint32_t CGDirectDisplayID;
 FRAMEWORK CGDirectDisplayID CGMainDisplayID(void);

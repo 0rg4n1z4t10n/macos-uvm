@@ -16,6 +16,8 @@ begin() { rm -f "$t/hold"; mkfifo "$t/hold"; (exec "$t/app/test_lab" open "$t/la
   for _ in {1..50}; do port=$(sed -n 's/^port //p' "$out/$2"); [ -n "$port" ] && break; sleep 0.1; done; }
 hidden() { on "perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep $1'"; sleep 0.5; }
 
+echo "== awake"; clang -O1 -Wall -fobjc-arc -o "$t/test_awake" test/test_awake.m src/awake.m -framework Foundation -framework IOKit && "$t/test_awake" || bad=1
+
 echo "a secret" | pbcopy
 echo "== without windows"; lab limits > "$out/limits.txt" 2>&1 || bad=1; cat "$out/limits.txt"
 echo "== with windows"; LAB_WINDOWS=1 lab limits > "$out/limits-windows.txt" 2>&1 || bad=1; cat "$out/limits-windows.txt"
