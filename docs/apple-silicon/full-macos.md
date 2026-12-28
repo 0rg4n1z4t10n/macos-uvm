@@ -4,8 +4,8 @@
 
 **[M]** measured on Pedro's Mac with recovery, **[L]** read in Apple's images, **[O]** published by others, **[G]** guess.
 
-**In short:** build a 27.3.1 disk ourselves, with Apple's own tools inside our VM, and start it with our monitor. It needs no change to Pedro's Mac and no step of his. Apple's framework could install the disk instead, but on macOS 26.7.2 it
-very likely needs an extra package of Apple's for a 27 guest and can't run in our sandbox. It stays the yardstick, with 26.6.2, if our own disk doesn't start. (The first version of this page had it the other way around.)
+**In short:** build a 27.3.1 disk ourselves, with Apple's own tools inside our VM, and start it with our monitor. It needs no change to Pedro's Mac and no step of his. Apple's framework could install 27.3.1 there too, since the Mac has the part that the image asks for.
+But it can't run in our sandbox, so it would be a step of Pedro's. It stays the yardstick, if our own disk doesn't start.
 [Ambrosia](https://github.com/steelbrain/ambrosia) already starts disks that Apple installed, 12.6 to 27.2.1, up to remote login **[O]**, so the way is open.
 
 ## What a full 27.3.1 needs beyond recovery
@@ -32,7 +32,7 @@ The ones to watch wait for keys: `keybagd`, `usermanagerd`, `AppleCredentialMana
 |---|---|---|
 | How | Virtualization.framework restores Apple's image on the Mac, once | Our VM starts Apple's own restore disk (384 MB, not encrypted) and uses the tools on it as root: `newfs_apfs`, `asr`, `mtree`, `apfs_sealvolume` are all there, in 27.3.1, 26.6.2 and 14.6.1 [L] |
 | Works for | 12 and later. The images of 11 have no part for a VM [L] | All |
-| **On Pedro's Mac, 26.7.2** | A 27 guest is allowed: the image asks for macOS 13 or later, but also for **MobileDevice 1853 or later** [L], a part of macOS that Xcode 27 or Apple's "Device Support" package brings. Others needed it on 26.6 and 26.7 [O]. 26.6.2 asks only for 1827.100.14 | No change |
+| **On Pedro's Mac, 26.7.2** | A 27 guest is allowed. The image asks for macOS 13 or later and for **MobileDevice 1853 or later** [L], a part of macOS that Xcode 27 or Apple's "Device Support" package brings. The Mac has 1860.49.2 [M], so nothing has to be added | No change |
 | **In our sandbox** | No. It has to talk to services of macOS that our rules refuse, the installer's among them, and our program is signed for the Hypervisor framework only. Read in our rules, not tried | Yes, like every VM of ours |
 | Good | Apple's layout, seal and Preboot. A failure can then only be ours | Repeatable, and what the product needs |
 | Bad | A step of Pedro's own (below) | We must get the layout right |
@@ -40,9 +40,8 @@ The ones to watch wait for keys: `keybagd`, `usermanagerd`, `AppleCredentialMana
 **B first, with 27.3.1.** The largest part can be proved without A: the system volume in Apple's image has **no seal** [L]. The installer makes it from a list (79 MB) in the image, and the result has to equal the hash that Apple signs. If ours does, that volume is right to the last byte.
 What stays open is the rest: Preboot, the Data volume and how they're tied together. Apple's own installer program is on the restore disk too (`restored_external`) and shows the steps by its log.
 
-**A as the yardstick, only if B's disk doesn't start: 26.6.2, installed by the boot test app.** Outside of the sandbox, with a second right in its signature (`com.apple.security.virtualization`, which any developer may use). Pedro would see one button and a question before it: 19.8 GB from Apple, 20 GB for the disk, no
-password, no change to the Mac. Then a bar for the download and one for the installation, and "done". The download takes 27 minutes at 100 Mbit/s, the installation 10 to 20 minutes [G]. The Mac stays usable; only our own experiments wait.
-For 27.3.1 the same button works if MobileDevice is new enough. If it isn't, Apple's package has to be installed with an administrator's password, and that's Pedro's decision.
+**A as the yardstick, only if B's disk doesn't start: the same 27.3.1, installed by the boot test app.** Outside of the sandbox, with a second right in its signature (`com.apple.security.virtualization`, which any developer may use). Pedro would see one button and a question before it: 25.7 GB from Apple, 17 GB for the disk, no
+password, no change to the Mac. Then a bar for the download and one for the installation, and "done". The download takes 35 minutes at 100 Mbit/s, the installation 10 to 20 minutes [G]. The Mac stays usable; only our own experiments wait.
 
 **What Ambrosia does and we'd do differently.** It is firmware for a changed QEMU, in Rust, under GPL-2.0-or-later or LGPL-3.0-or-later. It takes Apple's place between the disk and the kernel: reads Preboot, fills in the device tree, unpacks the kernel. We do the same in the monitor, with a kernel prepared once (0.4 ms instead of
 unpacking at each start), build the disk ourselves, give each program its own keys for return addresses where it shares all, and have the Mac's graphics card, without which it shows no desktop. From its published notes, to keep in mind: the node `avp-sealed-registers` must stay for 27, and from macOS 15 on Data counts as encrypted.
@@ -62,7 +61,21 @@ unpacking at each start), build the disk ourselves, give each program its own ke
 From Apple's own lists in the images [L]; disk means before the VM writes anything. 27 keeps its libraries for Intel programs in a part of their own (6.5 GB), which B leaves out at first.
 
 **The test folder on Pedro's Mac** may hold 128 GB and has about 105. B needs 17 GB for the disk, and 11 more while the system's image lies beside it. So either 5 GB go first, or the image is read straight from Apple's server while it's copied, which our reader does for 11's images already and would have to learn for 27's
-encrypted form. A needs 40 GB for a while. Nothing is deleted for this yet; what could go is being listed. After each release its disk goes before the next one comes; its settings, logs and checksums stay.
+encrypted form. A needs 43 GB for a while. Nothing is deleted for this yet. After each release its disk goes before the next one comes; its settings, logs and checksums stay.
+
+What could go, 101 GB of tries, all of which can be made or fetched from Apple again [M]:
+
+| | GB |
+|---|---|
+| Three disks of 11.x with the full library cache, not needed since two small files do its work | 12 |
+| Library caches and drivers taken out of full 11.0.1, 11.2.3 and 11.3 | 6.6 |
+| Big Sur's downloads | 7.2 |
+| Plain screens of 11.0.1, 11.7.11 and 12 | 14 |
+| 27.3.1: two disks and two with an app's kept data | 15.5 |
+| One disk each of 26.6.2, 26.0, 27.0, 15.6.1, 15.0, 14.6.1, 14.0, 13.6, 13.0, 12.6.1 | 24 |
+| The rest: more of 11.3 and 12.0.1 | about 22 |
+
+The first two lines are enough for B. The debug kits beside them are Pedro's and stay.
 
 ## On the way down
 
@@ -79,7 +92,7 @@ Order: 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6, 12.6.1, 11.7.11, then the first bui
 2. **Start it.** Our loader hands over the kernel, the trust lists and the seal's hash; Data is new and nearly empty. No window, everything written to the console. *Passes* when the system volume mounts with its seal, launchd starts and a service of the full system answers.
 3. **First command, then the desktop.** The three files on the Data volume, our agent as a service, a command's answer; then the login window or, with automatic login, the Finder. *Counts:* time from the start to the first answer, and which services wait for more than a second.
 
-If 2 fails at the disk, the yardstick (A, 26.6.2) comes in between.
+If 2 fails at the disk, the yardstick (A, the same 27.3.1) comes in between.
 
 ## Sources
 

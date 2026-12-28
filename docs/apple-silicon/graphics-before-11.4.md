@@ -82,6 +82,8 @@ All [read].
   | 11.2.3 (20D91) | 3.53 s | 3.03 to 3.10 s | 11 of 11 |
   | 11.0.1 (20B29) | 3.86 s | 2.97 to 3.08 s | 10 of 10 |
 
+  In these starts, and in the ones with two added files below, the Mac compiled all shaders anew each time. With the shaders kept, as our app does, 11.3 takes 1.10 s.
+
 - **Needed besides the drivers:** the older library hands over 612 bytes for a new picture. The newer driver takes only 628, so 25 instructions of ours lengthen the older record. Before that, each new picture on 11.2.3 was refused; with it, they go through. [tested] On 11.2.3 one switch of Apple's own is set: QuartzCore judges by the chip's number that pictures may be compressed, and 11.4's Metal file refuses the kind it then asks for. `CAEnableFramebufferCompression` and `CAEnableIOSurfaceCompression` set to false in the system's preferences cure it, with no code changed. 11.0.1 probably needs it too. [guess]
 - **The empty picture for screens that save power** is left out here too, since the VM's screen would show it. 20 starts without a black screen. [tested]
 - **Speed:** the Mac's graphics chip draws, as on 11.4 and later. 
@@ -137,15 +139,40 @@ What it would give: no drawing with the graphics chip, only a screen. The window
 
 ## The helper and the graphics card, side by side
 
-From the click to Terminal's first picture, later starts [tested]:
+**The helper wasn't faster: our test was unfair to the card.** Before a program can draw with the card, the Mac's own Metal has to compile its shaders, the small programs for the graphics chip. Our app keeps the result, 0.45 MB per release, from the first start on. The scripts of our tries threw it away before each start.
+So the 1.5 s of the first tries, and all figures with the card further up on this page, include compiling every time. With the shaders kept, the card costs 50 ms more at the start. Once an app runs, the card wins.
 
-| | With the helper, no graphics chip | With the graphics card (way 2) |
+**Start:** macOS 11.3, from the click to Terminal's first picture, both VMs on recovery's library cache, 6 starts each in turns, the first round left out [tested]:
+
+| Middle of the starts, ms | Helper | Card, shaders thrown away | Card, shaders kept |
+|---|---|---|---|
+| **Click to first picture** | **1048** | **1539** | **1099** |
+| VM's start to its first answer | 59 | 121 | 71 |
+| of it: making the card on the Mac | none | 64 | 12 |
+| launchd and window server | 112 | 116 | 116 |
+| The app opens its first window | 815 | 938 | 843 |
+| The window's picture is on the Mac | 65 | 373 | 68 |
+
+- **Compiling is 440 of the 490 ms** between the helper and the card with nothing kept: 52 while the card is made, 95 before the first window, 305 before the first picture. These are parts of different starts, so they add up only roughly.
+- **50 ms remain** with everything kept: 12 for making the card, 28 up to the first window, the rest is within the spread. Another 26 ms come from the kept list of files to read ahead.
+- **The size of the screen costs nothing at the start:** 1102 ms at 1920 x 1080 and 1095 ms at 3024 x 1964.
+- **Not split:** how much of the 95 ms before the first window is the VM's own compiler service.
+- **For the product:** the very first start of a release still compiles, once per Mac. Shaders are compiled for the Mac's chip and its macOS, so they can't come ready-made in an image. [guess]
+
+**At work:** Terminal with 200 x 60 characters. The helper's screen has 2.1 million points, the card's 5.9 million, nearly three times as many [tested]:
+
+| | Helper | Card |
 |---|---|---|
-| 11.3 | 0.96 to 0.99 s | 1.52 to 1.53 s |
-| 11.2.3, before the change for its registers | not measured | 3.03 to 3.10 s |
-| 11.0.1, with that change | 0.95 to 1.02 s | 1.60 to 1.67 s |
+| A flash of color, from the text to the picture on the Mac | 60 to 68 ms | 42 ms |
+| Scrolling: pictures per second | 25 | 25, since Terminal draws no more often |
+| Scrolling: processors that the VM takes | 0.82 | 0.21 |
+| Window server's processor time for 4 s of scrolling | 2.6 s | 0.08 s |
+| Window moved 100 times a second: pictures per second | 49 | 59 |
+| the same: processors that the VM takes | 0.96 | 0.29 |
 
-So today an app opens a little sooner with the helper. Which parts take the time is being measured on Pedro's Mac: making the Metal device, loading the libraries and compilers, the first shaders, and the first picture. The reason goes here with those figures, and so does what the card wins once an app runs (scrolling, large windows, processor time).
+**Why:** with the helper, the VM's processors draw every point and then copy the picture. With the card, the Mac's graphics chip does both, and the VM only says what to draw. That needs preparation (a device, shaders), which is what the start pays for. The window was moved by Terminal's own command, not by the mouse.
+
+Every figure of these tables is one Mac, one evening, with other programs running.
 
 ## 7. Today's helper, no graphics chip
 
