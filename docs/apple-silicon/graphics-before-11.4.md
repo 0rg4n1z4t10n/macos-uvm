@@ -11,14 +11,14 @@ How each statement is known: **[tested]** on Pedro's M5 Max; **[Linux]** built o
 | Way | 11.3, 11.3.1 | 11.1 to 11.2.3 | 11.0.1 | What it changes |
 |---|---|---|---|---|
 | 1. Add only the missing Metal file | **Draws with the graphics chip** [tested]; its screen needs a cure | Not enough, the kernel half is missing too | Not enough | One added driver |
-| 2. All drivers of 11.4 on the release's own kernel | Joins, waits for the Mac [Linux] | 11.2.3 joins, waits for the Mac [Linux] | Joins, waits for the Mac [Linux] | Added drivers; two of Apple's shared drivers come from 11.4 |
+| 2. All drivers of 11.4 on the release's own kernel | **Terminal on the screen, 9 of 9 starts** [tested on 11.3] | **Terminal on the screen, 11 of 11 starts** [tested on 11.2.3] | Joins [Linux], being tried on the Mac | Added drivers; two of Apple's shared drivers come from 11.4 |
 | 3. 11.3's or 11.4's kernel under the older system | Not needed | Prepared, waits for the Mac | Prepared, waits for the Mac | The kernel is another release's |
 | 4. The release's own Intel-type driver | Not needed | One base part exists for Intel only | One base part exists for Intel only | We'd write that base part |
 | 5. A Metal driver of our own | Possible, very large | Possible, very large | Possible, very large | Two added drivers of ours |
 | 6. An imitated iPad-type screen | No drawing with the chip | No drawing with the chip | No drawing with the chip | New hardware in our VM |
 | 7. Today's helper | Works [tested] | Not tried here | Works [tested] | One program of ours |
 
-**What I'd do:** way 2 for all of these releases, if the runs on the Mac bear it out. It keeps each release's own kernel and libraries, borrows only drivers, and is one and the same change everywhere. Way 1 is the smaller step for 11.3 and 11.3.1, but it needs a cure of ours for 11.3's own driver, which 11.4's has from Apple. Way 7 stays the one that needs no other release.
+**What I'd do:** way 2 for all of these releases. It works on 11.3 and 11.2.3. It keeps each release's own kernel and libraries, borrows only drivers, and is one and the same change everywhere. Way 1 is the smaller step for 11.3 and 11.3.1, but it needs a cure of ours for 11.3's own driver, which 11.4's has from Apple. Way 7 stays the one that needs no other release.
 
 ### What I had wrong in the earlier version
 
@@ -66,17 +66,26 @@ All [read].
 - **Why the screen stayed black:** 11.3's driver never wakes whoever waits for the graphics chip. Each wait lasts its limit of one second. So the screen appears after the window server has looked for it. 11.4's driver has the missing call. [read, tested] With that call added in the VM's memory, the window server opens the screen. [tested]
 - **Two changes to our copy of the file:** its name for the shader compiler is that of 11.4, and 11.3 has the compiler under another name. Apple's signature no longer covers that one text, which matters only with the checks on each page switched on.
 - **Kind:** driver. **Rule it breaks:** pieces of one release in another.
-- **Left:** a picture on the screen. Way 2 may do that without a cure of ours.
+- **A picture on the screen with 11.3's own drivers** needs two more changes of ours [tested]: the number of a task in one message to the Mac's graphics (11.3's driver sends 1, the Mac takes only 0 there), and a property that keeps the window server from presenting its empty picture. With both, 6 of 8 starts show a picture. Way 2 needs neither and shows one in every start.
+- **Left:** nothing, if way 2 is chosen.
 
 ## 2. All drivers of 11.4 on the release's own kernel
 
 - **Tried on Linux:** the kernels of 11.0.1, 11.2.3 and 11.3, each joined with four drivers of 11.4: IOGPUFamily, IOMobileGraphicsFamily, AppleParavirtIOSurface and AppleParavirtGPUIOGPUFamily. All join and are placed in memory without a missing name. [Linux] 11.3's four drivers join as well.
 - **One gap:** 11.0.1's and 11.2.3's IOSurface lacks a function that only the hardware cursor asks for. Four instructions of ours answer it.
 - **What it replaces:** IOGPUFamily and IOMobileGraphicsFamily, the shared bases for graphics chips and screens. In a VM only these drivers use them. IOSurface, on which 34 other drivers rest, stays the release's own.
-- **What may still go wrong:** a field that means something else in the older library. [guess] The older library hands over 612 bytes for a new picture. The newer driver takes only 628, so 25 instructions of ours lengthen the older record. [Linux, in an emulated processor]
-- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. No figure yet.
+- **How far on the Mac** [tested]: Terminal, drawn by the graphics chip, on Apple's own screen and without the helper. The window's corners are black on both releases, as on 11.7.11, so that isn't caused by the borrowing.
+
+  | From the click to Terminal's first picture | First start | Later starts | Starts that worked |
+  |---|---|---|---|
+  | 11.3 (20E232) | 2.41 s | 1.52 to 1.53 s | 9 of 9 |
+  | 11.2.3 (20D91) | 3.53 s | 3.03 to 3.10 s | 11 of 11 |
+
+- **Needed besides the drivers:** the older library hands over 612 bytes for a new picture. The newer driver takes only 628, so 25 instructions of ours lengthen the older record. Before that, each new picture on 11.2.3 was refused; with it, they go through. [tested] On 11.2.3 one switch of Apple's own is set: QuartzCore judges by the chip's number that pictures may be compressed, and 11.4's Metal file refuses the kind it then asks for. `CAEnableFramebufferCompression` and `CAEnableIOSurfaceCompression` set to false in the system's preferences cure it, with no code changed. 11.0.1 probably needs it too. [guess]
+- **The empty picture for screens that save power** is left out here too, since the VM's screen would show it. 20 starts without a black screen. [tested]
+- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. Why 11.2.3 takes twice as long as 11.3 is open.
 - **Kind:** two added drivers and two in place of Apple's older ones. **Rule it breaks:** pieces of one release in another.
-- **Left:** the runs on the Mac.
+- **Left:** 11.0.1, then one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. The black corners, 11.2.3's extra time, and a VM that stalls when 11.2.3's window server is ended by hand.
 
 ## 3. 11.3's or 11.4's kernel under the older system
 
@@ -143,6 +152,79 @@ A program of ours in the VM asks the window server for its picture and copies it
 - **Security checks:** unchanged. The helper can see the whole screen, as a screen recorder can.
 - **Upkeep:** ours, small.
 
+## Only the missing libraries instead of the full library cache
+
+A library cache is one file that holds nearly all of the system's libraries. Our VMs start from recovery, whose cache is small. Metal needs two libraries that it lacks, so the tries so far used the full system's cache.
+
+**What's missing: two libraries, 0.2 MB together.** The same two in every release [read]:
+
+| | 11.0.1 | 11.1 | 11.2.3 | 11.3, 11.3.1 | 11.4 |
+|---|---|---|---|---|---|
+| `libAppleParavirtCompilerPlugin.dylib`, the compiler for shaders | 17 KB | 17 KB | 17 KB | 17 KB | 17 KB |
+| `MetalSerializer`, which turns Metal's calls into a stream | 169 KB | 169 KB | 169 KB | 173 KB | 173 KB |
+| Recovery's cache | 592 MB | 603 MB | 603 MB | 599 MB | 599 MB |
+| The full cache | 2238 MB | 2293 MB | 2296 MB | 2358 MB | 2360 MB |
+
+Everything else that the Metal file, these two and the libraries under them ask for is in recovery's cache. A name that a program builds only while it runs could still be missing. [guess, the try on the Mac shows it]
+
+### Way A: two files beside the cache
+
+Both libraries are only in the full cache, in the form that the cache gives them. The program `compat/arm64/old/lift.c` turns them back into ordinary library files, on the user's Mac and from Apple's own cache. What the cache had changed, and what is put back [read in Apple's public source of dyld, and in the files]:
+
+| In the cache | In the file |
+|---|---|
+| Code and data lie in separate regions, hundreds of MB apart | Next to each other, and every reference from code to data adjusted |
+| Pointers to other libraries are plain addresses | Names again, looked up in the export lists of the libraries they come from. Signed pointers keep their kind and number |
+| The list of pointers belongs to the whole cache | A list of the library's own, in the form that 11.0's dyld reads |
+| Names of Objective-C methods, classes and types lie in one shared place | Own copies |
+| Code loads a method's name directly | It loads it through the library's own table again |
+| One shared copy of each Objective-C protocol, method lists sorted in advance | Own protocols, lists marked as not sorted |
+| Tables for errors and unwinding point across the regions | Adjusted |
+| One signature for the cache | A signature of ours, whose checksum joins the VM's list of trusted files |
+
+- **Changes for the system:** two files on the VM's disk, at the paths where dyld looks for them anyway. No file of Apple's is altered. The code is Apple's, the file around it ours.
+- **Rule it breaks:** none by itself. Both libraries come from the same release as the rest.
+- **What it saves:** about 1.7 GB on the disk of each release, and no second library cache to fetch, prepare and keep.
+- **What it costs:** the two aren't shared between programs like the cache's libraries, and dyld links them at each program's start. For 0.2 MB I expect well under a millisecond. [guess]
+- **Other programs** that need more of the full system, like Safari, still want the full cache.
+
+### Way B: joined into recovery's cache
+
+One file as today, with the two libraries inside. Not built. Field by field, from Apple's public source (`dyld_cache_format.h` and the cache builder of dyld-832):
+
+| Part of the cache | What it would take |
+|---|---|
+| **Regions** | Five: code, three for data, and lists. Each is one unbroken piece of file and of addresses, and the next begins right after it. Room exists only in the last page of each (at most 16 KB), and at the end of the file. So the two get regions of their own at the end: one for code, one or two for data. dyld maps whatever the table of regions lists, up to eight. The kernel's call takes that many too |
+| **Table of libraries** | Two more entries of 32 bytes, and their paths. It's followed directly by other data, so it moves to the end |
+| **Lookup by path** | A tree of all paths, built anew |
+| **Ready-made descriptions (`ImageArray`)** | One for each library, with numbers instead of names. dyld uses them before it looks at the library itself. Two more, and the header of the list. This is the part with the least description, and the hardest [guess] |
+| **Export lists** | Each library's own, copied |
+| **Pointers to other libraries** | Plain addresses in recovery's cache. They're looked up once, by us |
+| **Objective-C** | Tables of all method names, classes and protocols: hash tables whose size and form fit exactly their content. All three built anew, or the two libraries marked as "not prepared", which way A does anyway |
+| **List of pointers** | One per data region, for sliding the cache. New ones for the new regions |
+| **Signature** | One checksum for each 16 KB page and one over all of them. New ones for the new pages, and the total for the trust list. We do this already for our own changes |
+| **Checks at the start** | The file's identifier, the size of the shared region, and the largest slide (it shrinks by the added size) |
+
+Two weeks or more, most of it for the ready-made descriptions and the Objective-C tables. [guess] It would save nothing over way A but the linking of 0.2 MB.
+
+**Apple's own cache builder** is public in dyld-832 and could make a small cache from ordinary library files. We don't have those: macOS 11 ships its libraries only inside caches. So each of the 580 would first have to be turned back as in way A. Way A's program refuses what it doesn't understand, and larger libraries hold forms that these two don't, like Swift's. The builder also needs Apple's internal Objective-C headers to compile. Possible, but far more work than the two files. [read; the effort is a guess]
+
+### Way C: the full cache with holes
+
+The full cache stays as Apple made it, with Apple's signature, and the parts that nothing in recovery uses become empty space on the disk. Recovery's libraries and all that they need are 868 to 886 libraries of the full cache, 788 to 822 MB. [read] Less work than way B, but five times what way A adds to recovery's cache is not a saving. It would be the choice if programs need much more of the full system.
+
+### Does the full cache slow anything down?
+
+The size on disk isn't read at start: the kernel maps the file and loads pages when they're touched. Timings of 11.3 with both caches are being taken on Pedro's Mac and go here.
+
+### What 11.4's caches have that the older ones lack
+
+- **11.3 to 11.4** (full system): three more libraries, of which one belongs to graphics: the compiler for shaders under 11.4's new name. In QuartzCore 12 more functions, all for the origin of the cursor's picture and for logging. In SkyLight 6, none for drawing. Nothing in Metal or IOGPU.
+- **11.2.3 to 11.4:** IOSurface gets the call for the picture's origin, IOMobileFramebuffer two new calls (a brightness limit and debug information), IOGPU a new way to write the list of what a drawing uses, QuartzCore 96 functions, mostly for brightness, white point and notices from the screen.
+- **Recovery's caches:** 11.4's lacks the same two libraries as the older ones.
+
+So nothing that drawing needs came with 11.4's libraries. What was missing is in the drivers. [read]
+
 ## How it would show to the user
 
 Proposed for ways 1 to 3, and the same for any later borrowing. The names may change with the uvm tool.
@@ -177,11 +259,12 @@ Proposed for ways 1 to 3, and the same for any later borrowing. The names may ch
 | # | Question | Test | State |
 |---|---|---|---|
 | 1 | Does 11.4's Metal file draw on 11.3? | Metal off screen | **Yes** |
-| 2 | Do 11.4's four drivers give 11.3 a screen as well? | Way 2 on 11.3, Terminal without the helper | Handed over |
-| 3 | Do the older libraries work with the newer drivers? | Way 2 on 11.2.3, then 11.0.1: Metal off screen | Handed over |
-| 4 | Does their window server draw to 11.4's screen? | The same VMs, Terminal without the helper | Handed over |
-| 5 | If 3 fails: is it the kernel or the library? | Way 3 with 11.2.3 | Prepared |
-| 6 | Same on 11.1, 11.2 to 11.2.2 and 11.3.1? | One start each | After 4 |
+| 2 | Do 11.4's four drivers give 11.3 a screen as well? | Way 2 on 11.3, Terminal without the helper | **Yes, 9 of 9** |
+| 3 | Do the older libraries work with the newer drivers? | Way 2 on 11.2.3, then 11.0.1: Metal off screen | **11.2.3: yes.** 11.0.1 comes next |
+| 4 | Does their window server draw to 11.4's screen? | The same VMs, Terminal without the helper | **11.2.3: yes, 11 of 11.** 11.0.1 comes next |
+| 5 | If 3 fails: is it the kernel or the library? | Way 3 with 11.2.3 | Not needed for 11.2.3 |
+| 6 | Do two added libraries replace the full library cache? | Metal off screen on 11.3 with recovery's cache | After 4 |
+| 7 | Same on 11.1, 11.2 to 11.2.2 and 11.3.1? | One start each | After 4 |
 
 ## Sources
 

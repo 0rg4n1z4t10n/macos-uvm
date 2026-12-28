@@ -65,6 +65,10 @@ First commands with the small tool, which copies kernel and disk into memory at 
 - **The file was there once.** The first three betas of 11.3 have the Metal file that 11.3 lacks. The fourth doesn't. Apple took it out.
 - **A picture for a screen that saves power.** On 11.7.11, Terminal now and then went black or back to an older picture. The window server hands over an idle picture 50 ms after the last change, with a mark, for screens that can show it again by themselves.
   Nobody draws it in a VM. 15 of 31 pictures in one recording were such. Five instructions leave them out. Not tried on the Mac yet.
+- **Terminal on 11.2.3, drawn by the graphics chip.** Apple never shipped a graphics driver for a VM in that release. With 11.4's four drivers in its own kernel, it draws Terminal on Apple's own screen in 11 of 11 starts, 3.05 s after the click. 11.3 does it
+  in 9 of 9, 1.5 s after the click. One more surprise on the way: Apple's drawing library judges by the A12Z's chip number that pictures may be compressed, in a form that the borrowed Metal file refuses. Apple has a switch for that.
+- **Two libraries, not two gigabytes.** Pedro asked whether we couldn't add just the missing libraries to recovery's cache instead of using the full one. We had taken the full cache for granted. The list came out at two libraries with 0.2 MB, the same two
+  in every release from 11.0.1 to 11.4. They exist only inside the cache, so a program of ours turns them back into ordinary files.
 
 Read for this, nothing copied: QEMU's description of its standard VGA and `bochs-display` devices (docs/specs/standard-vga); VESA's E-EDID standard; Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
 

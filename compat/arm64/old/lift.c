@@ -32,7 +32,7 @@ typedef struct {
     mapping maps[8];
     uint32_t map_count, image_count;
     uint8_t *image_list;
-    image images[128];
+    image images[128], paths;
     int loaded;
     image *self;
     part parts[8];
@@ -115,39 +115,35 @@ static uint64_t uleb(const uint8_t **p, const uint8_t *end) {
     return v;
 }
 
+static const uint8_t *found(image *m, const char *name);
+
 static image *load(job *j, const char *path) {
     for (int i = 0; i < j->loaded; i++)
         if (!strcmp(j->images[i].path, path)) return j->images + i;
-    for (uint32_t i = 0; i < j->image_count; i++) {
-        char name[256];
-        size_t n = strlen(path);
-        const uint8_t *e = j->image_list + 32 * i;
-        at_file(j, u32(e + 24), name, n + 1 < sizeof name ? n + 1 : sizeof name);
-        if (n + 1 >= sizeof name || memcmp(name, path, n + 1)) continue;
-        if (j->loaded == 128) fail(j, "too many libraries");
-        image *m = j->images + j->loaded++;
-        *m = (image){.va = u64(e)};
-        memcpy(m->path, path, n + 1);
-        uint8_t head[32];
-        at_va(j, m->va, head, 32);
-        m->n = u32(head + 16);
-        uint32_t size = u32(head + 20);
-        if (u32(head) != 0xFEEDFACF || size > 1 << 20) fail(j, "%s has no usable head", path);
-        m->cmds = room(j, size);
-        at_va(j, m->va + 32, m->cmds, size);
-        uint32_t q = 0;
-        for (uint32_t c = 0; c < m->n; c++) {
-            const uint8_t *k = m->cmds + q;
-            if (q + 8 > size || u32(k + 4) < 8 || u32(k + 4) > size - q) fail(j, "%s has a broken head", path);
-            if (u32(k) == 0x80000033) m->trie = u32(k + 8), m->trie_size = u32(k + 12);
-            if ((u32(k) | 0x80000000) == 0x80000022) m->trie = u32(k + 40), m->trie_size = u32(k + 44);
-            q += u32(k + 4);
-        }
-        m->names = room(j, m->trie_size);
-        at_file(j, m->trie, m->names, m->trie_size);
-        return m;
+    const uint8_t *p = found(&j->paths, path);
+    uint64_t i = p ? uleb(&p, j->paths.names + j->paths.trie_size) : ~0ull;
+    if (i >= j->image_count) return NULL;
+    if (j->loaded == 128 || strlen(path) >= sizeof j->images->path) fail(j, "too many libraries");
+    image *m = j->images + j->loaded++;
+    *m = (image){.va = u64(j->image_list + 32 * i)};
+    strcpy(m->path, path);
+    uint8_t head[32];
+    at_va(j, m->va, head, 32);
+    m->n = u32(head + 16);
+    uint32_t size = u32(head + 20), q = 0;
+    if (u32(head) != 0xFEEDFACF || size > 1 << 20) fail(j, "%s has no usable head", path);
+    m->cmds = room(j, size);
+    at_va(j, m->va + 32, m->cmds, size);
+    for (uint32_t c = 0; c < m->n; c++) {
+        const uint8_t *k = m->cmds + q;
+        if (q + 8 > size || u32(k + 4) < 8 || u32(k + 4) > size - q) fail(j, "%s has a broken head", path);
+        if (u32(k) == 0x80000033) m->trie = u32(k + 8), m->trie_size = u32(k + 12);
+        if ((u32(k) | 0x80000000) == 0x80000022) m->trie = u32(k + 40), m->trie_size = u32(k + 44);
+        q += u32(k + 4);
     }
-    return NULL;
+    m->names = room(j, m->trie_size);
+    at_file(j, m->trie, m->names, m->trie_size);
+    return m;
 }
 
 static const char *needed(image *m, int ordinal, bool passed_on) {
@@ -793,6 +789,9 @@ static void all(job *j, const char *path, const char *out, uint8_t hash[20], siz
     }
     j->image_list = room(j, 32 * j->image_count);
     at_file(j, u32(head + 24), j->image_list, 32 * j->image_count);
+    j->paths.trie_size = (uint32_t)u64(head + 272);
+    j->paths.names = room(j, j->paths.trie_size);
+    at_va(j, u64(head + 264), j->paths.names, j->paths.trie_size);
     if (!(j->self = load(j, path))) fail(j, "it isn't in this cache");
     take_head(j);
     lay_out(j);
@@ -817,7 +816,7 @@ static bool once(job *j, const char *path, const char *out, uint8_t hash[20], si
     for (int i = 0; i < j->part_count; i++) free(j->parts[i].data);
     for (int i = 0; i < j->loaded; i++) free(j->images[i].cmds), free(j->images[i].names);
     for (int i = 0; j->imports && i < j->import_count; i++) free((char *)j->imports[i].name);
-    free(j->imports), free(j->fixups), free(j->moved), free(j->image_list);
+    free(j->imports), free(j->fixups), free(j->moved), free(j->image_list), free(j->paths.names);
     return ok;
 }
 
