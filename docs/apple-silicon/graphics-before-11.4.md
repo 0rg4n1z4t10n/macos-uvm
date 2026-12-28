@@ -84,9 +84,11 @@ All [read].
 
 - **Needed besides the drivers:** the older library hands over 612 bytes for a new picture. The newer driver takes only 628, so 25 instructions of ours lengthen the older record. Before that, each new picture on 11.2.3 was refused; with it, they go through. [tested] On 11.2.3 one switch of Apple's own is set: QuartzCore judges by the chip's number that pictures may be compressed, and 11.4's Metal file refuses the kind it then asks for. `CAEnableFramebufferCompression` and `CAEnableIOSurfaceCompression` set to false in the system's preferences cure it, with no code changed. 11.0.1 probably needs it too. [guess]
 - **The empty picture for screens that save power** is left out here too, since the VM's screen would show it. 20 starts without a black screen. [tested]
-- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. Why 11.2.3 and 11.0.1 take twice as long as 11.3 is open.
+- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. 
+- **Why 11.0.1 took twice as long as 11.3:** its kernel is made for the A12Z and asks for that chip's own registers 3.2 million times in 6 s, each time leaving the VM. 11.3's asks four times. With the busiest registers kept inside the VM, 11.0.1 needs 1.60 to 1.67 s with the card instead of 3.0, and 1.02 s instead of 2.41 with the helper. [tested]
+  Nothing of another release is involved, and it can be switched off. It should help 11.1 to 11.2.3 and 11.4 to 11.7 as well; 11.7.11 went from 2.34 to 1.04 s with the helper.
 - **Kind:** two added drivers and two in place of Apple's older ones. **Rule it breaks:** pieces of one release in another.
-- **Left:** one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. The black corners, 11.2.3's extra time, and a VM that stalls when 11.2.3's window server is ended by hand.
+- **Left:** one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. The black corners, and a VM that stalls when 11.2.3's window server is ended by hand.
 
 ## 3. 11.3's or 11.4's kernel under the older system
 
@@ -140,8 +142,8 @@ From the click to Terminal's first picture, later starts [tested]:
 | | With the helper, no graphics chip | With the graphics card (way 2) |
 |---|---|---|
 | 11.3 | 0.96 to 0.99 s | 1.52 to 1.53 s |
-| 11.2.3 | not measured | 3.03 to 3.10 s |
-| 11.0.1 | 2.3 s (27 December, not measured since) | 2.97 to 3.08 s |
+| 11.2.3, before the change for its registers | not measured | 3.03 to 3.10 s |
+| 11.0.1, with that change | 0.95 to 1.02 s | 1.60 to 1.67 s |
 
 So today an app opens a little sooner with the helper. Which parts take the time is being measured on Pedro's Mac: making the Metal device, loading the libraries and compilers, the first shaders, and the first picture. The reason goes here with those figures, and so does what the card wins once an app runs (scrolling, large windows, processor time).
 
@@ -195,7 +197,15 @@ Both libraries are only in the full cache, in the form that the cache gives them
 | Tables for errors and unwinding point across the regions | Adjusted |
 | One signature for the cache | A signature of ours, whose checksum joins the VM's list of trusted files |
 
-- **How far:** made for every release from 11.0.1 to 11.3.1 (84 KB and 285 KB as files). Each pointer, call, method list and text was compared with the cache, and three of LLVM's readers take the files. [Linux] That dyld itself takes them is [read] in its public source. The try on the Mac comes after 11.0.1's Terminal.
+- **How far:** made for every release from 11.0.1 to 11.3.1 (84 KB and 285 KB as files). Each pointer, call, method list and text was compared with the cache, and three of LLVM's readers take the files. [Linux] **On the Mac they do instead of the full cache** [tested], with 11.4's drivers and Terminal on Apple's own screen:
+
+  | Click to Terminal's first picture | First start | Later starts | Starts that worked | System disk |
+  |---|---|---|---|---|
+  | 11.3 | 2.34 s | 1.55 to 1.61 s | 5 of 5 | 2.12 GB instead of 3.88 |
+  | 11.0.1 | 2.10 s | 1.60 to 1.63 s | 4 of 4 | 2.09 GB |
+
+  With the full cache 11.3 took 1.52 to 1.53 s in earlier starts, not in turns, so the files cost at most about 0.05 s.
+- **What the check on Linux had missed:** the first files loaded, but 11.4's Metal file then crashed. A library's list of its own names counts places from its head, and we had moved the data without moving those. Our check had compared the list with the cache's and found it "the same", which was the fault. The Mac showed it, and the check looks at the moved places now.
 - **Is it Apple's code, unharmed?** Three checks, each proving something else:
   1. *What we read is what Apple signed.* Every 16 KB page that the program reads (307 to 313 for both libraries) matches the cache's own list of checksums. That list's checksum is in the trust list of Apple's restore image. 0 wrong on 11.0.1, 11.2.3 and 11.3. [Linux]
   2. *What we write means the same.* `compat/arm64/lifted.py` reads the finished file and the cache by itself, without the program's own reading, and compares them word by word: 32 and 213 names, 1633 to 1646 loads of a method's name, 634 methods. All agree. [Linux]
@@ -314,7 +324,7 @@ Proposed for ways 1 to 3, and the same for any later borrowing. The names may ch
 | 3 | Do the older libraries work with the newer drivers? | Way 2 on 11.2.3, then 11.0.1: Metal off screen | **Yes, both** |
 | 4 | Does their window server draw to 11.4's screen? | The same VMs, Terminal without the helper | **Yes: 11.2.3 11 of 11, 11.0.1 10 of 10** |
 | 5 | If 3 fails: is it the kernel or the library? | Way 3 with 11.2.3 | Not needed |
-| 6 | Do two added libraries replace the full library cache? | Metal off screen on 11.3 with recovery's cache | After 4 |
+| 6 | Do two added libraries replace the full library cache? | Terminal on 11.3 and 11.0.1 with recovery's cache | **Yes, 9 of 9** |
 | 7 | Same on 11.1, 11.2 to 11.2.2 and 11.3.1? | One start each | After 4 |
 
 ## Sources
