@@ -97,6 +97,7 @@ mark "$ainst/disk.writes" arm64-kept
 check "Apple silicon: disk.writes is kept across stop and start" 'UVM_VMM_ARCH=arm64 "$uvm" stop aw && UVM_VMM_ARCH=arm64 "$uvm" start aw && [ "$(head -c 10 "$ainst/disk.writes")" = arm64-kept ] && ! grep -q "starting anew" /tmp/uvm-0/*/vmm.err'
 check "Apple silicon: a VM turned off by uvm kill after it wrote isn't started again with those writes" 'UVM_VMM_ARCH=arm64 "$uvm" kill aw && ! UVM_VMM_ARCH=arm64 "$uvm" start aw 2> "$W/err"; cat "$W/err"; grep -q "writes-unclean: instance aw" "$W/err"'
 UVM_VMM_ARCH=arm64 "$uvm" rm -f aw > /dev/null
+check "Apple silicon: push refuses an image on this base, whose files uvm can't list yet" '! UVM_VMM_ARCH=arm64 "$uvm" push --dry-run recovery:arm64 2> "$W/err"; cat "$W/err"; grep -q "base-unlisted: push of images on the Apple silicon base isn.t there yet" "$W/err"'
 python3 - "$UVM_HOME" "$W" <<'P'
 import glob, json, sys
 for path in glob.glob(sys.argv[1] + "/images/*/image.json"):

@@ -87,6 +87,12 @@ struct Push: AsyncParsableCommand {
             var baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
             var basePaths: Set<String> = []
             let layers = try config.disks.map { ($0, try DiskContents.list(local.bundle.diskURL(named: $0.name))) }
+            if base.kind != BaseImage.hostFiles, baseFiles.isEmpty {
+                throw UVMError(base.layout == BaseImage.arm64Direct
+                               ? "push of images on the Apple silicon base isn't there yet: uvm has no list of the base's files to check that \(ref)'s layers hold none of Apple's, so nothing was pushed"
+                               : "\(ref)'s base has no list of its files (\(sources.path)), so uvm can't check that its layers hold none of Apple's, and nothing was pushed; build the image again with this uvm",
+                               tag: "base-unlisted")
+            }
             if base.kind == BaseImage.hostFiles {
                 (baseFiles, basePaths) = try HostBase.files(of: local.bundle.diskURL, layerSizes: Set(layers.flatMap { $0.1.map(\.size) }))
                 Console.info("base: \(base.reference) (each Mac with build \(base.osBuild ?? "?") makes it from its own macOS; not pushed)")
