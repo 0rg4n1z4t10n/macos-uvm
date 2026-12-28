@@ -11,7 +11,7 @@ From Apple's restore images and whole updates, by names only ([bundled.json](bun
 
 | macOS | Apps with a window of their own | Agents, background | Apps in its recovery | Lack at most two libraries in recovery | Main job needs something a test VM lacks |
 |---|---|---|---|---|---|
-| 27.3.1 | not read yet | not read yet | 18 | open | open |
+| 27.3.1 | not read yet | not read yet | 19 | open | open |
 | 26.6.2 | 93 | 99 | 18 | 42 | 25 |
 | 15.6.1 | 87 | 95 | 16 | 40 | 22 |
 | 14.6.1 | 81 | 95 | 16 | 39 | 20 |
