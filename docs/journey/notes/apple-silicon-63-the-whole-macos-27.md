@@ -17,3 +17,5 @@ The last is worth remembering: a Mac without any network card isn't something th
 **The desktop.** Setup Assistant came back at every login, whatever we wrote into its own settings. The login window's log had the answer: it goes by a setting of its own, which Setup Assistant switches on again each time it is left unfinished. With that off, the Dock, Finder and Terminal are there.
 
 On the way a fault of our own test showed. Each start gave the VM a new identity, so the user's folder filled with settings for a dozen different Macs.
+
+**A crash that led us astray.** The program that draws icons crashed at nearly every login, with signs of damaged memory. That looked like the graphics card writing where it shouldn't. We took back our changes one after the other, then all together, then all processors but one: it crashed in each case. On a freshly made disk it didn't crash at all. The likely cause is dull: our tests cut the power in the middle of its first writes, and every copy of that disk had the same damaged file. The lesson is to make test disks from a VM that was shut down, never from one that was cut off.
