@@ -13,7 +13,7 @@ import xml.etree.ElementTree
 import zlib
 
 HERE = pathlib.Path(__file__).resolve().parent
-IMAGE = re.search(r'https://updates\.cdn-apple\.com/\S+?\.ipsw', (HERE / "../src/fetch.m").read_text())[0]
+IMAGE = (HERE / "../versions.txt").read_text().split()[-1]
 BUILD = re.search(r"_(\w+)_Restore", IMAGE)[1]
 CATALOG = "https://swscan.apple.com/content/catalogs/others/index-%s-1.sucatalog"
 
