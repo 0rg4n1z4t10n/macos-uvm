@@ -7,25 +7,32 @@ catalog=https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13
 curl() { command curl -fsS --retry 3 --connect-timeout 20 "$@"; }
 random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n' | tr a-f A-F; }
 
-# The files come without https, as the certificate there is for another name. The answer, which came with it, has the hash of the list of the file's
-# pieces, and the list has theirs.
+# The files come without https, as the certificate there is for another name. The list of the file's pieces has their hashes and Apple's signature,
+# made with the key below, which every Mac's firmware has too.
+key="C3E748CAD9CD384329E10E25A91E43E1A762FF529ADE578C935BDDF9B13F2179D4855E6FC89E9E29CA12517D17DFA1EDCE0BEBF0EA7B461FFE61D94E2BDF72C1
+96F89ACD3536B644064014DAE25A15DB6BB0852ECBD120916318D1CCDEA3C84C92ED743FC176D0BACA920D3FCF3158AFF731F88CE0623182A8ED67E650515F75
+745909F07D415F55FC15A35654D118C55A462D37A3ACDA08612F3F3F6571761EFCCBCC299AEE99B3A4FD6212CCFFF5EF37A2C334E871191F7E1C31960E010A54
+E86FA3F62E6D6905E1CD57732410A3EB0C6B4DEFDABE9F59BF1618758C751CD56CEF851D1C0EAA1C558E37AC108DA9089863D20E2E7E4BF475EC66FE6B3EFDCF"
+
 service() { # BOARD END_OF_THE_SERIAL
-  local cookie answer url
+  local cookie answer
   cookie=$(curl -A InternetRecovery/1.0 -D - -o /dev/null https://osrecovery.apple.com/ | tr -d '\r' | sed -n 's/^[Ss]et-[Cc]ookie: \(session=[^;]*\).*/\1/p' | head -1)
   answer=$(printf 'cid=%s\nsn=%s\nbid=%s\nk=%s\nfg=%s\nos=default' "$(random 8)" "$2" "$1" "$(random 32)" "$(random 32)" |
     curl -A InternetRecovery/1.0 -b "$cookie" -H 'Content-Type: text/plain' --data-binary @- https://osrecovery.apple.com/InstallationPayload/RecoveryImage)
   given() { sed -n "s/^$1: //p" <<< "$answer"; }
   curl -A InternetRecovery/1.0 -b "AssetToken=$(given CT)" -o "$file.pieces" "$(given CU)"
   curl -A InternetRecovery/1.0 -b "AssetToken=$(given AT)" -o "$file" "$(given AU)"
-  url=$(given CH)
-  perl -MDigest::SHA=sha256_hex -e 'my ($file, $list, $hash) = @ARGV; local $/; open my $l, "<:raw", $list or die; my $c = <$l>;
-    lc $hash eq sha256_hex($c) or die "the list of pieces is not the one that Apple named\n";
-    my ($magic, undef, undef, $kind, undef, undef, $n, $at) = unpack "a4 V C C C C Q< Q<", $c;
-    $magic eq "CNKL" && $kind == 1 or die "unknown list of pieces\n";
+  perl -MDigest::SHA=sha256_hex -MMath::BigInt -e 'my ($file, $list, $key) = @ARGV; local $/; open my $l, "<:raw", $list or die; my $c = <$l>;
+    my ($magic, undef, undef, $kind, $sign, undef, $n, $at, $end) = unpack "a4 V C C C C Q< Q< Q<", $c;
+    $magic eq "CNKL" && $kind == 1 && $sign == 1 && length $c == $end + 256 && $end == $at + 36 * $n or die "unknown list of pieces\n";
+    $key =~ s/\s//g;
+    my $made = Math::BigInt->from_hex(unpack "H*", scalar reverse substr $c, $end)->bmodpow(65537, Math::BigInt->from_hex($key));
+    my $want = "1" . "ff" x 202 . "00" . "3031300d060960864801650304020105000420" . sha256_hex(substr $c, 0, $end);
+    $made->bcmp(Math::BigInt->from_hex($want)) == 0 or die "the list of pieces is not signed by Apple\n";
     open my $f, "<:raw", $file or die;
     for my $i (0 .. $n - 1) { my ($size, $want) = unpack "V H64", substr $c, $at + 36 * $i, 36;
       my $got = ""; { local $/ = \$size; $got = <$f> // "" } length $got == $size && sha256_hex($got) eq $want or die "piece $i is not the one that Apple named\n" }
-    eof $f or die "there is more than Apple named\n"' "$file" "$file.pieces" "$url" || { rm -f "$file" "$file.pieces"; return 1; }
+    eof $f or die "there is more than Apple named\n"' "$file" "$file.pieces" "$key" || { rm -f "$file" "$file.pieces"; return 1; }
   rm -f "$file.pieces"
 }
 
