@@ -10,6 +10,7 @@ fail() { echo "FAIL $*"; exit 1; }
 seal() {
   for _ in $(seq 50); do
     for v in /Volumes/*; do [ "$(plutil -extract ProductVersion raw "$v/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null)" = "$V" ] && [ -d "$v/System/Library/Templates/Data" ] && AT=$v; done
+    for v in /Volumes/*; do [ -x "$v/usr/sbin/mtree" ] && [ ! -d "$v/System/Library/Templates/Data" ] && R=$v; done # the RAM disk's name differs between versions
     [ -n "$AT" ] && [ -x $R/usr/sbin/mtree ] && break; sleep 0.3
   done
   [ -n "$AT" ] || fail "no volume with $V: $(ls /Volumes | tr '\n' ' ')"
