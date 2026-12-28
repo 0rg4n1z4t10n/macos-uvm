@@ -198,3 +198,4 @@ com.apple.iokit.IOSCSIArchitectureModelFamily IOSCSIArchitectureModelFamily.kext
 com.apple.iokit.IOSCSIBlockCommandsDevice IOSCSIArchitectureModelFamily.kext/Contents/PlugIns/IOSCSIBlockCommandsDevice.kext
 com.apple.iokit.IOUSBMassStorageDriver IOUSBMassStorageDriver.kext
 com.apple.driver.KernelRelayHost KernelRelayHost.kext
+- com.apple.iokit.IOACPIFamily

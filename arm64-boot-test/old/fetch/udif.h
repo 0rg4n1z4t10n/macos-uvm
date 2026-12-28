@@ -1,5 +1,5 @@
 #pragma once
-#include "pieces.h"
+#include "../../src/pieces.h"
 
 /* The disk inside a compressed disk image (UDIF), read as if it were a file: only the parts asked for are fetched and unpacked. IMAGE reads the .dmg, SIZE is its length. */
 typedef struct udif udif;

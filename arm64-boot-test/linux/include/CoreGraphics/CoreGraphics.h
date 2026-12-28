@@ -38,6 +38,13 @@ FRAMEWORK CGColorSpaceRef CGImageGetColorSpace(CGImageRef);
 FRAMEWORK size_t CGImageGetHeight(CGImageRef);
 FRAMEWORK CGImageRef CGImageRetain(CGImageRef);
 FRAMEWORK void CGImageRelease(CGImageRef);
+typedef struct CGDataProvider *CGDataProviderRef;
+enum { kCGBitmapAlphaInfoMask = 0x1f, kCGBitmapByteOrderMask = 0x7000 };
+FRAMEWORK size_t CGImageGetBytesPerRow(CGImageRef);
+FRAMEWORK size_t CGImageGetBitsPerPixel(CGImageRef);
+FRAMEWORK size_t CGImageGetBitsPerComponent(CGImageRef);
+FRAMEWORK CGBitmapInfo CGImageGetBitmapInfo(CGImageRef);
+FRAMEWORK CGDataProviderRef CGImageGetDataProvider(CGImageRef);
 
 typedef uint32_t CGDirectDisplayID;
 FRAMEWORK CGDirectDisplayID CGMainDisplayID(void);

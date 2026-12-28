@@ -1,4 +1,5 @@
 #import "base.h"
+#import "../old/fetch/old.h"
 #include "hidden.h"
 #include "own.h"
 #include "rules.h"
@@ -192,6 +193,7 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     if (base_keeps_rules()) [s appendFormat:@"file\t%@/uvm-rules.dylib\t%s\t755\n", helpers, RULES_LIBRARY];
     [s appendString:tasks(root, helpers)];
     change_jobs(s, root, helpers);
+    for (NSString *p in old_full_files()) [s appendFormat:@"file\t%@\t/%@\t%d\n", in_cache([@"full" stringByAppendingPathComponent:p]), p, [p containsString:@"/MacOS/"] ? 755 : 644];
     return s;
 }
 
@@ -347,6 +349,18 @@ static int point_rules(NSString *disk, bool rules) {
     return n < 0 || ![[NSData dataWithBytes:hashes length:20 * (size_t)n] writeToFile:in_cache(@"base-changed.raw") atomically:YES] ? -1 : 0;
 }
 
+/* What macOS 11's disk has from the full system is signed by Apple, but not in recovery's list. */
+static int trust_full(void) {
+    NSMutableData *all = [([NSData dataWithContentsOfFile:in_cache(@"base-changed.raw")] ?: [NSData data]) mutableCopy];
+    for (NSString *p in old_full_files()) {
+        NSData *d = [NSData dataWithContentsOfFile:in_cache([@"full" stringByAppendingPathComponent:p]) options:NSDataReadingMappedIfSafe error:nil];
+        blob code = {(uint8_t *)d.bytes, d.length}, part = arm64_part(code);
+        uint8_t hash[20];
+        if ((part.data && !code_hash(part, hash)) || !cache_hash(code, hash)) [all appendBytes:hash length:20];
+    }
+    return !all.length || [all writeToFile:in_cache(@"base-changed.raw") atomically:YES] ? 0 : -1;
+}
+
 static int base_make(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
     /* A higher number whenever this file writes something else to the disk. */
@@ -375,7 +389,7 @@ static int base_make(NSString *helpers) {
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
-    if (bad || !facts[@"volume"] || point_rules(disk, rules) || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
+    if (bad || !facts[@"volume"] || point_rules(disk, rules) || trust_full() || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);
     printf("%.1f MB downloaded by this step\n", (double)fetched_bytes() / 1e6);
     BOOL ok = [facts[@"volume"] writeToFile:in_cache(@"base-volume.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil] &&
