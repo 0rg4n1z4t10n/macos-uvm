@@ -13,9 +13,8 @@ e, im, full = volume(build)
 
 
 class Cache:
-    def __init__(self, v):
-        self.v, self.c = v, lib11["Held"](v, CACHE)
-        self.size = self.c.f.size
+    def __init__(self, c, size):
+        self.c, self.size = c, size
         at, n = struct.unpack("<2I", self.c.read(16, 8))
         self.maps = [struct.unpack("<3Q2I", self.c.read(at + 32 * i, 32)) for i in range(n)]
         at, n = struct.unpack("<2I", self.c.read(24, 8))
@@ -51,9 +50,10 @@ def there(v, path):
         return None
 
 
-whole = Cache(full)
-base = recovery(im)
-less = Cache(base)
+held = lib11["Held"](full, CACHE)
+whole = Cache(held, held.f.size)
+kept, disk = recovery(im)
+less = Cache(kept, kept.size)
 print("##", e["version"], build, "full cache %.0f MB, %d libraries; recovery's %.0f MB, %d libraries, of which not in the full one: %s" % (whole.size / 1e6, len(whole.at), less.size / 1e6, len(less.at), [p for p in less.at if p not in whole.at][:5]))
 short = lambda p: p.replace("/System/Library/", "").replace("PrivateFrameworks/", "P/").replace("Frameworks/", "F/")
 plug = E + "AppleParavirtGPUMetal.bundle/Contents/Resources/libAppleParavirtCompilerPlugin.dylib"
@@ -123,4 +123,4 @@ for t, by in sorted(texts.items()):
     if t not in missing:
         print("  as a text: %s in %s" % (short(t), [short(b) for b in sorted(by)][:3]))
 print("  compiler's parts: recovery has", [short(p) for p in less.at if MORE.search(p)])
-print("  on recovery's disk:", [d for d in base.dir(base.find("/System/Library/Extensions")[0]) if "Metal" in d or "aravirt" in d], "XPC services:", sorted(x for p in ("/System/Library/Frameworks/Metal.framework/Versions/A/XPCServices", "/System/Library/PrivateFrameworks/MTLCompiler.framework/Versions") for x in (base.dir(base.find(p)[0]) if there(base, p) else [])))
+print("  on recovery's disk:", [f for f in disk if re.search(r"Extensions/[^/]*(Metal|aravirt)[^/]*$|MTLCompiler|Metal.framework/.*(xpc|metallib|dylib)", f)][:20])

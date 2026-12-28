@@ -11,10 +11,8 @@ WANT = re.compile(r"/(Metal|IOGPU|IOSurface|IOMobileFramebuffer|SkyLight|CoreDis
 
 def held(build):
     _, im, v = volume(build)
-    base = recovery(im)
     out = []
-    for w in (v, base):
-        c = lib11["Held"](w, CACHE)
+    for c in (lib11["Held"](v, CACHE), recovery(im)[0]):
         at, n = struct.unpack("<2I", c.read(24, 8))
         out.append((c, [c.text(struct.unpack("<3Q2I", c.read(at + 32 * i, 32))[3]) for i in range(n)]))
     return out
