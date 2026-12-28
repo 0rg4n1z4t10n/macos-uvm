@@ -304,6 +304,26 @@ The program asks for a Bluetooth controller for 30 s before it decides anything,
 **Without Apple's installer** Terminal's window is there after 35.6 s, opened by our agent as a job of Apple's launchd, and takes what our agent types [M, one start]. Terminal needs `__OSINSTALL_ENVIRONMENT`, which recovery gives its programs; without it, it asks for a login. What's in the 35.6 s: 5 s for 25 small RAM disks that `/etc/rc.cdrom` lays over folders of its read-only disk, 8 s in which `kextd` reads the descriptions of 380 drivers, 5.3 s for the power driver, and 6 s until the window server that aren't explained yet. The step `quick` leaves out the first and has Apple's `kextcache` prepare the second.
 
 **With that, 15.5 s** [M, one start], a shell in Terminal and Apple's Utilities beside it. The agent is there after 2.2 s and not 7.3, `kextd` is done after 2.1 s and not 19. In that run the power driver still waited its 5.3 s. In another one, Apple's own start with `UVM_VMM_ACPI_PLUGIN=1`, the wait was gone: macOS took `X86PlatformPlugin`, and Dont Steal Mac OS X came 0.7 s after the graphics and not 6 [M]. Both together come next, three times from the same disk, to see what macOS keeps there from start to start.
+
+**All of it together** [M, Terminal's window counted from the VM's start; the first start on a new disk is always slower]:
+
+| Step | What it adds | First start | Later starts |
+|---|---|---|---|
+| `quick` | The cures above, all at once | 11.6 s | 8.5 and 8.8 s |
+| `small` | Eleven services less that no window asks for: push messages, Find My, Wi-Fi's firmware and the like | 10.3 s | 7.8 and 7.9 s |
+| `linked`, on `small`'s disk | The drivers that such a start loads are linked into the kernel file already, by Apple's own `kextcache`, run once in the VM on the kernel without its drivers | 7.7 s, with Apple's kernel | 7.0 s, against 8.0 s for Apple's kernel in the same round |
+
+Tried and dropped: fixed addresses for programs, so that last start's translations fit again (`UVM_VMM_FIXED_ADDRESSES=1`), brought nothing here. Only the kernel's translations and those of libraries that all programs share are kept, and in this recovery there are none of the second kind. `kextcache` with `-all-personalities` took 11.4 s.
+
+**A recovery has no cache of the system's libraries.** A full macOS has one file with all of them, linked beforehand and at the same place in every program. In the recoveries of 10.9.5 to 10.15.7 every program finds, maps and links hundreds of files itself, each at another address, so the engine translates the same code again for each. `update_dyld_shared_cache`, which makes that file, is in all of them. What it took in 10.15.7:
+
+- It goes by the lists of files that packages leave behind, and recoveries have no such lists. Its other way, `-search_disk`, finds no library in this release, as it writes the paths with two slashes. So the Mac's `mkbom` makes a list.
+- It leaves out every library that names a missing one, even one that it may do without; 96 are missing. [`uvm-stubs`](../../intel-guests/stubs/stubs.c) puts empty ones in their places. A program that loads one of the 96 by name then finds an empty library, where Apple's recovery has none.
+- Then the cache was there, 541 libraries in 0.47 GB, and Terminal took 10.0 s, longer than without. We had made it with `-dylibs_removed_in_mastering`, for a disk without the libraries' own files. They are still there, and then the loader takes the file. Programs looked through the cache and linked everything themselves all the same: reads of the shared region went from 1,391 to 133,470 pages, and the code still ran at 0x10… addresses.
+- Without that option a library comes out of the cache if its file has the time and the number that the cache holds. Not run yet.
+
+There is room for it in 10.11 to 10.15 (650 to 700 MB free); in 10.9.5 and 10.10.5, with 42 and 50 MB free, the disk has to grow first.
+
 There is no yardstick on an Intel Mac: on GitHub's we have only macOS 15's recovery with windows, whose language window took 140 to 160 s there and which doesn't look for Bluetooth.
 
 What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` runs `/etc/rc.install`, which starts the language program. The window server has no "start at once", launchd brings it up when the first program asks for it. So an own fast start needs neither the installer's scripts nor the language program, only the jobs that a window asks for.
