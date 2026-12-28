@@ -163,22 +163,23 @@ Measured on an M5 Max on 28 December 2026, from a disk where the test user had l
 - **What the ticket's request needs.** Apple's signing service answers "STATUS=8, An internal error occurred" to anything malformed. Signed are: `@HostPlatformInfo`, `@VersionInfo`, `@UUID`; for the first kind `@ApImg4Ticket`, `@BBTicket` and the board's numbers with a made-up machine number, for the second kind `@Cryptex1,Ticket`, the `Cryptex1,...` numbers of the image's manifest and a nonce; and of each part only what its restore rules leave (`Digest`, `Trusted`, `EPRO`, `ESEC`). Parts without rules stay out. The request needs no account and nothing of a real machine: one of each kind for 26.6.2 and 14.6.1, one of the first kind for 27.3.1.
 - **Where things lie.** Under `Preboot/VOLUME-GROUP/cryptex1/current/`: the second kind of ticket as `apticket.vma2macosap.NUMBER.im4m`, where NUMBER is the machine's; Apple's image with the libraries as `os.dmg` with `os.dmg.root_hash` and `os.dmg.trustcache` as Apple ships them, and the same three as `app.dmg` for Safari; and `os.clone.dmg`, which `libignition` wants besides, a clone that takes no room. Under `Preboot/Cryptexes/`: the empty folders `OS`, `App` and `Incoming/OS`. With the first kind of ticket in that place the kernel refuses the list of trusted programs (error 89).
 - **What the kernel then says**: "successfully validated the payload and the manifest" and "successfully validated on-disk root hash" for both images. Nothing of ours takes part in that check.
-- **Result**, 2026-12-28, M5 Max: 26.6.2 (25G83) comes up to the desktop, the system volume mounted sealed. Median of five starts with a user who had logged in before, load 4.7 to 5.0: first command 2.2 s, Dock 3.8 s, Finder 5.2 s, the desktop's picture 7.5 s (6.3 to 7.9). The first start of a new disk takes 5.2 s to the first command.
+- **Result**, 2026-12-28, M5 Max: 26.6.2 (25G83) comes up to the desktop, the system volume mounted sealed. Median of six starts with a user who had logged in before, load 4.7 to 7.0: first command 2.2 s, Dock 4.2 s, Finder 5.1 s, the desktop's picture 7.7 s (6.3 to 8.8). The first start of a new disk takes 5.2 s to the first command.
 - **The system volume's own check** needs no change in the kernel either. A Mac's firmware checks Apple's signature on the volume's hash and hands the hash over in the device tree: `system-volume-auth-blob` under `/chosen/secure-boot-hashes`. It wants the whole 208 bytes of Apple's `SystemVolume` part (what is inside the `im4p`), not one of the hashes in it and not the signed form. Then the kernel reads the volume's seal itself and says "successfully validated on-disk root hash". With anything else it stops ("could not validate root hash"). 26.6.2 and 27.3.1 both pass, and no ticket is needed for it. Our loader doesn't check the signature on the hash as a Mac's firmware does. The hash comes from Apple's download.
 - **The welcome assistant.** With 27's settings for a user who has seen it all, 26.6.2 still showed it. `loginwindow` starts it when `MiniBuddyLaunch` is set, and the assistant writes that per machine (`ByHost/com.apple.loginwindow...plist`), which goes before the user's own setting of the same name. `defaults -currentHost write com.apple.loginwindow MiniBuddyLaunch -bool false` ends it for good. Neither `~/.skipbuddy` nor the user's own setting does. After that the desktop comes with the Dock, the Finder and the widgets.
 
-## 14.6.1 and what the older versions need
+## 15.6.1, 14.6.1 and what the older versions need
 
 The steps of 26.6.2 worked for 14.6.1 at the first try: the restore disk's tools of 27.3.1, the same places on Preboot, the hash in the device tree, the second kind of ticket (Apple still signs it). The first kind of ticket isn't needed by any version so far.
 
 - **The image has a partition table.** 26 and 27 pack the system volume as a bare APFS container. 14's image is a disk with an EFI partition before it, and the APFS partition starts at a place that isn't a multiple of 4,096 bytes. The partition is moved to the start of the file, 5 s for 10.7 GB. Apple's hash of the volume still fits.
 - **Room.** Download 8.4 GB, unpacked 10.9 GB, the libraries' image 5.2 GB. The finished disk holds 16.5 GB. At most 21 GB at once when each file goes as soon as the next step is done.
 - **Time.** 11 minutes from the download to the first start, 80 s of it for the seal.
-- **An open fault: the background's film.** 14's default background is a film. Its program (`WallpaperVideoExtension`) opens it, decodes a picture and keeps a copy ("Snapshot succeeded"), and the background stays plain grey.
+- **The background is a film** in 14 and 15, and it shows. We first took it for missing, because our picture came from the moment of the shutdown, when the background is already gone. QuickTime Player plays the same film (4K, HEVC) in 15.6.1.
 
 | Version | First command | Dock | Finder | Desktop's picture | Load |
 |---|---|---|---|---|---|
-| 26.6.2 (25G83) | 2.2 s | 3.8 s | 5.2 s | 7.5 s (6.3 to 7.9) | 4.7 to 5.0 |
+| 26.6.2 (25G83), 6 starts | 2.2 s | 4.2 s | 5.1 s | 7.7 s (6.3 to 8.8) | 4.7 to 7.0 |
+| 15.6.1 (24G90) | 2.4 s | 3.7 s | 3.8 s | 5.8 s (5.1 to 6.3) | 4.7 to 8.5 |
 | 14.6.1 (23G93) | 2.3 s | 3.2 s | 3.6 s | 6.0 s (5.6 to 6.3) | 5.2 to 6.4 |
 
-Medians of five starts each on an M5 Max, 28 December 2026, from the VM's start, with a user who had logged in before.
+Medians of five starts each on an M5 Max, 28 December 2026, from the VM's start, with a user who had logged in before. The desktop's picture is the first full one, and the background can still follow after it.
