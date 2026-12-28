@@ -1,10 +1,8 @@
 #include "lab-count.h"
 #include "lab-count-mac.h"
-#include <errno.h>
 #include <fcntl.h>
 #include <fts.h>
 #include <string.h>
-#include <sys/attr.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -22,13 +20,6 @@ typedef struct {
 
 static known_file *known;
 static size_t knowns;
-
-/* Whether FILE shares blocks with another. If macOS doesn't say, it may. */
-static int shares(const char *path, long long all) {
-    struct attrlist want = {.bitmapcount = ATTR_BIT_MAP_COUNT, .commonattr = ATTR_CMN_RETURNED_ATTRS, .forkattr = ATTR_CMNEXT_PRIVATESIZE};
-    struct __attribute__((packed)) { uint32_t length; attribute_set_t got; off_t own; } a = {0};
-    return getattrlist(path, &want, &a, sizeof a, FSOPT_ATTR_CMN_EXTENDED | FSOPT_NOFOLLOW) || !(a.got.forkattr & ATTR_CMNEXT_PRIVATESIZE) || a.own < all;
-}
 
 static int add(known_file *k, uint64_t at, uint64_t size) {
     if (k->n && k->piece[k->n - 1].at + k->piece[k->n - 1].size == at) return k->piece[k->n - 1].size += size, k->mapped += (long long)size, 1;
@@ -86,8 +77,7 @@ long long count_folder(const char *folder) {
             continue;
         }
         k->seen = 1;
-        if (!shares(e->fts_accpath, all)) k->n = 0, k->mapped = 0, k->all = -1;
-        else if (k->all != all || memcmp(&k->changed, &s->st_mtimespec, sizeof k->changed)) map(k, e->fts_accpath), k->all = all, k->changed = s->st_mtimespec;
+        if (k->all != all || memcmp(&k->changed, &s->st_mtimespec, sizeof k->changed)) map(k, e->fts_accpath), k->all = all, k->changed = s->st_mtimespec;
         if (all > k->mapped) sum += all - k->mapped;
         n += k->n;
     }
@@ -99,8 +89,8 @@ long long count_folder(const char *folder) {
             free(known[i].piece);
             continue;
         }
-        if (p) memcpy(p + m, known[i].piece, known[i].n * sizeof *p), m += known[i].n;
-        else sum += known[i].mapped;
+        if (p && known[i].n) memcpy(p + m, known[i].piece, known[i].n * sizeof *p), m += known[i].n;
+        if (!p) sum += known[i].mapped;
         known[left++] = known[i];
     }
     knowns = left;
