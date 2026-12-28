@@ -1,0 +1,126 @@
+0.0.13
+00:39:11 step: uvm build of examples/recovery
+00:39:40 making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+00:44:00 base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 288.4 s
+00:44:00 booting the recovery VM (vmm)
+00:44:04 guest shell ready after 292.9 s (macOS 15.8.3)
+00:44:04 step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+00:44:08 step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+00:44:11 step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+00:44:16 step 4: run rm scratch.txt && sync
+00:44:18 layer uvmdata cleared of what the steps deleted
+00:44:18 built local/recovery-test:latest in 306.7 s
+00:44:18 local/recovery-test:latest
+PASS: build (307.0 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  15.8.3  0 B   8.0 GiB  2026-12-28T00:44:18Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "boardID" : "Mac-0CFF9C7C2B63DF8D",
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "49d7713ae4574beaf208f3108abd2a9b0e6cc0d5a81af0a871f7f94d60a2abbe",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "96547190a320ae29508f9fd049a137c841404cce8593aeb815183f0f81001b97",
+      "sha256" : "54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903",
+      "size" : 1338634905
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "24H241",
+    "osVersion" : "15.8.3",
+rt
+INFO: [written] guest: root_device on / (hfs, local, read-only)
+INFO: [written] guest: devfs on /dev (devfs, local, nobrowse)
+INFO: [written] guest: tmpfs on /System/Volumes/Data (tmpfs, local)
+INFO: [written] guest: tmpfs on /Volumes (tmpfs, local)
+INFO: [written] guest: /dev/disk0s1 on /Volumes/uvmwork (hfs, local, journaled)
+INFO: [written] guest: /dev/disk1s1 on /Volumes/uvmdata (hfs, local, read-only)
+INFO: [written] guest: Filesystem   1024-blocks    Used Available Capacity iused      ifree %iused  Mounted on
+INFO: [written] guest: root_device      8434264 2227148   6207116    27%   66427 4294900852    0%   /
+INFO: [written] guest: tmpfs            1048576      56   1048520     1%      80     999920    0%   /System/Volumes/Data
+INFO: [written] guest: /dev/disk0s1     8401316   12712   8388604     1%       5 4294967274    0%   /Volumes/uvmwork
+INFO: [written] guest: lrwxr-xr-x  1 root  admin  23 Nov  5 08:23 /opt -> System/Volumes/Data/opt
+INFO: [written] guest: 
+INFO: [written] guest: /Volumes/uvmwork:
+INFO: [written] guest: total 16
+INFO: [written] guest: drwxr-xr-x  5 root  wheel  238 Dec 28 00:44 .
+INFO: [written] guest: drwxr-xr-x  4 root  wheel  176 Dec 28 00:44 ..
+INFO: [written] guest: -rw-r--r--  1 root  wheel   10 Dec 28 00:44 uvm-kept.txt
+INFO: [written] instance folder: 224 Dec 28 00:44 boot;958 Dec 28 00:44 config.json;0 Dec 28 00:44 control.sock;8638783488 Dec 28 00:43 disk.img;8639047155 Dec 28 00:44 disk.writes;221 Dec 28 00:44 disk.writes.json;96 Dec 28 00:44 disks;245 Dec 28 00:44 instance.json;0 Dec 28 00:44 instance.lock;0 Dec 28 00:44 ready;5 Dec 28 00:44 running;33 Dec 28 00:44 system-id;8605044736 Dec 28 00:44 uvmwork.img;137 Dec 28 00:44 vm.log;
+INFO: [written] disk.writes: size 8639047155, disk 8638783488, base 8638783488/1798418625249490433, written pages 0
+INFO: [written] uvmwork.img: 8605044736 bytes, 320 blocks, modified Dec 28 00:44:22 2026
+INFO: [written] VMM 7846 has open: 8r Support/macos-uvm/instances/rt/disk.img;9u Support/macos-uvm/instances/rt/disk.writes;13r Support/macos-uvm/instances/rt/disks/uvmdata.img;14u Support/macos-uvm/instances/rt/uvmwork.img;
+INFO: [written] VMM's arguments: 3,virtio-blk,/Users/runner/Library/Application 8,virtio-blk,/Users/runner/Library/Application 9,virtio-blk,/Users/runner/Library/Application 7,virtio-sock,guest_cid=3,path=/private/tmp/uvm-501/c9ecc708e4/vsock 31,lpc 
+INFO: [10 s later] instance folder: 224 Dec 28 00:44 boot;958 Dec 28 00:44 config.json;0 Dec 28 00:44 control.sock;8638783488 Dec 28 00:43 disk.img;8639047155 Dec 28 00:44 disk.writes;221 Dec 28 00:44 disk.writes.json;96 Dec 28 00:44 disks;245 Dec 28 00:44 instance.json;0 Dec 28 00:44 instance.lock;0 Dec 28 00:44 ready;5 Dec 28 00:44 running;33 Dec 28 00:44 system-id;8605044736 Dec 28 00:44 uvmwork.img;137 Dec 28 00:44 vm.log;
+INFO: [10 s later] disk.writes: size 8639047155, disk 8638783488, base 8638783488/1798418625249490433, written pages 0
+INFO: [10 s later] uvmwork.img: 8605044736 bytes, 320 blocks, modified Dec 28 00:44:22 2026
+INFO: [10 s later] VMM 7846 has open: 8r Support/macos-uvm/instances/rt/disk.img;9u Support/macos-uvm/instances/rt/disk.writes;13r Support/macos-uvm/instances/rt/disks/uvmdata.img;14u Support/macos-uvm/instances/rt/uvmwork.img;
+INFO: [10 s later] VMM's arguments: 3,virtio-blk,/Users/runner/Library/Application 8,virtio-blk,/Users/runner/Library/Application 9,virtio-blk,/Users/runner/Library/Application 7,virtio-sock,guest_cid=3,path=/private/tmp/uvm-501/c9ecc708e4/vsock 31,lpc 
+INFO: [stopped] instance folder: 224 Dec 28 00:44 boot;958 Dec 28 00:44 config.json;8638783488 Dec 28 00:43 disk.img;8639047155 Dec 28 00:44 disk.writes;221 Dec 28 00:44 disk.writes.json;96 Dec 28 00:44 disks;245 Dec 28 00:44 instance.json;0 Dec 28 00:44 instance.lock;160 Dec 28 00:44 logs;0 Dec 28 00:44 ready;33 Dec 28 00:44 system-id;8605044736 Dec 28 00:44 uvmwork.img;137 Dec 28 00:44 vm.log;
+INFO: [stopped] disk.writes: size 8639047155, disk 8638783488, base 8638783488/1798418625249490433, written pages 0
+INFO: [stopped] uvmwork.img: 8605044736 bytes, 320 blocks, modified Dec 28 00:44:22 2026
+INFO: serial after the stop: 
+rt
+INFO: [started] instance folder: 224 Dec 28 00:44 boot;958 Dec 28 00:44 config.json;0 Dec 28 00:44 control.sock;8638783488 Dec 28 00:43 disk.img;8639047155 Dec 28 00:44 disk.writes;221 Dec 28 00:44 disk.writes.json;96 Dec 28 00:44 disks;245 Dec 28 00:44 instance.json;0 Dec 28 00:44 instance.lock;160 Dec 28 00:44 logs;0 Dec 28 00:44 ready;5 Dec 28 00:44 running;33 Dec 28 00:44 system-id;8605044736 Dec 28 00:44 uvmwork.img;137 Dec 28 00:44 vm.log;
+INFO: [started] disk.writes: size 8639047155, disk 8638783488, base 8638783488/1798418625249490433, written pages 0
+INFO: [started] uvmwork.img: 8605044736 bytes, 320 blocks, modified Dec 28 00:44:39 2026
+INFO: [started] VMM 8276 has open: 8r Support/macos-uvm/instances/rt/disk.img;9u Support/macos-uvm/instances/rt/disk.writes;13r Support/macos-uvm/instances/rt/disks/uvmdata.img;14u Support/macos-uvm/instances/rt/uvmwork.img;
+INFO: [started] VMM's arguments: 3,virtio-blk,/Users/runner/Library/Application 8,virtio-blk,/Users/runner/Library/Application 9,virtio-blk,/Users/runner/Library/Application 7,virtio-sock,guest_cid=3,path=/private/tmp/uvm-501/c9ecc708e4/vsock 31,lpc 
+INFO: [started] guest: root_device on / (hfs, local, read-only)
+INFO: [started] guest: devfs on /dev (devfs, local, nobrowse)
+INFO: [started] guest: tmpfs on /System/Volumes/Data (tmpfs, local)
+INFO: [started] guest: tmpfs on /Volumes (tmpfs, local)
+INFO: [started] guest: /dev/disk0s1 on /Volumes/uvmwork (hfs, local, journaled)
+INFO: [started] guest: /dev/disk2s1 on /Volumes/uvmdata (hfs, local, read-only)
+INFO: [started] guest: Filesystem   1024-blocks    Used Available Capacity iused      ifree %iused  Mounted on
+INFO: [started] guest: root_device      8434264 2227148   6207116    27%   66427 4294900852    0%   /
+INFO: [started] guest: tmpfs            1048576      52   1048524     1%      78     999922    0%   /System/Volumes/Data
+INFO: [started] guest: /dev/disk0s1     8401316   12712   8388604     1%       5 4294967274    0%   /Volumes/uvmwork
+INFO: [started] guest: lrwxr-xr-x  1 root  admin  23 Nov  5 08:23 /opt -> System/Volumes/Data/opt
+INFO: [started] guest: 
+INFO: [started] guest: /Volumes/uvmwork:
+INFO: [started] guest: total 16
+INFO: [started] guest: drwxr-xr-x  5 root  wheel  238 Dec 28 00:44 .
+INFO: [started] guest: drwxr-xr-x  4 root  wheel  176 Dec 28 00:44 ..
+INFO: [started] guest: -rw-r--r--  1 root  wheel   10 Dec 28 00:44 uvm-kept.txt
+INFO: read back: cat: /opt/uvm-kept.txt: No such file or directory work-1221
+INFO: serial's disk lines: 
+FAIL: files written outside -v folders survive uvm stop and uvm start (run 0, write 0, stop 0, start 0)
+kt
+INFO: [written, before the kill] instance folder: 224 Dec 28 00:44 boot;958 Dec 28 00:44 config.json;0 Dec 28 00:44 control.sock;8638783488 Dec 28 00:43 disk.img;8639047155 Dec 28 00:44 disk.writes;221 Dec 28 00:44 disk.writes.json;96 Dec 28 00:44 disks;245 Dec 28 00:44 instance.json;0 Dec 28 00:44 instance.lock;0 Dec 28 00:44 ready;5 Dec 28 00:44 running;33 Dec 28 00:44 system-id;8605044736 Dec 28 00:44 uvmwork.img;137 Dec 28 00:44 vm.log;
+INFO: [written, before the kill] disk.writes: size 8639047155, disk 8638783488, base 8638783488/1798418625249490433, written pages 0
+INFO: [written, before the kill] uvmwork.img: 8605044736 bytes, 304 blocks, modified Dec 28 00:44:46 2026
+INFO: [written, before the kill] VMM 8524 has open: 8r Support/macos-uvm/instances/kt/disk.img;9u Support/macos-uvm/instances/kt/disk.writes;13r Support/macos-uvm/instances/kt/disks/uvmdata.img;14u Support/macos-uvm/instances/kt/uvmwork.img;
+INFO: [written, before the kill] VMM's arguments: 3,virtio-blk,/Users/runner/Library/Application 8,virtio-blk,/Users/runner/Library/Application 9,virtio-blk,/Users/runner/Library/Application 7,virtio-sock,guest_cid=3,path=/private/tmp/uvm-501/82ff200e2b/vsock 31,lpc 
+INFO: [killed] instance folder: 224 Dec 28 00:44 boot;958 Dec 28 00:44 config.json;8638783488 Dec 28 00:43 disk.img;8639047155 Dec 28 00:44 disk.writes;221 Dec 28 00:44 disk.writes.json;96 Dec 28 00:44 disks;245 Dec 28 00:44 instance.json;0 Dec 28 00:44 instance.lock;160 Dec 28 00:44 logs;0 Dec 28 00:44 ready;5 Dec 28 00:44 running;33 Dec 28 00:44 system-id;8605044736 Dec 28 00:44 uvmwork.img;137 Dec 28 00:44 vm.log;
+INFO: [killed] disk.writes: size 8639047155, disk 8638783488, base 8638783488/1798418625249490433, written pages 0
+INFO: [killed] uvmwork.img: 8605044736 bytes, 304 blocks, modified Dec 28 00:44:46 2026
+kt
+FAIL: a VM killed after writing to its system disk isn't started again with those writes (run 0, writable 0, kill 0, start 0)
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED  PORTS
