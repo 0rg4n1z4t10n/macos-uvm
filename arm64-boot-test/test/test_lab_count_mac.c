@@ -26,26 +26,11 @@ static void fill(const char *name, long long from, long long size) {
 
 static void copy(const char *from, const char *to) { if (clonefile(at(from), at(to), 0)) perror("clonefile"), bad++; }
 
-static void say(const char *what, int n, const char *const *names) {
+static void say(const char *what) {
     long long taken = free_before - free_now(), counted = count_folder(folder) - count_before, off = counted - taken;
     int fine = off > -12 * MB && off < 12 * MB;
     printf("%s: %s: counted %lld MB, the disk says %lld\n", fine ? "right" : off < 0 ? "TOO LOW" : "too high", what, counted / MB, taken / MB);
     if (off <= -12 * MB) bad++;
-    uint64_t first = 0;
-    for (int i = 0; i < n; i++) {
-        uint64_t clone = 0;
-        long long own = 0;
-        uint32_t copies = 0;
-        struct stat s;
-        int r = count_ask(at(names[i]), &clone, &own, &copies);
-        if (!i) first = clone;
-        stat(at(names[i]), &s);
-        int f = open(at(names[i]), O_RDONLY);
-        struct log2phys p = {.l2p_contigbytes = 512 * MB, .l2p_devoffset = 0};
-        int m = fcntl(f, F_LOG2PHYS_EXT, &p);
-        printf("  %s: %d, %lld MB, its own %lld, %s, %u copies; map %d, %lld MB in one piece\n", names[i], r, (long long)s.st_blocks / 2048, own / MB, clone == first ? "the first one's id" : "another id", copies, m, (long long)p.l2p_contigbytes / MB);
-        close(f);
-    }
 }
 
 int main(int n, char **v) {
@@ -53,18 +38,27 @@ int main(int n, char **v) {
     snprintf(folder, sizeof folder, "%s/count", v[1]);
     mkdir(folder, 0700);
     free_before = free_now(), count_before = count_folder(folder);
-#define SAY(what, ...) say(what, sizeof (const char *[]){__VA_ARGS__} / sizeof(char *), (const char *const[]){__VA_ARGS__})
-    fill("a", 0, 200 * MB), SAY("a file of 200 MB", "a");
-    copy("a", "b"), SAY("and a copy", "a", "b");
-    fill("b", 40 * MB, 60 * MB), SAY("60 MB of the copy changed", "a", "b");
-    fill("b", 200 * MB, 50 * MB), SAY("and 50 MB added to it", "a", "b");
-    copy("a", "c"), fill("c", 100 * MB, 50 * MB), SAY("a second copy, 50 MB elsewhere changed", "a", "b", "c");
-    copy("b", "d"), SAY("a copy of the first copy", "a", "b", "c", "d");
-    link(at("a"), at("e")), SAY("a second name", "a", "e");
-    unlink(at("a")), unlink(at("e")), SAY("the original deleted", "b", "c", "d");
-    fill("d", 0, 250 * MB), SAY("a copy changed all over", "b", "c", "d");
-    for (int i = 0; i < 4000; i++) { char name[24]; snprintf(name, sizeof name, "small%d", i); close(open(at(name), O_WRONLY | O_CREAT, 0600)); }
+    fill("a", 0, 200 * MB), say("a file of 200 MB");
+    copy("a", "b"), say("and a copy");
+    fill("b", 40 * MB, 60 * MB), say("60 MB of the copy changed");
+    fill("b", 200 * MB, 50 * MB), say("and 50 MB added to it");
+    copy("a", "c"), fill("c", 100 * MB, 50 * MB), say("a second copy, 50 MB elsewhere changed");
+    copy("b", "d"), say("a copy of the first copy");
+    link(at("a"), at("e")), say("a second name");
+    unlink(at("a")), unlink(at("e")), say("the original deleted");
+    fill("d", 0, 250 * MB), say("a copy changed all over");
+    copy("b", "f");
+    int f = open(at("f"), O_WRONLY);
+    for (int i = 0; i < 8000; i++) pwrite(f, folder, 512, (long long)arc4random_uniform(50000) * 4096 + 256);
+    ftruncate(f, 900 * MB), pwrite(f, folder, 512, 1000 * MB), close(f);
+    say("a copy changed in 8,000 places, with a hole");
     struct timespec x, y;
+    clock_gettime(CLOCK_MONOTONIC, &x), count_folder(folder), clock_gettime(CLOCK_MONOTONIC, &y);
+    printf("counting again takes %.1f ms\n", (y.tv_sec - x.tv_sec) * 1e3 + (y.tv_nsec - x.tv_nsec) / 1e6);
+    f = open(at("f"), O_WRONLY), pwrite(f, folder, 1, 0), close(f);
+    clock_gettime(CLOCK_MONOTONIC, &x), count_folder(folder), clock_gettime(CLOCK_MONOTONIC, &y);
+    printf("and after a change in that copy %.1f ms\n", (y.tv_sec - x.tv_sec) * 1e3 + (y.tv_nsec - x.tv_nsec) / 1e6);
+    for (int i = 0; i < 4000; i++) { char name[24]; snprintf(name, sizeof name, "small%d", i); close(open(at(name), O_WRONLY | O_CREAT, 0600)); }
     clock_gettime(CLOCK_MONOTONIC, &x), count_folder(folder), clock_gettime(CLOCK_MONOTONIC, &y);
     printf("counting 4,000 files takes %.1f ms\ncopies: %d counted too low\n", (y.tv_sec - x.tv_sec) * 1e3 + (y.tv_nsec - x.tv_nsec) / 1e6, bad);
     return bad != 0;
