@@ -328,7 +328,7 @@ What we'd do instead: QEMU as a slow way for old releases, and an arm64 guest wi
 3. **First look on Pedro's Mac:** done, below.
 4. **The backend:** our own small kernels and 10.9.5's and 15.6's from public source are done on Linux. Next is [`intel-guests/second-try`](../../intel-guests/second-try) on his Mac: the same, then Apple's recovery of 10.15.7.
    It comes before 10.9.5 because its files come from a server that needs no question to Apple's recovery service, and before 11 because its kernel and drivers are still one file.
-   **Left out there for now: 10.9.5, 10.10.5, 10.11.6 and 10.12.6.** The sandbox on his Mac may only reach the servers that he was told of, and these four come from two others (osrecovery.apple.com and oscdn.apple.com). We ask him once 10.15.7 or 10.14.6 runs.
+   **10.9.5, 10.10.5, 10.11.6 and 10.12.6** come from Apple's recovery service, the one that a Mac's own firmware asks (osrecovery.apple.com, files from oscdn.apple.com without https). Pedro has allowed both on 28 December. No serial number is needed: the service goes by the board and the model's code, the rest of the number may be zeros. With zeros only it gives the newest system for that board. On Linux all four were fetched, Apple's signature checked and the files taken apart [M]: 13F34, 14F27, 15G31 and 16G29. The step `old` starts them on his Mac.
 5. **Kept translations:** done on Linux for the kernel and shared libraries. Then 10.9.5, 10.14, 11, 13 and 26, then the window.
 
 ## The first try on Pedro's Mac

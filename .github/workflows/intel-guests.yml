@@ -93,7 +93,7 @@ jobs:
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
       - name: Apple's
         run: |
-          for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.9.5; do
+          for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.11.6 10.10.5 10.9.5; do
             echo "== $v"
             intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo && intel-guests/recovery/protected.py out/disk.img
             rm -rf base.dmg out
@@ -106,7 +106,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: {version: [10.15.7, 10.14.6, 10.13.6]}
+      matrix: {version: [10.15.7, 10.14.6, 10.13.6, 10.12.6, 10.11.6, 10.10.5, 10.9.5]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

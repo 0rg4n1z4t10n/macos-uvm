@@ -11,13 +11,19 @@ library() { # NAME SYMBOL...: enough of a library of macOS to link with it
   local name=$1; shift
   printf -- '--- !tapi-tbd\ntbd-version: 4\ntargets: [ arm64-macos ]\ninstall-name: /usr/lib/%s.dylib\nexports:\n  - targets: [ arm64-macos ]\n    symbols: [ %s ]\n...\n' "$name" "$(IFS=,; echo "$*")" > "$work/${name%.1}.tbd"
 }
-library libz.1 _uncompress
 library libcompression _compression_decode_buffer
-mkdir "$work/include"; cp /usr/include/{zlib,zconf}.h "$work/include"
+library libz.1 _uncompress _inflateInit_ _inflate _inflateEnd _adler32
+library libbz2.1.0 _BZ2_bzBuffToBuffDecompress
+mv "$work/libbz2.1.0.tbd" "$work/libbz2.tbd"
+mkdir "$work/include"; cp /usr/include/{zlib,zconf,bzlib}.h "$work/include"
+echo 'enum { COMPRESSION_LZFSE = 0x801 }; size_t compression_decode_buffer(unsigned char *, size_t, const unsigned char *, size_t, void *, int);' > "$work/include/compression.h"
 
 mac() { $zig -target aarch64-macos.15.0 -O2 -Wall -Wextra "$@"; }
 mac -o "$out/agent" "$here/agent.c"
 mac -I "$work/include" -L "$work" -lz -lcompression -o "$out/payload" "$top/intel-guests/tools/payload.c"
+
+mac -I "$work/include" -L "$work" -lz -lbz2 -lcompression -o "$out/recovery" "$top/intel-guests/recovery/recovery.c"
+"$top/packaging/linux/bin/codesign" -s - --force --identifier recovery "$out/recovery"
 
 mac -o "$out/starts.arm64" "$top/intel-guests/speed/speed.c"
 $zig -target x86_64-macos.10.13 -O2 -Wall -Wextra -o "$out/starts.x86_64" "$top/intel-guests/speed/speed.c"

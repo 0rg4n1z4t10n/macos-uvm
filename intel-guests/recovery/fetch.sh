@@ -51,6 +51,8 @@ installer() { # NAME_OF_THE_RELEASE
   curl -o "$file" "$product"
 }
 
+# The service answers with the release that a model came with, by the board and the model's code at the end of a number that is zeros otherwise and no Mac's.
+# With zeros only it gives the newest one for that board (asked.sh).
 case $version in
   10.9.5) service Mac-F60DEB81FF30ACF6 00000000000FNN100 ;;
   10.10.5) service Mac-E43C1C25D4880AD6 00000000000GDVW00 ;;

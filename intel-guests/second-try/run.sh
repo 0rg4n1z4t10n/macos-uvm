@@ -10,8 +10,10 @@
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min; and
 # window: the same with our agent as one of its services, which presses a key, opens Terminal and types into it, 4 min; and
 # alone: Terminal at once, without the two jobs that start Apple's installer, 2 min.
-# For the last three, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
+# For those three, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
+# old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
+# each started once to a shell, about 3 min each.
 cd "$(dirname "$0")" || exit 1
 steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
@@ -186,6 +188,17 @@ for step in $steps; do
       UVM_VMM_ENGINE_KEPT=results/apple-$version.kept apple "apple-$version-again" 1 '-v -s'
       UVM_VMM_ENGINE_TALLY=results/where-apple-tally.txt apple "apple-$version-where" 1 '-v -s'
       apple "apple-$version-several" 4 '-v -s' ;;
+    old)
+      for version in ${OLD:-10.12.6 10.11.6 10.10.5 10.9.5}; do
+        VERSION=$version base || continue
+        for UVM_VMM_CPU_MODEL in ${MODELS:-306a9 10677}; do
+          export UVM_VMM_CPU_MODEL
+          apple "old-$version-$UVM_VMM_CPU_MODEL" 1 '-v -s'
+          grep -a -A8 '[0-9] UVM-FIRST' "results/old-$version-$UVM_VMM_CPU_MODEL.txt" | grep -a 'Product\|Build' && break
+          grep -a -m1 'panic(' "results/old-$version-$UVM_VMM_CPU_MODEL.txt" | cut -c1-200
+        done
+      done
+      unset version ;;
     speed)
       base || continue
       { cat speed.x86_64; head -c 131072 /dev/zero; } | head -c 131072 > results/speed.img
