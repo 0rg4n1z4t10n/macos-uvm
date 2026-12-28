@@ -1,0 +1,36 @@
+values: 195 compared, 0 wrong
+src/awake.m: the same code
+src/base.m: the same code
+src/devices.m: the same code
+src/fetch.m: the same code
+src/image.m: the same code
+src/main.m: the same code
+src/remote.m: the same code
+src/start.m: the same code
+src/vmm.c: the same code
+src/stamp.c: the same code
+src/probe.c: the same code
+src/aes.c: the same code
+gfx/gfx.m: the same code
+window/draw.m: the same code
+window/guest.m: the same code
+window/hello.m: the same code
+window/host.m: the same code
+window/where.c: the same code
+app/App.m: the same code
+--validated:/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.9JH7Apg0ZH/dmg/macOS Boot Test.app/Contents/Helpers/uvm-windows
+/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.9JH7Apg0ZH/dmg/macOS Boot Test.app: valid on disk
+/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.9JH7Apg0ZH/dmg/macOS Boot Test.app: satisfies its Designated Requirement
+the entitlement is there
+Signed: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/tmp.9JH7Apg0ZH/signed.app
+the zip holds the same
+the hypervisor answers as it does for our Mac builds
+the program behind a window may not run a VM
+uvm-draw metal: 6 right, 0 wrong
+uvm-window ran and ended with 0
+uvm-where ran and ended with 0
+hello ran and ended with 0
+the window opens
+the host's side of windows : 64 right, 0 wrong, ended with 0
+the host's side of windows --apart: 15 right, 0 wrong, ended with 0
+all right

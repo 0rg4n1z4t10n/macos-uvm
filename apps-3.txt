@@ -1,0 +1,19 @@
+app	app	RepairAssistant	/System/Applications/RepairAssistant.app	/System/Applications/RepairAssistant.app/Contents/MacOS/RepairAssistant
+app	app	Web Browser	/System/Applications/Web Browser.app	/System/Applications/Web Browser.app/Contents/MacOS/Web Browser
+app	app	Disk Utility	/System/Applications/Utilities/Disk Utility.app	/System/Applications/Utilities/Disk Utility.app/Contents/MacOS/Disk Utility
+app	app	Startup Disk	/System/Applications/Utilities/Startup Disk.app	/System/Applications/Utilities/Startup Disk.app/Contents/MacOS/Startup Disk
+app	app	Terminal	/System/Applications/Utilities/Terminal.app	/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+app	own screen	Boot Picker	/System/Installation/CDIS/Boot Picker.app	/System/Installation/CDIS/Boot Picker.app/Contents/MacOS/Boot Picker
+app	own screen	Boot Recovery Assistant	/System/Installation/CDIS/Boot Recovery Assistant.app	/System/Installation/CDIS/Boot Recovery Assistant.app/Contents/MacOS/Boot Recovery Assistant
+app	own screen	Device Recovery Assistant	/System/Installation/CDIS/Device Recovery Assistant.app	/System/Installation/CDIS/Device Recovery Assistant.app/Contents/MacOS/Device Recovery Assistant
+app	own screen	Installation Log	/System/Installation/CDIS/Installation Log.app	/System/Installation/CDIS/Installation Log.app/Contents/MacOS/Installation Log
+app	own screen	KeyRecoveryAssistant	/System/Installation/CDIS/KeyRecoveryAssistant.app	/System/Installation/CDIS/KeyRecoveryAssistant.app/Contents/MacOS/KeyRecoveryAssistant
+app	own screen	Lock	/System/Installation/CDIS/Lock.app	/System/Installation/CDIS/Lock.app/Contents/MacOS/Lock
+app	own screen	Recovery Diagnose	/System/Installation/CDIS/Recovery Diagnose.app	/System/Installation/CDIS/Recovery Diagnose.app/Contents/MacOS/Recovery Diagnose
+app	own screen	Recovery Springboard	/System/Installation/CDIS/Recovery Springboard.app	/System/Installation/CDIS/Recovery Springboard.app/Contents/MacOS/Recovery Springboard
+app	own screen	Share Disk	/System/Installation/CDIS/Share Disk.app	/System/Installation/CDIS/Share Disk.app/Contents/MacOS/Share Disk
+app	own screen	Time Machine System Restore	/System/Installation/CDIS/Time Machine System Restore.app	/System/Installation/CDIS/Time Machine System Restore.app/Contents/MacOS/Time Machine System Restore
+app	own screen	macEACS	/System/Installation/CDIS/macEACS.app	/System/Installation/CDIS/macEACS.app/Contents/MacOS/macEACS
+app	own screen	macOS Update Assistant	/System/Installation/CDIS/macOS Update Assistant.app	/System/Installation/CDIS/macOS Update Assistant.app/Contents/MacOS/macOS Update Assistant
+app	part	AuthorizationPromptService	/System/Library/CoreServices/AuthorizationPromptService.app	/System/Library/CoreServices/AuthorizationPromptService.app/Contents/MacOS/AuthorizationPromptService
+app	part	Language Chooser	/System/Library/CoreServices/Language Chooser.app	/System/Library/CoreServices/Language Chooser.app/Contents/MacOS/Language Chooser
