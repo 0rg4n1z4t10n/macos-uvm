@@ -44,6 +44,7 @@ static PGDisplayCoord_t hot_spot;
 static dispatch_queue_t frames;
 /* "frames" in UVM_GFX: 0 fetches a picture only when the framework tells of one, 1 looks 60 times a second too, 2 also repeats the interrupts then. */
 static int way = 1;
+static bool newest; /* "last" in UVM_GFX: the kept picture is the last one that isn't black, not the fullest */
 static double between = 0.5; /* seconds from one measured picture to the next, "measure" in UVM_GFX */
 static bool waiting;
 static unsigned long told, fetched, refused, ticks;
@@ -66,7 +67,7 @@ static void measure(id<MTLTexture> t) {
         printf("gfx: picture %lu at %.0f ms, %zu pixels aren't black, from %zu %zu to %zu %zu; told %lu, fetched %lu, refused %lu, presents %lu\n", measured,
                (CFAbsoluteTimeGetCurrent() - began) * 1000, lit, lit ? box[0] : 0, lit ? box[1] : 0, box[2], box[3], told, fetched, refused, (unsigned long)display.guestPresentCount);
     before = lit;
-    if (fullest.pixels && lit <= fullest.lit) return free(p);
+    if (fullest.pixels && (newest ? !lit : lit <= fullest.lit)) return free(p);
     free(fullest.pixels);
     fullest = (typeof(fullest)){(uint8_t *)p, w, h, lit, measured};
 }
@@ -244,6 +245,7 @@ static int start_devices(void) {
         NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
         if (part.count == 2 && [part[0] isEqual:@"frames"]) way = atoi(part[1].UTF8String), printf("gfx: %s\n", one.UTF8String);
         else if (part.count == 2 && [part[0] isEqual:@"measure"]) between = part[1].doubleValue;
+        else if (part.count == 2 && [part[0] isEqual:@"last"]) newest = part[1].intValue;
         else if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
     }
     bool levels = [(id)c respondsToSelector:NSSelectorFromString(@"deviceFeatureLevel")];

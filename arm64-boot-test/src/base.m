@@ -87,6 +87,8 @@ static void change_jobs(NSMutableString *spec, NSString *root, NSString *helpers
             NSString *what = [NSString stringWithFormat:@"%@ %@", j[@"Label"], j[@"Program"] ?: [j[@"ProgramArguments"] componentsJoinedByString:@" "]];
             NSString *label = j[@"Label"];
             bool drop = ![keep firstMatchInString:label options:0 range:NSMakeRange(0, label.length)];
+            /* fontd, which Safari's sandboxed page helper on macOS 11 can't draw a letter without */
+            if ([label isEqual:@"com.apple.xtyped"] && macos_of(root) < 12) drop = false;
             [facts appendFormat:@"%@ %@%@\n", section, drop ? @"(off) " : @"", what];
             /* The system's log doesn't run, so what the window server has to say goes to a file. It runs as its own user, who may only write there. */
             if ([label isEqual:@"com.apple.WindowServer"]) {
