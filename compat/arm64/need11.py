@@ -43,6 +43,13 @@ def commands(b):
     return segs, libs
 
 
+def there(v, path):
+    try:
+        return v.find(path)
+    except FileNotFoundError:
+        return None
+
+
 whole = Cache(full)
 name = next(n for n in im.files if n.endswith("arm64eBaseSystem.dmg"))
 base = open_disk(im, name)
@@ -70,7 +77,7 @@ while todo:
         continue
     why[l] = by
     if l not in whole.at:
-        print("  not in the full cache:", l, "by", short(by), "on the disk" if full.find(l) else "")
+        print("  not in the full cache:", l, "by", short(by), "on the disk" if there(full, l) else "")
         continue
     segs, libs = whole.head(l)
     if l not in less.at:
@@ -95,4 +102,4 @@ for t, by in sorted(texts.items()):
     if t not in missing:
         print("  as a text: %s in %s" % (short(t), [short(b) for b in sorted(by)][:3]))
 print("  compiler's parts: recovery has", [short(p) for p in less.at if MORE.search(p)])
-print("  on recovery's disk:", [d for d in base.dir(base.find("/System/Library/Extensions")[0]) if "Metal" in d or "aravirt" in d], "XPC services:", sorted(x for p in ("/System/Library/Frameworks/Metal.framework/Versions/A/XPCServices", "/System/Library/PrivateFrameworks/MTLCompiler.framework/Versions") for x in (base.dir(base.find(p)[0]) if base.find(p) else [])))
+print("  on recovery's disk:", [d for d in base.dir(base.find("/System/Library/Extensions")[0]) if "Metal" in d or "aravirt" in d], "XPC services:", sorted(x for p in ("/System/Library/Frameworks/Metal.framework/Versions/A/XPCServices", "/System/Library/PrivateFrameworks/MTLCompiler.framework/Versions") for x in (base.dir(base.find(p)[0]) if there(base, p) else [])))
