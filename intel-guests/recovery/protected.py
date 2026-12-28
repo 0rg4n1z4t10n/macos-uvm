@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """protected.py DISK: which programs in a disk of an Intel macOS are encrypted by Apple (SG_PROTECTED_VERSION_1), by the
-names in their signatures. Only looks: nothing is decrypted."""
+names in their signatures. And whether it has a cache of the shared libraries. Only looks: nothing is decrypted."""
 import mmap, struct, sys
 
 with open(sys.argv[1], 'rb') as f:
@@ -42,3 +42,8 @@ for magic, header, segment, sections in (b'\xcf\xfa\xed\xfe\x07\x00\x00\x01', 32
 print(f'{programs} programs, {len(found)} encrypted')
 for n, bits in sorted(found):
     print(f'  {n} ({bits} bit)')
+
+for kind in b'x86_64h', b'x86_64', b'i386':
+    named = data.find(('dyld_shared_cache_' + kind.decode()).encode('utf-16-be') + (b'' if kind != b'x86_64' else b'\0\0\0\x02')) >= 0
+    at = data.find(b'dyld_v1' + kind.rjust(8) + b'\0')
+    print('library cache for %s: %s' % (kind.decode(), 'at %#x' % at if at >= 0 else 'only its name' if named else 'none'))
