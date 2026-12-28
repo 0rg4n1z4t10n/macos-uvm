@@ -1,0 +1,19 @@
+name: What starts the first window of Apple's Intel recovery
+
+# Reads the recovery system of 10.15.7 from Apple's server on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 1
+on:
+  push:
+    branches: [claude/project-thread-0yh58v]
+    paths: [.github/workflows/recovery-look.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip > /dev/null
+      - run: intel-guests/recovery/first-window.sh 10.15.7
