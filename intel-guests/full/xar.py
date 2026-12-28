@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # xar.py ARCHIVE: the files in an Apple package or other xar archive, one line each: size, name. With NAME OUT, writes that one.
-import struct, sys, zlib
+import bz2, struct, sys, zlib
 import xml.etree.ElementTree as xml
 
 f = open(sys.argv[1], 'rb')
@@ -24,7 +24,7 @@ for name, offset, length, style in files(toc):
         print(length, name, style)
     elif name == sys.argv[2]:
         f.seek(head + packed + offset)
-        open_ = zlib.decompressobj() if style == 'application/x-gzip' else None
+        open_ = {'application/x-gzip': zlib.decompressobj, 'application/x-bzip2': bz2.BZ2Decompressor}.get(style, lambda: None)()
         with open(sys.argv[3], 'wb') as out:
             while length:
                 d = f.read(min(length, 1 << 24))

@@ -79,6 +79,14 @@ def udif(disk, method):
     return data + xml + bytes(koly)
 
 
+def package(image):
+    """The package that a full installer's disk image comes in."""
+    one = b'<file id="%d"><data><length>%d</length><offset>%d</offset><size>%d</size><encoding style="application/octet-stream"/></data><name>%s</name></file>'
+    toc = b"<xar><toc>" + one % (1, 7, 20, 7, b"Scripts") + one % (2, len(image), 27, len(image), b"InstallESD.dmg") + b"</toc></xar>"
+    packed = zlib.compress(toc)
+    return struct.pack(">4s2H2QI", b"xar!", 28, 1, len(packed), len(toc), 1) + packed + bytes(27) + image
+
+
 def volume(folder, path, content):
     """A disk with a GPT, and where its volume lies in it."""
     with open(f"{folder}/content", "wb") as f:
@@ -128,6 +136,17 @@ for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz
         assert open(f"{folder}/out/boot-uuid").read() == wanted, "another UUID"
         listed = subprocess.run([program, "programs", f"{folder}/out/disk.img"], check=True, stdout=subprocess.PIPE, text=True).stdout.splitlines()
         assert "/usr/lib/program" in listed and "/usr/lib/libtest.dylib" in listed and not any("zoneinfo" in line for line in listed), "other programs"
+        subprocess.run([program, "system", f"{folder}/out/disk.img", f"{folder}/system"], check=True, stdout=subprocess.DEVNULL)
+        assert sorted(os.listdir(f"{folder}/system")) == ["boot-uuid", "boot.kc", "kernel"], "other files out of a disk"
+        assert open(f"{folder}/system/boot.kc", "rb").read() == body and open(f"{folder}/system/boot-uuid").read() == wanted, "another system out of a disk"
+        for name, content in ("x.pkg", package(udif(disk, method))), ("y.dmg", udif(disk, method)):
+            with open(f"{folder}/{name}", "wb") as f:
+                f.write(content)
+            subprocess.run([program, "disk", f"{folder}/{name}", f"{folder}/{name}.img"], check=True, stdout=subprocess.DEVNULL)
+            assert open(f"{folder}/{name}.img", "rb").read() == disk, f"another disk out of {name}"
+        with open(f"{folder}/x.pkg", "r+b") as f:
+            f.truncate(1 << 20)
+        assert subprocess.run([program, "disk", f"{folder}/x.pkg", f"{folder}/half"], capture_output=True).returncode == 1, "half a package"
         with open(f"{folder}/x.dmg", "r+b") as f:
             f.truncate(1 << 20)
         assert subprocess.run([program, f"{folder}/x.dmg", f"{folder}/out"], capture_output=True).returncode == 1, "half a file"

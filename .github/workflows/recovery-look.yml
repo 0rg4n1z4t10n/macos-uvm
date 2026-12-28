@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 32
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 33
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,24 +22,12 @@ jobs:
       - run: |
           set +e; top=$PWD; sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w && cd /mnt/w; df -h . / | cat
           gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
-          "$top/intel-guests/full/product.sh" ${{ matrix.version }} | tee product
-          url=$(awk '/InstallESDDmg.pkg/ { print $2 }' product); curl -fsS --retry 5 -C - -o esd.dmg "${url/#http:/https:}"; head -c 64 esd.dmg | file -; tail -c 512 esd.dmg | head -c 4; echo
-          "$top/intel-guests/full/xar.py" esd.dmg; "$top/intel-guests/full/xar.py" esd.dmg InstallESD.dmg inner.dmg; rm esd.dmg
-          7z l inner.dmg | head -50; 7z x -y -oesd inner.dmg | tail -3 || true; rm inner.dmg; ls -l esd
-          for f in $(find esd -maxdepth 1 -type f -size +100M); do 7z x -y -oesd "$f" | tail -5 || true; rm "$f"; done
-          find esd -type f -size +100k -printf '%s %P\n' | sort -rn | head -60 || true
-          find esd -name '*.pkg' -o -name '*.mpkg' | sort | while read -r p; do
-            n=$(basename "$p"); chmod -R u+w x 2> /dev/null; rm -rf x; mkdir x; for f in PackageInfo Payload Scripts Distribution Bom; do "$top/intel-guests/full/xar.py" "$p" $f x/$f || true; done; find x -empty -type f -delete
-            echo "== $n $(stat -c %s "$p") $(grep -o 'installKBytes="[0-9]*"' x/PackageInfo 2> /dev/null | head -1) $(ls x | tr '\n' ' ')"
-            [ ! -f x/Payload ] || python3 "$top/intel-guests/full/payload.py" x/Payload "list.$n" || true
-            [ ! -f x/PackageInfo ] || head -c 1500 x/PackageInfo
-            [ ! -f x/Scripts ] || { mkdir -p s; (cd s && rm -rf ./* && gzip -dc ../x/Scripts | cpio -idm --quiet 2> /dev/null; find . -type f -size +0 | head -20 | tr '\n' ' '); echo; }
-          done
-          [ ! -f x/Distribution ] || { grep -o 'pkg-ref id="[^"]*"[^>]*' x/Distribution | sort -u | head -20; grep -c . x/Distribution; }
-          rm -rf esd x
-          "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} base.dmg && ./recovery base.dmg out > /dev/null; ./recovery programs out/disk.img | sort > in-recovery
-          cut -d' ' -f3- list.* | sed 's|^|/|' | sort -u > in-packages; wc -l in-packages in-recovery; grep -E '/(installer|pkgutil|newfs_hfs|diskutil|gpt|ditto|cpio|xar|hdiutil|dscl|sysadminctl|bless|kextcache|tar|installd|fsck_hfs|mount_hfs|chroot|plutil|PlistBuddy|defaults|asr|rsync|mtree|lsbom)$' in-recovery | tr '\n' ' '; echo
-          echo "programs of the recovery that no package has:"; comm -13 in-packages in-recovery | cut -d/ -f1-5 | sort | uniq -c | sort -rn | head -40 || true
-          for k in /usr/lib/dyld /sbin/launchd /System/Library/Kernels/kernel /System/Library/PrelinkedKernels/prelinkedkernel /private/var/db/dyld/dyld_shared_cache_x86_64h /usr/bin/update_dyld_shared_cache /private/etc/passwd /private/var/db/dslocal/nodes/Default/users/root.plist /System/Library/CoreServices/SystemVersion.plist /System/Library/LaunchDaemons/com.apple.WindowServer.plist; do grep -qxF "$k" in-packages && echo "have $k: $(grep -lF " ${k#/}" list.* | tr '\n' ' ')" || echo "LACK $k"; done
-          mkdir r; 7z x -y -or out/disk.img > /dev/null 2>&1 || true; r=$(find r -maxdepth 1 -name '*Base System'); ls -d "$r"/{Applications,System/Applications}/Utilities/Terminal.app "$r"/private/etc/rc.* "$r"/System/Library/CoreServices/DefaultDesktop* 2> /dev/null | sed "s|$r||"
-          ls "$r/System/Library/LaunchDaemons" | tr '\n' ' '; echo; grep -n 'launchctl\|RAMDisk\|mount' "$r/private/etc/rc.cdrom" | cut -c1-60 | head -50
+          time "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} full.pkg full; ls -l full.pkg
+          time ./recovery disk full.pkg esd.img; ls -ls esd.img; rm full.pkg
+          7z x -y -oesd esd.img > /dev/null; for f in $(find esd -maxdepth 1 -type f -size +100M); do 7z x -y -oesd "$f" > /dev/null; rm "$f"; done; rm esd.img
+          core=$(find esd -name Core.pkg); for f in PackageInfo Scripts; do "$top/intel-guests/full/xar.py" "$core" $f $f; done; "$top/intel-guests/full/xar.py" "$(find esd -name OSInstall.mpkg)" Distribution Distribution
+          echo; echo "== Core.pkg"; sed 's/<bundle.*//' PackageInfo | grep -v '^ *$' | cut -c1-300 | head -40
+          mkdir s; (cd s; gzip -dc ../Scripts | cpio -idm --quiet; find . -type f -exec ls -l {} + | cut -c25-120; grep -rn -i 'template\|firmlink\|/Volumes\|\$3\|apfs' . | cut -c1-200 | head -60)
+          echo "== Distribution"; grep -n -i 'minimum\|volume-check\|installation-check\|allowed-os\|hw\.\|board' Distribution | cut -c1-160 | head -40
+          echo "== Templates"; "$top/intel-guests/full/xar.py" "$core" Payload Payload; rm -rf esd; python3 "$top/intel-guests/full/payload.py" Payload list; grep ' System/Library/Templates/Data' list | cut -d' ' -f3- | cut -d/ -f1-7 | sort | uniq -c | sort -rn | head -70
+          grep -v '/.*/' list | cut -c1-80 | head -60

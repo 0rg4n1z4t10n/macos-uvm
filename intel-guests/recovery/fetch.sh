@@ -1,8 +1,9 @@
 #!/bin/bash
-# fetch.sh VERSION FILE: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers.
+# fetch.sh VERSION FILE [full]: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers, or with
+# "full" all of 10.13.6, 10.14.6 or 10.15.7 (InstallESDDmg.pkg, 4.7 to 7.7 GB), checked against Apple's signed list of its pieces.
 # 10.13.6, 10.14.6 and 10.15.7 come with Apple's installers, on swscan.apple.com and swcdn.apple.com only; "VERSION-service" and older ones come from its recovery service.
 set -euo pipefail
-version=$1 file=$2
+version=$1 file=$2 full=${3:-}
 catalog=https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog
 curl() { command curl -fsS --retry 3 --connect-timeout 20 "$@"; }
 random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n' | tr a-f A-F; }
@@ -14,14 +15,7 @@ key="C3E748CAD9CD384329E10E25A91E43E1A762FF529ADE578C935BDDF9B13F2179D4855E6FC89
 745909F07D415F55FC15A35654D118C55A462D37A3ACDA08612F3F3F6571761EFCCBCC299AEE99B3A4FD6212CCFFF5EF37A2C334E871191F7E1C31960E010A54
 E86FA3F62E6D6905E1CD57732410A3EB0C6B4DEFDABE9F59BF1618758C751CD56CEF851D1C0EAA1C558E37AC108DA9089863D20E2E7E4BF475EC66FE6B3EFDCF"
 
-service() { # BOARD END_OF_THE_SERIAL
-  local cookie answer
-  cookie=$(curl -A InternetRecovery/1.0 -D - -o /dev/null https://osrecovery.apple.com/ | tr -d '\r' | sed -n 's/^[Ss]et-[Cc]ookie: \(session=[^;]*\).*/\1/p' | head -1)
-  answer=$(printf 'cid=%s\nsn=%s\nbid=%s\nk=%s\nfg=%s\nos=default' "$(random 8)" "$2" "$1" "$(random 32)" "$(random 32)" |
-    curl -A InternetRecovery/1.0 -b "$cookie" -H 'Content-Type: text/plain' --data-binary @- https://osrecovery.apple.com/InstallationPayload/RecoveryImage)
-  given() { sed -n "s/^$1: //p" <<< "$answer"; }
-  curl -A InternetRecovery/1.0 -b "AssetToken=$(given CT)" -o "$file.pieces" "$(given CU)"
-  curl -A InternetRecovery/1.0 -b "AssetToken=$(given AT)" -o "$file" "$(given AU)"
+pieces() { # FILE is what FILE.pieces, a list with Apple's signature, says that it is
   perl -MDigest::SHA=sha256_hex -MMath::BigInt -e 'my ($file, $list, $key) = @ARGV; local $/; open my $l, "<:raw", $list or die; my $c = <$l>;
     my ($magic, undef, undef, $kind, $sign, undef, $n, $at, $end) = unpack "a4 V C C C C Q< Q< Q<", $c;
     $magic eq "CNKL" && $kind == 1 && $sign == 1 && length $c == $end + 256 && $end == $at + 36 * $n or die "unknown list of pieces\n";
@@ -36,6 +30,17 @@ service() { # BOARD END_OF_THE_SERIAL
   rm -f "$file.pieces"
 }
 
+service() { # BOARD END_OF_THE_SERIAL
+  local cookie answer
+  cookie=$(curl -A InternetRecovery/1.0 -D - -o /dev/null https://osrecovery.apple.com/ | tr -d '\r' | sed -n 's/^[Ss]et-[Cc]ookie: \(session=[^;]*\).*/\1/p' | head -1)
+  answer=$(printf 'cid=%s\nsn=%s\nbid=%s\nk=%s\nfg=%s\nos=default' "$(random 8)" "$2" "$1" "$(random 32)" "$(random 32)" |
+    curl -A InternetRecovery/1.0 -b "$cookie" -H 'Content-Type: text/plain' --data-binary @- https://osrecovery.apple.com/InstallationPayload/RecoveryImage)
+  given() { sed -n "s/^$1: //p" <<< "$answer"; }
+  curl -A InternetRecovery/1.0 -b "AssetToken=$(given CT)" -o "$file.pieces" "$(given CU)"
+  curl -A InternetRecovery/1.0 -b "AssetToken=$(given AT)" -o "$file" "$(given AU)"
+  pieces
+}
+
 installer() { # NAME_OF_THE_RELEASE
   local product
   curl --compressed -o "$file.catalog" "$catalog"
@@ -48,7 +53,10 @@ installer() { # NAME_OF_THE_RELEASE
   product=$(cat "$file.where")
   rm -f "$file.catalog" "$file.about" "$file.where"
   [ -n "$product" ] || { echo "fetch.sh: Apple's list has no $1" >&2; return 1; }
-  curl -o "$file" "$product"
+  [ -n "$full" ] || { curl -o "$file" "$product"; return; }
+  curl -o "$file.pieces" "${product/BaseSystem.dmg/InstallESDDmg.chunklist}"
+  command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file" "${product/BaseSystem.dmg/InstallESDDmg.pkg}"
+  pieces
 }
 
 # The service answers with the release that a model came with, by the board and the model's code at the end of a number that is zeros otherwise and no Mac's.

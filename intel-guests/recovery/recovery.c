@@ -4,6 +4,8 @@
  * boot-uuid (its volume's UUID, as boot.efi hands it over).
  * recovery kernel FILE OUT: only unpacks a kernel, such as one that kextcache made; recovery plain FILE OUT: also takes the drivers off.
  * recovery programs DISK: the paths of all files in it that may be run or are named .dylib.
+ * recovery disk FILE OUT: only the disk, also out of the package that Apple's full installers have around InstallESD.dmg.
+ * recovery system DISK FOLDER: all but the disk, from one that is unpacked already.
  */
 #include <bzlib.h>
 #include <errno.h>
@@ -165,6 +167,32 @@ write_disk(const u8 *dmg, size_t length, int to)
 		at = over;
 	}
 	return sectors * SECTOR;
+}
+
+/* A package of Apple's (xar): moves *AT and *LENGTH to the first disk image in it. */
+static void
+open_package(const u8 **at, size_t *length)
+{
+	const u8 *file = *at;
+	uint64_t head = be(file + 4, 2), packed = be(file + 8, 8), offset, n;
+	uLongf size = (uLongf)be(file + 16, 8);
+	char *list, *name, *data, *stop;
+
+	if (head + packed > *length || size > 1u << 26)
+		end("a package that isn't whole");
+	list = get(size + 1);
+	if (uncompress((u8 *)list, &size, file + head, (uLong)packed) != Z_OK || (name = strstr(list, ".dmg</name>")) == NULL)
+		end("a package without a disk image");
+	*name = '\0';
+	for (data = NULL, stop = list; (stop = strstr(stop, "<file ")) != NULL; stop++)
+		data = stop;
+	if (data == NULL || (stop = strstr(data, "<offset>")) == NULL || (name = strstr(data, "<length>")) == NULL)
+		end("a package that names no place for its disk image");
+	offset = head + packed + strtoull(stop + 8, NULL, 10), n = strtoull(name + 8, NULL, 10);
+	if (offset > *length || n > *length - offset)
+		end("a package that isn't whole");
+	*at += offset, *length = (size_t)n;
+	free(list);
 }
 
 /* The volume, HFS+ */
@@ -604,9 +632,10 @@ main(int argc, char **argv)
 
 	const bool plain = argc == 4 && strcmp(argv[1], "plain") == 0, only = plain || (argc == 4 && strcmp(argv[1], "kernel") == 0);
 	const bool programs = argc == 3 && strcmp(argv[1], "programs") == 0;
-	if (argc != 3 && !only)
-		end("recovery DMG FOLDER, recovery kernel or plain FILE OUT, or recovery programs DISK");
-	argv += only || programs;
+	const bool whole = argc == 4 && strcmp(argv[1], "disk") == 0, there = argc == 4 && strcmp(argv[1], "system") == 0;
+	if (argc != 3 && !only && !whole && !there)
+		end("recovery DMG FOLDER, recovery kernel, plain or disk FILE OUT, recovery system DISK FOLDER, or recovery programs DISK");
+	argv += only || programs || whole || there;
 	if ((in = open(argv[1], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
 		end("%s: %s", argv[1], strerror(errno));
 	u8 *dmg = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, in, 0);
@@ -622,14 +651,27 @@ main(int argc, char **argv)
 		keep(argv[2], kernel, n);
 		return 0;
 	}
+	if (dmg != MAP_FAILED && whole) {
+		const u8 *image = dmg;
+		size_t length = (size_t)st.st_size;
+		if (memcmp(image, "xar!", 4) == 0)
+			open_package(&image, &length);
+		if ((out = open(argv[2], O_RDWR | O_CREAT | O_TRUNC, 0644)) < 0)
+			end("%s: %s", argv[2], strerror(errno));
+		printf("disk %llu MB\n", (unsigned long long)write_disk(image, length, out) >> 20);
+		return 0;
+	}
 	if (dmg == MAP_FAILED || (mkdir(argv[2], 0755) != 0 && errno != EEXIST) || chdir(argv[2]) != 0)
 		end("%s: %s", argv[2], strerror(errno));
-	if ((out = open("disk.img", O_RDWR | O_CREAT | O_TRUNC, 0644)) < 0)
-		end("disk.img: %s", strerror(errno));
-	size = write_disk(dmg, (size_t)st.st_size, out);
-	const u8 *disk = mmap(NULL, size, PROT_READ, MAP_SHARED, out, 0);
-	if (disk == MAP_FAILED)
-		end("disk.img: %s", strerror(errno));
+	const u8 *disk = dmg;
+	size = (uint64_t)st.st_size;
+	if (!there) {
+		if ((out = open("disk.img", O_RDWR | O_CREAT | O_TRUNC, 0644)) < 0)
+			end("disk.img: %s", strerror(errno));
+		size = write_disk(dmg, (size_t)st.st_size, out);
+		if ((disk = mmap(NULL, size, PROT_READ, MAP_SHARED, out, 0)) == MAP_FAILED)
+			end("disk.img: %s", strerror(errno));
+	}
 
 	const u8 *header = open_volume(&v, disk, size);
 	uint64_t length;
