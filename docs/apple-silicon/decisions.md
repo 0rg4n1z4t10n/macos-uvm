@@ -475,13 +475,14 @@ macOS 11.3 is the first version with a kernel for VMs, but Apple's restore image
 - **Free space comes from `hostfs`, not from a second disk** (`guest/hostfs-room.patch`). It also leaves 512 empty nodes in the catalog and a small tree for extended attributes, or macOS makes both when the disk becomes writable, with hundreds of MB of zeros. `test/room.sh` has `fsck.hfsplus` look at the result.
 - **The guest's part is Intel's `writable.c`** (`guest/writable.patch`).
 
-## Three small waits on the Mac's side (after 0.0.44, not measured yet)
+## Three small waits on the Mac's side (after 0.0.44)
 
-- **Everything that the guest or the person waits for runs with the priority of the VM's processors** (`pci/quick.h`): the four readers of a disk, the thread behind vsock, the network's receiver, the VM's frames and the two threads that feed a window. The processors have had macOS's highest class for programs since the first version, but the threads that answer them ran in the ordinary class, which macOS may put behind other work or on slower processors. `UVM_THREADS=plain` takes it back.
-- **The program that watches the guest's windows looks every 4 ms until the first app has a window**, for 10 s at most, and every 16 ms from then on, as before. A first window was seen 8 ms late in the middle. Pointer and clipboard are still looked at every 16 ms.
-- **The program for an app's windows makes one window that nobody sees while the VM still starts**, and throws it away. In a start of 0.0.42 on the owner's Mac 42 ms went by between the news of Web Browser's window and the empty window on the screen, since the first window of a program has AppKit load what all later ones use. How much of the 42 ms that is, and whether the picture comes sooner too, is open: the VM draws in the meantime. `UVM_COLD_WINDOW=1` takes it back.
+Timed on 27 December 2026 on the owner's M5 Max with 27.3.1, 10 starts of each app and setting in turns ([measured.md](measured.md)):
 
-None of them goes into a build before it's timed in turns on a real Mac.
+- **Everything that the guest or the person waits for runs with the priority of the VM's processors** (`pci/quick.h`). In 0.0.45. Without it (`UVM_THREADS=plain`) the times are the same within what one start differs from the next, on a Mac that has little else to do. It stays for one that has.
+- **uvm-window looks every 4 ms until the first app has a window**, for 10 s at most, and every 16 ms from then on. In 0.0.45. Not timed on its own.
+- **One window that nobody sees, while the VM still starts.** In 0.0.45. Without it Disk Utility came 14 ms later and Web Browser 7 ms later in one round, which is less than what single starts differ. The setting that took it back is gone.
+- **The start disk in the guest's memory (`ROOT=memory`)** opened Disk Utility 39 and 42 ms sooner in two rounds, Web Browser no sooner and Terminal 14 ms later. So it stays off, except for macOS 11.
 
 ## A stop that doesn't wait (kept writes, after 0.0.44, not run yet)
 
@@ -492,3 +493,16 @@ With such a disk our first program now does it in another order: it ends all oth
 ## macOS 11.3 without volumes in memory (not run yet)
 
 From macOS 12 on `/System/Volumes/Data` and `/Volumes` are volumes in memory (tmpfs). The kernel of 11.3's recovery says "Operation not supported by device" to that. There our first program makes the system disk itself writable, and what the VM writes goes to a file on the Mac that's deleted as soon as it's open (`WRITES=/dev/null`, with a disk made with `ROOM`). Considered and left out: a disk image in the Mac's memory, which needs macOS's own services that early, and an empty second disk, which would be one more disk to find and to mount for the same result.
+
+## macOS 11.0.1 to 11.7.11 (0.0.45)
+
+- **The kernel is made on the person's Mac** (`old/fetch`): `kernel.release.t8020`, the kernel for the developers' Mac with an A12Z, joined with drivers of the same release. It's Apple's production kernel, asks for no protected level, and is in every release. The M1's kernel needs a level that a guest can't have, and a kernel of our own would need drivers that Apple doesn't publish. 11.3 has a kernel for VMs and uses that one.
+  Nothing of one release goes into another. `old/` imitates the few parts of the A12Z's machine that this kernel looks for.
+- **The time comes with the start line** (`uvm.clock`, `guest/clock.patch`). This kernel reads only the clock chips of real Macs and said 1970, with which no certificate is valid.
+- **WebKit's switch between writing and running a page** is a register of Apple's processors that a guest hasn't got. The kernel is changed to answer for it (`old/place.c`), else Safari ends as soon as its JavaScript starts. No program is changed.
+- **11.0.1 to 11.3 draw with the processor** (`SCREEN=plain`): they have no driver for a VM's graphics card. Their window server draws only for displays of Apple's chips, or for a made-up one when there is none. `window/mirror.h` copies that one to the screen that the Mac shows. A stopgap, until macOS can be given a display that it takes for one of Apple's.
+- **Two notes of the kernel about its text screen are left out with `SCREEN=plain`**: it writes them into memory that it has made read-only itself, and panics when a program opens the screen.
+- **fontd runs in macOS 11** (`com.apple.xtyped` in recovery). Safari's program for pages can't open fonts itself there and showed question marks. 12 and later draw letters without it.
+- **The VM's processors are made one after the other.** Made all at once, the numbers of their interrupt parts went to them in any order, and 11.3's kernel, which sends itself an interrupt early and waits for it, stopped in about 1 of 45 starts. 200 of 200 afterwards.
+- **11.7.11's graphics bundle and library cache** come from the same release's full system: recovery has the driver but not the part that programs load, and that part needs a library that recovery's cache lacks. Both are Apple's files as they are, and their hashes go into the list of trusted programs.
+- **No rules of ours for sandboxes in macOS 11** (`UVM_RULES=0`): `guest/rules.c` is made for the form of 12 and later.

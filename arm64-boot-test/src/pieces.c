@@ -304,7 +304,9 @@ volume *volume_open(piece_reader read, void *ctx) {
     v->root_direct = le(b + 116, 4) >> 30 & 1, v->extents_direct = le(b + 1040, 4) >> 30 & 1;
     v->root = le(b + 136, 8), v->extents = le(b + 1032, 8);
     if (!v->root_direct) v->root = place_of(v, v->root);
-    if (v->extents && !v->extents_direct) v->extents = place_of(v, v->extents);
+    /* macOS 11 has this tree at a fixed place without saying so. */
+    uint64_t moved = v->extents && !v->extents_direct ? place_of(v, v->extents) : 0;
+    if (moved) v->extents = moved; else v->extents_direct = true;
     if (!v->root) return volume_close(v), NULL;
     for (int i = 0; i < NODES; i++) free(v->node[i].data), v->node[i].data = NULL, v->node[i].used = 0;
     return v;
@@ -368,12 +370,16 @@ static bool attribute_of(volume *v, uint64_t id, attribute *a) {
     return a->data;
 }
 
+size_t lzvn(uint8_t *out, size_t room, const uint8_t *in, size_t size);
+
 /* One piece of 64 KB of a compressed file. */
 static bool unfold(unsigned kind, const uint8_t *from, size_t n, uint8_t *to, size_t size) {
     if (n == size + 1 || kind == 9 || kind == 10) return n > size && memcpy(to, from + n - size, size);
     if (kind == 3 || kind == 4) return n > 2 && piece_zlib(to, size, from + 2, n - 2) == size;
     if (kind == 11 || kind == 12) return piece_lzfse(to, size, from, n) == size;
     if (kind != 7 && kind != 8) return false;
+    /* macOS 11's files have no mark for the end, and the decoder of LZFSE refuses them. */
+    if (lzvn(to, size, from, n) == size) return true;
     /* LZVN, which the decoder of LZFSE takes as a block of its own. That one has to end with the mark for it, without the padding that a file may have after it. */
     while (n > 8 && !from[n - 1] && !from[n - 8]) n--;
     uint8_t *whole = malloc(12 + n + 4);

@@ -22,7 +22,39 @@ the kernel copied, 4 processors, no window. Milliseconds, the middle of five.
 
 60 of 60 starts answered. In 60 more a shell wrote to `/dev/null`, read from `/dev/zero` and `/dev/random` and wrote and read a file on another file system: 60 of 60. The first start of a version after a while takes up to 0.2 s more.
 In 15 and 26 the last step isn't a wait: their disks hold more separate, compressed libraries, and unpacking them takes about three times the samples of 14 and 27. Our own base isn't compressed.
-macOS 11 has no kernel for a VM. No window was opened in a version other than 27.3.1.
+No window was opened in a version other than 27.3.1.
+
+## macOS 11, up to the first command
+
+The same Mac, 27 December 2026, in an experiments session, power mode not readable, load 2 to 5, one VM at a time, one processor, 10 starts each. The middle: 11.0.1 140 ms, 11.1 141, 11.2.3 143, 11.6 143. 11.3 with 1, 2, 4 and 8 processors: 112 to 122 ms, 38 of 38.
+
+## macOS 11, from the click to the first picture
+
+As above, pictures looked at. 11.0.1 to 11.3 draw with the processor.
+
+| macOS | App | Processors | Starts | ms |
+|---|---|---|---|---|
+| 11.3 | Terminal | 2 | 5 | 1310 to 1350 |
+| 11.3 | Safari | 2 | 1 | 1890 |
+| 11.0.1 | Terminal | 4 | 3 | 2310 to 2340 |
+| 11.0.1 | Terminal | 1 | 2 | 3360, 3510 |
+| 11.0.1 | Disk Utility | 4 | 1 | 2270 |
+| 11.7.11 | Safari | 4 | 15, some with other work in the VM | 3940 to 5090, most about 4000 |
+
+11.7.11's Terminal has no figure: its window is missing in every second picture.
+
+## Four ways to start on 27.3.1, 27 December 2026
+
+The same Mac, 10 starts of each in turns, the middle in ms.
+
+| | Disk Utility | Web Browser | Terminal |
+|---|---|---|---|
+| as in 0.0.45, round 1 | 687 | 635 | |
+| `ROOT=memory` | 648 | 632 | |
+| no window made ahead | 701 | 642 | |
+| `UVM_THREADS=plain` | 693 | 640 | |
+| as in 0.0.45, round 2 | 694 | 634 | 973 |
+| `ROOT=memory` | 652 | 638 | 987 |
 
 ## Terminal in 1.1 s (boot test 0.0.33)
 
