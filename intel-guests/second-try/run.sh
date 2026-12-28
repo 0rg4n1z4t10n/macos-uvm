@@ -96,7 +96,7 @@ files_list() {
 }
 window_base() {
   [ "$1" != cached ] || { sed '$d' guest/changes-small; cat guest/changes-cache; echo return; } > guest/changes-cached
-  [ "$1" != cached ] || [ -s "apple/$version/cached.img" ] || files_list
+  [ "$1" != cached ] || { [ -s "apple/$version/cached.img" ] && [ -s guest/files.bom ]; } || files_list
   UVM_VMM_CPU_MODEL=906ea made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1" $([ "$1" != cached ] || echo uvm-stubs files.bom)
 }
 
