@@ -182,7 +182,7 @@ static void *watch(void *arg) {
             clock_gettime(CLOCK_MONOTONIC, &t);
             long long free_now = (long long)s.f_bavail * s.f_bsize;
             if (!room_count_due(free_now, free_then, now.most_bytes, counted < 0 ? -1 : (double)t.tv_sec - counted)) continue;
-            long long size = count_folder(now.folder);
+            long long size = count_folder_in(folder_is, ours_is);
             free_then = free_now, counted = (double)t.tv_sec;
             int is = room_check(&room, size, now.most_bytes, (double)t.tv_sec);
             if (!turn || is != ROOM_FINE) say("its folder holds %.1f GB of %.0f", (double)size / (1 << 30), (double)now.most_bytes / (1 << 30));

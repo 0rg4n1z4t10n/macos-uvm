@@ -52,6 +52,19 @@ int main(int n, char **v) {
     for (int i = 0; i < 8000; i++) pwrite(f, folder, 512, (long long)arc4random_uniform(50000) * 4096 + 256);
     ftruncate(f, 900 * MB), pwrite(f, folder, 512, 1000 * MB), close(f);
     say("a copy changed in 8,000 places, with a hole");
+    /* A file of the user beside the folder: only what the session changes in its copy counts. */
+    char theirs[1100];
+    snprintf(theirs, sizeof theirs, "%s/theirs", v[1]);
+    long long then = count_folder_in(folder, v[1]);
+    fill("g", 0, 200 * MB), rename(at("g"), theirs);
+    if (clonefile(theirs, at("h"), 0)) perror("clonefile"), bad++;
+    long long copied = count_folder_in(folder, v[1]) - then;
+    fill("h", 40 * MB, 60 * MB);
+    long long changed = count_folder_in(folder, v[1]) - then;
+    int fair = copied < 2 * MB && changed > 58 * MB && changed < 64 * MB;
+    printf("%s: a copy of a file outside takes %lld MB, and %lld after 60 MB of it changed\n", fair ? "right" : "WRONG", copied / MB, changed / MB);
+    if (!fair) bad++;
+    unlink(theirs), unlink(at("h"));
     struct timespec x, y;
     clock_gettime(CLOCK_MONOTONIC, &x), count_folder(folder), clock_gettime(CLOCK_MONOTONIC, &y);
     printf("counting again takes %.1f ms\n", (y.tv_sec - x.tv_sec) * 1e3 + (y.tv_nsec - x.tv_nsec) / 1e6);

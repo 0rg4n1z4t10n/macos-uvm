@@ -21,4 +21,10 @@ static inline long long count_once(count_piece *p, size_t n) {
     }
     return (long long)sum;
 }
+
+/* The places that the last N pieces cover and the first BEYOND of them don't: what copies of somebody else's files take because they were changed. */
+static inline long long count_beyond(count_piece *p, size_t beyond, size_t n) {
+    long long theirs = count_once(p, beyond);
+    return count_once(p, n) - theirs;
+}
 #endif

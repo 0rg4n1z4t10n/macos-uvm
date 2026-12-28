@@ -60,15 +60,18 @@ static known_file *look_up(uint64_t file) {
     return &known[knowns++];
 }
 
-long long count_folder(const char *folder) {
+/* What a folder's small files take. Its large ones are SEEN then, and N grows by the number of their pieces. LEFT_OUT is a folder in it that doesn't count. */
+static long long look_at(const char *folder, const struct stat *left_out, int seen, size_t *n) {
     char *const at[] = {(char *)(uintptr_t)folder, NULL};
     long long sum = 0;
-    size_t n = 0;
-    for (size_t i = 0; i < knowns; i++) known[i].seen = 0;
     FTS *t = fts_open(at, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV, NULL);
     for (FTSENT *e; t && (e = fts_read(t));) {
         if (e->fts_info != FTS_F && e->fts_info != FTS_D) continue;
         const struct stat *s = e->fts_statp;
+        if (left_out && e->fts_info == FTS_D && s->st_ino == left_out->st_ino && s->st_dev == left_out->st_dev) {
+            fts_set(t, e, FTS_SKIP);
+            continue;
+        }
         long long all = (long long)s->st_blocks * 512;
         known_file *k = e->fts_info == FTS_D || all < WORTH ? NULL : look_up(s->st_ino);
         if (k && k->seen) continue;
@@ -76,25 +79,38 @@ long long count_folder(const char *folder) {
             sum += all;
             continue;
         }
-        k->seen = 1;
+        k->seen = seen;
         if (k->all != all || memcmp(&k->changed, &s->st_mtimespec, sizeof k->changed)) map(k, e->fts_accpath), k->all = all, k->changed = s->st_mtimespec;
         if (all > k->mapped) sum += all - k->mapped;
-        n += k->n;
+        *n += k->n;
     }
     if (t) fts_close(t);
-    count_piece *p = malloc((n + 1) * sizeof *p);
-    size_t m = 0, left = 0;
-    for (size_t i = 0; i < knowns; i++) {
-        if (!known[i].seen) {
-            free(known[i].piece);
-            continue;
+    return sum;
+}
+
+long long count_folder_in(const char *folder, const char *ours) {
+    struct stat own;
+    size_t others = 0, n = 0, m = 0, left = 0;
+    for (size_t i = 0; i < knowns; i++) known[i].seen = 0;
+    if (ours && !stat(folder, &own)) look_at(ours, &own, 1, &others);
+    long long sum = look_at(folder, NULL, 2, &n);
+    count_piece *p = malloc((others + n + 1) * sizeof *p);
+    for (int whose = 1; whose <= 2; whose++) {
+        if (whose == 2) others = m;
+        for (size_t i = 0; i < knowns; i++) {
+            if (known[i].seen != whose) continue;
+            if (p && known[i].n) memcpy(p + m, known[i].piece, known[i].n * sizeof *p), m += known[i].n;
+            if (!p && whose == 2) sum += known[i].mapped;
         }
-        if (p && known[i].n) memcpy(p + m, known[i].piece, known[i].n * sizeof *p), m += known[i].n;
-        if (!p) sum += known[i].mapped;
-        known[left++] = known[i];
+    }
+    for (size_t i = 0; i < knowns; i++) {
+        if (known[i].seen) known[left++] = known[i];
+        else free(known[i].piece);
     }
     knowns = left;
-    if (p) sum += count_once(p, m);
+    if (p) sum += count_beyond(p, others, m);
     free(p);
     return sum;
 }
+
+long long count_folder(const char *folder) { return count_folder_in(folder, NULL); }
