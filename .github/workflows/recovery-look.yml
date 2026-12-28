@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 36
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 37
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -24,7 +24,7 @@ jobs:
           gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
           time "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} full.pkg full; ls -l full.pkg
           time ./recovery disk full.pkg esd.img; ls -ls esd.img; rm full.pkg
-          7z x -y -oesd esd.img > /dev/null; for f in $(find esd -maxdepth 1 -type f -size +100M); do 7z x -y -oesd "$f" > /dev/null; rm "$f"; done; rm esd.img
+          7z x -y -oesd esd.img > /dev/null; rm esd.img; find esd -maxdepth 1 -type f -size +1000M -print0 | while IFS= read -r -d "" f; do 7z x -y -oesd "$f" > /dev/null; rm "$f"; done; find esd -name "*.*pkg"
           core=$(find esd -name Core.pkg); for f in PackageInfo Scripts; do "$top/intel-guests/full/xar.py" "$core" $f $f; done; "$top/intel-guests/full/xar.py" "$(find esd -name OSInstall.mpkg)" Distribution Distribution
           echo; echo "== Core.pkg"; sed 's/<bundle.*//' PackageInfo | grep -v '^ *$' | cut -c1-300 | head -40
           mkdir s; (cd s; gzip -dc ../Scripts | cpio -idm --quiet; find . -type f -exec ls -l {} + | cut -c25-120; grep -rn -i 'template\|firmlink\|/Volumes\|\$3\|apfs' . | cut -c1-200 | head -60)
