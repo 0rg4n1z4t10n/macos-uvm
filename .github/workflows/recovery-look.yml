@@ -1,6 +1,6 @@
 name: What starts the first window of Apple's Intel recovery
 
-# Reads the recovery system of 10.15.7 from Apple's server on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 2
+# Reads the recovery system of 10.15.7 from Apple's server on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 3
 on:
   push:
     branches: [claude/project-thread-0yh58v]

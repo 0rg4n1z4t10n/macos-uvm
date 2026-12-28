@@ -14,3 +14,14 @@ p="$root/System/Library/CoreServices/Language Chooser.app/Contents/MacOS/Languag
 echo "== Language Chooser: its messages and names about devices, languages and waiting"
 strings -n 5 "$p" | grep -iE 'blue|\bBT|prev-lang|LCA|ambiguous|model|MacBook|keyboard|mouse|pointing|HID|skip|hint|boot-args|seconds|state|laptop|battery|desktop|arg' | sort -u | cut -c1-200 | head -260
 echo "== what it links"; strings -n 5 "$p" | grep -E '^/System|^/usr' | sort -u | head -60
+echo "== launchd's job cache"; f="$root/System/Library/xpc/launchd.plist"; ls -l "$f"; head -c 60 "$f" | tr -c '[:print:]' ' '; echo
+python3 - "$f" <<'END'
+import plistlib, sys
+d = plistlib.load(open(sys.argv[1], "rb"))
+print({k: len(v) if hasattr(v, "__len__") else v for k, v in d.items()})
+j = d.get("LaunchDaemons", {})
+print(len(j), "jobs;", " ".join(sorted(k.rsplit("/", 1)[1][:-6] for k in j)))
+for k in j:
+    if "indowServer" in k or "rc." in k or "install.cd" in k: print(k, {a: b for a, b in j[k].items() if a in ("Label", "ProgramArguments", "Program", "RunAtLoad", "KeepAlive", "MachServices")})
+END
+ls "$root"/usr/bin/{perl,plutil,python} "$root/usr/libexec/PlistBuddy" "$root"/bin/ "$root/System/Library/LaunchAgents" 2>&1 | tr '\n' ' '
