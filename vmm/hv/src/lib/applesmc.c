@@ -127,8 +127,9 @@ load_osk(void)
 		return;
 	}
 	smc.osk_state = -1;
-	fprintf(stderr, "applesmc: %s; macOS guests will not boot\n",
-	    file != NULL ? "neither this Mac's SMC nor the file that UVM_VMM_SMC_KEYS names gives the SMC keys" : "this Mac's SMC keys are unavailable");
+	fprintf(stderr, "applesmc: this Mac doesn't give the keys OSK0 and OSK1 that macOS up to 10.15 asks its Mac for%s. "
+	    "For a start with windows, put them into a file of 64 bytes, OSK0 first, and name it in UVM_VMM_SMC_KEYS\n",
+	    file != NULL ? ", and the file that UVM_VMM_SMC_KEYS names doesn't hold them" : "");
 }
 
 static int

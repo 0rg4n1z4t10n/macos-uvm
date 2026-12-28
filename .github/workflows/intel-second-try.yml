@@ -1,6 +1,6 @@
 name: Our Intel VM for Apple silicon Macs
 
-# Builds uvm-vmm with the engine for ARM processors on one Mac, since that needs Apple's SDK, and keeps it on the branch vmm-logs/RUN-intel. No VM runs here. run 15
+# Builds uvm-vmm with the engine for ARM processors on one Mac, since that needs Apple's SDK, and keeps it on the branch vmm-logs/RUN-intel. No VM runs here. run 16
 on:
   push:
     branches: [claude/project-thread-0yh58v]
