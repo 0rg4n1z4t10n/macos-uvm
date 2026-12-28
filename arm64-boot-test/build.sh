@@ -8,14 +8,17 @@ VERSION=${VERSION:-0.0.1}
 # PREVIEW=1 makes the app of a release: with a name of its own and without the remote session.
 name="macOS Boot Test" file=macos-boot-test
 [ -z "${PREVIEW:-}" ] || { name="uvm Preview"; file=macos-uvm-apple-silicon-preview; export NO_REMOTE=1; }
+volume="$name $VERSION"
 out=build; rm -rf $out; mkdir -p $out
-mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; }
+[ -n "${PREVIEW:-}" ] || LAB=1
+mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; linux/check/lazy.sh; }
+[ -d $out/guest ] || guest/get.sh
 arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
-flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
-src=(src/main.m src/base.m src/image.m src/fetch.m src/loader.c src/dt.c src/own.c)
+flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out/guest/vmm/hv/src/include -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
+src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
-[ "$arch" = arm64 ] && src+=(src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
-[ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m)
+[ "$arch" = arm64 ] && src+=(old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+[ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
 if [ -n "$mac" ]; then swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift
@@ -36,13 +39,15 @@ if [ "${1:-}" = parts ]; then
 fi
 app="$out/dmg/$name.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
-sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" -e "s/macOS Boot Test/$name/g" app/App.m > $out/App.m
-clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} -o "$app/Contents/MacOS/BootTest" $out/App.m -framework AppKit
+sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" -e "s/@VERSION@/$VERSION/g" -e "s/macOS Boot Test/$name/g" app/App.m > $out/App.m
+clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} ${LAB:+-DLAB} -Isrc -o "$app/Contents/MacOS/BootTest" $out/App.m src/stamp.c -framework AppKit
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
 clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore
 guest/gvproxy.sh "$app/Contents/Helpers" "$PWD/$out/dmg/gvproxy-licenses.txt"
 ln -s uvm-boot-test "$app/Contents/Helpers/uvm-start"
+cp $out/uvm-boot-test "$app/Contents/Helpers/uvm-windows"
+codesign -s - --force --options runtime --identifier uvm-windows "$app/Contents/Helpers/uvm-windows"
 codesign -s - --force --options runtime "$app/Contents/Helpers/gvproxy"
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
@@ -62,12 +67,14 @@ codesign -s - --force --options runtime "$app/Contents/Helpers/uvm-base-key"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
 cp app/entitlements.plist pci/LICENSES.txt $out/dmg/
-sed "s/macOS Boot Test/$name/g" app/sign.sh > $out/dmg/sign.sh; chmod 755 $out/dmg/sign.sh
-if [ -n "${PREVIEW:-}" ]; then cp app/preview.md $out/dmg/README.md; else cp README.md guest/remote-licenses.txt $out/dmg/; fi
-hdiutil create -quiet -volname "$name" -srcfolder $out/dmg -ov -format UDZO "$out/$file-$VERSION.dmg"
+sed -e "s/@VOLUME@/$volume/" -e "s/macOS Boot Test/$name/g" app/sign.sh > $out/dmg/sign.sh; chmod 755 $out/dmg/sign.sh
+about=README.md; [ -z "${PREVIEW:-}" ] || about=app/preview.md
+sed "s,/Volumes/$name VERSION,/Volumes/$volume," "$about" > $out/dmg/README.md
+[ -n "${PREVIEW:-}" ] || cp guest/remote-licenses.txt $out/dmg/
+hdiutil create -quiet -volname "$volume" -srcfolder $out/dmg -ov -format UDZO "$out/$file-$VERSION.dmg"
 if [ -z "${PREVIEW:-}" ]; then
-  rm -rf "$out/$name" "$out/$file-$VERSION.zip"
-  cp -R $out/dmg "$out/$name"
-  (cd $out && zip -qry "$file-$VERSION.zip" "$name" && rm -r "$name")
+  rm -rf "$out/$volume" "$out/$file-$VERSION.zip"
+  cp -R $out/dmg "$out/$volume"
+  (cd $out && zip -qry "$file-$VERSION.zip" "$volume" && rm -r "$volume")
 fi
 ls -l $out

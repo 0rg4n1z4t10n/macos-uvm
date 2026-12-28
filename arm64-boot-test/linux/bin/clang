@@ -16,5 +16,6 @@ done
 [ "$arch" = arm64 ] || { echo "clang: arm64 only, not $arch" >&2; exit 1; }
 [ -z "$link" ] || args+=("${more[@]}" -Wl,-dead_strip_dylibs)
 "${ZIG:-zig}" cc -target "aarch64-macos.$min" -isystem "$here/include" -F"${STUBS:?}" -L"$STUBS" "${args[@]}"
+[ -z "$link" ] || python3 "$here/lazy.py" "$out"
 # As Apple's linker does.
 [ -z "$link" ] || "$here/bin/codesign" -s - --force "$out"

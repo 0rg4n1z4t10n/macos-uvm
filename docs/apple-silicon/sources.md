@@ -30,5 +30,6 @@ Open source and research behind the start on Apple silicon and its windows. "Ada
 | [Apple's Libc, `libdarwin/variant.c`](https://github.com/apple-oss-distributions/Libc/blob/main/libdarwin/variant.c) and [xnu, `kern_sysctl.c`](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_sysctl.c) | APSL 2.0 | How programs learn that they run in recovery, and that launchd stores the answer once | Read |
 | [purego](https://github.com/ebitengine/purego) | Apache-2.0 | Calls into macOS's libraries from small Go tools built on Linux, for looking at the guest's programs | Used in tools, not in the app |
 | [golang.org/x/arch](https://pkg.go.dev/golang.org/x/arch/arm64/arm64asm) | BSD-3-Clause | Reading which functions a function calls, inside the guest | Used in tools, not in the app |
+| [WebKit](https://github.com/WebKit/WebKit), its declarations of private Metal calls and the sandbox of its graphics process | BSD, LGPL-2.1 | `MTLSetShaderCachePath`; the names of the device facts that a program needs to draw | Read |
 
 More links stand beside each fact in the other files of this folder.

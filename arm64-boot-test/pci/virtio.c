@@ -99,6 +99,17 @@ vi_vq_enable(struct vqueue_info *vq)
 	    (3 + n) * sizeof(uint16_t));
 	vq->vq_used = paddr_guest2host(vq->vq_gpa[2],
 	    3 * sizeof(uint16_t) + n * sizeof(struct virtio_used));
+	/*
+	 * macOS 11.0's driver leaves out the upper half of the used ring's
+	 * address; it allocates the three parts in one piece.
+	 */
+	if (vq->vq_used == NULL && vq->vq_gpa[2] >> 32 == 0) {
+		vq->vq_gpa[2] |= vq->vq_gpa[1] & ~(uint64_t)UINT32_MAX;
+		if (vq->vq_gpa[2] < vq->vq_gpa[1])
+			vq->vq_gpa[2] += 1ull << 32;
+		vq->vq_used = paddr_guest2host(vq->vq_gpa[2],
+		    3 * sizeof(uint16_t) + n * sizeof(struct virtio_used));
+	}
 	if (vq->vq_desc == NULL || vq->vq_avail == NULL || vq->vq_used == NULL)
 		return (0);
 	vq->vq_last_avail = 0;

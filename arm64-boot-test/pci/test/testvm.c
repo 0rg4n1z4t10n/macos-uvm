@@ -97,6 +97,21 @@ interrupt(void *ctx, uint32_t intid)
 	pthread_mutex_unlock(&vm.irq_mtx);
 }
 
+static void
+line(void *ctx, uint32_t intid, bool up)
+{
+	CHECK(ctx == &vm && intid > LINE_BASE && intid <= LINE_BASE + 16);
+	pthread_mutex_lock(&vm.irq_mtx);
+	CHECK(vm.lines[intid - 1 - LINE_BASE] != up);
+	__atomic_store_n(&vm.lines[intid - 1 - LINE_BASE], up, __ATOMIC_RELAXED);
+	if (up)
+		STAT_ADD(vm.by_intid[intid], 1);
+	if (up && intid == LINE_BASE + vm_slot)
+		STAT_ADD(vm.irqs, 1);
+	pthread_cond_broadcast(&vm.irq_cond);
+	pthread_mutex_unlock(&vm.irq_mtx);
+}
+
 void
 vm_irq_mode(enum irq_mode mode)
 {
@@ -109,6 +124,10 @@ vm_irq_mode(enum irq_mode mode)
 		cfg_write(vm.cap_msix + PCI_MSIX_FLAGS, 2, 0);
 	if (vm.cap_msi)
 		cfg_write(vm.cap_msi + PCI_MSI_FLAGS, 2, 0);
+	if (mode == IRQ_LINE) {
+		CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == 1);
+		return;
+	}
 	if (mode == IRQ_MSI) {
 		int messages = (int)cfg_read(vm.cap_msi + PCI_MSI_FLAGS, 2) >> 1 & 7;
 
@@ -138,7 +157,7 @@ vm_irq_wait(void)
 
 	for (;;) {
 		pthread_mutex_lock(&vm.irq_mtx);
-		while (!vm.irq_edge && !vm.irq_stop)
+		while (!(vm.irq_mode == IRQ_LINE ? vm.lines[vm_slot - 1] : vm.irq_edge) && !vm.irq_stop)
 			pthread_cond_wait(&vm.irq_cond, &vm.irq_mtx);
 		stop = vm.irq_stop;
 		vm.irq_edge = false;
@@ -170,7 +189,8 @@ vm_start(uint32_t cid, const char *dir)
 	pci_config c = { .ecam = ECAM, .ecam_size = 0x10000000, .mem = MEM,
 		.mem_size = MEM_SIZE, .msi_frame = FRAME,
 		.msi_base_spi = BASE_SPI, .msi_spis = SPIS, .ram = ram,
-		.interrupt = interrupt, .ctx = &vm };
+		.interrupt = interrupt, .ctx = &vm,
+		.line = getenv("TEST_LINE") ? line : NULL, .line_base = LINE_BASE };
 
 	vm_init();
 	return (pci_start(&c, cid, dir));
@@ -185,7 +205,7 @@ vm_enumerate(uint64_t bar)
 	CHECK(cfg_read(PCI_VENDOR_ID, 4) == (vm_device << 16 | 0x1af4));
 	CHECK(cfg_read(PCI_REVISION_ID, 1) >= 1);
 	CHECK((cfg_read(PCI_HEADER_TYPE, 1) & 0xff) == 0);
-	CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == 0);
+	CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == (getenv("TEST_LINE") != NULL));
 	CHECK(cfg_read(PCI_SUBSYSTEM_ID, 2) >= 0x40);
 	CHECK(cfg_read(PCI_STATUS, 2) & PCI_STATUS_CAP_LIST);
 

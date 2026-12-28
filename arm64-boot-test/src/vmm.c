@@ -1,18 +1,23 @@
 #include "hv.h"
+#include "../old/machine.h"
 #include "aes.h"
 #include "ask.h"
 #include "decode.h"
 #include "../gfx/gfx.h"
+#include "../gfx/plain.h"
 #include "../pci/pci.h"
+#include "../pci/screen.h"
 #include <dispatch/dispatch.h>
 #include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>
 #include <math.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -40,6 +45,8 @@ static _Atomic int stopping;
 static const char *stop_reason = "time limit";
 static int stop_how = VM_FAILED;
 static dispatch_semaphore_t ended;
+/* For the report, and for the file with the last words of a VM that ended. */
+#define NOTE(...) (printf(__VA_ARGS__), fprintf(stderr, __VA_ARGS__))
 static double enter_ms, user_ms, first_text_ms, panic_ms, answered_ms;
 static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_samples, n_vtimer, n_keys[8], clock_offset;
 
@@ -62,9 +69,13 @@ void vm_defaults(machine *m, uint64_t mem_mb, int ncpus) {
     HV_OK(hv_gic_get_redistributor_size(&s));
     m->gicr_size = s * (size_t)ncpus;
     m->timebase = guest_clock_rate();
+    if (old_machine) old_defaults(m);
 }
 
+bool vm_bus(uint64_t pa, unsigned size, bool write, uint64_t *value) { return screen_access(pa, size, write, value) || pci_access(pa, size, write, value); }
+
 void vm_pci(machine *m) {
+    if (old_machine) { old_pci(m); return; }
     m->ecam = 0x40000000;
     m->ecam_size = 0x10000000;
     m->pci_mem = 0x50000000;
@@ -78,10 +89,12 @@ void vm_create(const machine *m, void *ram) {
     HV_OK(hv_vm_config_get_max_ipa_size(&bits));
     HV_OK(hv_vm_config_set_ipa_size(c, bits));
     HV_OK(hv_vm_create(c));
+    if (!old_machine) {
     hv_gic_config_t g = hv_gic_config_create();
     HV_OK(hv_gic_config_set_distributor_base(g, m->gicd));
     HV_OK(hv_gic_config_set_redistributor_base(g, m->gicr));
     HV_OK(hv_gic_create(g));
+    }
     HV_OK(hv_vm_map(ram, m->ram_base, m->ram_size, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC));
 }
 
@@ -195,9 +208,11 @@ static uint64_t aes_access(uint32_t off, unsigned size, bool write, uint64_t v) 
     return r;
 }
 
+static _Thread_local int self; /* the processor of this thread, set for an old machine only */
+static uint64_t psci_on(uint64_t mpidr, uint64_t entry, uint64_t context);
 static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint64_t v) {
     n_mmio++;
-    if (pa >= M->gicd && pa < M->gicr + M->gicr_size) {
+    if (!old_machine && pa >= M->gicd && pa < M->gicr + M->gicr_size) {
         static int told;
         if (!told++) printf("note the framework passed on an interrupt controller access at %#llx\n", pa);
     }
@@ -208,7 +223,12 @@ static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint
         break;
     }
     if (O->graphics && gfx_access(pa, size, write, &v)) return v;
-    if (M->ecam && pci_access(pa, size, write, &v)) return v;
+    unsigned starts;
+    if (old_machine && old_access(self, pc, pa, size, write, &v, &starts)) {
+        for (int i = 1; starts; i++) if (starts >> i & 1) starts &= ~(1u << i), psci_on((uint64_t)i, L->entry_pa & ~0xfffull, 0);
+        return v;
+    }
+    if (M->ecam && vm_bus(pa, size, write, &v)) return v;
     static const uint8_t pl031_id[] = {0x31, 0x10, 0x04, 0x00, 0x0d, 0xf0, 0x05, 0xb1};
     uint64_t off = pa & 0xffff;
     if (pa >> 16 == M->uart >> 16) {
@@ -274,6 +294,7 @@ static bool mmio_decode(cpu_t *c, uint64_t pa) {
 }
 
 static void data_abort(cpu_t *c, uint64_t esr, uint64_t pa) {
+    if (O->plain && screen_touched(pa)) return;
     if (!(esr >> 24 & 1)) {
         if (!mmio_decode(c, pa)) {
             uint32_t *in = ram_at(translate(c, pc_of(c)), 4);
@@ -326,8 +347,8 @@ static void key_call(cpu_t *c) {
     if (f == 0xc1000001) set_reg(c, 3, mix(keys[0]) | 1);
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
     if (f < 0xc1000000 || f > 0xc1000006 || f == 0xc1000002 || f == 0xc1000006) {
-        printf("note unknown key call %#llx from %#llx\n", f, pc_of(c));
-        stop("unknown key call");
+        static int told;
+        if (told++ < 8) NOTE("note unknown key call %#llx from %#llx\n", f, pc_of(c));
     }
     set_reg(c, 0, 0);
 }
@@ -365,7 +386,7 @@ static bool wait_for_start(cpu_t *c) {
         hv_vcpu_get_sys_reg(c->vcpu, actlr, &after);
         fprintf(stderr, "processor %d, memory in Intel's order: %#x %#x, %#llx before, %#llx after\n", c->id, got, set, (unsigned long long)before, (unsigned long long)after);
     }
-    set_all_keys(c);
+    if (!old_machine) set_all_keys(c);
     set_pc(c, c->entry);
     set_reg(c, 0, c->context);
     set_reg(c, 30, c->entry);
@@ -421,6 +442,7 @@ static void system_register(cpu_t *c, uint64_t esr) {
     pthread_mutex_unlock(&lock);
     unsigned op0 = esr >> 20 & 3, op2 = esr >> 17 & 7, op1 = esr >> 14 & 7, crn = esr >> 10 & 15, crm = esr >> 1 & 15;
     bool counter = op0 == 3 && op1 == 3 && crn == 14 && crm == 0 && (op2 == 1 || op2 == 5);
+    if (old_machine) value = old_register(c->id, pc_of(c), esr, read ? 0 : reg(c, rt)), counter = false;
     if (read) set_reg(c, rt, counter ? mach_absolute_time() - clock_offset : value);
     set_pc(c, pc_of(c) + 4);
 }
@@ -464,20 +486,28 @@ static void sample(cpu_t *c) {
 static void *cpu_main(void *arg) {
     cpu_t *c = arg;
     hv_vcpu_config_t cfg = hv_vcpu_config_create();
+    /* One after the other: when they were created all at once, an interrupt that processor 0 sent itself was lost in some starts, and macOS 11.3 waits for it for ever. */
+    while (c->id && !atomic_load(&(c - 1)->ready)) sched_yield();
     HV_OK(hv_vcpu_create(&c->vcpu, &c->exit, cfg));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
+    /* No Mac with the matrix instructions (SME) ran a macOS before 15. Under emulation 14.6.1 panicked when it was given large ones, so an older kernel gets a processor without. */
+    uint64_t features;
+    if (L->darwin && L->darwin < 2400 && !hv_vcpu_get_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, &features))
+        HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, features & ~(0xfull << 24)));
     HV_OK(hv_vcpu_set_vtimer_offset(c->vcpu, clock_offset));
     hv_ipa_t frame = 0;
-    HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
-    if (frame != M->gicr + (uint64_t)c->id * (M->gicr_size / (uint64_t)M->cpus))
+    if (old_machine) old_new_processor(self = c->id, c->vcpu);
+    else HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
+    if (!old_machine && frame != M->gicr + (uint64_t)c->id * (M->gicr_size / (uint64_t)M->cpus))
         printf("note cpu %d has its redistributor at %#llx\n", c->id, frame);
     atomic_store(&c->ready, 1);
     wait_for_start(c);
 
     while (!atomic_load(&stopping)) {
+        if (old_machine) old_before(c->id);
         hv_return_t ran = hv_vcpu_run(c->vcpu);
         if (ran != HV_SUCCESS) {
-            printf("note cpu %d: hv_vcpu_run returned %#x\n", c->id, (unsigned)ran);
+            NOTE("note cpu %d: hv_vcpu_run returned %#x\n", c->id, (unsigned)ran);
             stop("the hypervisor refused to run a processor");
             break;
         }
@@ -487,11 +517,12 @@ static void *cpu_main(void *arg) {
         }
         if (c->exit->reason == HV_EXIT_REASON_VTIMER_ACTIVATED) {
             n_vtimer++;
+            if (old_machine) { old_timer(c->id); continue; }
             HV_OK(hv_vcpu_set_vtimer_mask(c->vcpu, false));
             continue;
         }
         if (c->exit->reason != HV_EXIT_REASON_EXCEPTION) {
-            printf("note cpu %d: exit reason %u\n", c->id, (unsigned)c->exit->reason);
+            NOTE("note cpu %d: exit reason %u\n", c->id, (unsigned)c->exit->reason);
             stop("unknown exit from Hypervisor.framework");
             break;
         }
@@ -500,14 +531,14 @@ static void *cpu_main(void *arg) {
         case 0x01:
             n_wfx++;
             set_pc(c, pc + 4);
-            if (!(esr & 1)) usleep(50);
+            if (!(esr & 1)) old_machine ? old_sleep(c->id) : (void)usleep(50);
             break;
         case 0x16: if ((esr & 0xffff) == 1) key_call(c); else if ((esr & 0xffff) == HALTED) vm_stop(VM_POWERED_OFF, "the guest powered off"); else hypercall(c); break;
         case 0x17: set_reg(c, 0, (uint64_t)-1); set_pc(c, pc + 4); break;
         case 0x18: system_register(c, esr); break;
         case 0x24: data_abort(c, esr, c->exit->exception.physical_address); break;
         default:
-            printf("note exception %#llx at pc %#llx va %#llx pa %#llx\n", esr, pc, c->exit->exception.virtual_address,
+            NOTE("note exception %#llx at pc %#llx va %#llx pa %#llx\n", esr, pc, c->exit->exception.virtual_address,
                    c->exit->exception.physical_address);
             stop("unexpected exception");
         }
@@ -537,10 +568,21 @@ out:
 
 static void *pci_ram(void *ctx, uint64_t pa, uint64_t len) { return ram_at(pa, len); }
 
+static void screen_map(void *memory, uint64_t pa, uint64_t len, bool there, bool writable) {
+    static uint64_t at;
+    uint64_t may = HV_MEMORY_READ | (writable ? HV_MEMORY_WRITE : 0);
+    if (!there) HV_OK(hv_vm_unmap(pa, len));
+    else if (at != pa) HV_OK(hv_vm_map(memory, pa, len, may));
+    else HV_OK(hv_vm_protect(pa, len, may));
+    at = there ? pa : 0;
+}
+
 static void pci_interrupt(void *ctx, uint32_t id) {
     HV_OK(hv_gic_set_spi(id, true));
     HV_OK(hv_gic_set_spi(id, false));
 }
+
+static void pci_line(void *ctx, uint32_t id, bool up) { HV_OK(hv_gic_set_spi(id, up)); }
 
 /* These two lines are listed as levels, but the framework only says that something happened. Marked as pending, it stays until it's taken. */
 static void graphics_interrupt(void *ctx, uint32_t id) {
@@ -572,13 +614,13 @@ static void *ask(void *arg) {
     return NULL;
 }
 
-static bool print_panic(void) {
+static bool print_panic(FILE *to) {
     const char *at = ram_at(M->ram_base + M->ram_size - 0x1000000, 0x1fc000), *end = at + 0x1fc000 - 6;
     for (const char *p = at; p < end; p++) {
         if (memcmp(p, "panic(", 6)) continue;
         int n = 0;
-        while (n < 1200 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
-        printf("guest's panic text: %.*s\n", n, p);
+        while (n < 3000 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
+        fprintf(to, "guest's panic text: %.*s\n", n, p);
         return true;
     }
     return false;
@@ -594,18 +636,46 @@ static int by_count(const void *a, const void *b) {
     return x->n < y->n ? 1 : x->n > y->n ? -1 : 0;
 }
 
+/* The Mac hands over a VM's memory page by page, when the VM first touches each one, and that processor waits. So one more processor, which the VM's kernel doesn't know of, looks at
+ * the first pages that the kernel gives out before it does. Threads of the Mac can't do that: what they touch still isn't in the VM's own tables. */
+static void *look_ahead(void *arg) {
+    /* ldrb w2, [x0]; add x0, x0, #0x4000; cmp x0, x1; b.lo 0b; hvc #0 */
+    static const uint32_t code[] = {0x39400002, 0x91401000, 0xeb01001f, 0x54ffffa3, 0xd4000002};
+    const uint64_t at = M->ram_base + ((M->ram_size + (1ull << 31)) & ~((1ull << 30) - 1)), step = 64 << 14;
+    uint64_t next = L->top_pa, end = next + ((uint64_t)O->ahead_mb << 20), bad = 0;
+    if (end > M->ram_base + M->ram_size - (256ull << 20)) end = M->ram_base + M->ram_size - (256ull << 20);
+    hv_vcpu_t v;
+    hv_vcpu_exit_t *e;
+    double t = now_ms();
+    uint32_t *page = mmap(NULL, 16384, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    if (page == MAP_FAILED) return arg;
+    memcpy(page, code, sizeof code);
+    sys_dcache_flush(page, 16384);
+    sys_icache_invalidate(page, 16384);
+    if (hv_vm_map(page, at, 16384, HV_MEMORY_READ | HV_MEMORY_EXEC) || hv_vcpu_create(&v, &e, hv_vcpu_config_create())) return fprintf(stderr, "note the memory isn't taken over ahead\n"), arg;
+    hv_vcpu_set_sys_reg(v, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)M->cpus);
+    while (next < end && bad < 20 && !atomic_load(&stopping)) {
+        hv_vcpu_set_reg(v, HV_REG_X0, next);
+        hv_vcpu_set_reg(v, (hv_reg_t)1, next + step);
+        hv_vcpu_set_reg(v, HV_REG_PC, at);
+        hv_vcpu_set_reg(v, HV_REG_CPSR, 0x3c5);
+        if (hv_vcpu_run(v)) break;
+        if (e->reason == HV_EXIT_REASON_EXCEPTION && e->exception.syndrome >> 26 == 0x16) next += step;
+        else bad++;
+    }
+    hv_vcpu_destroy(v);
+    printf("stage memory_ahead %.2f, %llu MB in %.0f ms%s\n", now_ms() - process_start_ms, (next - L->top_pa) >> 20, now_ms() - t, next < end ? ", then it stopped" : "");
+    return arg;
+}
+
 int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_options *o) {
     M = m;
     L = l;
     O = o;
     RAM = ram;
     arc4random_buf(keys, sizeof keys);
-    uint32_t nop = 0xd503201f, hvc1 = 0xd4000022;
-    for (int i = 0; i < l->nsites; i++) {
-        uint8_t *site = ram + (l->site_va[i] - l->virt_base);
-        if (o->shared_keys) memcpy(site + 4, &nop, 4);
-        else memcpy(site, &hvc1, 4);
-    }
+    int left_out = key_calls_change(ram, l, o->shared_keys, o->all_key_calls);
+    printf("stage key_calls_left_out %d of %d\n", left_out, l->nsites);
     double t0 = now_ms();
     uint8_t *code = ram + (l->load_start - m->ram_base);
     size_t code_len = l->ramdisk_pa - l->load_start;
@@ -624,7 +694,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     ended = dispatch_semaphore_create(0);
     if (o->vsock_dir) {
         pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
-                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt};
+                          .msi_base_spi = old_machine ? -32u : 0x80, .msi_spis = old_machine ? 480 : 128, .ram = pci_ram, .interrupt = old_machine ? old_message : pci_interrupt, .line = l->pci_lines ? pci_line : NULL, .line_base = l->pci_line_base};
         if (o->commands) listener = ask_listen(o->vsock_dir, READY_PORT);
         if ((o->commands && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
             printf("error: the devices can't be made in %s\n", o->vsock_dir);
@@ -632,15 +702,20 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         }
         if (o->commands && !pthread_create(&asker, NULL, ask, &listener)) pthread_detach(asker);
     }
+    if (o->plain) {
+        screen_config s = {.width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .ecam = m->ecam, .bus = old_machine ? CHIP_BASE : 0, .map = screen_map};
+        if (screen_start(&s) || plain_start(o->frame, o->picture)) return printf("error: no screen of %d x %d\n", o->width, o->height), VM_NOT_RUN;
+    }
     if (o->graphics) {
         gfx_config g = {.card = {l->graphics[0].pa, l->graphics[0].len, l->graphics[0].irq}, .mapper = {l->graphics[1].pa, l->graphics[1].len, l->graphics[1].irq},
-                        .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .interrupt = graphics_interrupt,
+                        .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .per_inch = o->per_inch ?: 110, .interrupt = old_machine ? old_line : graphics_interrupt,
                         .picture = o->picture, .frame = o->frame, .pointer = o->pointer};
         double t = now_ms();
         if (gfx_start(&g)) return VM_NOT_RUN;
         printf("stage graphics_card_made_in %.2f\n", now_ms() - t);
     }
     clock_offset = mach_absolute_time();
+    if (old_machine) old_start(m, clock_offset, uart_char);
     pthread_attr_t a;
     pthread_attr_init(&a);
     pthread_attr_set_qos_class_np(&a, QOS_CLASS_USER_INTERACTIVE, 0);
@@ -651,6 +726,8 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     for (int i = 0; i < m->cpus; i++)
         while (!atomic_load(&cpus[i].ready)) usleep(20);
     psci_on(0, l->entry_pa, l->bootargs_pa);
+    pthread_t ahead;
+    if (o->ahead_mb && m->cpus < MAX_CPUS && !pthread_create(&ahead, &a, look_ahead, NULL)) pthread_detach(ahead);
     double end = o->serial ? INFINITY : now_ms() + o->seconds * 1000.0;
     while (!atomic_load(&stopping)) {
         dispatch_semaphore_wait(ended, dispatch_time(DISPATCH_TIME_NOW, (o->serial ? 1000000 : o->sample_us ? o->sample_us : 5000) * 1000ll));
@@ -667,6 +744,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
             pthread_mutex_lock(&lock);
             pthread_cond_broadcast(&wake);
             pthread_mutex_unlock(&lock);
+            if (old_machine) old_poke(i);
             hv_vcpus_exit(&cpus[i].vcpu, 1);
             usleep(2000);
         }
@@ -675,17 +753,22 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     double stopped = now_ms();
     if (line_len) uart_char('\n');
     if (o->graphics) gfx_finish();
-    if (o->serial) return stop_how == VM_RESTARTED && print_panic() ? VM_CRASHED : stop_how;
+    if (o->plain) plain_finish();
+    if (o->serial) {
+        fprintf(stderr, "stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
+        if (stop_how == VM_RESTARTED || panic_ms) print_panic(stderr);
+        return stop_how == VM_RESTARTED && print_panic(stdout) ? VM_CRASHED : stop_how;
+    }
 
     printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,
            l->virt_base, l->entry_pa);
     printf("stage kernel_entered %.2f\n", enter_ms - process_start_ms);
     if (first_text_ms) printf("stage first_console_text %.2f\n", first_text_ms - process_start_ms);
     printf("stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
-    if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic();
+    if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic(stdout);
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
-    if (o->graphics) printf("frames shown=%lu\n", gfx_frames());
+    if (o->graphics || o->plain) printf("frames shown=%lu\n", o->plain ? plain_frames() : gfx_frames());
     printf("encryption device commands=%llu failed=%llu\n", aes.commands, aes.failures);
     printf("keys sites=%d mode=%s calls", l->nsites, o->shared_keys ? "shared" : "answered");
     for (int i = 0; i < 8; i++) printf(" %llu", n_keys[i]);

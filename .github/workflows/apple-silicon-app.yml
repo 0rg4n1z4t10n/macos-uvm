@@ -31,7 +31,7 @@ jobs:
         run: |
           name="macOS Boot Test"; [ -z "$PREVIEW" ] || name="uvm Preview"
           7z x -y -o/tmp/dmg arm64-boot-test/build/*.dmg > /tmp/7z.txt || { cat /tmp/7z.txt; exit 1; }
-          cd "/tmp/dmg/$name"
+          cd "/tmp/dmg/$name $VERSION"
           diff -r . "$GITHUB_WORKSPACE/arm64-boot-test/build/dmg"
           find . -type f -printf '%s %p\n' | sort -k2 | tee /tmp/files.txt
           cat > /tmp/expected.txt <<'L'
@@ -43,6 +43,7 @@ jobs:
           ./APP/Contents/Helpers/hello
           ./APP/Contents/Helpers/hostfs
           ./APP/Contents/Helpers/ios-hello
+          ./APP/Contents/Helpers/uvm-ahead
           ./APP/Contents/Helpers/uvm-any
           ./APP/Contents/Helpers/uvm-bar.dylib
           ./APP/Contents/Helpers/uvm-base-key
@@ -51,8 +52,11 @@ jobs:
           ./APP/Contents/Helpers/uvm-init
           ./APP/Contents/Helpers/uvm-net
           ./APP/Contents/Helpers/uvm-remote
+          ./APP/Contents/Helpers/uvm-rules.dylib
+          ./APP/Contents/Helpers/uvm-task
           ./APP/Contents/Helpers/uvm-where
           ./APP/Contents/Helpers/uvm-window
+          ./APP/Contents/Helpers/uvm-windows
           ./APP/Contents/Info.plist
           ./APP/Contents/MacOS/BootTest
           ./APP/Contents/_CodeSignature/CodeResources
@@ -67,7 +71,7 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE"/arm64-boot-test/build/*.dmg
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.preview && 'apple-silicon-preview' || 'macos-boot-test' }}
+          name: ${{ inputs.preview && 'apple-silicon-preview' || format('macos-boot-test-{0}', inputs.version) }}
           path: |
             arm64-boot-test/build/*.dmg
             arm64-boot-test/build/*.zip

@@ -1,5 +1,104 @@
 # Measured on a real Apple silicon Mac
 
+## Twelve versions of macOS, up to the first command
+
+The owner's M5 Max, 27 December 2026, in a sandbox, mains power, power mode not readable, load 2 of 18 processors, one VM at a time, five starts each. The small system: Apple's RAM disk of that version with our own first program in it,
+the kernel copied, 4 processors, no window. Milliseconds, the middle of five.
+
+| macOS | Whole start | Kernel to the first program | First program to the answer | Whole start before the changes of 0.0.34 |
+|---|---|---|---|---|
+| 12.0.1 | 128 | 46 | 22 | 133, without a working shell |
+| 12.6.1 | 140 | 59 | 23 | 141, without a working shell |
+| 13.0 | 161 | 63 | 21 | 1814, without a working shell |
+| 13.6 | 137 | 68 | 24 | 1802, without `/dev` |
+| 14.0 | 136 | 69 | 24 | 1801, without `/dev` |
+| 14.6.1 | 138 | 70 | 24 | 1810, without `/dev` |
+| 15.0 | 285 | 93 | 144 | 1956, without `/dev/null` |
+| 15.6.1 | 310 | 85 | 171 | 1987, without `/dev/null` |
+| 26.0 | 322 | 87 | 180 | 329 |
+| 26.6.2 | 357 | 78 | 189 | 349 |
+| 27.0 | 215 | 72 | 47 | 223 |
+| 27.3.1 | 220 | 87 | 38 | 227 |
+
+60 of 60 starts answered. In 60 more a shell wrote to `/dev/null`, read from `/dev/zero` and `/dev/random` and wrote and read a file on another file system: 60 of 60. The first start of a version after a while takes up to 0.2 s more.
+In 15 and 26 the last step isn't a wait: their disks hold more separate, compressed libraries, and unpacking them takes about three times the samples of 14 and 27. Our own base isn't compressed.
+macOS 11 has no kernel for a VM. No window was opened in a version other than 27.3.1.
+
+## Terminal in 1.1 s (boot test 0.0.33)
+
+The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode not readable, load 4 to 5 of 18 processors, ten starts of Terminal each in turns, without a first one. Milliseconds: middle (lowest, highest).
+
+| | As boot test 0.0.32 | 0.0.33 |
+|---|---|---|
+| A program for the app's windows | 71 (66, 73) | 3 (3, 3) |
+| The VM's start up to our agent's first answer | 90 (89, 92) | 84 (82, 88) |
+| launchd and the window server | 449 (427, 454) | 252 (245, 260) |
+| The app opens its first window in the VM | 758 (744, 784) | 720 (701, 728) |
+| Its first real picture is on the Mac | 253 (242, 262) | 88 (77, 105) |
+| **From the click to the picture** | **1690** (1680, 1710) | **1149** (1132, 1173) |
+
+Again with 0.0.34's code on the Mac's side, load 3 to 5, ten starts each in turns: 1107 (1056, 1162), 0.0.33 1109 (1069, 1601), 0.0.32 1666 (1573, 1824). The system disk was still 0.0.33's.
+
+In the new way the app starts while the window server is still busy, so its own step has more to wait for than before. Three starts each of other apps, the second and third: Disk Utility 0.82 s, Startup Disk 0.70 s.
+With every protection back on (`UVM_VMM_SECURE=1`) Terminal takes 5.3 s (5.25, 5.25 and 6.5 for the first of three starts, load 5, 0.0.36's code on 0.0.32's system disk). The 4.1 to 4.2 s that stood here were two starts in which launchd's small tasks were
+still left out (`UVM_TASKS=15`).
+
+What each step brought, measured one after the other on top of the ones before, in turns with the way before it:
+
+| Change | From the click to the picture, ms | Starts each |
+|---|---|---|
+| macOS's list of apps kept, the app starts once the window server answers, `open` beside it, the screen's size known | 1619 → 1250 | 8 |
+| The Mac's side asks the VM less often while launchd takes over | 1250 → 1233 | 7 |
+| The window server starts with launchd; seven programs before launchd's first service beside it or left out; no script for the data volume | 1233 → 1187 | 7 and 8 |
+| `uvm-init` without its 20 ms | launchd 291 → 279, nothing in all | 8 |
+| Memory taken over ahead by one more processor | 1238 → 1193, and 1215 → 1173 | 10 and 7 |
+| Signed pages not compared with their checksums | 1162 → 1131 | 10 |
+
+Without a gain: `wfi=0` 1230 against 1221 (8 each), six and eight processors 1119 and 1134 against 1124 (9 each), one set of keys 1240 against 1236 (10 each), six services started by hand 1127 and 1128 against 1139 (8 each).
+
+## The app itself, boot test 0.0.32
+
+The same Mac, 27 December 2026, from the app, in high power mode, five starts each in turns without the first round. Milliseconds.
+
+| | From the click to the picture |
+|---|---|
+| As 0.0.32 is | **1422** (1391, 1445) |
+| All calls for keys, as in 0.0.31 | 2481 (2467, 2502) |
+| The graphics card in Apple's own process | 2327 (2301, 2444) |
+| As 0.0.30 did it | 4046 (3998, 6370) |
+
+Where the 1422 go: 5 our helper, 70 a program for the windows, 124 the VM's start, 443 launchd and the window server, 254 "the app is told to start", 451 its first window, 68 the picture. The app is about 0.25 s faster than the
+sandbox, where macOS doesn't start the window's program ahead of time.
+
+## The kernel's calls for keys, left out (boot test 0.0.32)
+
+The owner's M5 Max, 27 December 2026, in a sandbox, on mains power, power mode not readable, load 5 to 7 of 18 processors, eight starts of Terminal each in turns, without a first one. Milliseconds: middle (lowest, highest).
+
+| | Left out | All calls | Left out, one set of keys | All calls, keys per process |
+|---|---|---|---|---|
+| The VM's start up to our agent's first answer | 105 (102, 107) | 135 (133, 140) | 104 (102, 106) | 151 (150, 154) |
+| launchd and the window server | 470 (432, 485) | 870 (846, 873) | 443 (431, 474) | 1147 (1114, 1157) |
+| The app opens its first window in the VM | 460 (455, 490) | 697 (673, 707) | 471 (439, 505) | 835 (817, 841) |
+| Its first real picture is on the Mac | 241 (236, 249) | 247 (229, 264) | 243 (232, 261) | 249 (240, 260) |
+| **From the click to the picture** | **1678** (1662, 1732) | **2342** (2287, 2400) | **1681** (1647, 1743) | **2770** (2747, 2827) |
+
+The second column is one set of keys with all calls, as 0.0.31 does it. One start each of other apps from its second on: Disk Utility 1.4 s, Startup Disk 1.3 s, Web Browser 3.3 s.
+
+## Boot test 0.0.28: Terminal, from the click to the picture
+
+The owner's M5 Max, 2026-12-26, by hand, one start each. Milliseconds. Earlier figures for app starts left out the Mac's side and the last step, so they can't be compared with these.
+
+| Step | Right after installing | Again | App opened anew |
+|---|---|---|---|
+| The Mac's side: helper, app's program, kernel's file | 215 | 81 | 79 |
+| The base disk, and the disk with our programs | 24,899 | 1 | 0 |
+| The VM's start up to our agent's first answer | 289 | 178 | 167 |
+| launchd and the window server | 1,087 | 1,047 | 1,050 |
+| The Dock's place, and the app is told to start | 277 | 259 | 263 |
+| The app opens its first window in the VM | 2,120 | 2,252 | 2,066 |
+| Its first real picture is on the Mac | 21 | 76 | 164 |
+| **All** | **28,910** | **3,895** | **3,789** |
+
 ## Boot test 0.0.11: Terminal in a window of the Mac
 
 The owner's M5 Max, macOS 26.7.2, 2026-12-25, by hand, a handful of starts.
@@ -86,6 +185,9 @@ of our tool, five starts each, no network and no real disk.
 
 ## Boot tests 0.0.12 and 0.0.13
 
+**These leave out the preparation and the last step.** The figures for apps, here and above, up to 0.0.27 begin when the VM starts, after the disks and the kernel's file were made anew, which happened at every start.
+"First window" is the window in the VM, not its picture on the Mac. From 0.0.28 on the count goes from the click in the app to the first real picture on the Mac.
+
 On the same M5 Max, 2026-12-25, each start opening Terminal. Seconds from the VM's start.
 
 | | 0.0.12, usual | Window server 5 s later | Dark look asked for | 0.0.13, usual | 0.0.13, card in a process of its own |
@@ -134,3 +236,53 @@ disk. "First program" is the first instruction of macOS's own launchd. No comman
   restarts after about 80 ms, twice out of two. It says nothing about fewer checks. The next version compares each start with its label.
 - **After the first program, Apple's launchd is slow in this setup:** its first job starts after about 0.2 s more, the restore tool after
   0.4 s. With the log on, so these are upper limits.
+
+## 0.0.30's session: what is kept from an earlier start
+
+The owner's M5 Max, 27 December 2026, on mains power, power mode not readable from the sandbox, load about 3 of 18 processors. Each start opens Terminal, in turns, without a first one each. Milliseconds: the middle, and the
+lowest and highest. The sandbox adds about 0.25 s that the app doesn't have: macOS doesn't start the window's program there ahead of time.
+
+| | As 0.0.30 | Mac's and VM's compiled graphics programs kept | and fewer tasks | and reading ahead |
+|---|---|---|---|---|
+| launchd, the window server | 1268 (1244 to 1282) | 1058 (1015 to 1064) | 978 (956 to 982) | 858 (824 to 860) |
+| Terminal's first window | 1990 (1437 to 2007) | 788 (766 to 812) | 774 (768 to 803) | 628 (610 to 631) |
+| From the click to the picture | 4181 (3937 to 4233) | 2618 (2593 to 2699) | 2530 (2503 to 2592) | **2254 (2207 to 2301)** |
+
+The columns come from different rounds, each with its own comparison. All in one round, while the Mac had other work (load 4 to 8): 4295 (4126 to 4541) as 0.0.30, 4239 without anything kept, 2479 (2308 to 2574) with all of it.
+
+## 0.0.37: Terminal from its third start on
+
+The owner's M5 Max, 27 December 2026, on mains power, power mode not readable from the sandbox, load about 5 of 18 processors, in turns. Milliseconds from the click to the first real picture, six starts each.
+
+| Terminal finds | Middle |
+|---|---|
+| no settings, as in every start until 0.0.36 | 1234 (another round: 1262) |
+| the settings of its first start | 1140 |
+| the settings of its second start | **830** (812 to 896) |
+
+With the finished build, one start after another: 1969 (nothing kept yet), 1124, 789, 843. All of it in the sandbox of the experiments session. In the app itself it isn't measured yet.
+
+## Terminal, Disk Utility and the browser in twelve recovery systems
+
+The owner's M5 Max, 27 December 2026, experiments session, mains power, power mode not readable from the sandbox, load 5 of 18 processors, one VM at a time, the code of 0.0.40. Milliseconds from the click to the first real picture on the Mac.
+"First" is the app's very first start in that system, "later" the middle of the next five (lowest to highest), all versions and apps in turns.
+
+| macOS | Terminal, first | later | Disk Utility, first | later | Browser | first | later |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 27.3.1 | 2190 | **1143** (1134 to 1158) | 1330 | **861** (829 to 888) | Web Browser | 1310 | **838** (823 to 891) |
+| 27.0 | 1463 | **1176** (1150 to 1223) | 957 | **897** (842 to 913) | Web Browser | 970 | **899** (895 to 916) |
+| 26.6.2 | 2891 | **1175** (1163 to 1212) | 1413 | **727** (722 to 778) | Web Browser | 1410 | **888** (869 to 921) |
+| 26.0 | 2800 | **1608** (1546 to 1623) | 1203 | **778** (751 to 798) | Web Browser | 1358 | **874** (859 to 881) |
+| 15.6.1 | 1709 | **861** (785 to 877) | 1076 | **710** (643 to 717) | Safari | 1243 | **947** (838 to 949) |
+| 15.0 | 2018 | **859** (758 to 875) | 1113 | **686** (600 to 729) | Safari | 1303 | **956** (864 to 974) |
+| 14.6.1 | 1757 | **845** (767 to 847) | 1000 | **675** (583 to 676) | Safari | 1298 | **968** (904 to 980) |
+| 14.0 | 1664 | **820** (771 to 837) | 1014 | **653** (609 to 674) | Safari | 1222 | **813** (809 to 910) |
+| 13.6 | 1396 | **743** (684 to 769) | 887 | **590** (583 to 614) | Safari | 1130 | **811** (719 to 828) |
+| 13.0 | 1384 | **739** (649 to 758) | 889 | **591** (496 to 613) | Safari | 1131 | **826** (731 to 848) |
+| 12.6.1 | 744 | **702** (684 to 725) | 469 | **553** (532 to 576) | Safari | 1307 | **909** (834 to 929) |
+| 12.0.1 | 968 | **709** (655 to 714) | 603 | **538** (450 to 625) | Safari | 1246 | **869** (782 to 872), four starts |
+
+The first starts of 27.0 and of Terminal and Disk Utility in 12.6.1 weren't quite first ones: these systems had been opened before with the same disk.
+In macOS 12 Disk Utility's window is there at once, but its list of disks only after 5 to 8 s. The other times are not affected by that.
+
+Web Browser on 27.3.1 needed 2988 before, with the key store's old pause, Safari on 13.6 3142 and Terminal on 12.6.1 5642 to 6480.

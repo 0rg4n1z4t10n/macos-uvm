@@ -26,17 +26,19 @@ Loading isn't running: most of these are the front of a program that has to be t
 | `App Store.app`, `appstoreagent`, `storeaccountd`, `akd` and their jobs | Not in recovery | The Mac's system volume | To be measured |
 | FairPlay's service | Apps from the App Store are encrypted, and Apple's own service opens them for an account that owns them | The Mac's system volume | Left alone until somebody signs in |
 
-## The first hour with 0.0.25
+## What the session with 0.0.26 showed
 
-The full start of the night session mounts one more disk with what the Mac's system has and recovery lacks. In this order, since each step needs the one before:
+The Mac's own parts were on a disk of the VM: 7.4 GB, as copied whole. The Mac ran macOS 26.7.2, the VM 27.3.1.
 
-1. Is the disk there? If not, `/private/tmp/shown/host-error.txt` says why.
-2. Sizes of the pieces in the table above, for the cost column.
-3. A writable cover over `/System/Library` (`mount_tmpfs -o union`) with links to those pieces. Rehearsed: the cover works, `bindfs` doesn't exist.
-4. The job of `UIKitSystem`, loaded with `launchctl bootstrap`. Rehearsed with `MenuBarAgent`: a job file in `/private/tmp` is enough, and it must exist before the program that needs it.
-5. Our own small app for iOS, `/Volumes/layer-1/Hello.app`, whose hash is in the trust cache. Its log says how far it gets: started, UIKit loaded, first scene.
-6. An open-source app for iOS, unencrypted, from its maker. The VM has no network, so it comes in over the session. It needs a trust cache of its own, so it can run only after a restart with it.
-7. `App Store.app` without an account: does a window open, and which services does it ask for in vain? Without a network it can only show its frame and an error. That's enough to find the list.
+- **The App Store** ends at its start: it asks `AppStoreKit` for a function that the library of 27.3.1 no longer has. A program of one macOS release and libraries of another don't go together,
+  so its parts have to come from Apple's own full system of the VM's version. The copy from the Mac is gone from later builds.
+- **`UIKitSystem`** runs as a job of launchd once its limit to a login session is taken out of the job.
+- **Our own small UIKit program, marked for Catalyst, opens its window**, 1024 x 768 points, with its label drawn and a yellow button that works. So `UIKitSystem` and UIKit's
+  resources are enough for that kind.
+- **Marked for iOS**, the same program is refused by the kernel, unless whoever starts it says that it wants an iOS program (`posix_spawnattr_set_platform_np` with platform 2; LaunchServices does that
+  for a normal start). With that it runs up to `libsystem_secinit`, which ends it: "Invalid iOS app: missing or invalid entitlements, need at least "application-identifier"". Our test
+  app has one from 0.0.27 on.
+- **An open-source app** hasn't been tried.
 
 A sign-in is for the owner of the account to do, in the VM's own window. What it needs from us first: a network in the VM, `akd` and the keychain's services. A download also needs `appstoreagent`, and
 an install `installd` with a container for the app.

@@ -1,7 +1,10 @@
 #import "base.h"
 #include "hidden.h"
 #include "own.h"
+#include "rules.h"
+#include <fcntl.h>
 #include <mach-o/dyld.h>
+#include <sys/mman.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -32,7 +35,9 @@ int run_tool(NSArray<NSString *> *args, NSString **output) {
 /* Firmware and drivers for real Macs, and libraries for drivers outside the kernel. */
 static NSArray<NSString *> *not_needed(NSString *root) {
     NSMutableArray *out = [@[@"/System/DriverKit", @"/System/Library/Isp", @"/usr/standalone", @"/usr/share/firmware", @"/System/Library/DriverExtensions",
-                             @"/Install macOS 27 Golden Gate.app", @"/System/Installation", @"/.fseventsd"] mutableCopy];
+                             @"/System/Installation", @"/.fseventsd"] mutableCopy];
+    for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:nil])
+        if ([n hasPrefix:@"Install macOS "]) [out addObject:[@"/" stringByAppendingString:n]];
     /* By this folder macOS's programs tell that they run in recovery. A trial, until a start without it has been seen through. */
     for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:@"/System/Library/Extensions"] error:nil])
         if ([n hasPrefix:@"AGX"] || [n hasPrefix:@"AppleMobileDisp"] || [n hasPrefix:@"BCMWLAN"])
@@ -49,8 +54,13 @@ static NSString *write_file(NSString *name, NSData *data) {
  * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
 static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|notifyd|distnoted\\..*|coreservicesd|lsd|"
                              "coreservices\\.launchservicesd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
-                             "containermanagerd|containermanagerd\\.system|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
+                             "containermanagerd|containermanagerd\\.system|ContainerMigrationService|displaypolicyd|diskarbitrationd|storagekitd|startupdiskhelper|diskmanagementd|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
                              "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|mDNSResponder.*|xpc\\.smd|pluginkit\\.pkd)$";
+
+static int macos_of(NSString *root) { return [[NSDictionary dictionaryWithContentsOfFile:[root stringByAppendingString:@"/System/Library/CoreServices/SystemVersion.plist"]][@"ProductVersion"] intValue]; }
+
+/* Kept translations of sandbox rules (guest/rules.c). UVM_RULES=0 or UVM_VMM_SECURE=1 makes a disk with Apple's library cache as it was. */
+bool base_keeps_rules(void) { return strcmp(getenv("UVM_RULES") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1"); }
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
     NSString *label = [@"com.github.uvm." stringByAppendingString:name];
@@ -61,7 +71,7 @@ static NSDictionary *our_job(NSString *name, NSArray *args) {
 
 /* For a VM whose process 1 becomes Apple's launchd. It takes its jobs from one list and from the folders, so both change. Our jobs relieve
  * our programs that run already. The two scripts would empty the RAM disk that is in use by then. */
-static void change_jobs(NSMutableString *spec, NSString *root) {
+static void change_jobs(NSMutableString *spec, NSString *root, NSString *helpers) {
     NSString *list = @"/System/Library/xpc/launchd.plist", *daemons = @"/System/Library/LaunchDaemons";
     NSMutableDictionary *all = [NSPropertyListSerialization propertyListWithData:[NSData dataWithContentsOfFile:[root stringByAppendingString:list]] ?: [NSData data]
                                                                          options:NSPropertyListMutableContainers format:NULL error:nil];
@@ -84,6 +94,8 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
                 env[@"OS_ACTIVITY_DT_MODE"] = @"enable";
                 j[@"EnvironmentVariables"] = env;
                 j[@"StandardErrorPath"] = @"/private/tmp/window-server";
+                /* Else it starts when the first program asks for it, and all else waits for it. */
+                j[@"RunAtLoad"] = @YES;
                 /* launchd reads this job from its own file and not from the list. */
                 [spec appendFormat:@"file\t%@\t%@\t644\n", write_file(@"window-server.plist", [NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), path];
             }
@@ -138,17 +150,13 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
         if ([e.fileAttributes.fileType isEqual:NSFileTypeDirectory] && ![p hasPrefix:@"private/etc"]) [folders appendBytes:p.fileSystemRepresentation length:strlen(p.fileSystemRepresentation) + 1];
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/folders\t644\n", write_file(@"folders", folders)];
     /* In recovery AppKit turns off what needs a Dock, such as the button that minimizes a window. uvm-window stands in for the Dock here.
+     * Up to macOS 26 it stays as Apple has it: AppKit there would ask for Spotlight's library, which recovery lacks, and end the program.
      * And its windows would fade in and out over the guest's black screen, which looks black on the Mac. The Mac's own windows move instead. */
+    NSDictionary *preferences = macos_of(root) < 27 ? @{@"NSAutomaticWindowAnimationsEnabled": @NO} : @{@"NSRunningInBaseSystem": @NO, @"NSAutomaticWindowAnimationsEnabled": @NO};
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/preferences.plist\t644\n",
-                       write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"NSRunningInBaseSystem": @NO, @"NSAutomaticWindowAnimationsEnabled": @NO} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
-    NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
-                      "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/root/Library/Preferences private/var/db/mds\n"
-                      "chmod 1777 private/var/db/mds private/tmp\n: > private/tmp/window-server\nchmod 666 private/tmp/window-server\n"
-                      /* Until then the root is mounted from "root_device", which Disk Utility can't match with a disk. */
-                      "/sbin/mount -ur /\n"
-                      "cp /usr/local/uvm/preferences.plist private/var/root/Library/Preferences/.GlobalPreferences.plist\n"
-                      "exit 0\n";
-    [spec appendFormat:@"file\t%@\t/usr/libexec/rc.temporaryDataVolume.sh\t755\n", write_file(@"datavolume.sh", [data dataUsingEncoding:NSUTF8StringEncoding])];
+                       write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:preferences format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
+    /* Recovery has a script for it, whose shell starts others. */
+    [spec appendFormat:@"file\t%@/uvm-task\t/usr/libexec/rc.temporaryDataVolume\t755\n", helpers];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
 
@@ -170,6 +178,7 @@ static NSString *light_look(NSString *root) {
     return s;
 }
 
+static NSString *tasks(NSString *root, NSString *helpers);
 static NSString *spec_of(NSString *root, NSString *helpers) {
     NSMutableString *s = [NSMutableString stringWithFormat:@"volume\tuvm\nowner\troot\ntree\t%@\t/\tall\n", root];
     for (NSString *p in not_needed(root))
@@ -178,7 +187,23 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
-    change_jobs(s, root);
+    if (base_keeps_rules()) [s appendFormat:@"file\t%@/uvm-rules.dylib\t%s\t755\n", helpers, RULES_LIBRARY];
+    [s appendString:tasks(root, helpers)];
+    change_jobs(s, root, helpers);
+    return s;
+}
+
+#define INIT_DATA @"/usr/libexec/init_data_protection" /* a link to seputil, which goes by the name it is called by */
+/* What launchd runs once before its first service has a program of ours in its place, which can leave it out (guest/task.c). */
+static NSString *tasks(NSString *root, NSString *helpers) {
+    NSMutableString *s = [NSMutableString string];
+    NSMutableArray *all = [@[@"/sbin/mount", @"/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/auearlyboot"] mutableCopy];
+    for (NSString *at in @[@"/usr/libexec/init_featureflags", @"/usr/sbin/init_featureflags", @"/sbin/init_featureflags", @"/usr/libexec/cc_fips_test", @"/usr/sbin/BootCacheControl", @"/usr/libexec/aidearlyboot",
+                           INIT_DATA]) [all addObject:at];
+    for (NSString *at in all)
+        if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:at]])
+            [s appendString:[at isEqual:INIT_DATA] ? @"link\t" INIT_DATA ".apple\tseputil\n" : [NSString stringWithFormat:@"file\t%@%@\t%@.apple\t755\n", root, at, at]],
+                [s appendFormat:@"file\t%@/uvm-task\t%@\t755\n", helpers, at], printf("a task before launchd's services: %s\n", at.UTF8String);
     return s;
 }
 
@@ -216,9 +241,10 @@ void base_clean(void) {
 }
 
 bool new_folder(char *path) {
-    mkdir(FOLDERS, 0700);
-    strcpy(path, FOLDERS "/XXXXXX");
-    return mkdtemp(path);
+    /* A short place, since the name of a socket has room for 104 letters. In an experiment session only its own folder can be written. */
+    const char *at = getenv("UVM_FOLDERS") ?: FOLDERS;
+    mkdir(at, 0700);
+    return snprintf(path, NEW_FOLDER, "%s/XXXXXX", at) < NEW_FOLDER && mkdtemp(path);
 }
 
 static NSString *mounted(NSString *image, NSString *name) {
@@ -231,10 +257,8 @@ static NSString *mounted(NSString *image, NSString *name) {
     return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
 }
 
-static int trust_all(NSArray<NSString *> *places, NSString *disk);
-int trust_folder(NSString *at, NSString *disk) { return trust_all(@[at], disk); }
 
-static int trust_all(NSArray<NSString *> *places, NSString *disk) {
+int trust_all(NSArray<NSString *> *places, NSString *disk) {
     uint8_t *empty = calloc(1, 24);
     empty[0] = 1;
     blob list = {empty, 24};
@@ -255,21 +279,45 @@ static int trust_all(NSArray<NSString *> *places, NSString *disk) {
     return n;
 }
 
+NSString *own_file(void) {
+    char path[4096], real[4096];
+    uint32_t n = sizeof path;
+    _NSGetExecutablePath(path, &n);
+    return @(realpath(path, real) ?: path);
+}
+
+static NSString *facts_of(NSArray<NSString *> *files, NSString *more) {
+    NSMutableString *all = [NSMutableString stringWithFormat:@"1 %@ %@\n", more, NSProcessInfo.processInfo.operatingSystemVersionString];
+    struct stat s;
+    for (NSString *f in files)
+        if (stat(f.fileSystemRepresentation, &s)) [all appendFormat:@"%@ none\n", f];
+        else [all appendFormat:@"%@ %lld %ld.%09ld %llu\n", f, (long long)s.st_size, (long)s.st_mtimespec.tv_sec, (long)s.st_mtimespec.tv_nsec, (unsigned long long)s.st_ino];
+    return all;
+}
+static NSString *facts_file(NSString *name) { return in_cache([name stringByAppendingString:@"-facts.txt"]); }
+bool as_before(NSString *name, NSArray<NSString *> *files, NSString *more) {
+    return [[NSString stringWithContentsOfFile:facts_file(name) encoding:NSUTF8StringEncoding error:nil] isEqual:facts_of(files, more)];
+}
+void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [facts_of(files, more) writeToFile:facts_file(name) atomically:YES encoding:NSUTF8StringEncoding error:nil]; }
+
+static int base_make(NSString *helpers);
+/* Free space on the disk, in MB, for a VM that keeps its writes (WRITES). None otherwise: nobody else can use it. */
+static int room(void) { return MAX(0, MIN(atoi(getenv("ROOM") ?: "0"), 1 << 20)); }
 int base_prepare(NSString *helpers) {
-    NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    /* A higher number whenever this file writes something else to the disk. */
-    NSMutableString *recipe = [[@"19 " stringByAppendingString:kept_jobs] mutableCopy];
-    [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote", @"hostfs"]) {
-        NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
-        uint64_t sum = 14695981039346656037ull;
-        for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
-        [recipe appendFormat:@" %llx", sum];
-    }
-    if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
-    if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
+    NSMutableArray *files = [@[own_file()] mutableCopy];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote", @"hostfs"]) [files addObject:[helpers stringByAppendingPathComponent:n]];
+    for (NSString *n in @[@"base.img", @"base-trust.raw", @"base-volume.txt", @"base-recipe.txt"]) [files addObject:in_cache(n)];
+    NSString *how = [NSString stringWithFormat:@"%s%s", base_keeps_rules() ? "rules" : "", room() ? [NSString stringWithFormat:@" room %d", room()].UTF8String : ""];
+    if (as_before(@"base", files, how)) return 0;
+    int bad = base_make(helpers);
+    if (!bad) remember(@"base", files, how);
+    return bad;
+}
+
+/* The kernel's list of trusted programs: Apple's and ours. It's quick to make, so new programs of ours in the layer don't cost a new disk. */
+static int trust_make(NSString *helpers) {
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-any", @"uvm-bar.dylib", @"uvm-remote"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-task", @"uvm-window", @"uvm-draw", @"uvm-where", @"uvm-ahead", @"uvm-any", @"uvm-bar.dylib", @"uvm-rules.dylib", @"uvm-remote"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code && [n isEqual:@"uvm-remote"]) continue; /* only the test app has it */
@@ -277,7 +325,40 @@ int base_prepare(NSString *helpers) {
         list = trust_add(list, hash);
         if (!list.data) return fprintf(stderr, "error: the base's trust cache can't be read\n"), -1;
     }
-    [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES];
+    blob changed = map_file(@"base-changed.raw");
+    for (size_t at = 0; at + 20 <= changed.len; at += 20) list = trust_add(list, changed.data + at);
+    return [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES] ? 0 : -1;
+}
+
+/* With RULES, the library cache on the new disk loads guest/rules.c in place of Apple's translator for sandbox rules. */
+static int point_rules(NSString *disk, bool rules) {
+    unlink(in_cache(@"base-changed.raw").fileSystemRepresentation);
+    if (!rules) return 0;
+    int fd = open(disk.fileSystemRepresentation, O_RDWR | O_CLOEXEC);
+    struct stat s;
+    uint8_t *all = fd < 0 || fstat(fd, &s) ? MAP_FAILED : mmap(NULL, (size_t)s.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0), hashes[8][20];
+    if (fd >= 0) close(fd);
+    if (all == MAP_FAILED) return -1;
+    int n = rules_point(all, (size_t)s.st_size, hashes, 8);
+    munmap(all, (size_t)s.st_size);
+    printf("the library cache's translator of sandbox rules: %d changed\n", n);
+    return n < 0 || ![[NSData dataWithBytes:hashes length:20 * (size_t)n] writeToFile:in_cache(@"base-changed.raw") atomically:YES] ? -1 : 0;
+}
+
+static int base_make(NSString *helpers) {
+    NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
+    /* A higher number whenever this file writes something else to the disk. */
+    NSMutableString *recipe = [[@"24 " stringByAppendingString:kept_jobs] mutableCopy];
+    [recipe appendFormat:@" %@", NSProcessInfo.processInfo.operatingSystemVersionString];
+    for (NSString *n in [@[@"uvm-init", @"uvm-net", @"uvm-task"] arrayByAddingObjectsFromArray:base_keeps_rules() ? @[@"uvm-rules.dylib"] : @[]]) {
+        NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
+        uint64_t sum = 14695981039346656037ull;
+        for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
+        [recipe appendFormat:@" %llx", sum];
+    }
+    if (room()) [recipe appendFormat:@" room %d", room()];
+    if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);
+    if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     NSString *at = mounted(@"base.dmg", @"uvm-base");
     if (!at) return -1;
     for (NSString *dir in @[@"/System/Applications", @"/System/Applications/Utilities"])
@@ -287,11 +368,12 @@ int base_prepare(NSString *helpers) {
             run_tool(@[@"/usr/bin/codesign", @"-d", @"--xml", @"--entitlements", @"-", [NSString stringWithFormat:@"%@%@/%@", at, dir, n]], &rights);
             printf("app %s/%s, %s\n", dir.UTF8String, n.UTF8String, [rights containsString:@"com.apple.security.app-sandbox"] ? "in a sandbox" : "no sandbox");
         }
-    [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    bool rules = base_keeps_rules();
+    [[NSString stringWithFormat:room() ? @"room\t%d\n%@" : @"%2$@", room(), spec_of(at, helpers)] writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
-    if (bad || !facts[@"volume"]) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
+    if (bad || !facts[@"volume"] || point_rules(disk, rules) || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);
     printf("%.1f MB downloaded by this step\n", (double)fetched_bytes() / 1e6);
     BOOL ok = [facts[@"volume"] writeToFile:in_cache(@"base-volume.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil] &&
@@ -299,7 +381,7 @@ int base_prepare(NSString *helpers) {
     return ok ? 0 : -1;
 }
 
-static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers) {
+int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers) {
     NSString *file = in_cache([name stringByAppendingString:@".img"]), *part = [file stringByAppendingString:@".part"], *made;
     NSString *json = write_file([name stringByAppendingString:@"-layer.json"], [about dataUsingEncoding:NSUTF8StringEncoding]);
     spec = [NSString stringWithFormat:@"volume\t%@\nowner\troot\n%@file\t%@\t/uvm-layer.json\t644\n", name, spec, json];
@@ -314,10 +396,12 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
  * the frameworks that recovery lacks. A program that asks for its framework's version finds nothing otherwise, and Safari ends. Recovery's own folders stay as they are: Apple
  * keeps only what recovery lacks in the other place, and QuartzCore there has one file without the rest, with which the window server ends.
  * Safari also reads in which order to offer ways to share, a file that Apple keeps in neither place. Ours is empty.
- * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. */
+ * Programs that count as running outside recovery end without the private symbols, which are in neither place too: those come from this Mac. The public ones
+ * stay recovery's, though it has only some: this Mac's were in their place until 0.0.42, and Safari ends when a symbol that is newer than the Mac's macOS is missing. */
 static int fit_prepare(NSString *helpers) {
-    static const char *version = "5";
+    static const char *version = "6";
     NSString *recipe = in_cache(@"fit-recipe.txt"), *fonts = @"/System/Library/Fonts";
+    unlink(in_cache(@"glyphs.img").fileSystemRepresentation);
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
@@ -342,9 +426,6 @@ static int fit_prepare(NSString *helpers) {
         if (order == 15 && [files fileExistsAtPath:ours] && ![files fileExistsAtPath:[base stringByAppendingFormat:@"%@/%@", at, glyphs]]) [spec appendFormat:@"tree\t%@\t/%@\tall\n", ours, glyphs];
         bad = bad || make_layer_image(kind.lowercaseString, [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, at], spec, helpers);
     }
-    /* Recovery has only some of the public symbols: Calculator's button for its menu stays empty. All of them come from this Mac. */
-    NSString *glyphs = @"/System/Library/CoreServices/CoreGlyphs.bundle", *from = [files fileExistsAtPath:glyphs] ? glyphs : [base stringByAppendingString:glyphs];
-    bad = bad || make_layer_image(@"glyphs", [NSString stringWithFormat:@"{\"order\": %d, \"mount\": \"%@\"}\n", order++, glyphs], [NSString stringWithFormat:@"tree\t%@\t/\tall\n", from], helpers);
     for (NSString *kind in bad ? @[] : @[@"Fonts", @"Frameworks", @"PrivateFrameworks"]) {
         NSString *disk = mounted([kind.lowercaseString stringByAppendingString:@".img"], @"uvm-fit");
         bad = bad || !disk || hidden([base stringByAppendingFormat:@"/System/Library/%@", kind].fileSystemRepresentation, disk.fileSystemRepresentation);
@@ -356,41 +437,7 @@ static int fit_prepare(NSString *helpers) {
     return [@(version) writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
 }
 
-/* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
- * these places, so that the base and its start stay as they are. */
-/* For a session: what this Mac's own system has and recovery and Apple's second place lack, on a disk of its own at the same paths. Nothing uses it by itself. A session links parts of
- * it into place, to find out what an app of the full system or of iOS needs. What can't be read is left out. */
-int host_parts(NSString *helpers) {
-    NSString *recipe = in_cache(@"host-recipe.txt"), *version = [@"2 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString];
-    NSFileManager *files = NSFileManager.defaultManager;
-    if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:version] && ![files fileExistsAtPath:in_cache(@"host.img.part")]) return access(in_cache(@"host.img").fileSystemRepresentation, R_OK);
-    struct statfs space;
-    if (!statfs(cache_dir().fileSystemRepresentation, &space) && (uint64_t)space.f_bavail * space.f_bsize < 25ull << 30) return printf("this Mac's own parts are left out, since they need more free space\n"), -1;
-    if (fetch_base() || open_image(@"base", helpers)) return -1;
-    NSString *base = mounted(@"base.dmg", @"uvm-base"), *system = base ? mounted(@"system.img", @"uvm-system") : nil;
-    if (!system) return -1;
-    NSMutableString *spec = [NSMutableString stringWithFormat:@"file\t%@\t/mac.txt\t644\n", write_file(@"host-version.txt", [version dataUsingEncoding:NSUTF8StringEncoding])];
-    NSMutableArray<NSString *> *taken = [NSMutableArray array];
-    void (^take)(NSString *, bool) = ^(NSString *at, bool always) {
-        bool folder = false;
-        BOOL is = NO;
-        if (![files isReadableFileAtPath:at] || ![files fileExistsAtPath:at isDirectory:&is]) return;
-        folder = is;
-        if (!always && ([files fileExistsAtPath:[base stringByAppendingString:at]] || [files fileExistsAtPath:[system stringByAppendingString:at]])) return;
-        [spec appendFormat:folder ? @"tree\t%@\t%@\tall\n" : @"file\t%@\t%@\n", at, at];
-        [taken addObject:at];
-    };
-    for (NSString *at in @[@"/System/Library/Frameworks", @"/System/Library/PrivateFrameworks", @"/System/Library/LaunchDaemons", @"/System/Library/LaunchAgents", @"/System/Library/Accounts",
-                           @"/System/Library/Components", @"/System/Library/ExtensionKit/Extensions", @"/System/Library/ExtensionKit/ExtensionPoints", @"/usr/libexec"])
-        for (NSString *n in [files contentsOfDirectoryAtPath:at error:nil]) take([at stringByAppendingPathComponent:n], false);
-    for (NSString *at in @[@"/System/iOSSupport", @"/System/Applications/App Store.app", @"/System/Library/CoreServices/UIKitSystem.app", @"/System/Library/CoreServices/CoreServicesUIAgent.app"]) take(at, true);
-    close_image(system);
-    close_image(base);
-    printf("this Mac's own parts: %lu, with %d programs\n", (unsigned long)taken.count, trust_all(taken, in_cache(@"host.img")));
-    return make_layer_image(@"host", @"{\"order\": 90}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
-}
-
-/* For a session too: Rosetta, if this Mac has it, on a disk of its own. Its own files, the part for Intel of dyld and of a few small tools, and the library cache for Intel programs. */
+/* For a session: Rosetta, if this Mac has it, on a disk of its own. Its own files, the part for Intel of dyld and of a few small tools, and the library cache for Intel programs. */
 int rosetta_parts(NSString *helpers) {
     NSFileManager *files = NSFileManager.defaultManager;
     NSString *recipe = in_cache(@"rosetta-recipe.txt"), *version = [@"1 " stringByAppendingString:NSProcessInfo.processInfo.operatingSystemVersionString], *own = @"/Library/Apple/usr/libexec/oah";
@@ -427,6 +474,8 @@ int rosetta_parts(NSString *helpers) {
     return make_layer_image(@"rosetta", @"{\"order\": 91}\n", spec, helpers) || ![version writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? -1 : 0;
 }
 
+/* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
+ * these places, so that the base and its start stay as they are. */
 int safari_prepare(NSString *helpers) {
     static const char *version = "2";
     NSString *recipe = in_cache(@"safari-recipe.txt");

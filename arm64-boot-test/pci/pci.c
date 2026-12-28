@@ -17,6 +17,8 @@
 #define BAR_PENDING 0x5000u
 
 #define CMD_MEMORY 2
+#define CMD_NO_LINE 0x400
+#define STATUS_LINE 8
 #define CMD_WRITABLE 0x0546
 #define MSIX_ENABLE 0x8000
 #define MSIX_MASK_ALL 0x4000
@@ -35,7 +37,7 @@ struct function {
     uint32_t pending;
     unsigned cap_msi, cap_msix, cap_window;
     uint32_t after; /* queues to interrupt for once the lock is free */
-    bool msi_was_on, per_queue;
+    bool msi_was_on, per_queue, line_up;
     uint8_t *link;
 };
 
@@ -139,6 +141,15 @@ static void deliver_pending(struct function *f, irq_list *l) {
     }
 }
 
+static void set_line(struct function *f) {
+    bool up = f->vs->vs_isr && !msix_on(f) && !msi_on(f);
+    if (!C.line) return;
+    f->pi.cfg[6] = (uint8_t)((f->pi.cfg[6] & ~STATUS_LINE) | (up ? STATUS_LINE : 0));
+    up = up && !(pci_get_cfgdata16(&f->pi, 4) & CMD_NO_LINE);
+    if (up != f->line_up) C.line(C.ctx, C.line_base + f->pi.pi_slot, up);
+    f->line_up = up;
+}
+
 void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq) {
     struct function *f = of(vs->vs_pi);
     irq_list l = {0};
@@ -151,6 +162,7 @@ void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq) {
             f->pending |= 1u << vq->vq_msix_idx;
             deliver_pending(f, &l);
         }
+        set_line(f);
     }
     pthread_mutex_unlock(vs->vs_mtx);
     send_all(&l);
@@ -174,6 +186,7 @@ static void interrupts_changed(struct function *f, irq_list *l) {
     }
     f->msi_was_on = msi;
     deliver_pending(f, l);
+    set_line(f);
 }
 
 /* BAR 0 */
@@ -238,6 +251,7 @@ static void build_config(struct function *f, uint16_t type, uint32_t class, bool
     pci_set_cfgdata16(&f->pi, 0x2e, (uint16_t)NUMBER("SUBDEVICE", 0x1100));
     memcpy(f->pi.writable + 0x04, &(uint16_t){CMD_WRITABLE}, 2);
     f->pi.writable[0x0c] = f->pi.writable[0x3c] = 0xff;
+    f->pi.cfg[0x3d] = C.line != NULL;
     memcpy(f->pi.writable + 0x10, &(uint32_t){~(BAR_SIZE - 1)}, 4);
 
     uint32_t at = 0x40;
@@ -334,6 +348,7 @@ static uint64_t memory_access(uint64_t pa, unsigned size, bool write, uint64_t v
         if (ours) {
             if (write) trace(f, "BAR", SEEN_BAR + (unsigned)(at >> 12), at & 0xfff, size, write, v);
             v = bar_access(f, (uint32_t)at, size, write, v, &l);
+            set_line(f);
             if (!write) trace(f, "BAR", SEEN_BAR + (unsigned)(at >> 12), at & 0xfff, size, write, v);
         }
         uint32_t after = f->after;
@@ -399,7 +414,7 @@ int pci_start(const pci_config *c, uint32_t guest_cid, const char *vsock_dir) {
     char options[256];
     struct sigaction pipe_action;
     if (ndevices || !c->ram || !c->interrupt || strchr(vsock_dir, ',')) return -1;
-    if (c->mem + c->mem_size > 1ull << 32 || c->mem_size < BAR_SIZE || c->msi_base_spi + c->msi_spis > 988) return -1;
+    if (c->mem + c->mem_size > 1ull << 32 || c->mem_size < BAR_SIZE || c->msi_base_spi + c->msi_spis > 988 || c->line_base + FUNCTIONS >= 1020) return -1;
     if (snprintf(options, sizeof options, "guest_cid=%u,path=%s", guest_cid, vsock_dir) >= (int)sizeof options) return -1;
     C = *c;
     pci_log_level = (int)env("UVM_PCI_LOG", 0);

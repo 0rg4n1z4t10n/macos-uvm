@@ -1,0 +1,286 @@
+#include "../src/loader.c"
+#include "place.h"
+#include "chip.h"
+#include <fcntl.h>
+#include <unistd.h>
+
+/* The settings store as the kernels of macOS 11 read it: parts with a name each, "2common" and "2system" since macOS 12. Without one the kernel stops at a missing table of settings. */
+static void set_settings(dt_node *chosen) {
+    uint8_t *b = calloc(1, NVRAM_BANK);
+    nvram_part(b, 0x5a, "nvram", 0x20);
+    b[20] = 1;
+    nvram_part(b + 0x20, 0x70, "common", 0x8000);
+    nvram_part(b + 0x8020, 0x70, "system", 0x4000);
+    nvram_part(b + 0xc020, 0x7f, "wwwwwwwwwwww", NVRAM_BANK - 0xc020);
+    uint32_t low = 1, high = 0;
+    for (size_t i = 20; i < NVRAM_BANK; i++) low = (low + b[i]) % 65521, high = (high + low) % 65521;
+    low |= high << 16;
+    memcpy(b + 16, &low, 4);
+    dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
+    dt_set32(chosen, "nvram-bank-size", NVRAM_BANK), dt_set32(chosen, "nvram-bank-count", 2), dt_set32(chosen, "nvram-current-bank", 0), dt_set32(chosen, "nvram-total-size", 2 * NVRAM_BANK);
+    free(b);
+}
+
+int old_clock_waits;
+
+/* The kernel gives a clock chip 30 s to show up before it goes on without one, and this machine has none. This finds the 30 beside the chip's name, "IORTC", and makes it 0. The time is then 1970, until
+ * our agent sets it. */
+static int no_clock_chip(uint8_t *k, size_t klen) {
+    int found = 0;
+    for (uint8_t *name = k; (name = memmem(name, klen - (size_t)(name - k), "\0IORTC", 7)); name++) {
+        uint64_t at = (uint64_t)(name + 1 - k), name_va = 0, off = 32;
+        for (int round = 0; round < 2; round++, off = 32)
+            for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+                uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+                if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo) continue;
+                if (!round && at - fo < fs) name_va = va + at - fo;
+                if (!round || !(rd32(k + off + 60) & 4)) continue;
+                for (uint64_t p = 64; p + 72 <= fs; p += 4) {
+                    uint32_t a = rd32(k + fo + p), b = rd32(k + fo + p + 4);
+                    if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) continue;
+                    int64_t page = (int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31;
+                    if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) != name_va) continue;
+                    static const uint32_t parts[] = {0xd2800000 | 0xac00 << 5, 0xf2a00000 | 0xfc23 << 5, 0xf2c00000 | 6 << 5}; /* 30000000000, in nanoseconds */
+                    int part = 0;
+                    for (uint64_t q = p; q < p + 64; q += 4)
+                        for (int i = 0; i < 3; i++) if ((rd32(k + fo + q) & ~31u) == parts[i]) part |= 1 << i;
+                    for (uint64_t q = p; part == 7 && q < p + 64; q += 4) {
+                        uint32_t w = rd32(k + fo + q);
+                        for (int i = 0; i < 3; i++) if ((w & ~31u) == parts[i]) w &= ~(0xffffu << 5), memcpy(k + fo + q, &w, 4), found |= 1;
+                    }
+                    int calls = 0;
+                    for (uint64_t q = p + 8; q < p + 40; q += 4) { /* the platform's driver: its second call after the name is the wait, and it goes on when that gives nothing */
+                        const uint32_t nothing = 0xd2800000;
+                        if (rd32(k + fo + q) >> 26 == 0x25 && ++calls == 2 && (rd32(k + fo + q + 4) & 0x7f00001f) == 0x34000000) memcpy(k + fo + q, &nothing, 4), found += 2;
+                    }
+                }
+            }
+    }
+    return found;
+}
+
+int old_moved_register;
+uint32_t old_spare, old_answer;
+
+/* Every use of the register FROM in the kernel becomes one of TO, unless the kernel uses TO itself. Returns how many instructions changed. */
+static int move_register(uint8_t *k, size_t klen, uint32_t from, uint32_t to) {
+    int changed = 0;
+    for (int round = 0; round < 2; round++) {
+        uint64_t off = 32;
+        for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+            uint64_t fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+            if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo || !(rd32(k + off + 60) & 4)) continue;
+            for (uint64_t p = 0; p + 4 <= fs; p += 4) {
+                uint32_t w = rd32(k + fo + p);
+                if (w >> 22 != 0xd5000000 >> 22 || !(w >> 20 & 1)) continue;
+                uint32_t name = 1u << 15 | (w >> 5 & 0x7fff);
+                if (!round && name == (to | 1u << 15)) return 0;
+                if (round && name == (from | 1u << 15)) w = (w & ~(0x7fffu << 5)) | (to & 0x7fff) << 5, memcpy(k + fo + p, &w, 4), changed++;
+            }
+        }
+    }
+    return changed;
+}
+
+int old_no_switch;
+
+/* The A12Z lets each thread switch its own MAP_JIT memory between writable and runnable (S3_4_c15_c2_7), and the kernel says so to programs in the page they all share: a byte at 0x10c, the register's two values at 0x110
+ * and 0x118. Newer processors lack that register, and a program that believes the page ends with an illegal instruction. The three stores get a zero, as in Apple's kernel for VMs. */
+static int no_memory_switch(uint8_t *k, size_t klen) {
+    enum { BYTE = 0x39000000 | 0x10c << 10, FIRST = 0xf9000000 | 0x110 / 8 << 10, SECOND = 0xf9000000 | 0x118 / 8 << 10, WITHOUT_NAMES = 0xfffffc00 };
+    uint8_t *found[3] = {0};
+    int places = 0;
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo || !(rd32(k + off + 60) & 4)) continue;
+        for (uint64_t p = 0; p + 32 <= fs; p += 4) {
+            uint8_t *at = k + fo + p, *first = NULL, *second = NULL;
+            if ((rd32(at) & WITHOUT_NAMES) != BYTE) continue;
+            for (int j = 1; j < 8; j++) {
+                uint32_t w = rd32(at + 4 * j) & WITHOUT_NAMES;
+                if (w == (uint32_t)FIRST) first = at + 4 * j;
+                if (w == (uint32_t)SECOND) second = at + 4 * j;
+            }
+            if (first && second) found[0] = at, found[1] = first, found[2] = second, places++;
+        }
+    }
+    for (int i = 0; places == 1 && i < 3; i++) {
+        uint32_t w = rd32(found[i]) | 31;
+        memcpy(found[i], &w, 4);
+    }
+    return places;
+}
+
+int old_switch_answered;
+uint64_t old_vectors;
+
+/* WebKit in macOS 11 makes no code without that register, whatever the page says. So the kernel answers for it: an illegal instruction of a program first comes to a few instructions of ours, which see whether it reads
+ * or writes S3_4_c15_c2_7, do the same with KEPT, a register that newer processors have and nothing else uses, and go on after it. Memory that is both writable and runnable is just that on these processors, so only
+ * the number has to be kept. The kernel's own uses, which keep the number for each thread, move to KEPT too. Our instructions lie in the unused end of the kernel's code. */
+static int answer_switch(uint8_t *k, size_t klen, uint32_t kept) {
+    enum { LEN = 36 + 64 * 4, SWITCH = CHIP_REG(3, 4, 15, 2, 7), ESR = CHIP_REG(3, 0, 5, 2, 0), ELR = CHIP_REG(3, 0, 4, 0, 1), PAR = CHIP_REG(3, 0, 7, 4, 0), OUT = 32 };
+    uint64_t fo = 0, size = 0, va = 0, vectors = 0, off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        if (rd32(k + off) != LC_SEGMENT_64 || strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) continue;
+        va = rd64(k + off + 24), fo = rd64(k + off + 40), size = rd64(k + off + 48);
+    }
+    if (!size || fo > klen || size > klen - fo) return 0;
+    uint8_t *code = k + fo;
+    for (uint64_t p = 0; p + 20 <= size && !vectors; p += 4) {
+        uint32_t page = rd32(code + p), add = rd32(code + p + 4), r = add & 31, next = p + 8;
+        while (next < p + 16 && (rd32(code + next) & 0xbf2003ff) == (0x8b000000 | r << 5 | r)) next += 4; /* from the kernel's place in memory to its address */
+        if ((page & 0x9f000000) != 0x90000000 || add >> 22 != 0x91000000 >> 22 || (add >> 5 & 31) != (page & 31) || rd32(code + next) != (0xd518c000 | r)) continue;
+        int64_t pages = (int64_t)((uint64_t)((page >> 5 & 0x7ffff) << 2 | (page >> 29 & 3)) << 43) >> 43;
+        uint64_t at = ((va + p) & ~0xfffull) + (uint64_t)(pages * 4096) + (add >> 10 & 0xfff) - va;
+        bool all = !(at & 0x7ff) && at < size && size - at >= 0x800;
+        for (int i = 0; all && i < 12; i++) all = rd32(code + at + 0x80 * i) >> 26 == 5 && rd32(code + at + 0x80 * i) & 0x3ffffff; /* those of the early start lead to themselves */
+        if (all) vectors = at;
+    }
+    uint64_t end = size;
+    while (end && !code[end - 1]) end--;
+    end = (end + 64 + 63) & ~63ull;
+    if (!vectors || end > size || size - end < LEN * 4) return 0;
+    old_vectors = vectors;
+    uint8_t *entry = code + vectors + 0x400;
+    uint64_t next = vectors + 0x400 + (uint64_t)((int64_t)((uint64_t)(rd32(entry) & 0x3ffffff) << 38) >> 36);
+#define BR(op, from, to) ((op) | ((uint32_t)((int64_t)((to) - (from)) >> 2) & 0x3ffffff))
+#define AWAY(op, from) ((op) | (OUT - (from)) << 5)
+#define MRS(r, t) (0xd5200000u | (r) << 5 | (t))
+#define MSR(r, t) (0xd5000000u | (r) << 5 | (t))
+    uint32_t c[LEN] = {
+        0xa9bf07e0,                     /* stp x0, x1, [sp, #-16]! */
+        MRS(ESR, 0), 0xd35afc00,        /* lsr x0, x0, #26 */
+        0xf100001f, 0xfa581804,         /* cmp x0, #0; ccmp x0, #0x18, #4, ne */
+        AWAY(0x54000001, 5),            /* b.ne: neither an unknown instruction nor a register that the program may not use */
+        MRS(ELR, 0), 0xd5087840,        /* at s1e0r, x0 */
+        0xd5033fdf, MRS(PAR, 1),        /* isb */
+        AWAY(0x37000001, 10),            /* tbnz x1, #0: the program can't read its own instruction */
+        0xb8400800,                     /* ldtr w0, [x0] */
+        0x52800001 | (MSR(SWITCH, 0) & 0xffff) << 5, 0x72a00001 | (MSR(SWITCH, 0) >> 16) << 5, 0x4a010000, /* w0 = instruction ^ "msr S3_4_c15_c2_7, x0" */
+        0x528003e1, 0x72a00401, 0x6a21001f, /* bics wzr, w0, #0x20001f: may differ in the program's register and the direction */
+        AWAY(0x54000001, 18),
+        0xd3555401, 0xb37b0020, 0x92401400, /* x0 = direction << 5 | register */
+        0x10000000 | 1 | (36 - 22) << 5, 0x8b001021, 0xd61f0020, /* to the table's entry */
+        0xd503201f,
+        MRS(ELR, 0), 0x91001000, MSR(ELR, 0), 0xa8c107e0, 0xd69f03e0, /* 26: go on after it */
+        0xd503201f,
+        0xa8c107e0,                     /* OUT: as Apple wrote it */
+    };
+    c[33] = BR(0x14000000, end + 33 * 4, next), c[34] = c[35] = 0xd503201f;
+    for (uint32_t t = 0; t < 64; t++) {
+        uint32_t *e = c + 36 + 4 * t, r = t & 31, at = 36 + 4 * t, n = 0;
+        bool read = t & 32;
+        if (r < 2 && !read) e[n++] = 0xf94003e1 | r << 10;
+        if (r < 31 || !read) e[n++] = read ? MRS(kept, r < 2 ? 1 : r) : MSR(kept, r < 2 ? 1 : r);
+        if (r < 2 && read) e[n++] = 0xf90003e1 | r << 10;
+        e[n] = 0x14000000 | ((26 - (at + n)) & 0x3ffffff);
+        while (++n < 4) e[n] = 0xd503201f;
+    }
+    if (!move_register(k, klen, SWITCH, kept)) return 0;
+    memcpy(code + end, c, sizeof c);
+    uint32_t b = BR(0x14000000, vectors + 0x400, end);
+    memcpy(entry, &b, 4);
+    return 1;
+}
+
+int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
+    memset(out, 0, sizeof *out);
+    if (place_kernel(m, in, ram, out)) return -1;
+    if (out->darwin / 100 != 20) FAIL("this isn't a kernel of macOS 11");
+    out->tc_pa = out->kc_pa - ALIGN(in->trustcache.len + 8, PAGE);
+    out->load_start = out->tc_pa - PAGE;
+    uint32_t head[2] = {1, 8};
+    memcpy(AT(out->tc_pa), head, 8);
+    if (in->trustcache.len) memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
+    readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
+    if (!in->sites) {
+        old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
+        /* The A12Z's register for the rights of pages (S3_4_c15_c2_1) is unknown to newer processors, so that each use of it leaves the VM, 43000 times before the first program. The kernel only wants to read back what
+         * it wrote, and old_spare, a register that this kernel doesn't use, does that inside the VM. */
+        old_moved_register = old_spare ? move_register(AT(out->kc_pa), out->kc_size, CHIP_REG(3, 4, 15, 2, 1), old_spare) : 0;
+        old_switch_answered = old_answer ? answer_switch(AT(out->kc_pa), out->kc_size, old_answer) : 0;
+        old_no_switch = old_switch_answered ? 0 : no_memory_switch(AT(out->kc_pa), out->kc_size);
+    }
+    const uint8_t *k = in->kernel.data, *c = k + 32;
+    uint64_t base = 0;
+    uint32_t commands, size;
+    memcpy(&commands, k + 16, 4);
+    for (uint32_t i = 0; i < commands; i++, c += size) {
+        uint32_t kind;
+        uint64_t va;
+        memcpy(&kind, c, 4), memcpy(&size, c + 4, 4), memcpy(&va, c + 24, 8);
+        if (kind != 0x19) continue;
+        if (!strncmp((const char *)c + 8, "__TEXT", 16)) base = va;
+        if (base && !strncmp((const char *)c + 8, "__PRELINK_INFO", 16)) readonly[1] = out->kc_pa + (va - base);
+    }
+
+    const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000, usable = panic_pa - (in->graphics ? VRAM : 0) - m->ram_base;
+    out->dt_pa = out->kc_pa + out->kc_size;
+    old_card = in->graphics;
+    out->vram_size = in->graphics ? VRAM : 0;
+    for (uint32_t i = 0; i < 2 && in->graphics; i++) out->graphics[i].pa = CHIP_BASE + CHIP_CARD + i * CHIP_CARD_SIZE, out->graphics[i].len = CHIP_CARD_SIZE, out->graphics[i].irq = CHIP_CARD_LINE + i;
+    dt_node *root = old_tree(m->cpus), *chosen = dt_ensure(root, "chosen"), *map = dt_ensure(root, "chosen/memory-map"), *cpu = dt_path(root, "cpus/cpu0");
+    dt_set64(chosen, "dram-base", m->ram_base), dt_set64(chosen, "dram-size", m->ram_size);
+    dt_set(chosen, "random-seed", in->seed, sizeof in->seed), dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
+    static const char *const ones[] = {"secure-boot", "effective-security-mode-ap", "effective-production-status-ap", "security-domain", "mix-n-match-prevention-status", "production-cert",
+                                       "certificate-security-mode", "certificate-production-status", "chip-epoch"};
+    for (size_t i = 0; i < sizeof ones / sizeof *ones; i++) dt_set32(chosen, ones[i], 1);
+    dt_set64(chosen, "unique-chip-id", in->machine_id);
+    dt_set(chosen, "boot-nonce", in->seed, 8), dt_set(chosen, "boot-manifest-hash", in->seed + 8, 48);
+    dt_setstr(chosen, "firmware-version", "uvm-boot-test"), dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
+    set_settings(chosen);
+    if (in->root_volume) {
+        char matching[256];
+        snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", in->root_volume);
+        dt_setstr(chosen, "root-matching", matching);
+    }
+    dt_node *asmb = dt_ensure(root, "chosen/asmb");
+    dt_set64(asmb, "lp-sip0", in->sip_flags), dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
+    dt_setrange(dt_ensure(root, "memory"), "reg", m->ram_base, m->ram_size);
+    dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
+    if (in->graphics) dt_setrange(dt_ensure(root, "vram"), "reg", panic_pa - VRAM, VRAM);
+    dt_set32(dt_ensure(root, "product"), "device-colors", 0); /* as in loader.c */
+    dt_set64(cpu, "timebase-frequency", m->timebase); /* the kernel reads 8 bytes */
+    for (int round = 0; round < 2; round++) {
+        dt_setrange(map, "TrustCache", out->tc_pa, in->trustcache.len + 8);
+        dt_setrange(map, "DeviceTree", out->dt_pa, out->dt_size);
+        dt_setrange(map, "BootArgs", out->bootargs_pa, PAGE);
+        if (in->ramdisk.len && !in->root_volume) dt_setrange(map, "RAMDisk", out->ramdisk_pa, in->ramdisk.len);
+        set_values(root, in->tree_values);
+        out->dt_size = dt_size(root);
+        out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);
+        out->ramdisk_pa = out->bootargs_pa + PAGE;
+        out->top_pa = out->ramdisk_pa + ALIGN(in->ramdisk.len, PAGE);
+    }
+    bool fits = out->top_pa + 0x10000000 <= m->ram_base + usable;
+    if (fits) dt_write(root, AT(out->dt_pa));
+    dt_free(root);
+    if (!fits) FAIL("the guest has too little memory");
+    if (in->ramdisk.len && !in->ramdisk_elsewhere) memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
+
+    uint8_t *ba = AT(out->bootargs_pa);
+    uint16_t rev[2] = {2, 2};
+    uint64_t dt_va = out->dt_pa - m->ram_base + out->virt_base;
+    uint32_t dt_len = (uint32_t)out->dt_size;
+    memcpy(ba, rev, 4), memcpy(ba + 8, &out->virt_base, 8), memcpy(ba + 16, &m->ram_base, 8), memcpy(ba + 24, &usable, 8), memcpy(ba + 32, &out->top_pa, 8);
+    memcpy(ba + 96, &dt_va, 8), memcpy(ba + 104, &dt_len, 4), memcpy(ba + 728, &m->ram_size, 8);
+    if (snprintf((char *)ba + 108, 608, "%s%s%s", in->ramdisk.len && !in->root_volume ? "rd=md0 " : "", strstr(in->bootargs, "vm_compression_limit=") ? "" : "vm_compression_limit=131072 ", in->bootargs) >= 608) FAIL("the kernel's arguments are too long");
+    return 0;
+}
+
+bool old_machine;
+uint64_t old_readonly[2];
+
+bool old_kernel(const char *file) {
+    static const char part[] = "com.apple.driver.AppleT8027";
+    uint8_t *head = malloc(1 << 16);
+    int fd = open(file, O_RDONLY);
+    ssize_t n = fd < 0 || !head ? 0 : read(fd, head, 1 << 16);
+    if (fd >= 0) close(fd);
+    bool is = n > 32 && rd32(head) == 0xfeedfacf && rd32(head + 12) == MH_FILESET && memmem(head, (size_t)n, part, sizeof part);
+    free(head);
+    return is;
+}
+
+int old_boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) { return old_place(m, in, ram, out, old_readonly); }

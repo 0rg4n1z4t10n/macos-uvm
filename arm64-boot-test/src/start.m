@@ -5,6 +5,8 @@
 #include "ask.h"
 #include "devices.h"
 #include "hv.h"
+#include "../old/place.h"
+#include "stamp.h"
 #include "../window/host.h"
 #import <AppKit/AppKit.h>
 #include <pthread.h>
@@ -25,17 +27,25 @@ static int usage(void) {
     fprintf(stderr,
             "usage: uvm-start IMAGE VMDIR       start the VM and stay until it ends, or in the background without EVENTS_FD and FOREGROUND\n"
             "       uvm-start --stop VMDIR      power it off\n"
-            "       uvm-start --make-base DIR   DIR/base.img and what belongs to it, from Apple's restore image\n"
+            "       uvm-start --make-base DIR   DIR/base.img and what belongs to it, from Apple's restore image. ROOM=MB leaves free space on it for VMs with WRITES, which takes none on this Mac\n"
             "IMAGE is base.img of such a folder. VMDIR keeps system-id, serial.log, vmm.err, uvm-vmm.pid and vsock/.\n"
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
+            "          SCREEN=plain (with WINDOWS, for macOS 11.0 to 11.3: a screen without a graphics card, which the guest's processors draw),\n"
             "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
+            "          WRITES (a file, relative to VMDIR, that keeps the guest's changes to IMAGE for its next start; without it IMAGE is read-only. It belongs to one IMAGE, made with ROOM.\n"
+            "          /dev/null: the guest can write too, and nothing is kept),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
-            "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
-            "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
-            "          KEYS=process (shared: one set of pointer-authentication keys for all programs), SIP=on (off), ROOT=memory (disk: the kernel's\n"
-            "          check of the root disk is skipped), NONCE_WAIT=on (off),\n"
-            "          STORAGE_WAIT=on (off: the key store opens after 2.5 s without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
+            "          KEYS (process: each program has its own pointer-authentication keys for return addresses; shared: one set for all),\n"
+            "          SECONDS (0: no limit; else the VM is powered off by force after so many), END_WITH_PARENT=1 (powered off by force once the program that started it is gone)\n"
+            "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all but the last. macOS 12 to 15 then counts as\n"
+            "a restore system, so its Sandbox doesn't look for protected disks:\n"
+            "          SIP=on (off), ROOT=memory (disk: the kernel's check of the root disk is skipped), NONCE_WAIT=on (off),\n"
+            "          KEY_CALLS=all (needed: the kernel's calls for keys that this machine hasn't got are left out, two for each signed pointer of the libraries),\n"
+            "          DRIVER_LIST=apple (short: the kernel reads a list of drivers without USB, Bluetooth and built-in keyboards),\n"
+            "          PAGE_CHECKS=on (off: the kernel doesn't compare each page of a signed file with its checksum when the page is first read; the signature itself is checked as before),\n"
+            "          MEMORY_AHEAD=0 (2048 with windows: so many MB are taken over from the Mac beside the start, by a processor that the guest doesn't know of),\n"
+            "          STORAGE_WAIT=on (off: the key store opens after 50 ms without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
     return VM_BAD_ARGUMENTS;
@@ -175,6 +185,19 @@ static int until_end(running *r) {
     return how;
 }
 
+static int log_fd = 2;
+static void mark(const char *text) { if (getenv("UVM_CLICK")) mark_at(log_fd, wall_ms(), text); }
+
+static void said(double at, const char *text, bool picture) {
+    static bool written;
+    if (getenv("UVM_CLICK")) mark_at(log_fd, at, text);
+    if (!picture || written) return;
+    written = true;
+    [[NSString stringWithFormat:@"%.3f", at] writeToFile:@"first-picture" atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
+static void ready(void) { close(open("windows-ready", O_WRONLY | O_CREAT, 0600)); }
+
 static void *beside_windows(void *r) {
     int code = until_end(r);
     windows_end();
@@ -184,26 +207,42 @@ static void *beside_windows(void *r) {
 int start_vm(int argc, char **argv) {
     char image[PATH_MAX], dir[PATH_MAX], text[256];
     if (argc == 2 && !strcmp(argv[1], "--here")) return 0;
+    if (argc == 4 && !strcmp(argv[1], "--app")) return windows_for_app(argv[2], atoi(argv[3]));
     if (argc == 3 && !strcmp(argv[1], "--stop")) return stop_vm(argv[2]);
     if (argc == 3 && !strcmp(argv[1], "--make-base")) return make_base(argv[2]);
     if (argc != 3 || argv[1][0] == '-') return usage();
     if (!getenv("EVENTS_FD") && !getenv("FOREGROUND")) return go_to_background(argv);
+    if (getenv("UVM_CLICK")) mark_at(2, born_ms(), "macOS made uvm-start");
+    mark("its first line runs");
     events = atoi(setting("EVENTS_FD", "-1"));
     if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
 
+    pid_t parent = getppid();
+    if (getenv("END_WITH_PARENT")) dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        while (getppid() == parent) sleep(1);
+        vm_stop(VM_FORCED_OFF, "the program that started it is gone");
+    });
+
     bool secure = !strcmp(setting("UVM_VMM_SECURE", "0"), "1");
-    bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", secure ? "process" : "shared"), "process");
+    bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", "process"), "process");
     bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
-    bool storage_wait = !strcmp(setting("STORAGE_WAIT", secure ? "on" : "off"), "on");
+    bool storage_wait = !strcmp(setting("STORAGE_WAIT", "off"), "on");
+    bool check_pages = !strcmp(setting("PAGE_CHECKS", secure ? "on" : "off"), "on");
+    const char *list = setting("DRIVER_LIST", secure ? "apple" : "short");
     bool with_net = getenv("NET") && *getenv("NET");
     const char *windows = setting("WINDOWS", NULL);
+    bool plain = !strcmp(setting("SCREEN", "metal"), "plain");
     uint64_t mb = memory_mb(setting("MEM", "4G"));
     int cpus = atoi(setting("CPUS", "4"));
     mkdir(argv[2], 0755);
     if (!realpath(argv[1], image)) return fprintf(stderr, "uvm-start: no image %s\n", argv[1]), VM_BAD_ARGUMENTS;
     if (!realpath(argv[2], dir)) return fprintf(stderr, "uvm-start: no folder %s\n", argv[2]), VM_BAD_ARGUMENTS;
     if (cpus < 1 || cpus > 16 || mb < 1024 || mb > 1 << 20) return fprintf(stderr, "uvm-start: CPUS or MEM is out of range\n"), VM_BAD_ARGUMENTS;
-    if (!memory_root) device_disk(image, true);
+    const char *writes = setting("WRITES", NULL);
+    if (writes && memory_root) return fprintf(stderr, "uvm-start: WRITES needs ROOT=disk\n"), VM_BAD_ARGUMENTS;
+    char thrown[PATH_MAX] = "";
+    if (writes && !strcmp(writes, "/dev/null")) snprintf(thrown, sizeof thrown, "%s/writes.thrown-away", dir), unlink(thrown), writes = thrown;
+    if (writes ? device_kept_disk(image, writes) : !memory_root && device_disk(image, true)) return fprintf(stderr, "uvm-start: no disk %s\n", image), VM_BAD_ARGUMENTS;
     if (take_disks(setting("DISKS", ""))) return VM_BAD_ARGUMENTS;
     use_folder(@(image).stringByDeletingLastPathComponent);
     use_base(@(image));
@@ -213,40 +252,53 @@ int start_vm(int argc, char **argv) {
     snprintf(vsock, sizeof vsock, "%s/vsock", dir);
     mkdir(vsock, 0700);
 
+    struct stat written;
+    bool check = writes && !stat(writes, &written) && written.st_size;
     uint64_t id = system_id();
     int notes = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644), told = dup(2);
+    log_fd = told;
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
-    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s %s %s %s %s %s", KERNEL_NEEDS, windows ? " +gfx uvm.launchd=1" : "", sip ? " +sip" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
-                      with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
+    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s%s %s %s %s %s %s%s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", !windows ? "" : plain ? " +plain uvm.launchd=1" : " +gfx uvm.launchd=1", sip ? " +sip" : "", check_pages ? " +check-pages" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+                      with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", check ? "uvm.check=1 " : "", setting("MORE_BOOT_ARGS", "")];
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
     static running r;
+    old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
+    if (old_machine) args = [args stringByAppendingFormat:@" uvm.clock=%lld", (long long)(wall_clock() * 1000)]; /* its kernel reads no clock chip that we have */
     vm_defaults(&r.m, mb, cpus);
     r.m.minimal_tree = true;
     vm_pci(&r.m);
     make_room(&r.m, args.UTF8String);
     bool mapped = !access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK);
     if (load(&r.m, args.UTF8String, 1 + arc4random_uniform(15), id, true, mapped, &r.ram, &r.l)) return VM_BAD_ARGUMENTS;
+    mark("the kernel and its parts are in the VM's memory");
     vm_create(&r.m, r.ram);
+    if (*thrown) unlink(thrown);
+    mark("the VM is made");
     on_signals();
 
     int pid_file = open("uvm-vmm.pid", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
-    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows != NULL};
+    r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .ahead_mb = atoi(setting("MEMORY_AHEAD", windows && !secure ? "2048" : "0")), .all_key_calls = !strcmp(setting("KEY_CALLS", secure ? "all" : "needed"), "all"), .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows && !plain, .plain = windows && plain};
     r.serial = serial, r.dir = dir, r.told = told;
     if (windows) {
-        NSSize screen = NSScreen.mainScreen.frame.size;
-        if (screen.width < 800 || screen.height < 600) screen = NSMakeSize(1440, 900);
-        int dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        /* The first question to macOS about its screens takes 25 ms, so the app, which knows the answer, passes it on. */
+        NSSize screen = {0, 0};
+        int dots = 1;
+        if (sscanf(setting("UVM_SCREEN", ""), "%lfx%lf@%d", &screen.width, &screen.height, &dots) != 3 && windows_possible())
+            screen = NSScreen.mainScreen.frame.size, dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        if (screen.width < 800 || screen.height < 600 || screen.width > 16384 || screen.height > 16384) screen = NSMakeSize(1440, 900);
+        if (plain) screen = NSMakeSize(1920, 1080); /* the display that macOS 11.0 to 11.3 make up for themselves, see mirror.h */
+        dots = dots == 2 && !plain ? 2 : 1; /* the guest's processors draw a plain screen, so it gets no more pixels than points */
         r.o.width = (int)screen.width * dots;
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;
         r.o.frame = windows_frame;
-        windows_resize = gfx_resize;
+        if (!plain) windows_resize = gfx_resize;
         r.o.pointer = windows_pointer;
         r.o.picture = setting("PICTURE", NULL);
     }
@@ -255,6 +307,11 @@ int start_vm(int argc, char **argv) {
     if (!windows) return until_end(&r);
     pthread_t vm;
     pthread_create(&vm, NULL, beside_windows, &r);
+    windows_said = said;
+    windows_ready = ready;
+    windows_folder = folder_for;
+    windows_apart = true;
+    windows_first = setting("UVM_FIRST", NULL);
     windows_run(vsock, windows);
     return VM_FAILED;
 }

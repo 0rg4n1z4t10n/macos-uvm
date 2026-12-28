@@ -150,39 +150,8 @@ static void show_switch(void) {
     [item.menu addItem:switch_entry()];
 }
 
-/* The Mac's own blank icon for a program without one. */
-static NSImage *whole_icon(void) {
-    static NSImage *i;
-    return i = i ?: [NSWorkspace.sharedWorkspace iconForFileType:@"com.apple.application-bundle"];
-}
-
-static void set_whole(bool on) {
-    if (on == whole_on) return;
-    for (GuestWindow *w in windows.allValues) {
-        if (!on || !w.full) continue;
-        [w toggleFullScreen:nil];
-        return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!w.full) set_whole(true); });
-    }
-    whole_on = on;
-    whole = whole ?: new_whole();
-    wear_icon();
-    show_switch();
-    fill_vm_item();
-    note(on ? @"to the whole screen" : @"back to the windows");
-    say(on ? @"whole 1\n" : @"whole 0\n");
-    tell_dock();
-    if (on) {
-        for (NSWindow *w in windows.allValues) if (!w.isMiniaturized) [w orderOut:nil];
-        NSApp.mainMenu = menu_now();
-        [(WholeView *)whole.contentView show];
-        [whole makeKeyAndOrderFront:nil];
-        fit_screen();
-        return;
-    }
-    fit_screen();
-    if (guest_menu) NSApp.mainMenu = menu_now();
-    if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
-    else [whole orderOut:nil];
+/* The guest's windows, each one of the Mac's again. */
+static void windows_again(void) {
     for (NSNumber *id in order.reverseObjectEnumerator) {
         GuestView *v = (GuestView *)windows[id].contentView;
         if (v.asleep) continue;
@@ -198,9 +167,54 @@ static void set_whole(bool on) {
     arrange();
 }
 
+static bool whole_apart; /* another program of ours shows it (apps.h) */
+static bool ask_whole(void);
+static void end_whole(void);
+
+static void set_whole(bool on) {
+    if (on == whole_on) return;
+    if (mine) return say(on ? @"mac whole\n" : @"mac whole 0\n");
+    if (on && !whole_apart && ask_whole()) return;
+    for (GuestWindow *w in windows.allValues) {
+        if (!on || !w.full) continue;
+        [w toggleFullScreen:nil];
+        return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!w.full) set_whole(true); });
+    }
+    whole_on = on;
+    if (!whole_apart) whole = whole ?: new_whole();
+    wear_icon();
+    show_switch();
+    fill_vm_item();
+    note(on ? @"to the whole screen" : @"back to the windows");
+    say(on ? @"whole 1\n" : @"whole 0\n");
+    tell_all(on ? @"mac whole 1\n" : @"mac whole 0\n");
+    tell_dock();
+    if (on) {
+        for (NSWindow *w in windows.allValues) if (!w.isMiniaturized) [w orderOut:nil];
+        if (whole_apart) return;
+        NSApp.mainMenu = menu_now();
+        [(WholeView *)whole.contentView show];
+        [whole makeKeyAndOrderFront:nil];
+        fit_screen();
+        return;
+    }
+    fit_screen();
+    if (guest_menu) NSApp.mainMenu = menu_now();
+    if (whole_apart) end_whole();
+    else if (whole.styleMask & NSWindowStyleMaskFullScreen) [whole toggleFullScreen:nil];
+    else [whole orderOut:nil];
+    windows_again();
+}
+
 /* The height of the strip, and later that the guest's own menu bar is there. */
 static void take_bar(NSString *line) {
     note([@"bar " stringByAppendingString:line]);
+    static bool ready;
+    if (!mine && !ready) {
+        ready = true;
+        said_at(wall_ms(), false, @"the VM's window server is there");
+        if (windows_ready) windows_ready();
+    }
     if (![line isEqual:@"shows"]) guest_bar = line.doubleValue;
     else guest_draws_bar = true;
     if (!whole_on) return;

@@ -1,0 +1,43 @@
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -22,6 +22,7 @@
+ #include "uvm.h"
+ 
+ #include <dirent.h>
++#include <dlfcn.h>
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <pthread.h>
+@@ -496,6 +497,24 @@
+ 	return parts;
+ }
+ 
++/* launchd counts a service as macOS's own only if its list lies on a protected disk.
++ * Sandbox of macOS 12 to 14 protects none in a restore system, which our loader says
++ * that this is, but for a disk with this mark. launchd marks the Data volume the same
++ * way. From macOS 15 the start disk is protected in a restore system too. */
++static void protect_root(void)
++{
++	char release[16] = "";
++	size_t n = sizeof release - 1;
++	int (*allowed)(uint32_t) = (int (*)(uint32_t))dlsym(RTLD_DEFAULT, "csr_check");
++	int (*mark)(const char *) = (int (*)(const char *))dlsym(RTLD_DEFAULT, "sandbox_enable_root_translation");
++
++	sysctlbyname("kern.osrelease", release, &n, NULL, 0);
++	if (atoi(release) > 23 || !allowed || allowed(1 << 1 /* CSR_ALLOW_UNRESTRICTED_FS */) == 0)
++		return;
++	if (!mark || mark("/"))
++		say("UVM-PID1 the start disk isn't protected: %s\n", mark ? strerror(errno) : "no such call");
++}
++
+ /* launchd takes over the services. Those it has a job for run on until that job's
+  * program relieves them (agent --take-over, follow), the others have to stop for
+  * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
+@@ -509,6 +528,7 @@
+ 	/* What starts from now on looks for Apple's libraries again and finds the layer's. */
+ 	if (layers_bring_libraries() && sysctlbyname("vm.shared_region_pivot", NULL, NULL, &(int){1}, sizeof(int)))
+ 		say("UVM-PID1 the libraries of a layer can't be used: %s\n", strerror(errno));
++	protect_root();
+ 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
+ 	for (int i = 0; i < SERVICES; i++) {
+ 		char p[128], pid[16];

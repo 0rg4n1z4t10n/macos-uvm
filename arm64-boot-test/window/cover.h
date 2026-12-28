@@ -39,3 +39,9 @@ static inline void copy_box(const uint8_t *screen, size_t row, int width, int he
     for (int y = b.y0; y < b.y1; y++)
         memcpy(to + (size_t)(y - w.y0) * (size_t)(w.x1 - w.x0) + (b.x0 - w.x0), screen + (size_t)y * row + (size_t)b.x0 * 4, (size_t)(b.x1 - b.x0) * 4);
 }
+
+/* A picture at another size, from the nearest points. */
+static inline void stretch(const uint32_t *from, size_t fx, size_t fy, uint32_t *to, size_t x, size_t y) {
+    for (size_t b = 0; b < y; b++)
+        for (size_t a = 0; a < x; a++) to[b * x + a] = from[b * fy / y * fx + a * fx / x];
+}

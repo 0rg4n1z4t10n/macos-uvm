@@ -22,7 +22,7 @@ bool make_room(machine *m, const char *args);
  * prepared RAM disk, +base the base, mapped as a RAM disk, +base-disk the base on a disk device, +gfx keeps the
  * graphics card in the device tree, +node/property=number sets a value in the
  * device tree, +key-storage keeps the promise of a storage for the key store there, +no-storage lets the key store go on without it after
- * 2.5 s, +sleep keeps Image4's waits, +sip leaves System Integrity Protection on. */
+ * 50 ms, +sleep keeps Image4's waits, +sip leaves System Integrity Protection on. */
 int load(const machine *m, const char *args, unsigned slide, uint64_t machine_id, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l);
 /* When the last load began, had its parts open and had them placed. */
 extern double load_ms[3];

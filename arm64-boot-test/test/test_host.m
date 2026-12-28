@@ -4,6 +4,7 @@
 #import <IOSurface/IOSurfaceRef.h>
 #include "../src/ask.h"
 #include "../window/host.h"
+#include <compression.h>
 #include <sys/socket.h>
 
 static int guest, bad;
@@ -50,6 +51,18 @@ static void frame(CGSize points, CGRect back, CGRect front, uint32_t green) {
     CFRelease(s);
 }
 
+/* The guest's own picture of a covered window, in two strips of one color. */
+static void pane(int id, size_t w, size_t h, uint32_t color) {
+    uint32_t *raw = malloc(w * h * 4);
+    uint8_t *packed = malloc(w * h * 4 + 4096);
+    for (size_t i = 0; i < w * h; i++) raw[i] = color;
+    for (size_t part = 0; part < 2; part++) {
+        size_t from = part ? h / 2 : 0, rows = part ? h - h / 2 : h / 2, n = compression_encode_buffer(packed, w * h * 4 + 4096, (uint8_t *)raw, rows * w * 4, NULL, COMPRESSION_LZ4);
+        tell([NSString stringWithFormat:@"pane %d %zu %zu %zu %zu %zu %@\n", id, w, h, from, rows, part, [[NSData dataWithBytes:packed length:n] base64EncodedStringWithOptions:0]]);
+    }
+    free(raw), free(packed);
+}
+
 static void counts(NSWindow *w, int out[4]) {
     memset(out, 0, 4 * sizeof *out);
     IOSurfaceRef s = (__bridge IOSurfaceRef)w.contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
@@ -76,7 +89,110 @@ static void switch_view(void) {
         if ([m.title isEqual:@"VM"]) [NSApp sendAction:m.submenu.itemArray[0].action to:m.submenu.itemArray[0].target from:m.submenu.itemArray[0]];
 }
 
+/* A program of ours by the name that the Dock shows. */
+static NSRunningApplication *named(NSString *name) {
+    return [NSRunningApplication runningApplicationsWithBundleIdentifier:[@"io.github.0rg4n1z4t10n.macos-uvm.test." stringByAppendingString:[name stringByReplacingOccurrencesOfString:@" " withString:@"-"]]].firstObject;
+}
+
+/* The program with a window of that width that isn't this one. */
+static pid_t window_of_another(double width) {
+    for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) {
+        CGRect r;
+        if ([w[(id)kCGWindowOwnerPID] intValue] != getpid() && CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &r) && fabs(r.size.width - width) < 0.5) return [w[(id)kCGWindowOwnerPID] intValue];
+    }
+    return 0;
+}
+
+static bool window_owned_by(pid_t pid) {
+    for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) if (pid && [w[(id)kCGWindowOwnerPID] intValue] == pid && ![w[(id)kCGWindowLayer] intValue]) return true;
+    return false;
+}
+
+/* The switch in the Mac's menu bar, which is there in any case. */
+static void set_view(void) {
+    Class c = NSClassFromString(@"GuestMenus");
+    [[c new] performSelector:@selector(switchView:) withObject:nil];
+}
+
+static NSString *program;
+static NSString *folder;
+/* An app folder of that name around a copy of this program, as src/main.m makes them. */
+static NSString *itself(NSString *name) {
+    if (getenv("UVM_TEST_PROGRAM")) return @(getenv("UVM_TEST_PROGRAM")); /* where macOS can't open an app, as in recovery */
+    NSString *contents = [folder stringByAppendingFormat:@"/%@.app/Contents", name], *copy = [contents stringByAppendingString:@"/MacOS/uvm-start"];
+    NSDictionary *info = @{@"CFBundleName": name, @"CFBundleDisplayName": name, @"CFBundleExecutable": @"uvm-start", @"CFBundlePackageType": @"APPL", @"NSHighResolutionCapable": @YES,
+                           @"CFBundleIdentifier": [@"io.github.0rg4n1z4t10n.macos-uvm.test." stringByAppendingString:[name stringByReplacingOccurrencesOfString:@" " withString:@"-"]]};
+    [NSFileManager.defaultManager createDirectoryAtPath:copy.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+    [[NSPropertyListSerialization dataWithPropertyList:info format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:[contents stringByAppendingString:@"/Info.plist"] atomically:YES];
+    if (![NSFileManager.defaultManager fileExistsAtPath:copy]) [NSFileManager.defaultManager copyItemAtPath:program toPath:copy error:nil];
+    return copy;
+}
+
+static bool within(double seconds, bool (^what)(void)) {
+    for (int i = 0; i < seconds * 10; i++) if (what()) return true; else usleep(100000);
+    return what();
+}
+
+/* This program only runs the VM: each app, and the whole screen, has one of its own. The first app's is there before the VM. */
+static void play_apart(void) {
+    __block CGSize p;
+    CGRect one = {{100, 100}, {410, 300}}, none = {{-9, -9}, {1, 1}};
+    while (!guest) usleep(10000);
+    on_main(^{ p = NSScreen.mainScreen.frame.size; });
+    sleep(1);
+    NSRunningApplication *app = named(@"First App");
+    CHECK(app && !app.finishedLaunching && app.activationPolicy == NSApplicationActivationPolicyRegular, "macOS counts the first app's program as starting, so it bounces in the Dock: %s, %s",
+          app ? "it runs" : "it doesn't run", app.finishedLaunching ? "has started" : "is starting");
+    NSString *lines = [NSString stringWithFormat:@"of 80 1\nicon First%%20App -\nwindows 1 %.0f %.0f\n41 80 0 100 100 410 300 one\n", p.width, p.height];
+    tell(lines);
+    __block pid_t others = 0;
+    CHECK(within(5, ^{ return (bool)(others = window_of_another(410)); }) && others == app.processIdentifier, "its window is there");
+    CHECK(within(2, ^{ return (bool)named(@"First App").finishedLaunching; }), "and it no longer bounces");
+    on_main(^{ CHECK(NSApp.activationPolicy != NSApplicationActivationPolicyRegular && !titled(@"one"), "this program has no place in the Dock and no window"); });
+    for (int i = 0; i < 4; i++) frame(p, one, none, 0xff00ff00), usleep(300000);
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    windows_shown(^{ dispatch_semaphore_signal(done); });
+    dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC));
+    NSString *shown = [NSString stringWithContentsOfFile:@"shown.txt" encoding:NSUTF8StringEncoding error:nil];
+    CHECK([shown containsString:@"app 80: windows"] && [shown containsString:@"with its picture"], "it has its picture");
+    if (bad) printf("%s\n", shown.UTF8String);
+    NSPasteboard *board = NSPasteboard.generalPasteboard;
+    [board clearContents];
+    [board setString:@"from the Mac" forType:@"public.utf8-plain-text"];
+    [app activateWithOptions:0];
+    sleep(2);
+    tell(@"clip want t\nclip give t:SGVsbG8=\n");
+    sleep(1);
+    CHECK(![take() containsString:@"clip"] && [[board dataForType:@"public.utf8-plain-text"] length] == 12, "with the clipboard off, as in a remote session, nothing of it goes either way");
+    tell([NSString stringWithFormat:@"of 90 0\nicon Helper -\nwindows 2 %.0f %.0f\n42 90 0 200 200 420 200 helper\n41 80 0 100 100 410 300 one\n", p.width, p.height]);
+    sleep(1);
+    on_main(^{ CHECK(titled(@"helper").visible && NSApp.activationPolicy != NSApplicationActivationPolicyRegular && !named(@"Helper"), "a window of a program without a Dock icon needs none here"); });
+    tell(lines);
+    sleep(3);
+    take();
+    pid_t was = others;
+    kill(was, SIGKILL);
+    CHECK(within(10, ^{ return (bool)((others = window_of_another(410)) && others != was); }), "a program that is killed comes back with its window");
+    sleep(1);
+    take();
+    on_main(^{ set_view(); });
+    CHECK(within(10, ^{ NSRunningApplication *a = named(@"macOS VM"); return (bool)(a.finishedLaunching && window_owned_by(a.processIdentifier)); }), "the whole screen has a program called macOS VM");
+    CHECK(within(3, ^{ return (bool)(window_of_another(410) == 0); }), "and the app's window makes room");
+    NSString *said = take();
+    CHECK([said containsString:@"whole 1\n"], "the guest hears of it: %s", said.UTF8String);
+    on_main(^{ set_view(); });
+    CHECK(within(5, ^{ return (bool)(!named(@"macOS VM") && window_of_another(410)); }), "then it ends and the window is back");
+    said = take();
+    CHECK([said containsString:@"whole 0\n"], "the guest hears of that: %s", said.UTF8String);
+    tell(@"of 80 1\nicon - -\n");
+    CHECK(within(5, ^{ return (bool)!named(@"First App"); }), "the first app's program ends with it");
+    printf("%d wrong\n", bad);
+    fflush(stdout);
+    _exit(bad != 0);
+}
+
 static void play(void) {
+    pid_t others = 0;
     while (!guest) usleep(10000);
     __block CGSize p;
     on_main(^{ p = NSScreen.mainScreen.frame.size; });
@@ -141,6 +257,17 @@ static void play(void) {
         IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
         CHECK(shows == 0xff00ee00 && covered == 0xff00ff00, "what shows follows, what is covered stays: %08x %08x", shows, covered);
         CHECK(titled(@"front").windowNumber && [NSApp.orderedWindows indexOfObject:titled(@"front")] < [NSApp.orderedWindows indexOfObject:titled(@"back")], "the order of the windows");
+    });
+    pane(1, 800, 600, 0x00119922);
+    usleep(500000);
+    on_main(^{
+        IOSurfaceRef s = (__bridge IOSurfaceRef)titled(@"back").contentView.layer.sublayers.lastObject.sublayers.firstObject.contents;
+        IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL);
+        const uint8_t *b = IOSurfaceGetBaseAddress(s);
+        uint32_t (^at)(int, int) = ^uint32_t(int x, int y) { return *(const uint32_t *)(b + (size_t)y * IOSurfaceGetBytesPerRow(s) + x * 4); };
+        uint32_t shows = at(80, 20), covered = at(700, 400), shadow = at(380, 180);
+        IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
+        CHECK(shows == 0xff00ee00 && covered == 0xff119922 && shadow == 0xff119922, "the guest's own picture fills what is covered or in a shadow: %08x %08x %08x", shows, covered, shadow);
     });
     take();
     NSString *json = @"menus {\"bar\":[{\"t\":\"Apple\",\"c\":[]},{\"t\":\"Terminal\",\"c\":[{\"t\":\"About Terminal\"},{},{\"t\":\"Hide Terminal\",\"i\":\"hide:\",\"k\":\"H\"},{}]},{\"t\":\"Shell\",\"c\":[{\"t\":\"New "
@@ -292,6 +419,80 @@ static void play(void) {
     usleep(200000);
     said = take();
     CHECK([said containsString:@"leave\n"], "the guest hears that another program is in front");
+    /* Tabs: windows of one program that take each other's place. */
+    NSString *list = [NSString stringWithFormat:@"windows 1 %.0f %.0f\n", p.width, p.height];
+    __block NSWindow *kept;
+    tell([list stringByAppendingString:@"11 60 0 100 100 400 300 first\n"]);
+    usleep(500000);
+    on_main(^{ kept = titled(@"first"); CHECK(kept.visible, "a window with tabs"); });
+    tell([list stringByAppendingString:@"12 60 0 100 100 400 310 second\n"]);
+    usleep(400000);
+    on_main(^{ CHECK(kept.visible && [kept.title isEqual:@"second"] && titled(@"second") == kept, "another tab shows in the same window"); });
+    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n13 60 0 100 100 400 310 third\n12 60 0 100 100 400 310 second\n", p.width, p.height]);
+    usleep(60000);
+    tell([list stringByAppendingString:@"13 60 0 100 100 400 310 third\n"]);
+    usleep(500000);
+    on_main(^{ CHECK(kept.visible && titled(@"third") == kept, "so does one that was there for a moment before the old one went"); });
+    tell([list stringByAppendingString:@"17 60 0 117 100 365 310 narrow\n"]);
+    usleep(500000);
+    on_main(^{ CHECK(kept.visible && titled(@"narrow") == kept && fabs(kept.frame.size.width - 365) < 1, "and one that is a little narrower, as after a full screen"); });
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
+    usleep(50000);
+    tell([list stringByAppendingString:@"14 60 0 100 100 400 310 fourth\n"]);
+    usleep(500000);
+    on_main(^{ CHECK(kept.visible && titled(@"fourth") == kept, "and one that comes a moment after"); });
+    tell([NSString stringWithFormat:@"windows 3 %.0f %.0f\n14 60 0 100 100 400 310 fourth\n16 61 0 200 200 300 250 other\n15 60 0 100 100 400 310 fifth\n", p.width, p.height]);
+    usleep(900000);
+    on_main(^{ CHECK(titled(@"fourth") == kept && titled(@"fifth").visible && titled(@"other").visible, "a second window at the same place is one of its own"); });
+    take();
+    on_main(^{ [titled(@"other") makeKeyAndOrderFront:nil]; });
+    usleep(400000);
+    said = take();
+    CHECK([said containsString:@"raise 16\n"], "a window picked on the Mac comes to the front in the guest: %s", said.UTF8String);
+    on_main(^{ [kept makeKeyAndOrderFront:nil]; });
+    usleep(400000);
+    take();
+    on_main(^{
+        NSEvent *(^key)(unsigned short, NSUInteger) = ^NSEvent *(unsigned short code, NSUInteger held) {
+            return [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:held timestamp:0 windowNumber:kept.windowNumber context:nil characters:@"x" charactersIgnoringModifiers:@"x"
+                                   isARepeat:NO keyCode:code];
+        };
+        CHECK([kept.contentView performKeyEquivalent:key(50, NSEventModifierFlagCommand)] && [kept.contentView performKeyEquivalent:key(123, 0)], "the window takes Cmd+` and an arrow");
+    });
+    usleep(200000);
+    said = take();
+    CHECK([said containsString:@"raise 15\n"] && [said containsString:@"key 123 1 0\n"] && ![said containsString:@"key 50"], "the guest hears: %s", said.UTF8String);
+    tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\n", p.width, p.height]);
+    usleep(500000);
+    on_main(^{ CHECK(!kept.visible, "the last one closes"); });
+    /* A second app gets a program of its own. */
+    take();
+    tell([NSString stringWithFormat:@"of 60 1\nicon Tabs -\n%@21 60 0 100 100 400 300 tabs\n", list]);
+    tell(@"of 70 1\nicon Second%20App -\n");
+    CHECK(within(8, ^{ return (bool)named(@"Second App"); }), "macOS starts it out of its folder");
+    sleep(1);
+    CHECK(named(@"Second App") && !named(@"Second App").finishedLaunching, "it bounces as long as it has no window");
+    tell([NSString stringWithFormat:@"windows 2 %.0f %.0f\n31 70 0 300 200 310 260 second app\n21 60 0 100 100 400 300 tabs\n", p.width, p.height]);
+    for (int i = 0; i < 100 && !(others = window_of_another(310)); i++) usleep(100000);
+    CHECK(others, "its window belongs to program %d and not to %d", others, getpid());
+    on_main(^{ CHECK(titled(@"tabs").visible && !titled(@"second app"), "and isn't one of this program's"); });
+    sleep(1);
+    CHECK(named(@"Second App").finishedLaunching, "it no longer bounces");
+    NSPasteboard *mac = NSPasteboard.generalPasteboard;
+    [mac clearContents];
+    [mac setString:@"from the Mac" forType:@"public.utf8-plain-text"];
+    take();
+    [named(@"Second App") activateWithOptions:0];
+    sleep(1);
+    printf("the second app's program is %s and says of the clipboard: %s\n", named(@"Second App").active ? "active" : "not active", [take() containsString:@"clip offer t"] ? "there is text" : "nothing");
+    tell(@"of 70 1\nmenus {\"bar\":[],\"dock\":[],\"away\":[]}\n");
+    on_main(^{ [titled(@"tabs") makeKeyAndOrderFront:nil]; [NSApp activateIgnoringOtherApps:YES]; });
+    usleep(500000);
+    said = take();
+    CHECK([said containsString:@"raise 21\n"], "a window of the first app, picked on the Mac: %s", said.UTF8String);
+    tell(@"of 70 1\nicon - -\n");
+    sleep(1);
+    CHECK(!window_of_another(310) && kill(others, 0), "it ends with its app");
     tell([NSString stringWithFormat:@"windows 0 %.0f %.0f\nicon - -\n", p.width, p.height]);
     sleep(1);
     on_main(^{ CHECK(![NSApp.mainMenu itemWithTitle:@"Window"], "the last app's menus stay for a moment"); });
@@ -302,12 +503,36 @@ static void play(void) {
     _exit(bad != 0);
 }
 
-int main(void) {
+static void said(double at, const char *text, bool picture) { printf("said at %.0f%s: %s\n", at, picture ? ", a picture" : "", text); }
+
+int main(int argc, char **argv) {
     @autoreleasepool {
+        if (argc == 4 && !strcmp(argv[1], "--app")) return windows_for_app(argv[2], atoi(argv[3]));
+        bool apart = argc == 2 && !strcmp(argv[1], "--apart");
+        program = @(realpath(argv[0], NULL));
+        folder = [NSTemporaryDirectory() stringByAppendingFormat:@"uvm-test-%d", getpid()];
+        [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+        chdir(folder.fileSystemRepresentation);
+        windows_folder = itself;
         heard = [NSMutableString string];
         signal(SIGALRM, SIG_DFL);
-        alarm(90);
-        dispatch_async(dispatch_get_global_queue(0, 0), ^{ play(); });
+        alarm(150);
+        if (apart) {
+            setenv("UVM_CLIPBOARD", "0", 1);
+            windows_apart = true;
+            NSString *path = [NSTemporaryDirectory() stringByAppendingFormat:@"uvm-%d-first", getpid()], *app = itself(@"First App").stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
+            if (!getenv("UVM_TEST_PROGRAM")) {
+                NSTask *t = [NSTask new];
+                t.executableURL = [NSURL fileURLWithPath:@"/usr/bin/open"];
+                t.arguments = @[@"-n", app, @"--args", @"--app", path, [NSString stringWithFormat:@"%d", getpid()]];
+                [t launchAndReturnError:nil];
+                [t waitUntilExit];
+                CHECK(!t.terminationStatus, "open starts the first app's program: %d", t.terminationStatus);
+                windows_first = strdup(path.fileSystemRepresentation);
+            }
+        }
+        windows_said = said;
+        dispatch_async(dispatch_get_global_queue(0, 0), ^{ apart ? play_apart() : play(); });
         windows_run("/tmp", "helper");
     }
 }

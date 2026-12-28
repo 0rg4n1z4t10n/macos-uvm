@@ -225,6 +225,150 @@ static void find_halt(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *o
         }
 }
 
+/* Whether a function keeps its argument N, "mov xM, xN" or a store, or writes to where it points. */
+static bool keeps_argument(const uint8_t *code, unsigned n) {
+    for (int i = 0; i < 160; i++) {
+        uint32_t w = rd32(code + 4 * i);
+        if ((w & 0xffffffe0) == (0xaa0003e0 | n << 16)) return true;
+        if (((w & 0x3fc00000) == 0x39000000 || (w & 0x3fe00000) == 0x38000000) && (w & 31) == n) return true;
+        if ((w & 0xffffffe0) == (0xf9000000 | n << 5) || (w & 0xffffffe0) == (0xb9000000 | n << 5)) return true;
+        if ((w & 0x7fc00000) == 0x29000000 && ((w & 31) == n || (w >> 10 & 31) == n)) return true;
+    }
+    return false;
+}
+
+static uint64_t function_at(const uint8_t *code, uint64_t p) {
+    uint64_t q = p;
+    while (q >= 4 && p - q < 0x1000 && rd32(code + q) != 0xd503237f) q -= 4;
+    return rd32(code + q) == 0xd503237f ? q : 0;
+}
+
+/* cs_validate_hash(blobs, pager, offset, data, *bytes_processed, *tainted). Its panic texts say which one it is, and the compiler may have put them into a function of their own. */
+static void find_page_check(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "offset not aligned to cshash boundary", &u)) return;
+    const uint8_t *code = k + u.fo;
+    uint64_t at = function_at(code, u.p), apart = at;
+    if (!at) return;
+    if (!keeps_argument(code + at, 5))
+        for (uint64_t p = at = 0; p + 4 <= u.fs && !at; p += 4) {
+            uint32_t w = rd32(code + p);
+            if (w >> 26 == 0x25 && p + (uint64_t)((int64_t)((uint64_t)w << 38) >> 36) == apart) at = function_at(code, p);
+        }
+    if (at && keeps_argument(code + at, 4) && keeps_argument(code + at, 5)) out->page_check_va = u.va + at - lo + out->kc_va;
+}
+
+bool pages_unchecked(uint8_t *ram, const boot_layout *l) {
+    static const uint32_t code[] = {0x52880008 /* mov w8, #0x4000 */, 0xf9000088 /* str x8, [x4]: a whole page is done */, 0xb90000bf /* str wzr, [x5]: nothing wrong with it */,
+                                    0x52800020 /* mov w0, #1: it was checked */, 0xd65f03c0 /* ret */};
+    if (l->page_check_va) memcpy(ram + (l->page_check_va - l->virt_base), code, sizeof code);
+    return l->page_check_va;
+}
+
+/* On the way to a program without pointer authentication, as the shell of macOS 12 is, a kernel up to macOS 13.3.1 changes SCTLR_EL1 and compares it with the value that it expects, in an
+ * endless loop if it's another one. The value has DSSBS, bit 44, which processors without FEAT_SSBS, as the M5, always read as 0. This finds where the bit gets into such a value:
+ * "movk xN, #0x1000, lsl #32" before "cmp xM, xN" and "b.ne .", where xM was read from the register. At its start the kernel builds both sides itself, and there the bit stays. */
+static void find_ssbs(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || !(rd32(k + off + 60) & 4) || fo > klen || fs > klen - fo) continue;
+        for (uint64_t p = 64; p + 4 <= fs; p += 4) {
+            const uint8_t *at = k + fo + p;
+            uint32_t cmp = rd32(at - 4);
+            if (rd32(at) != 0x54000001 || (cmp & 0xffe0fc1f) != 0xeb00001f) continue;
+            bool read = false;
+            for (int b = 8; b <= 64; b += 4) read = read || rd32(at - b) == (0xd5381000 | (cmp >> 5 & 31));
+            if (!read) continue;
+            for (int b = 8; b <= 24; b += 4) {
+                uint32_t w = rd32(at - b);
+                if (w != (0xf2c20000 | (cmp >> 16 & 31))) continue;
+                if (out->nssbs < MAX_SSBS) out->ssbs_va[out->nssbs++] = va + p - (uint64_t)b - lo + out->kc_va;
+                break;
+            }
+        }
+    }
+}
+
+int without_ssbs(uint8_t *ram, const boot_layout *l) {
+    for (int i = 0; i < l->nssbs; i++) {
+        uint8_t *at = ram + (l->ssbs_va[i] - l->virt_base);
+        uint32_t w = rd32(at) & ~(0xffffu << 5);
+        memcpy(at, &w, 4);
+    }
+    return l->nssbs;
+}
+
+/* The kernel's setting kern.osreleasetype. launchd writes "Restore" into it, from the disk's SystemVersion.plist, and Sandbox of macOS 12 to 15 reads it: until it says so, and without a
+ * protected disk, as with a RAM disk, Sandbox refuses all that isn't on APFS, /dev too. Apple's loader in process 1 then tries 1.65 s long to open /dev/null, before launchd can say a word.
+ * The setting's description names it: 40 bytes before the pointer to that text stands the pointer to the setting, then its size. */
+static void find_release_type(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    static const char words[] = "The ReleaseType from SystemVersion.plist";
+    const uint8_t *text = memmem(k, klen, words, sizeof words);
+    uint64_t at = text ? (uint64_t)(text - k) : 0, target = 0, off = 32;
+    for (uint32_t pass = 0; at && pass < 2; pass++, off = 32)
+        for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+            uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+            if (rd32(k + off) != LC_SEGMENT_64 || fo > klen || fs > klen - fo) continue;
+            if (!pass && at - fo < fs) target = va + at - fo - lo;
+            for (uint64_t p = 40; pass && target && !(rd32(k + off + 60) & 4) && p + 8 <= fs; p += 8) {
+                uint64_t to = rd64(k + fo + p - 40) & 0x3fffffff;
+                if ((rd64(k + fo + p) & 0x3fffffff) != target || rd32(k + fo + p - 32) != RELEASE_TYPE_SIZE || to + RELEASE_TYPE_SIZE > out->kc_size) continue;
+                out->release_type_va = out->kc_va + to;
+                return;
+            }
+        }
+}
+
+bool is_restore_system(uint8_t *ram, const boot_layout *l) {
+    char *at = l->release_type_va ? (char *)(ram + (l->release_type_va - l->virt_base)) : NULL;
+    if (!at || *at) return false;
+    memcpy(at, "Restore", 8);
+    return true;
+}
+
+static int darwin_of(const uint8_t *k, size_t klen) {
+    static const char words[] = "Darwin Kernel Version ";
+    const char *at = memmem(k, klen, words, sizeof words - 1);
+    if (!at || (size_t)(at - (const char *)k) + sizeof words + 8 >= klen) return 0;
+    char *end;
+    long major = strtol(at + sizeof words - 1, &end, 10), minor = *end == '.' ? strtol(end + 1, NULL, 10) : 0;
+    return (int)(major * 100 + minor);
+}
+
+/* Opening a screen without a graphics card switches the kernel's console over and back, and that number lies in memory which this kernel has made read-only by then, so the kernel stops. Apple's own machines never
+ * get there, since their screens have another driver. This finds the two instructions that write the number. */
+static void find_console_switch(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    text_use u;
+    if (!find_use(k, klen, "kPEDisableScreen %d", &u)) return;
+    const uint8_t *code = k + u.fo;
+    uint64_t at = function_at(code, u.p), page[32] = {0}, first = 0, last = 0, off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_SEGMENT_64 && !strncmp((const char *)k + off + 8, "__DATA_CONST", 16)) first = rd64(k + off + 24), last = first + rd64(k + off + 32);
+    uint64_t found[2] = {0}, word = 0;
+    int n = 0;
+    for (uint64_t p = at + 4; at && p + 4 <= u.fs && p < at + 0x1000 && rd32(code + p) != 0xd503237f; p += 4) {
+        uint32_t w = rd32(code + p), to = w & 31, from = w >> 5 & 31;
+        if ((w & 0x9f000000) == 0x90000000) {
+            page[to] = ((u.va + p) & ~0xfffull) + (uint64_t)((int64_t)((uint64_t)((w >> 5 & 0x7ffff) << 2 | (w >> 29 & 3)) << 43) >> 31);
+        } else if ((w & 0xffc00000) == 0x91000000 && page[from]) {
+            page[to] = page[from] + (w >> 10 & 0xfff);
+        } else if ((w & 0xffc00000) == 0xb9000000 && page[from]) {
+            uint64_t where = page[from] + (w >> 10 & 0xfff) * 4;
+            if (where < first || where >= last) continue;
+            if (n == 2 || (n && where != word)) return;
+            word = where, found[n++] = u.va + p - lo + out->kc_va;
+        }
+    }
+    if (n == 2) out->console_va[0] = found[0], out->console_va[1] = found[1];
+}
+
+bool screen_can_open(uint8_t *ram, const boot_layout *l) {
+    const uint32_t nothing = 0xd503201f;
+    for (int i = 0; i < 2 && l->console_va[1]; i++) memcpy(ram + (l->console_va[i] - l->virt_base), &nothing, 4);
+    return l->console_va[1];
+}
+
 static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
     const uint8_t *k = in->kernel.data;
     size_t klen = in->kernel.len;
@@ -280,19 +424,31 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
 
     for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
     if (in->sites) {
+        out->darwin = in->darwin;
+        out->old_nvram = out->darwin && out->darwin < 2104;
         out->sleep_ms = in->sleep_ms;
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
         out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
+        out->page_check_va = in->page_check_at ? out->kc_va + in->page_check_at : 0;
+        out->release_type_va = in->release_type_at ? out->kc_va + in->release_type_at : 0;
+        for (int i = 0; i < 2; i++) out->console_va[i] = in->console_at[i] ? out->kc_va + in->console_at[i] : 0;
         for (int i = 0; i < 3; i++) out->storage_va[i] = in->storage_at[i] ? out->kc_va + in->storage_at[i] : 0;
         return 0;
     }
+    out->darwin = darwin_of(k, klen);
+    out->old_nvram = out->darwin && out->darwin < 2104;
     find_root_check(k, klen, lo, out);
     find_halt(k, klen, lo, out);
+    find_page_check(k, klen, lo, out);
+    if (out->darwin && out->darwin < 2100) find_console_switch(k, klen, lo, out);
+    if (out->darwin && out->darwin < 2500) find_release_type(k, klen, lo, out);
+    if (out->darwin && out->darwin < 2300) find_ssbs(k, klen, lo, out);
     const uint8_t *mem = ram + kc_off;
     for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
-        if (rd32(mem + o) != 0xd4000002 || rd32(mem + o + 4) != 0xb5000000) continue;
+        if (rd32(mem + o) != 0xd4000002) continue;
+        if (rd32(mem + o + 4) != 0xb5000000 && (o < 32 || key_call_at(mem + o) < 3 || key_call_at(mem + o) > 5)) continue;
         if (out->nsites == MAX_SITES) FAIL("more pointer-authentication call sites than expected");
         out->site_va[out->nsites++] = out->kc_va + o;
     }
@@ -305,13 +461,39 @@ static void absent(dt_node *n, const char *name) {
 }
 
 #define NVRAM_BANK 0x10000u
+#define VRAM (128ull << 20)
 
-/* An empty store in the V3 format; the kernel panics without one. */
-static void set_nvram(dt_node *chosen) {
+static void nvram_part(uint8_t *at, uint8_t kind, const char *name, uint32_t len) {
+    uint32_t sum = kind;
+    at[0] = kind;
+    at[2] = (uint8_t)(len >> 4), at[3] = (uint8_t)(len >> 12);
+    strncpy((char *)at + 4, name, 12);
+    for (int i = 2; i < 16; i++) sum += at[i];
+    while (sum > 0xff) sum = (sum & 0xff) + (sum >> 8);
+    at[1] = (uint8_t)sum;
+}
+
+/* The store as CHRP had it, parts with a name each and a checksum over all: what macOS 12.0 to 12.2 read. They panic when the sum is wrong. */
+static void old_nvram(uint8_t *b) {
+    memset(b, 0, NVRAM_BANK);
+    nvram_part(b, 0x5a, "2nvram", 0x20);
+    b[20] = 1;
+    nvram_part(b + 0x20, 0x70, "2common", 0x8000);
+    nvram_part(b + 0x8020, 0x70, "2system", 0x4000);
+    nvram_part(b + 0xc020, 0x7f, "wwwwwwwwwwww", NVRAM_BANK - 0xc020);
+    uint32_t low = 1, high = 0;
+    for (size_t i = 20; i < NVRAM_BANK; i++) low = (low + b[i]) % 65521, high = (high + low) % 65521;
+    low |= high << 16;
+    memcpy(b + 16, &low, 4);
+}
+
+/* An empty store in the V3 format, known since macOS 12.3; the kernel panics without one. */
+static void set_nvram(dt_node *chosen, bool old) {
     uint8_t *b = malloc(NVRAM_BANK);
     memset(b, 0xff, NVRAM_BANK);
     uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x00015afe, 0x4000, 0xc000};
     memcpy(b, head, sizeof head);
+    if (old) old_nvram(b);
     dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-size", NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-count", 2);
@@ -366,7 +548,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_setstr(chosen, "osenvironment", "upgrade");
     dt_set64(chosen, "unique-chip-id", in->machine_id ? in->machine_id : 0x7576u);
 
-    set_nvram(chosen);
+    set_nvram(chosen, l->old_nvram);
 
     dt_node *manifest = dt_ensure(root, "chosen/manifest-properties");
     dt_set64(manifest, "ECID", in->machine_id ? in->machine_id : 0x7576u);
@@ -391,6 +573,9 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     }
 
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
+    if (l->vram_size) dt_setrange(dt_ensure(root, "vram"), "reg", panic_pa - l->vram_size, l->vram_size);
+    /* AppKit in macOS 11 and 12 asks for the color of the Mac's case. If this doesn't say that there is only one, it waits 5 s for a part that only a real Mac has. */
+    if (l->darwin / 100 == 20 || l->darwin / 100 == 21) dt_set32(dt_ensure(root, "product"), "device-colors", 0);
     dt_remove_child(root, "osenvironments");
     dt_ensure(root, "defaults");
 
@@ -421,15 +606,27 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (!gic) return -1;
     uint64_t greg[4] = {m->gicd - soc, m->gicd_size, m->gicr - soc, m->gicr_size};
     dt_set(gic, "reg", greg, sizeof greg);
+    /* macOS 11's driver finds each processor's half by this list and wants a place of its own for each half. Later ones stop at such a tree. */
+    if (dt_get(gic, "gicr-cpu-phys-id-list")) {
+        uint32_t ids[16], n = (uint32_t)m->cpus;
+        uint64_t each[2 + 2 * 16] = {greg[0], greg[1]};
+        if (!n || n > 16) return -1;
+        for (uint32_t c = 0; c < n; c++) ids[c] = c, each[2 + 2 * c] = greg[2] + c * (greg[3] / n), each[3 + 2 * c] = greg[3] / n;
+        dt_set(gic, "gicr-cpu-phys-id-list", ids, 4 * n), dt_set(gic, "reg", each, 16 * (1 + n));
+    }
     dt_node *pcie = dt_child(io, "pcie");
     dt_prop *window = pcie ? dt_get(pcie, "ranges") : NULL;
     if (m->ecam) {
         if (!window || window->len != 28) return -1;
         uint64_t frames[6] = {greg[0], greg[1], greg[2], greg[3], m->msi_frame - soc, 0x10000};
         uint64_t map[3] = {m->pci_mem, m->pci_mem - soc, m->pci_mem_size};
-        dt_set(gic, "reg", frames, sizeof frames);
-        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
+        dt_prop *line = dt_get(pcie, "interrupt-base");
+        l->pci_lines = !dt_get(pcie, "msi-frame-index");
+        if (l->pci_lines && (!line || line->len < 4)) return -1;
+        if (l->pci_lines) l->pci_line_base = rd32(line->data);
+        else dt_set(gic, "reg", frames, sizeof frames);
         memcpy(window->data + 4, map, sizeof map);
+        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
     }
     static const char *never[] = {"avp-ctrr", "gfx", "iosurface-mapper"};
     static const char *extra[] = {"avp-rtc", "pvpanic", "pl061-buttons"};
@@ -437,7 +634,8 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (m->minimal_tree) {
         if (!m->ecam) dt_remove_child(io, "pcie");
         for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
-        dt_setrange(dt_child(io, "pl031-rtc"), "reg", m->rtc - soc, 0x1000);
+        dt_node *clock = dt_child(io, "pl031-rtc") ? dt_child(io, "pl031-rtc") : dt_child(io, "rtc"); /* its name until macOS 13 */
+        if (clock) dt_setrange(clock, "reg", m->rtc - soc, 0x1000);
     } else {
         dt_remove_child(io, "pl031-rtc");
     }
@@ -461,6 +659,34 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     return 0;
 }
 
+int key_call_at(const uint8_t *call) {
+    int low = -1, high = 0;
+    for (int i = 1; i <= 8 && (low < 0 || !high); i++) {
+        uint32_t w = rd32(call - 4 * i), value = w >> 5 & 0xffff;
+        if ((w & 0x1f800000) != 0x12800000 || w & 0x1f) continue; /* anything but "movz x0" and "movk x0" */
+        if ((w >> 21 & 3) == 0 && low < 0) low = (int)value;
+        if ((w >> 21 & 3) == 1 && !high) high = (int)value;
+    }
+    return high == 0xc100 && low <= 6 ? low : -1;
+}
+
+int key_calls_change(uint8_t *ram, const boot_layout *l, bool shared, bool all) {
+    const uint32_t nop = 0xd503201f, answered = 0xd4000022, done = 0xaa1f03e0 /* mov x0, xzr */;
+    int left_out = 0;
+    for (int i = 0; i < l->nsites; i++) {
+        uint8_t *site = ram + (l->site_va[i] - l->virt_base);
+        bool stops = rd32(site + 4) == 0xb5000000;
+        int call = key_call_at(site);
+        /* 3 sets a process's B keys, which only our monitor can do; 4 and 5 choose a program's own A keys, which the public framework hasn't got. The kernel makes
+         * call 5 twice for every signed pointer of the library cache. */
+        bool out = !all && (call == 4 || call == 5 || (call == 3 && (shared || !stops)));
+        if (out) memcpy(site, &done, 4), left_out++;
+        else if (stops && !shared) memcpy(site, &answered, 4);
+        if (stops && shared) memcpy(site + 4, &nop, 4);
+    }
+    return left_out;
+}
+
 int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -474,8 +700,10 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
 
     dt_node *root = dt_parse(in->devicetree.data, in->devicetree.len);
     if (!root) FAIL("the device tree can't be read");
-    uint64_t usable = m->ram_size - 0x1000000;
-    uint64_t panic_pa = m->ram_base + usable;
+    const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000;
+    /* The window server of macOS 12 to 26 takes its pictures' memory from "PurpleGfxMem", which IOSurface makes of the tree's entry for the display's memory, and waits for ever without it. */
+    out->vram_size = in->graphics ? VRAM : 0;
+    const uint64_t usable = panic_pa - out->vram_size - m->ram_base;
     out->dt_pa = out->kc_pa + out->kc_size;
     if (fill_tree(m, in, root, out, panic_pa)) {
         dt_free(root);
@@ -485,7 +713,7 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);
     out->ramdisk_pa = out->bootargs_pa + PAGE;
     out->top_pa = out->ramdisk_pa + ALIGN(in->ramdisk.len, PAGE);
-    if (out->top_pa + 0x10000000 > panic_pa) {
+    if (out->top_pa + 0x10000000 > m->ram_base + usable) {
         dt_free(root);
         FAIL("the guest has too little memory");
     }
@@ -506,8 +734,12 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     memcpy(ba + 32, &out->top_pa, 8);
     memcpy(ba + 96, &dt_va, 8);
     memcpy(ba + 104, &dt_len, 4);
-    snprintf((char *)ba + 108, 1024, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs);
-    memcpy(ba + 1144, &m->ram_size, 8);
+    /* The room for the command line grew with macOS 14, and the memory's whole size comes after it (boot_args in XNU's pexpert/arm64/boot.h). */
+    const int room = out->darwin && out->darwin < 2300 ? 608 : 1024;
+    /* macOS 11.3's kernel for VMs has an iPhone's small range of addresses but asks for room for sixteen times the memory, as a Mac does, and panics. 2 GB, in pages of 16 KB. */
+    const char *room_for_less = out->darwin && out->darwin < 2100 && !strstr(in->bootargs, "vm_compression_limit=") ? "vm_compression_limit=131072 " : "";
+    if (snprintf((char *)ba + 108, (size_t)room, "%s%s%s", in->root_volume ? "" : "rd=md0 ", room_for_less, in->bootargs) >= room) FAIL("the kernel's arguments are too long");
+    memcpy(ba + 108 + room + 12, &m->ram_size, 8);
     return 0;
 }
 

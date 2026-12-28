@@ -23,8 +23,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Dock menu and minimizing:** a small stand-in for the Dock runs in the guest, since recovery has none. It passes the app's own Dock entries to your Mac's Dock,
   and a minimized window goes there too.
 - **Dock:** a VM app gets a small app folder of its own next to the disks, such as `Terminal.app`, with a copy of this program, because the Dock takes
-  the name from there. Remove Files deletes it too.
-- **Remote session:** nothing of it is there or runs until you press **Remote Session…**, see below.
+  the name from there. Remove Files deletes it too. Another app that is opened inside the VM gets such a program of its own, and all of them end with the VM.
+- **Remote session and experiments:** nothing of them is there or runs until you pick **Remote > Session in the VM…**, see below.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
   `check.txt`, `check-whole.txt`, `report.txt` and one file for each app, with pictures of the guest's screen: `screen.png` as this
   Mac got it, `guest-*.jpg` as the guest sees it.
@@ -34,10 +34,31 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 ## Buttons
 
 - **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
-- **Open in the VM** opens one app. The VM's graphics card runs in a process of its own, Apple's, in its newest mode, because blurred parts of windows need that.
+- **Open in the VM** opens one app. The VM's graphics card runs in our own process, where this Mac's compiled graphics programs can be kept for the next start.
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
-- **Remote Session…** lets one SSH key into the test VM from outside. **Remote Session for the Night…** does the same for twelve hours. See below.
+- **Open in the VM > In Another macOS** opens Terminal, Disk Utility or the browser of one of eleven older versions, 12.0.1 to 27.0. The first time it fetches that version's recovery from Apple's server, 1 to 1.6 GB, and makes its disk, 1.6 to 3 GB more.
+  Remove Files deletes them too.
+- **Open in the VM > Compare Ways to Start Terminal** starts Terminal 24 times in four ways, in turns, and says how long each took from the click to the picture: as boot test 0.0.30 did it, as it is now, now with the graphics card in
+  Apple's own process, as boot test 0.0.32 did it. All use the base disk of this version. The first round isn't counted. One more start, as it is now, is watched closely at the end.
+- **Remote > Session in the VM…** lets one SSH key into the test VM from outside. **Session in the VM for the Night…** does the same for twelve hours. See below.
 - **Time Starts** is the long report with the times of many starts.
+
+## Experiments on this Mac
+
+**Remote > Experiments on This Mac…** lets the same key run programs on this Mac itself, not only in the VM, to try and time new versions of it without a new download each time. It uses the tunnel of the remote session.
+
+- **It starts only by hand**, for 1, 3, 6 or 12 hours, and never by itself or after a restart. While it is on, the window says so in red. **Stop**, quitting the app and the end of the time end it with all that it started, also what hides or
+  what belongs to a crashed session.
+- **What runs there** is an ordinary program of your user in macOS's sandbox (`src/lab.c` has the rules). It can write to one folder only, `~/Library/Caches/macos-uvm-boot-test/lab`, and read macOS's own files and this app's. It can't read your
+  files, keychain, clipboard, camera, microphone, screen or the system's log, open apps, change settings, become administrator, or see this Mac's serial number, addresses or name. Its only network is six of Apple's download servers, each by its exact name and for https only (`hosts` in `src/lab.c`). The sixth, `fcs-keys-pub-prod.cdn-apple.com`,
+  came with 0.0.39: Apple's recovery images are encrypted from macOS 15 on, and its key server now sends whoever asks for the public key there.
+- **It may use** the hypervisor, the graphics card, 128 GB of disk (copies that share their blocks count in full) while 16 GB stay free, and half of the memory. Whoever passes a limit is ended with all the rest.
+- **Windows only if you tick the box.** The dialog shows the box and the time as you chose them last. Without windows, a program that would open one ends with a line instead. Then it also sees the names of the apps that run, and which windows are open and where, not what is in them.
+- **While the Mac has power**, a session keeps it awake, and with windows its display too. That ends with the session.
+- **One gap is known.** macOS's sandbox can't stop a program from asking how another program of yours was started, with its arguments and settings, and those sometimes hold passwords or tokens. Nothing of ours asks for that.
+- **Before anything opens**, the app tries to break each limit from the inside. If one of them doesn't hold on your Mac, nothing is opened. If only a number of this Mac can be read, like a
+  serial number, the app says which kind and asks you; **Cancel** is the default. The same test runs on GitHub's Macs (`test/lab.sh`).
+- **The log:** each command shows in the window and in `lab-log.txt` in the app's folder. Text that is sent to a command to read isn't in it.
 
 ## Remote session
 
@@ -65,10 +86,10 @@ of a domain that you have there.
 The app comes ad hoc signed, and its helper already carries the one entitlement it needs, `com.apple.security.hypervisor`. So
 signing is optional. Without it, macOS blocks the first start: allow the app under System Settings, Privacy & Security, Open Anyway.
 
-To sign it with your own certificate, drag the app to Applications, then run the script from the open disk image:
+To sign it with your own certificate, drag the app to Applications, then run the script from the open disk image, whose name ends with the version:
 
 ```sh
-bash "/Volumes/macOS Boot Test/sign.sh" "Developer ID Application: …"
+bash "/Volumes/macOS Boot Test VERSION/sign.sh" "Developer ID Application: …"
 ```
 
 It signs the helpers, then the app, and checks the result. macOS may still ask once, because the app isn't notarized.
@@ -78,18 +99,21 @@ Trash**. After `xattr -cr "/Applications/macOS Boot Test.app"`, the ad hoc signe
 
 ## Kernel changes, in memory only
 
-From macOS 14 the kernel asks the hypervisor for its pointer-authentication keys. The public framework refuses, and the kernel
+The kernel asks the hypervisor for its pointer-authentication keys. The public framework refuses, and from macOS 14.1 on the kernel
 then waits forever. There are about 19 such calls. The test changes them in the guest's memory, never in a file:
 
-- **Keys for each process:** each call becomes one that our monitor answers. The keys for return addresses (B) then differ per process, as macOS
+- **Keys for each process**, the usual way since 0.0.32: the calls for the keys of return addresses (B) go to our monitor, so they differ per process, as macOS
   expects. The other keys (A) stay shared by all processes, because the public framework can't separate user keys from the kernel's.
-- **Shared keys**, the default in this test: the wait after each call is removed, and all keys stay the same for every process.
-
-The report times both.
+- **Shared keys** (`KEYS=shared`): the wait after each call is removed, and all keys stay the same for every process.
+- **Calls that nobody can answer are left out.** For every signed pointer of macOS's libraries the kernel switches to the program's own A keys and back, two calls out of the VM that change nothing
+  here. That took 0.65 s of each start of Terminal on a real Mac. `KEY_CALLS=all` leaves them in.
 
 At each start Apple's Image4 driver writes about ten settings and looks every 10 ms whether the write is done, which costs up to 100 ms.
 Holding the settings ready beforehand doesn't help, because the driver writes them again each time. The test sets that wait to 0, also in
 memory only. The first line of the report keeps the wait, for comparison.
+
+The kernel compares each page of a signed file with its checksum when the page is first read. That check is left out, since the base disk is written by this app and can't be changed by the guest.
+`PAGE_CHECKS=on` puts it back. Signatures themselves are checked as before, so a program without a valid one still doesn't start.
 
 With the base on a disk, one branch in the kernel is skipped, also in memory only: the kernel stops for a root disk that Apple hasn't sealed, and
 ours is written anew without the parts for real Macs. With the base mapped as a RAM disk nothing needs to change.
