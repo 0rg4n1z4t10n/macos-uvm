@@ -71,8 +71,8 @@ All [read].
 
 ## 2. All drivers of 11.4 on the release's own kernel
 
-- **Tried on Linux:** the kernels of 11.0.1, 11.2.3 and 11.3, each joined with four drivers of 11.4: IOGPUFamily, IOMobileGraphicsFamily, AppleParavirtIOSurface and AppleParavirtGPUIOGPUFamily. All join and are placed in memory without a missing name. [Linux] 11.3's four drivers join as well.
-- **One gap:** 11.0.1's and 11.2.3's IOSurface lacks a function that only the hardware cursor asks for. Four instructions of ours answer it.
+- **Tried on Linux:** the kernels of all eight releases from 11.0.1 to 11.3.1, each joined with four drivers of 11.4: IOGPUFamily, IOMobileGraphicsFamily, AppleParavirtIOSurface and AppleParavirtGPUIOGPUFamily. All join and are placed in memory without a missing name. [Linux] 11.3's four drivers join as well.
+- **One gap:** IOSurface of 11.0.1 to 11.2.3 lacks a function that only the hardware cursor asks for. Four instructions of ours answer it.
 - **What it replaces:** IOGPUFamily and IOMobileGraphicsFamily, the shared bases for graphics chips and screens. In a VM only these drivers use them. IOSurface, on which 34 other drivers rest, stays the release's own.
 - **How far on the Mac** [tested]: Terminal, drawn by the graphics chip, on Apple's own screen and without the helper. The window's corners are black on both releases, as on 11.7.11, so that isn't caused by the borrowing.
 
@@ -194,7 +194,7 @@ Both libraries are only in the full cache, in the form that the cache gives them
 | Tables for errors and unwinding point across the regions | Adjusted |
 | One signature for the cache | A signature of ours, whose checksum joins the VM's list of trusted files |
 
-- **How far:** made for 11.0.1, 11.1, 11.2.3, 11.3 and 11.3.1 (84 KB and 285 KB as files). Each pointer, call, method list and text was compared with the cache, and three of LLVM's readers take the files. [Linux] That dyld itself takes them is [read] in its public source. The try on the Mac comes after 11.0.1's Terminal.
+- **How far:** made for every release from 11.0.1 to 11.3.1 (84 KB and 285 KB as files). Each pointer, call, method list and text was compared with the cache, and three of LLVM's readers take the files. [Linux] That dyld itself takes them is [read] in its public source. The try on the Mac comes after 11.0.1's Terminal.
 - **Is it Apple's code, unharmed?** Three checks, each proving something else:
   1. *What we read is what Apple signed.* Every 16 KB page that the program reads (307 to 313 for both libraries) matches the cache's own list of checksums. That list's checksum is in the trust list of Apple's restore image. 0 wrong on 11.0.1, 11.2.3 and 11.3. [Linux]
   2. *What we write means the same.* `compat/arm64/lifted.py` reads the finished file and the cache by itself, without the program's own reading, and compares them word by word: 32 and 213 names, 1633 to 1646 loads of a method's name, 634 methods. All agree. [Linux]
