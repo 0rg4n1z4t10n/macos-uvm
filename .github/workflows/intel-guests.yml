@@ -111,6 +111,7 @@ jobs:
         with: {name: covers}
       - name: Instructions that nothing of ours knows
         run: |
+          sudo apt-get update -q > /dev/null
           sudo apt-get install -y -q qemu-user-static libbz2-dev zlib1g-dev > /dev/null
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           chmod +x covers
