@@ -1,0 +1,26 @@
+mkdir /usr/local/uvm/apple
+for job in com.apple.install.cd com.apple.InstallerProgress; do mv "/System/Library/LaunchDaemons/$job.plist" /usr/local/uvm/apple/; done
+cp -p /etc/rc.cdrom /usr/local/uvm/apple/
+cat > /etc/rc.cdrom << 'RC'
+#!/bin/sh
+# Apple's makes 25 small RAM disks over the folders that programs write to, as its disk is read-only. Ours is a copy that may be written.
+mount -uw /
+launchctl setenv __OSINSTALL_ENVIRONMENT 1
+launchctl setenv CI_DEFAULT_OPENCL_USAGE 0
+touch /var/run/rc.cdrom.done
+launchctl load -D system
+sleep 9999999
+RC
+mkdir -p /var/log/dm /var/root/Library/Keychains /var/root/Library/Containers /var/tmp/RecoveryTemp /var/tmp/InstallerCookies /var/tmp/OSISPredicateUpdateProductTemp
+mkdir -p -m 1777 /var/db/mds
+/usr/sbin/kextcache -system-caches || echo "kextcache: $?"
+ls -lR /System/Library/Caches || true
+# Services that start by themselves and that no window asks for: push messages, Find My, Bluetooth, Wi-Fi's firmware, a web filter, the installer's log, the
+# time from the network, the Touch Bar, two keepers of keys for chips that a VM doesn't have, FileVault's login window.
+cd /System/Library/LaunchDaemons
+for job in com.apple.apsd com.apple.icloud.findmydeviced com.apple.findmydeviced com.apple.bluetoothd com.apple.wifiFirmwareLoader com.apple.webcontentfilter.dns \
+  com.apple.installer.instlogd org.ntp.sntp com.apple.dfrRecoveryd com.apple.mobile.keybagd com.apple.xartstorageremoted com.apple.efilogin-helper; do
+  [ -e "$job.plist" ] && mv "$job.plist" /usr/local/uvm/apple/ && echo "out: $job" || echo "no file for $job"
+done
+cd /
+return

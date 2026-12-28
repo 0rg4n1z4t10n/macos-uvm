@@ -49,7 +49,7 @@ intel System /usr/lib/libSystem.B.dylib dyld_stub_binder $(grep -v '^_C[FG]\|^_O
 "$top/packaging/linux/bin/codesign" -s - --force --identifier uvm-hand --entitlements "$top/arm64-boot-test/guest/window-entitlements.plist" "$out/guest/uvm-hand"
 
 GOOS=darwin GOARCH=arm64 "$top/vmm/net/gvproxy/build.sh" "$out/gvproxy" "$out/LICENSES.gvproxy"
-cp "$here"/guest/{install.sh,install-window.sh,steps,window,alone,quick,changes-window,changes-alone,changes-quick,tools,build,net.yaml} "$out/guest/"
+cp "$here"/guest/{install.sh,install-window.sh,steps,window,alone,quick,small,changes-window,changes-alone,changes-quick,changes-small,tools,build,net.yaml} "$out/guest/"
 mkdir -p "$out/guest/uvm-src"
 cp "$here"/guest/src/* "$top/intel-guests/speed/speed.c" "$top/vmm/guest/"{lookup.c,json.h,dns_msg.h,net_dhcp.h,net_iokit.h,agent_int.h,uvm.h} "$out/guest/uvm-src/"
 for f in $(sed -n 's/^AGENT := //p' "$here/guest/src/Makefile"); do cp "$top/vmm/guest/$f.c" "$out/guest/uvm-src/"; done

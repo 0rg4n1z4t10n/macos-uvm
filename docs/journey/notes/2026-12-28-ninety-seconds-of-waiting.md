@@ -13,3 +13,5 @@ What did help was the other half, a language in the VM's settings store. It took
 The second find is of the same kind. A driver for the processor's power looks for another driver that a VM never gets, and gives up after five seconds. In that second everything else goes on, the graphics and the copy protection too. A Mac says in its hardware description which of two power drivers is meant for it, ours said nothing. Now it can.
 
 What is left is Apple preparing for things that nobody asked for: 25 small RAM disks over folders of a disk that may not be written, and the descriptions of 380 drivers, read one by one at each start for a machine that needs a few dozen of them.
+
+Without the RAM disks, and with the list of drivers made once by Apple's own tool, the window came after 15.5 seconds, and there was a shell in it. From 125 to 15.5 without one faster instruction.

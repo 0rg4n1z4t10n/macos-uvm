@@ -10,13 +10,14 @@
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min; and
 # window: the same with our agent as one of its services, which presses a key, opens Terminal and types into it, 4 min; and
 # alone: Terminal at once, without the two jobs that start Apple's installer, 2 min; and
-# quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, 2 min.
-# For those four, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
+# quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, QUICK (3) times from the same disk, 4 min; and
+# small: the same without eleven services of Apple's that start by themselves and that no window asks for, 4 min.
+# For those five, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
 # old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
 # each started once to a shell, about 3 min each.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick}
+steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick small}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
@@ -84,12 +85,12 @@ with_screen() { # FOLDER for the pictures
   local keys=${KEYS:-$HOME/smc-keys}
   rm -rf "$1"; mkdir "$1"
   if [ -f "$keys" ]; then export UVM_VMM_SMC_KEYS=$keys; echo "screen: the file with keys is there, $(wc -c < "$keys" | tr -d ' ') bytes, for the case that the Mac gives none"; else echo "screen: no file $keys, the VMM only asks the Mac"; fi
-  export UVM_VMM_NVRAM=${SCREEN_NVRAM-prev-lang:kbd=en-US:0} UVM_VMM_CPU_MODEL=906ea
+  export UVM_VMM_NVRAM=${SCREEN_NVRAM-prev-lang:kbd=en-US:0} UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-1} UVM_VMM_CPU_MODEL=906ea
   screen_options=(-s "4,fbuf,w=1280,h=800,dump=$1")
   screen_arguments=${SCREEN_ARGUMENTS-}
 }
 pictures() { # FOLDER: Apple's sips turns them into PNGs
-  unset UVM_VMM_SMC_KEYS UVM_VMM_NVRAM
+  unset UVM_VMM_SMC_KEYS UVM_VMM_NVRAM UVM_VMM_ACPI_PLUGIN
   local picture
   for picture in "$1"/*.ppm; do sips -s format png "$picture" --out "${picture%.ppm}.png" > /dev/null 2>&1 && rm "$picture"; done
   ls "$1" | tr '\n' ' '; echo
@@ -251,15 +252,21 @@ for step in $steps; do
       rm -f results/apple.img
       what_came results/screen.txt
       pictures results/screen ;;
-    window | alone | quick)
+    window | alone | quick | small)
       base && window_base $step || { echo "$step: no base, $(tail -1 results/$step-base.txt)"; continue; }
       copy "apple/$version/$step.img" results/window.img
-      with_screen results/$step
-      ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$step-tally.txt agent $step 4 4096 "${WINDOW:-240}" $step results/window.img "${screen_options[@]}"
-      rm -f results/window.img
-      what_came results/$step.txt
-      grep -v '\$' results/$step-steps.txt | head -80
-      pictures results/$step ;;
+      # quick and small start more than once from the same disk, with what the starts before have left on it.
+      case $step in quick | small) turns=$(seq "${QUICK:-3}") ;; *) turns=0 ;; esac
+      for n in $turns; do
+        name=$step; [ "$n" = 0 ] || name=$step-$n
+        with_screen results/$name
+        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $step results/window.img "${screen_options[@]}"
+        what_came results/$name.txt
+        [ "$n" -gt 1 ] || grep -v '\$' results/$name-steps.txt | head -80
+        echo "$name: $(grep -h ' there after ' results/$name-steps.txt | grep -v '\$' | awk '{ t = $1; $1 = ""; printf "%s, %d ms from the start;", $0, t }')"
+        pictures results/$name
+      done
+      rm -f results/window.img ;;
     *) echo "no such step: $step" ;;
   esac
 done
