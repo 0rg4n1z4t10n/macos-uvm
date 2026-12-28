@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """slot11.py BUILD LIBRARY CLASS FUNCTION...: which of a class's virtual functions the functions of a system library call, taking CLASS (as it stands in the name of its table) for what they call them on. Names and field offsets only.
-FUNCTION is a part of its name; =N after CLASS lists nothing but slot N."""
+FUNCTION is a part of its name; =N lists slot N."""
 import re, struct, sys
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
 from look import volume
@@ -21,6 +21,10 @@ def slot(n):
 base, code = l.section("__TEXT,__text")
 starts = [x for x in l.starts if base <= x < base + len(code)]
 for want in sys.argv[4:]:
+    if want[0] == "=":
+        n = int(want[1:], 16)
+        print("slot %#x" % n, slot(n))
+        continue
     for i, a in enumerate(starts):
         if want not in l.names[a]:
             continue
