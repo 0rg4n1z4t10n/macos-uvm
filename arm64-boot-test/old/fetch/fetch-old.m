@@ -230,24 +230,34 @@ static NSData *joined(NSString *disk, NSString *list) {
     NSArray<NSString *> *lines = [[NSString stringWithContentsOfFile:list encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"];
     NSData *kernel = [NSData dataWithContentsOfFile:[disk stringByAppendingPathComponent:@"kernel.release.t8020"]];
     join_part *parts = calloc(lines.count + 1, sizeof *parts);
-    NSMutableSet *gone = [NSMutableSet set];
+    NSMutableSet *gone = [NSMutableSet set], *excused = [NSMutableSet set];
     int count;
     bool again;
+    for (NSString *line in lines) if ([line hasPrefix:@"- "]) [excused addObject:[line substringFromIndex:2]];
 round:
     again = false, count = 1;
     parts[0] = (join_part){.id = "com.apple.kernel", .folder = "/System/Library/Kernels", .program = "kernel.release.t8020", .exe = kernel.bytes, .exe_size = kernel.length};
     for (NSString *line in lines) {
         NSArray<NSString *> *w = [line componentsSeparatedByString:@" "];
-        if (w.count < 2) continue;
+        if (w.count < 2 || [w[0] isEqual:@"-"]) continue;
         NSString *at = [disk stringByAppendingPathComponent:w[1]], *base = [at stringByAppendingPathComponent:@"Contents"];
         if (access([base stringByAppendingPathComponent:@"Info.plist"].fileSystemRepresentation, R_OK)) base = at;
         NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[base stringByAppendingPathComponent:@"Info.plist"]];
+        if (!info) {
+            if (![gone containsObject:w[0]]) printf("not in this release: %s\n", w[0].UTF8String), [gone addObject:w[0]];
+            continue;
+        }
         if (![info[@"CFBundleIdentifier"] isEqual:w[0]]) return fprintf(stderr, "%s isn't %s\n", w[1].UTF8String, w[0].UTF8String), nil;
         NSString *name = info[@"OSKernelResource"] ? nil : info[@"CFBundleExecutable"], *program = [base stringByAppendingPathComponent:[@"MacOS" stringByAppendingPathComponent:name ?: @""]];
         if (name && access(program.fileSystemRepresentation, R_OK)) program = [base stringByAppendingPathComponent:name];
         NSData *exe = name ? for_arm64e([NSData dataWithContentsOfFile:program]) : nil, *about = [NSPropertyListSerialization dataWithPropertyList:flat(info) format:NSPropertyListXMLFormat_v1_0 options:0 error:nil];
         NSString *folder = [@"/System/Library/Extensions" stringByAppendingPathComponent:w[1]];
         bool lacks = name && !exe;
+        if (lacks && [excused containsObject:w[0]]) {
+            NSMutableDictionary *empty = [flat(info) mutableCopy];
+            [empty removeObjectForKey:@"CFBundleExecutable"], [empty removeObjectForKey:@"IOKitPersonalities"];
+            about = [NSPropertyListSerialization dataWithPropertyList:empty format:NSPropertyListXMLFormat_v1_0 options:0 error:nil], name = nil, lacks = false;
+        }
         for (NSString *need in info[@"OSBundleLibraries"]) lacks |= [gone containsObject:need];
         if (lacks) {
             if (![gone containsObject:w[0]]) again = true, [gone addObject:w[0]];
@@ -317,6 +327,7 @@ int main(int argc, char **argv) {
             NSMutableArray<NSString *> *folders = [NSMutableArray array];
             for (NSString *line in [[NSString stringWithContentsOfFile:list encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"])
                 if ([line containsString:@" "]) {
+                    if ([line hasPrefix:@"- "]) continue;
                     NSString *top = [[line componentsSeparatedByString:@" "][1] componentsSeparatedByString:@"/"].firstObject;
                     if (![folders containsObject:top]) [folders addObject:top];
                 }

@@ -3,6 +3,7 @@ name: Parts of macOS 11
 # Raising the number in arm64-boot-test/test/old-check runs it: one Mac fetches what the app needs for macOS 11 from Apple, joins the kernels and makes the disks. Nothing of Apple's leaves that Mac.
 on:
   push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
     paths: [arm64-boot-test/test/old-check]
 
 permissions:

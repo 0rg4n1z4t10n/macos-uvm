@@ -55,7 +55,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
   came with 0.0.39: Apple's recovery images are encrypted from macOS 15 on, and its key server now sends whoever asks for the public key there.
 - **It may use** the hypervisor, the graphics card, 128 GB of disk (copies that share their blocks count in full) while 16 GB stay free, and half of the memory. Whoever passes a limit is ended with all the rest.
 - **Windows only if you tick the box.** The dialog shows the box and the time as you chose them last. Without windows, a program that would open one ends with a line instead. Then it also sees the names of the apps that run, and which windows are open and where, not what is in them.
-- **While the Mac has power**, a session keeps it awake, and with windows its display too. That ends with the session.
+- **A session keeps the Mac awake**, on battery down to 20 %, and with windows its display too. That ends with the session. It can't stop the sleep of a closed lid (unless the Mac has power and an external display), of Sleep in the Apple menu or of an empty battery. If the Mac slept, the log says for how long and why.
 - **One gap is known.** macOS's sandbox can't stop a program from asking how another program of yours was started, with its arguments and settings, and those sometimes hold passwords or tokens. Nothing of ours asks for that.
 - **Before anything opens**, the app tries to break each limit from the inside. If one of them doesn't hold on your Mac, nothing is opened. If only a number of this Mac can be read, like a
   serial number, the app says which kind and asks you; **Cancel** is the default. The same test runs on GitHub's Macs (`test/lab.sh`).

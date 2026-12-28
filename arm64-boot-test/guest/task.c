@@ -31,13 +31,15 @@ static void folder(char *path) {
 }
 
 static int data_volume(void) {
-    static char more[][64] = {"private/tmp", "private/var/root/Library/Keychains", "private/var/root/Library/Containers", "private/var/root/Library/Preferences", "private/var/db/mds"};
+    static char more[][64] = {"private/tmp", "private/var/root/Library/Keychains", "private/var/root/Library/Containers", "private/var/root/Library/Preferences", "private/var/db/mds",
+                              /* trustd may not make this folder from its sandbox, and that of 11.2.3 ends without it. Terminal waits for trustd. */
+                              "Library/Keychains/SupplementalsAssets"};
     if (chdir("/System/Volumes/Data")) return perror("the data volume"), 1;
     umask(0);
     ssize_t n = whole("/usr/local/uvm/folders");
     if (n <= 0 || n == sizeof data || data[n - 1]) return perror("the list of folders"), 1;
     for (char *p = data; p < data + n; p += strlen(p) + 1) if (*p) folder(p);
-    for (int i = 0; i < 5; i++) folder(more[i]);
+    for (size_t i = 0; i < sizeof more / sizeof *more; i++) folder(more[i]);
     chmod(more[4], 01777), chmod(more[0], 01777);
     /* The window server runs as a user of its own and writes here what it has to say. */
     int fd = open("private/tmp/window-server", O_WRONLY | O_CREAT | O_TRUNC, 0666);

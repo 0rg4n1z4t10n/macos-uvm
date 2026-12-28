@@ -3,10 +3,10 @@
 #import "fetch.h"
 #include "bridge.h"
 #ifdef LAB
+#include "awake.h"
 #include "lab.h"
 #endif
 #include <CommonCrypto/CommonDigest.h>
-#include <IOKit/ps/IOPowerSources.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>
@@ -198,21 +198,6 @@ void remote_close(void) {
 static volatile sig_atomic_t lab_stops;
 static void stop_lab(int s) { (void)s, lab_stops = 1; }
 static void lab_over(const char *why) { (void)why, lab_stops = 2; }
-
-/* While the Mac has power it doesn't sleep, and with windows its display stays on, since nothing is drawn on a dark one. caffeinate ends with this program too, however it ends. */
-static void keep_awake(bool on, bool display) {
-    static pid_t runs;
-    char me[16], *argv[] = {"/usr/bin/caffeinate", display ? "-ds" : "-s", "-w", me, NULL};
-    extern char **environ;
-    CFTypeRef facts = on ? IOPSCopyPowerSourcesInfo() : NULL;
-    CFStringRef from = facts ? IOPSGetProvidingPowerSourceType(facts) : NULL;
-    on = on && [(__bridge NSString *)from isEqual:@kIOPMACPowerKey];
-    if (facts) CFRelease(facts);
-    snprintf(me, sizeof me, "%d", getpid());
-    if (runs && waitpid(runs, NULL, WNOHANG)) runs = 0;
-    if (on && !runs && posix_spawn(&runs, argv[0], NULL, NULL, argv, environ)) runs = 0;
-    if (!on && runs) kill(runs, SIGTERM), waitpid(runs, NULL, 0), runs = 0;
-}
 
 int lab_session(NSString *key, int hours, bool windows, const char *known) {
     time_t end = time(NULL) + MIN(MAX(hours, 1), 12) * 3600;
