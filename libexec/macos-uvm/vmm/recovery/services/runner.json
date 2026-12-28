@@ -1,0 +1,8 @@
+{
+  "why": "GitHub's runner program: .NET reads GitHub's certificate with securityd and asks trustd about it",
+  "jobs": ["com.apple.securityd", "com.apple.trustd", "com.apple.bsd.dirhelper"],
+  "try": [
+    ["cd /Volumes/tools/runner && export HOME=/private/var/tmp RUNNER_ALLOW_RUNASROOT=1 && ./Runner.Listener configure --unattended --url https://github.com/0rg4n1z4t10n/macos-uvm --token none --name try 2>&1 | grep -v '^[ |_-]*$' | tail -8", "NotFound|Unauthorized|Bad credentials"]
+  ],
+  "cost": {"there after": "1.5 and 1.8 s", "from": "live 220 and 221, GitHub's Intel Macs"}
+}
