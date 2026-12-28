@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 15
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 16
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -18,11 +18,10 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip libbz2-dev > /dev/null
       - run: |
           sudo apt-get install -y -qq zlib1g-dev llvm > /dev/null; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
-          for v in 10.15.7 10.9.5; do
+          for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.11.6 10.10.5 10.9.5; do
             intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; echo "== $v"; stat -c %s out/boot.kc
-            ls -l out; ./recovery plain out/boot.kc again; cmp again out/kernel && echo same
-            llvm-objdump --macho --private-headers out/kernel | grep -A10 "cmd LC_SEGMENT_64" | grep -E "segname|vmaddr|vmsize|fileoff|filesize|nsects" | paste -sd' ' | sed 's/segname/\n/g' | tr -s ' '
-            llvm-objdump --macho -t out/kernel | wc -l; llvm-objdump --macho -t out/boot.kc | wc -l
-            7z x -y -oparts out/disk.img > /dev/null 2>&1 || true; b=$(find parts -path '*/usr/bin/dd' -o -path '*/bin/dd' | head -1); r=${b%/bin/dd}; ls $r/bin $r/usr/bin $r/usr/sbin | tr '\n' ' '; ls $r/System/Library/Extensions | wc -l; rm -rf parts
-            rm -rf base.dmg out
+            7z x -y -oparts out/disk.img > /dev/null 2>&1 || true; r=$(find parts -maxdepth 4 -type d -name CoreServices -path '*System/Library*' | head -1); [ -n "$r" ] || r=$(find parts -type d -path '*/System/Library/CoreServices' | head -1); r=${r%/System/Library/CoreServices}
+            echo "root $r"; ls -la "$r/private/var/db/dyld" "$r/System/Library/dyld" "$r/System/Library/Caches/com.apple.dyld" 2>&1 | grep -v 'cannot access'; find "$r" -name '*dyld*' | grep -v /Extensions/ | head -20
+            echo "programs:"; ls "$r/bin" "$r/usr/bin" "$r/usr/sbin" | tr '\n' ' '; echo; echo "drivers $(ls "$r/System/Library/Extensions" | wc -l) libraries $(find "$r" -type f \( -name '*.dylib' -o -path '*.framework/Versions/*' \) | wc -l)"
+            rm -rf base.dmg out parts
           done
