@@ -122,7 +122,8 @@ Without that driver's answer the kernel prints "Waiting for DSMOS..." and the pr
 | 10.15.7 | 1,454 | None |
 | 10.14.6 | 1,446 | None |
 | 10.13.6 | 1,424 | One, `fontd` |
-@@
+| 10.12.6 | 1,438 | One, `fontd` |
+
 So recovery of 10.14 and 10.15 has no program that needs the key. The driver asks for it all the same, and stops the system without it: see below.
 
 **How others do it.**
@@ -136,8 +137,8 @@ So recovery of 10.14 and 10.15 has no program that needs the key. The driver ask
 ### For Pedro to decide
 
 1. **What it asks for:** the driver reads two values from the SMC, 32 bytes each, and compares or uses them as the key above. If the SMC says that it has no such value, the driver panics: "DSMOS: SMC read error K0: 132" [M]. An Apple silicon Mac has no such values.
-2. **When:** 24.6 s into the usual start of 10.15.7's recovery, about 6 s after macOS began to load its remaining drivers. In single user mode it never came, in 20 starts of up to 13 s, since nothing there loads them [M]. That nothing would after an hour either is our conclusion from how it's loaded, not seen.
-3. **What works without it:** everything before that point, so commands, compilers and the network, as the table below says. The window server, apps with windows and the services of a usual start come after it.
+2. **When:** 24.6 s into the usual start of 10.15.7's recovery, about 6 s after macOS began to load its remaining drivers. In single user mode it never came, in 19 starts of up to 13 s [M]. Our conclusion [E]: nothing loads it there, so it wouldn't come later either. That was not seen.
+3. **What works without it:** everything before that point, so commands, compilers and the network, as the table below says. Windows and the services of a usual start need a system that goes on past it.
 4. **On an Intel Mac today:** our VMM asks that Mac's own SMC when the guest does, stores nothing and logs nothing. That is the Mac's own key on Apple's own hardware.
 5. **On Apple silicon today:** our VMM says that there is no key, and the driver stays as Apple made it. We supply no value, change nothing in the driver and don't look for the value. Whether anything else is wanted for windows of 10.15 and older is his decision. macOS 11 and later has no encrypted programs; whether its driver still asks has to be looked at before we promise windows there.
 
