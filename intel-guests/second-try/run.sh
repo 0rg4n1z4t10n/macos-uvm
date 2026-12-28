@@ -209,7 +209,7 @@ for step in $steps; do
       cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img
       rm -rf results/screen; mkdir results/screen
       keys=${KEYS:-$HOME/smc-keys}
-      if [ -f "$keys" ]; then export UVM_VMM_SMC_KEYS=$keys; echo "screen: keys from the file, $(wc -c < "$keys" | tr -d ' ') bytes"; else echo "screen: no file $keys, the VMM asks the Mac's SMC itself"; fi
+      if [ -f "$keys" ]; then export UVM_VMM_SMC_KEYS=$keys; echo "screen: the file with keys is there, $(wc -c < "$keys" | tr -d ' ') bytes, for the case that the Mac gives none"; else echo "screen: no file $keys, the VMM only asks the Mac"; fi
       UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_CPU_MODEL=906ea vm "screen" "${SCREEN:-100}" 'fbuf: picture changed' 4 4096 -s 3,ahci-hd,results/apple.img -s 4,fbuf,w=1280,h=800,dump=results/screen \
         -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8"
       unset UVM_VMM_SMC_KEYS

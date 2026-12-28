@@ -1,4 +1,4 @@
-/* The guest's side of applesmc.c: the two keys from this Mac's SMC (the shim's, all 'k'), from a file, and none. */
+/* The guest's side of applesmc.c: the two keys from this Mac's SMC (the shim's, all 'k'), from a file if it has none, and from neither. */
 #include "compat.h"
 #include "../src/lib/applesmc.c"
 #include "check.h"
@@ -55,6 +55,9 @@ main(void)
 	close(mkstemp(path));
 	CHECK(ask("OSK0", v) && all(v, 'k'));
 	CHECK(ask("OSK1", v) && all(v, 'k'));
+	file(path, 64);
+	CHECK(ask("OSK0", v) && all(v, 'k'));
+	shim_smc_result = 0x84;
 	file(path, 64);
 	CHECK(ask("OSK0", v) && all(v, 'a'));
 	CHECK(ask("OSK1", v) && all(v, 'b'));

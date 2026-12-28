@@ -2,9 +2,8 @@
  * uvm: Apple SMC at I/O ports 0x300 (data), 0x304 (command/status) and 0x31e
  * (error), enough for macOS's AppleSMC driver: key reads of REV, OSK0/OSK1,
  * NATJ, MSSP and MSSD. OSK0/OSK1 are read from this Mac's own SMC when the
- * guest first asks for them; they are never stored or logged. Where a sandbox
- * keeps the VMM from the SMC, UVM_VMM_SMC_KEYS names a file of 64 bytes that
- * smc-keys (intel-guests/smc-keys) read from it.
+ * guest first asks for them; they are never stored or logged. For a Mac that
+ * doesn't give them, UVM_VMM_SMC_KEYS names a file of 64 bytes: OSK0, OSK1.
  * Lets macOS boot without OpenCore injecting VirtualSMC.
  */
 #include <fcntl.h>
@@ -123,13 +122,13 @@ load_osk(void)
 
 	if (smc.osk_state)
 		return;
-	if (file != NULL ? osk_from_file(file, smc.osk) : osk_from_host(smc.osk)) {
+	if (osk_from_host(smc.osk) || (file != NULL && osk_from_file(file, smc.osk))) {
 		smc.osk_state = 1;
 		return;
 	}
 	smc.osk_state = -1;
 	fprintf(stderr, "applesmc: %s; macOS guests will not boot\n",
-	    file != NULL ? "no SMC keys in the file that UVM_VMM_SMC_KEYS names" : "this Mac's SMC keys are unavailable");
+	    file != NULL ? "neither this Mac's SMC nor the file that UVM_VMM_SMC_KEYS names gives the SMC keys" : "this Mac's SMC keys are unavailable");
 }
 
 static int
