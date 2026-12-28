@@ -86,7 +86,7 @@ with_screen() { # FOLDER for the pictures
   if [ -f "$keys" ]; then export UVM_VMM_SMC_KEYS=$keys; echo "screen: the file with keys is there, $(wc -c < "$keys" | tr -d ' ') bytes, for the case that the Mac gives none"; else echo "screen: no file $keys, the VMM only asks the Mac"; fi
   export UVM_VMM_NVRAM=${SCREEN_NVRAM-prev-lang:kbd=en-US:0} UVM_VMM_CPU_MODEL=906ea
   screen_options=(-s "4,fbuf,w=1280,h=800,dump=$1")
-  screen_arguments=${SCREEN_ARGUMENTS-lca_has_keyboard=1 lca_has_mouse=1}
+  screen_arguments=${SCREEN_ARGUMENTS-}
 }
 pictures() { # FOLDER: Apple's sips turns them into PNGs
   unset UVM_VMM_SMC_KEYS UVM_VMM_NVRAM
