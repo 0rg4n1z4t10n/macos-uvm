@@ -92,7 +92,7 @@ def source(x, va, fields):
             return "the field %s at %d%s" % (fields[near][0] + (" + %d" % (at - near) if at != near else "") if near is not None else "of a class above", at, rest(x, i, o))
         elif m in ("mov", "movz") and re.fullmatch(r"w0, (#\w+|wzr)", o):
             if next(md.disasm(x.at(i.address + 4, 4), 0)).mnemonic.startswith("ret"): return "always %s" % o[4:].lstrip("#")
-        elif m.startswith("ret"): break
+        elif m.startswith("ret") or m in ("b", "br", "braa", "brab", "braaz"): break
     return "other: " + " ".join(seen[:14])
 
 
