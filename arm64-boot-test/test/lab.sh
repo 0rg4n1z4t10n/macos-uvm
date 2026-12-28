@@ -61,9 +61,11 @@ check "three VMs run at once" test "$(pgrep -x vm | wc -l | tr -d ' ')" = 3
 hidden 900; check "a hidden program runs" runs 900
 answer() { on "curl -s -m 20 -o /dev/null -w '%{http_connect} %{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)"; }
 on 'dd if=/dev/zero of=much bs=1m count=280' > /dev/null 2>&1; sleep 6; check "a nearly full folder gets no new download" test "$(answer)" = "507 000"
-check "and says so" grep -q 'more than 90 % of that is used' "$out/open.txt"; check "but what runs in it stays" runs 900
-on 'rm much'; sleep 6; check "after a deletion downloads begin again" test "$(answer)" = "200 206"
-on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7
+check "and says so" grep -q 'more than 90 % of that is used' "$out/open.txt"; check "what runs in it is ended" gone 900
+check "but the session stays, and tells each command" test "$(on 'echo still here' 2>&1 | tr '\n' ' ')" = "The session's folder is more than 90 % full: what ran was ended, and no new download begins until files are deleted. still here "
+hidden 907; sleep 6; check "and what begins then may go on, to delete" runs 907
+on 'rm much'; sleep 6; check "after a deletion downloads begin again" test "$(answer)" = "200 206"; hidden 900
+for _ in 1 2 3; do grep -q over: "$out/open.txt" || on 'dd if=/dev/zero of=big bs=1m count=400' > /dev/null 2>&1; sleep 7; done
 check "a full folder ends everything" gone 900; check "and says why" grep -q 'over: its folder is full' "$out/open.txt"
 begin 300 open-full.txt; hidden 905; sleep 6
 check "a session opens over its limit, and says so" grep -q 'that is too much' /tmp/lab.log; check "and what runs in it stays" runs 905

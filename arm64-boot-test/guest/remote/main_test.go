@@ -125,3 +125,20 @@ func TestThroughTheBridge(t *testing.T) {
 		c.Close()
 	}
 }
+
+func TestEachCommandIsToldTheNote(t *testing.T) {
+	mine := signer(t)
+	note = "nearly full"
+	defer func() { note = "" }()
+	c, err := dial(t, ssh.PublicKeys(mine), mine.PublicKey())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	s, _ := c.NewSession()
+	var out, bad bytes.Buffer
+	s.Stdout, s.Stderr = &out, &bad
+	if err := s.Run("echo done"); err != nil || out.String() != "done\n" || bad.String() != "nearly full\n" {
+		t.Fatalf("%v, output %q, error %q", err, out.String(), bad.String())
+	}
+}

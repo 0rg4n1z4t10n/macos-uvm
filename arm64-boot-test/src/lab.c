@@ -165,9 +165,11 @@ static void passed(const char *why) {
 }
 
 static atomic_bool short_of_room;
+#define NEARLY_FULL "The session's folder is more than 90 % full: what ran was ended, and no new download begins until files are deleted."
 
 static void *watch(void *arg) {
     lab_room room = {0};
+    long long next = 0;
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
         pid_t p[1024];
         int n = all_within(mark, not_ours, p, COUNT(p));
@@ -189,6 +191,10 @@ static void *watch(void *arg) {
             if (!turn || is != ROOM_FINE) say("its folder holds %.1f GB of %.0f", (double)size / (1 << 30), (double)now.most_bytes / (1 << 30));
             bool less = room_is_short(size, now.most_bytes);
             if (atomic_exchange(&short_of_room, less) != less) say(less ? "more than 90 %% of that is used, so no new download begins until files are deleted: %.1f GB" : "downloads may begin again: %.1f GB", (double)size / (1 << 30));
+            if (is != ROOM_FULL && room_ends_programs(size, now.most_bytes, &next)) {
+                end_all(mark, not_ours);
+                say("what ran in the session was ended, since its folder is nearly full. The session stays open, so files can be deleted");
+            }
             if (is == ROOM_OPENS_FULL) say("that is too much: files have to be deleted within %d minutes, and nothing may be added before", ROOM_SECONDS / 60);
             if (is == ROOM_FULL) passed("its folder is full");
         }
@@ -305,7 +311,7 @@ static void *one_connection(void *arg) {
     if (pipe(said)) return close(c), NULL;
     pthread_mutex_lock(&children_lock);
     for (int i = 0; i < COUNT(children) && slot < 0; i++) if (!children[i]) slot = i;
-    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, NULL}, c, c, said[1]));
+    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, atomic_load(&short_of_room) ? NEARLY_FULL : NULL, NULL}, c, c, said[1]));
     pthread_mutex_unlock(&children_lock);
     close(c), close(said[1]);
     say(p ? "connection %d opens" : "connection %d can't be served", n);

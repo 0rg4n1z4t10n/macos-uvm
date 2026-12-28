@@ -10,6 +10,13 @@ enum { ROOM_FINE, ROOM_OPENS_FULL, ROOM_FITS_AGAIN, ROOM_FULL };
 /* From nine tenths on no new download may begin. */
 static inline int room_is_short(long long size, long long most) { return size > most / 10 * 9; }
 
+/* There, whether what runs has to end: once, and again whenever a fiftieth of the limit has come on top. In between, commands can delete. */
+static inline int room_ends_programs(long long size, long long most, long long *next) {
+    if (!room_is_short(size, most)) *next = 0;
+    else if (size > *next) return *next = size + most / 50, 1;
+    return 0;
+}
+
 static inline int room_check(lab_room *r, long long size, long long most, double seconds) {
     if (!r->allowed) {
         r->allowed = size > most ? size + ROOM_LOGS : most;

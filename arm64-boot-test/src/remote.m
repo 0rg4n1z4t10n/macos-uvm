@@ -205,7 +205,7 @@ int lab_session(NSString *key, int hours, bool windows, const char *known) {
     NSString *log = in_cache(@"lab-log.txt"), *app = [beside(@"x").stringByDeletingLastPathComponent.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"Helpers"];
     lab l = {.folder = strdup(in_cache(@"lab").fileSystemRepresentation), .ours = strdup(cache_dir().fileSystemRepresentation), .app = strdup(app.fileSystemRepresentation),
              .home = strdup(getenv("HOME") ?: "/var/empty"), .server = strdup(beside(@"uvm-remote").fileSystemRepresentation), .key = strdup(key.UTF8String),
-             .log = fopen(log.fileSystemRepresentation, "a"), .most_bytes = 192ll << 30, .keep_free = 16ll << 30, .most_memory = (long long)NSProcessInfo.processInfo.physicalMemory / 2, .windows = windows, .known = known, .over = lab_over};
+             .log = fopen(log.fileSystemRepresentation, "a"), .most_bytes = 256ll << 30, .keep_free = 16ll << 30, .most_memory = (long long)NSProcessInfo.processInfo.physicalMemory / 2, .windows = windows, .known = known, .over = lab_over};
     signal(SIGTERM, stop_lab), signal(SIGINT, stop_lab), signal(SIGHUP, stop_lab), signal(SIGPIPE, SIG_IGN);
     printf("the limits are tried first. If one doesn't hold, nothing is opened\n");
     int bad = lab_limits(&l), port;

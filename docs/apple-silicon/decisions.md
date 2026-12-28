@@ -519,3 +519,9 @@ From macOS 12 on `/System/Volumes/Data` and `/Volumes` are volumes in memory (tm
 ## 0.0.46
 
 **Experiments on this Mac may use 192 GB instead of 128.** The owner's own choice on 28 December 2026, so that a night's work doesn't end at the limit again: one full macOS needs 20 GB for its disk and up to 38 while it's made, beside the older versions that are there. The 16 GB that stay free, the memory limit and the end of downloads at 90 % (now about 173 GB) stay as they were.
+
+## 0.0.47
+
+**Experiments on this Mac may use 256 GB instead of 192, for good.** The owner's own choice on 28 December 2026, after a session had ended at the limit once more. The files weren't the cause: the app counts every name of a file in full, and the experiments' own scripts counted a file with two names once, so they were 35 GB behind.
+
+**Above 90 % the app ends what the session started, but not the session** (`room_ends_programs` in `src/lab-room.h`). The hard limit takes the connection with it, and then only the Mac's owner can open the next one. Ending just the programs stops whatever is growing and leaves a way in to delete. It happens once, and again after each fiftieth of the limit on top, so that a command that deletes isn't ended too. Each new command is told on its standard error.

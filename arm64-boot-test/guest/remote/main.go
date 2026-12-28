@@ -2,7 +2,7 @@
 // no forwarding, no passwords. It runs inside the VM, started by the agent for each connection that comes through the tunnel, or, with a folder, on the Mac
 // itself in the sandbox of src/lab.c. There each command is logged, so a shell that reads them from the connection isn't given.
 //
-//	uvm-remote "PUBLIC KEY" [FOLDER]
+//	uvm-remote "PUBLIC KEY" [FOLDER [NOTE]], NOTE for the standard error of each command
 package main
 
 import (
@@ -28,6 +28,7 @@ var (
 	folder = "/"
 	vars   = []string{"HOME=/var/root", "PATH=/Volumes/layer-1/bin:/usr/bin:/bin:/usr/sbin:/sbin"}
 	shells = true
+	note   string
 )
 
 type stdio struct{}
@@ -60,6 +61,9 @@ func hostKey(file string) (ssh.Signer, error) {
 
 func run(ch ssh.Channel, line string, env []string) {
 	defer ch.Close()
+	if note != "" {
+		io.WriteString(ch.Stderr(), note+"\n")
+	}
 	c := exec.Command("/bin/sh", "-c", line)
 	c.Env = append(append(os.Environ(), vars...), env...)
 	c.Dir = folder
@@ -143,12 +147,15 @@ func main() {
 	seed := seedFile
 	switch len(os.Args) {
 	case 2:
-	case 3:
+	case 3, 4:
 		folder, shells = os.Args[2], false
+		if len(os.Args) == 4 {
+			note = os.Args[3]
+		}
 		vars = []string{"PATH=" + folder + "/bin:/usr/bin:/bin:/usr/sbin:/sbin"}
 		seed = folder + "/.uvm-remote.seed"
 	default:
-		log.Fatal(`usage: uvm-remote "PUBLIC KEY" [FOLDER]`)
+		log.Fatal(`usage: uvm-remote "PUBLIC KEY" [FOLDER [NOTE]]`)
 	}
 	allowed, _, _, _, err := ssh.ParseAuthorizedKey([]byte(os.Args[1]))
 	if err != nil {
