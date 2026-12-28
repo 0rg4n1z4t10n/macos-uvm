@@ -11,14 +11,14 @@ How each statement is known: **[tested]** on Pedro's M5 Max; **[Linux]** built o
 | Way | 11.3, 11.3.1 | 11.1 to 11.2.3 | 11.0.1 | What it changes |
 |---|---|---|---|---|
 | 1. Add only the missing Metal file | **Draws with the graphics chip** [tested]; its screen needs a cure | Not enough, the kernel half is missing too | Not enough | One added driver |
-| 2. All drivers of 11.4 on the release's own kernel | **Terminal on the screen, 9 of 9 starts** [tested on 11.3] | **Terminal on the screen, 11 of 11 starts** [tested on 11.2.3] | Joins [Linux], being tried on the Mac | Added drivers; two of Apple's shared drivers come from 11.4 |
+| 2. All drivers of 11.4 on the release's own kernel | **Terminal on the screen, 9 of 9 starts** [tested on 11.3] | **Terminal on the screen, 11 of 11 starts** [tested on 11.2.3] | **Terminal on the screen, 10 of 10 starts** [tested] | Added drivers; two of Apple's shared drivers come from 11.4 |
 | 3. 11.3's or 11.4's kernel under the older system | Not needed | Prepared, waits for the Mac | Prepared, waits for the Mac | The kernel is another release's |
 | 4. The release's own Intel-type driver | Not needed | One base part exists for Intel only | One base part exists for Intel only | We'd write that base part |
 | 5. A Metal driver of our own | Possible, very large | Possible, very large | Possible, very large | Two added drivers of ours |
 | 6. An imitated iPad-type screen | No drawing with the chip | No drawing with the chip | No drawing with the chip | New hardware in our VM |
 | 7. Today's helper | Works [tested] | Not tried here | Works [tested] | One program of ours |
 
-**What I'd do:** way 2 for all of these releases. It works on 11.3 and 11.2.3. It keeps each release's own kernel and libraries, borrows only drivers, and is one and the same change everywhere. Way 1 is the smaller step for 11.3 and 11.3.1, but it needs a cure of ours for 11.3's own driver, which 11.4's has from Apple. Way 7 stays the one that needs no other release.
+**What I'd do:** way 2 for all of these releases. It works on 11.3, 11.2.3 and 11.0.1. It keeps each release's own kernel and libraries, borrows only drivers, and is one and the same change everywhere. Way 1 is the smaller step for 11.3 and 11.3.1, but it needs a cure of ours for 11.3's own driver, which 11.4's has from Apple. Way 7 stays the one that needs no other release.
 
 ### What I had wrong in the earlier version
 
@@ -80,12 +80,13 @@ All [read].
   |---|---|---|---|
   | 11.3 (20E232) | 2.41 s | 1.52 to 1.53 s | 9 of 9 |
   | 11.2.3 (20D91) | 3.53 s | 3.03 to 3.10 s | 11 of 11 |
+  | 11.0.1 (20B29) | 3.86 s | 2.97 to 3.08 s | 10 of 10 |
 
 - **Needed besides the drivers:** the older library hands over 612 bytes for a new picture. The newer driver takes only 628, so 25 instructions of ours lengthen the older record. Before that, each new picture on 11.2.3 was refused; with it, they go through. [tested] On 11.2.3 one switch of Apple's own is set: QuartzCore judges by the chip's number that pictures may be compressed, and 11.4's Metal file refuses the kind it then asks for. `CAEnableFramebufferCompression` and `CAEnableIOSurfaceCompression` set to false in the system's preferences cure it, with no code changed. 11.0.1 probably needs it too. [guess]
 - **The empty picture for screens that save power** is left out here too, since the VM's screen would show it. 20 starts without a black screen. [tested]
-- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. Why 11.2.3 takes twice as long as 11.3 is open.
+- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. Why 11.2.3 and 11.0.1 take twice as long as 11.3 is open.
 - **Kind:** two added drivers and two in place of Apple's older ones. **Rule it breaks:** pieces of one release in another.
-- **Left:** 11.0.1, then one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. The black corners, 11.2.3's extra time, and a VM that stalls when 11.2.3's window server is ended by hand.
+- **Left:** one start each of 11.1, 11.2 to 11.2.2 and 11.3.1. The black corners, 11.2.3's extra time, and a VM that stalls when 11.2.3's window server is ended by hand.
 
 ## 3. 11.3's or 11.4's kernel under the older system
 
@@ -138,9 +139,9 @@ From the click to Terminal's first picture, later starts [tested]:
 
 | | With the helper, no graphics chip | With the graphics card (way 2) |
 |---|---|---|
-| 11.3 | 1.3 s | 1.52 to 1.53 s |
+| 11.3 | 0.96 to 0.99 s | 1.52 to 1.53 s |
 | 11.2.3 | not measured | 3.03 to 3.10 s |
-| 11.0.1 | 2.3 s | being tried |
+| 11.0.1 | 2.3 s (27 December, not measured since) | 2.97 to 3.08 s |
 
 So today an app opens a little sooner with the helper. Which parts take the time is being measured on Pedro's Mac: making the Metal device, loading the libraries and compilers, the first shaders, and the first picture. The reason goes here with those figures, and so does what the card wins once an app runs (scrolling, large windows, processor time).
 
@@ -255,7 +256,17 @@ So a VM with the full cache in place of recovery's lacks these two or three. AOS
 
 ### Does the full cache slow anything down?
 
-The size on disk isn't read at start: the kernel maps the file and loads pages when they're touched. Timings of 11.3 with both caches are being taken on Pedro's Mac and go here.
+A little. 11.3 with the helper, two disks alike but for the cache, in turns, ten starts each after two [tested on Pedro's Mac], medians:
+
+| | Recovery's cache (599 MB) | Full cache (2358 MB) |
+|---|---|---|
+| Click to Terminal's first picture | 961 ms (943 to 1006) | 994 ms (940 to 1012) |
+| From the VM's start to the first answer | 55.5 ms | 66.5 ms |
+| Terminal's start to its window | 719 ms | 722.5 ms |
+| Files kept in memory | about 430 MB | about 730 MB |
+| Files read ahead | 251 MB | 402 MB |
+
+So it costs about 33 ms at the start and 300 MB of memory for files. Drawing and the app itself take the same time. Size on disk is the larger price.
 
 ### What 11.4's caches have that the older ones lack
 
@@ -300,9 +311,9 @@ Proposed for ways 1 to 3, and the same for any later borrowing. The names may ch
 |---|---|---|---|
 | 1 | Does 11.4's Metal file draw on 11.3? | Metal off screen | **Yes** |
 | 2 | Do 11.4's four drivers give 11.3 a screen as well? | Way 2 on 11.3, Terminal without the helper | **Yes, 9 of 9** |
-| 3 | Do the older libraries work with the newer drivers? | Way 2 on 11.2.3, then 11.0.1: Metal off screen | **11.2.3: yes.** 11.0.1 comes next |
-| 4 | Does their window server draw to 11.4's screen? | The same VMs, Terminal without the helper | **11.2.3: yes, 11 of 11.** 11.0.1 comes next |
-| 5 | If 3 fails: is it the kernel or the library? | Way 3 with 11.2.3 | Not needed for 11.2.3 |
+| 3 | Do the older libraries work with the newer drivers? | Way 2 on 11.2.3, then 11.0.1: Metal off screen | **Yes, both** |
+| 4 | Does their window server draw to 11.4's screen? | The same VMs, Terminal without the helper | **Yes: 11.2.3 11 of 11, 11.0.1 10 of 10** |
+| 5 | If 3 fails: is it the kernel or the library? | Way 3 with 11.2.3 | Not needed |
 | 6 | Do two added libraries replace the full library cache? | Metal off screen on 11.3 with recovery's cache | After 4 |
 | 7 | Same on 11.1, 11.2 to 11.2.2 and 11.3.1? | One start each | After 4 |
 
