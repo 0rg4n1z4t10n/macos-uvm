@@ -39,11 +39,10 @@ service() { # BOARD END_OF_THE_SERIAL
 installer() { # NAME_OF_THE_RELEASE
   local product
   curl --compressed -o "$file.catalog" "$catalog"
-  perl -0777 -ne 'while (m{<dict>(?:(?!</?dict>).|<dict>(?:(?!</?dict>).|<dict>(?:(?!</?dict>).)*</dict>)*</dict>)*</dict>}sg) {
-    my $p = $&; my ($b) = $p =~ m{<string>(\S+/BaseSystem\.dmg)</string>} or next; my ($d) = $p =~ m{<string>(\S+\.smd)</string>} or next; print "$b $d\n" }' "$file.catalog" |
-  while read -r image about; do
-    curl -o "$file.about" "${about/#http:/https:}" || continue
-    if grep -A1 '<key>CFBundleShortVersionString</key>' "$file.about" | grep -q "<string>$1</string>"; then echo "${image/#http:/https:}"; fi
+  sed -n 's|.*<string>http[s]*:\(//swcdn.apple.com/.*/BaseSystem\.dmg\)</string>.*|https:\1|p' "$file.catalog" | sort -u |
+  while read -r image; do
+    curl -o "$file.about" "${image%/*}/InstallInfo.plist" || continue
+    if grep -q "<string>$1</string>" "$file.about"; then echo "$image"; fi
   done | tail -1 > "$file.where"
   product=$(cat "$file.where")
   rm -f "$file.catalog" "$file.about" "$file.where"

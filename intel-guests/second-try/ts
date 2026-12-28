@@ -1,11 +1,11 @@
 #!/usr/bin/perl
 # ts SECONDS TEXT COMMAND...: runs COMMAND, writes each line with its time in ms since the start, and ends it after
-# SECONDS. The last line says after how many ms TEXT, a regular expression, came first. With SAY="TEXT=LINE" COMMAND can
+# SECONDS, or 3 s after a kernel's panic. The last line says after how many ms TEXT, a regular expression, came first. With SAY="TEXT=LINE" COMMAND can
 # read LINE once TEXT, a regular expression, came; several of them, one to a line, go in turn. Without it there is nothing to read.
 use strict; use warnings; use Time::HiRes qw(time); use IO::Select;
 my ($limit, $text, @command) = @ARGV;
 $| = 1;
-my $began = time;
+my $began = time; my $end = $began + $limit;
 my @say = map { [split /=/, $_, 2] } split /\n/, $ENV{SAY} // '';
 $SIG{PIPE} = 'IGNORE';
 pipe(my $read, my $to) or die "pipe: $!\n";
@@ -13,8 +13,8 @@ my $pid = open(my $from, '-|') // die "fork: $!\n";
 if (!$pid) { if (@say) { open STDIN, '<&', $read } else { open STDIN, '<', '/dev/null' } close $to; open STDERR, '>&', \*STDOUT; { exec @command } print "cannot start: $!\n"; exit 126 }
 close $read;
 my ($line, $all, $found, $select) = ('', '', undef, IO::Select->new($from));
-my $show = sub { my ($said, $ms) = (shift, (time - $began) * 1000); $found //= $ms if $ms < $limit * 1000 and $said =~ /$text/; printf "%7.0f %s\n", $ms, $said };
-while ((my $left = $began + $limit - time) > 0) {
+my $show = sub { my ($said, $ms) = (shift, (time - $began) * 1000); $found //= $ms if $ms < $limit * 1000 and $said =~ /$text/; printf "%7.0f %s\n", $ms, $said; $end = time + 3 if $said =~ /panic\(cpu/ && $end > time + 3 };
+while ((my $left = $end - time) > 0) {
 	next unless $select->can_read($left);
 	last unless sysread($from, my $bytes, 65536);
 	$line .= $bytes;
@@ -22,8 +22,8 @@ while ((my $left = $began + $limit - time) > 0) {
 	if (@say && ($all .= $bytes) =~ /$say[0][0]/) { syswrite $to, (shift @say)->[1] . "\n"; $all = ''; printf "%7.0f (typed a line)\n", (time - $began) * 1000 }
 }
 my $how;
-if (time - $began >= $limit) {
-	print "        ended after $limit s\n";
+if (time >= $end) {
+	printf "        ended after %.0f s\n", time - $began;
 	if ($^O eq 'darwin') { kill 'INFO', $pid; select undef, undef, undef, 0.5 }
 	kill 'QUIT', $pid;
 	my $end = time + 5;
