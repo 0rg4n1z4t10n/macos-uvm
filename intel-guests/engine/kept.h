@@ -79,6 +79,8 @@ static int kept_parts(const KeptHeader *h, KeptPart *part) {
     return n;
 }
 
+static u64 kept_room(u64 bytes) { return (bytes + KEPT_ALIGN - 1) & ~(KEPT_ALIGN - 1); }
+
 static bool kept_io(int fd, bool out, void *at, u64 bytes, u64 *offset) {
     for (u64 done = 0; done < bytes;) {
         ssize_t n = out ? pwrite(fd, (u8 *)at + done, bytes - done, (off_t)(*offset + done)) : pread(fd, (u8 *)at + done, bytes - done, (off_t)(*offset + done));
@@ -88,7 +90,7 @@ static bool kept_io(int fd, bool out, void *at, u64 bytes, u64 *offset) {
             return false;
         done += (u64)n;
     }
-    *offset = (*offset + bytes + KEPT_ALIGN - 1) & ~(KEPT_ALIGN - 1);
+    *offset += kept_room(bytes);
     return true;
 }
 
@@ -107,6 +109,10 @@ static bool kept_load(void) {
                 !hblock_count[0] && !fstat(fd, &st) && !cfg.no_reuse;
     char *reasons = good ? malloc(h.reason_bytes + 1) : NULL;
     int parts = good ? kept_parts(&h, part) : 0;
+    u64 size = good ? kept_room(sizeof h) + kept_room(h.reason_bytes) : 0;
+    for (int i = 0; i < parts; i++)
+        size += kept_room(part[i].bytes);
+    good = good && (u64)st.st_size == size; // before anything of it is in the cache
     good = reasons && kept_io(fd, false, reasons, h.reason_bytes, &offset);
     for (int i = 0; good && i < parts; i++)
         good = kept_io(fd, false, part[i].at, part[i].bytes, &offset);
@@ -239,6 +245,7 @@ bool tr_kept_save(const char *path) {
     bool good = fd >= 0 && kept_io(fd, true, &h, sizeof h, &offset) && kept_io(fd, true, reasons, reason_bytes, &offset);
     for (int i = 0, n = kept_parts(&h, part); good && i < n; i++)
         good = kept_io(fd, true, part[i].at, part[i].bytes, &offset);
+    good = good && ftruncate(fd, (off_t)offset) == 0;
     good = fd >= 0 && close(fd) == 0 && good && rename(made, path) == 0;
     if (!good)
         unlink(made);
