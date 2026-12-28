@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 19
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 20
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -29,7 +29,7 @@ jobs:
           " | sed 's/^/  /'
             7z x -y -oparts out/disk.img > /dev/null 2>&1 || true; python3 -c "
           import os, struct
-          total = files = 0
+          total = files = split = twolevel = 0; kinds = {}; ids = {}
           for top, _, names in os.walk('parts'):
               for name in names:
                   path = top + '/' + name
@@ -40,8 +40,17 @@ jobs:
                       slices = [struct.unpack('>5I', d[8 + 20 * k:28 + 20 * k]) for k in range(struct.unpack('>I', d[4:8])[0])]
                       slices = [(o, n) for c, s, o, n, a in slices if c == 0x1000007][-1:]
                   for o, n in slices:
-                      if d[o:o + 4] == bytes.fromhex('cffaedfe') and struct.unpack('<I', d[o + 12:o + 16])[0] == 6 and ('.framework/' in path or '/usr/lib/' in path): total += n; files += 1
-          print('  libraries', files, 'MB', total >> 20)
+                      if d[o:o + 4] == bytes.fromhex('cffaedfe') and struct.unpack('<I', d[o + 12:o + 16])[0] == 6 and ('.framework/' in path or '/usr/lib/' in path):
+                          total += n; files += 1; at = o + 32; ncmds, _, flags = struct.unpack('<3I', d[o + 16:o + 28]); twolevel += flags >> 7 & 1
+                          seen = set()
+                          for _ in range(ncmds):
+                              c, m = struct.unpack('<2I', d[at:at + 8]); at2 = at; at += m; seen.add(c)
+                              if c == 0x1e: split += struct.unpack('<I', d[at2 + 12:at2 + 16])[0] > 0
+                              if c == 13:
+                                  name = d[at2 + struct.unpack('<I', d[at2 + 8:at2 + 12])[0]:at].split(bytes(1))[0].decode()
+                                  real = path.split('Base System', 1)[1]; k = 'same' if name == real else 'other'; ids[k] = ids.get(k, 0) + 1
+                          for c in seen: kinds[c & 0xff] = kinds.get(c & 0xff, 0) + 1
+          print('  libraries', files, 'MB', total >> 20, 'with split info', split, 'two-level', twolevel, 'install name as path', ids, 'commands', sorted(kinds.items()))
           "; rm -rf parts
             rm -rf base.dmg out
           done
