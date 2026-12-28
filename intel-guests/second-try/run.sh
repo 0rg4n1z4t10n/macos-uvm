@@ -12,13 +12,14 @@
 # alone: Terminal at once, without the two jobs that start Apple's installer, 2 min; and
 # quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, QUICK (3) times from the same disk, 4 min, with programs at the same addresses
 # each time (FIXED=0 without); and
-# small: the same without eleven services of Apple's that start by themselves and that no window asks for, 4 min.
-# For those five, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
+# small: the same without eleven services of Apple's that start by themselves and that no window asks for, 4 min; and
+# linked: the same with a kernel file that has the drivers in it which such a start loads, made in the first of six starts, the last with Apple's again, by Apple's own kextcache, 6 min.
+# For those six, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
 # old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
 # each started once to a shell, about 3 min each.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick small}
+steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick small linked}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
@@ -36,7 +37,10 @@ xnu() { # NAME PROCESSORS ROUND
 
 base() {
   version=${VERSION:-10.15.7}
-  [ -s "apple/$version/boot-uuid" ] && return
+  if [ -s "apple/$version/boot-uuid" ]; then
+    [ -s "apple/$version/kernel" ] || ./recovery plain "apple/$version/boot.kc" "apple/$version/kernel"
+    return
+  fi
   mkdir -p "apple/$version"
   ./fetch.sh "$version" "apple/$version/base.dmg" && ./recovery "apple/$version/base.dmg" "apple/$version" || { rm -rf "apple/$version"; echo "apple: no $version"; return 1; }
   rm -f "apple/$version/base.dmg"
@@ -81,6 +85,22 @@ agent_base() { made_base agent install.sh uvm-init lookup uvm-pid1; }
 # Apple's recovery with our agent as one more job of its launchd: with what guest/changes-NAME changes besides.
 window_base() { made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1"; }
 
+# A disk that takes a kernel into the VM and two kernels with drivers out of it: a first block with the size, the kernel at 1 MB, the others at 32 and 96 MB.
+kernels_disk() {
+  printf 'UVM-KERNEL %-500d\n' "$(wc -c < "apple/$version/kernel")" > results/kernels.img
+  dd if="apple/$version/kernel" of=results/kernels.img bs=1048576 seek=1 conv=notrunc 2> /dev/null
+  dd if=/dev/zero of=results/kernels.img bs=1 count=1 seek=$((160 * 1048576 - 1)) conv=notrunc 2> /dev/null
+}
+kernels_out() {
+  local name at
+  for name in linked:32 all:96; do
+    at=${name#*:} name=${name%:*}
+    dd if=results/kernels.img of=results/packed bs=1048576 skip="$at" count=64 2> /dev/null
+    ./recovery kernel results/packed "apple/$version/$name.kc" && echo "linked: $name.kc, $(wc -c < "apple/$version/$name.kc") bytes" || rm -f "apple/$version/$name.kc"
+  done
+  rm -f results/packed results/kernels.img
+}
+
 # What a start with a screen needs besides, OPTIONS for the VMM in screen_options and arguments of the kernel in screen_arguments.
 with_screen() { # FOLDER for the pictures
   local keys=${KEYS:-$HOME/smc-keys}
@@ -107,9 +127,9 @@ agent() { # NAME PROCESSORS MB SECONDS STEPS DISK OPTIONS..., with more for the 
   ./gvproxy -config guest/net.yaml -listen-vfkit "unixgram://$net" > "results/$name-net.txt" 2>&1 & switch=$!
   for ((n = 0; n < 50; n++)); do [ -S "$net" ] && { card=(-s "6,virtio-tap,unixgram=$net"); break; }; sleep 0.1; done
   [ ${#card[@]} -gt 0 ] || echo "$name: no network, results/$name-net.txt says why"
-  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall UVM_VMM_ENGINE_KEPT=results/agent.kept \
+  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall UVM_VMM_ENGINE_KEPT=results/${KERNEL:-agent}.kept \
     vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,ahci-hd,$disk" -s 5,ahci-hd,results/line/line.img ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
-    -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk${ARGUMENTS:+ $ARGUMENTS}" > /dev/null & start=$!
+    -f "kcboot,apple/$version/${KERNEL:-boot}.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk${ARGUMENTS:+ $ARGUMENTS}" > /dev/null & start=$!
   ./agent run results/line "$seconds" "guest/$steps" > "results/$name-steps.txt" 2>&1
   wait $start
   kill $switch 2> /dev/null; wait $switch 2> /dev/null
@@ -253,22 +273,32 @@ for step in $steps; do
       rm -f results/apple.img
       what_came results/screen.txt
       pictures results/screen ;;
-    window | alone | quick | small)
-      base && window_base $step || { echo "$step: no base, $(tail -1 results/$step-base.txt)"; continue; }
-      copy "apple/$version/$step.img" results/window.img
-      # quick and small start more than once from the same disk, with what the starts before have left on it.
-      case $step in quick | small) turns=$(seq "${QUICK:-3}") ;; *) turns=0 ;; esac
+    window | alone | quick | small | linked)
+      changes=${step/linked/small}
+      base && window_base $changes || { echo "$step: no base, $(tail -1 results/$changes-base.txt)"; continue; }
+      copy "apple/$version/$changes.img" results/window.img
+      # quick, small and linked start more than once from the same disk, with what the starts before have left on it.
+      case $step in quick | small) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5 6"; kernels_disk ;; *) turns=0 ;; esac
       for n in $turns; do
-        name=$step; [ "$n" = 0 ] || name=$step-$n
+        name=$step steps_file=$changes disks=() KERNEL=; [ "$n" = 0 ] || name=$step-$n
+        case $step-$n in
+          linked-1) steps_file=linked-first disks=(-s 8,ahci-hd,results/kernels.img) ;;
+          linked-[23]) KERNEL=linked ;;
+          linked-[45]) KERNEL=all ;;
+          linked-6) ;;
+        esac
+        [ -z "$KERNEL" ] || [ -s "apple/$version/$KERNEL.kc" ] || { echo "$name: no $KERNEL.kc"; continue; }
         with_screen results/$name
         [ "$n" = 0 ] || export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
-        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $step results/window.img "${screen_options[@]}"
+        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
+        [ "$name" != linked-1 ] || kernels_out
         what_came results/$name.txt
-        [ "$n" -gt 1 ] || grep -v '\$' results/$name-steps.txt | head -80
+        [ "$n" -gt 1 ] || grep -v '\$' results/$name-steps.txt | head -120
         echo "$name: $(grep -h ' there after ' results/$name-steps.txt | grep -v '\$' | awk '{ t = $1; $1 = ""; printf "%s, %d ms from the start;", $0, t }')"
         pictures results/$name
       done
-      rm -f results/window.img ;;
+      unset KERNEL
+      rm -f results/window.img results/linked.kept results/all.kept ;;
     *) echo "no such step: $step" ;;
   esac
 done

@@ -30,15 +30,31 @@ def lzvn(data):
     return bytes(out + b"\x06" + bytes(7))
 
 
+def macho(text, symbols, drivers, info):
+    """A kernel with drivers behind it, or with their segments empty if there are none."""
+    def segment(name, address, at, size):
+        section = struct.pack("<16s16s2Q8I", b"__text", name, address, size, at, 0, 0, 0, 0, 0, 0, 0)
+        return struct.pack("<2I16s4Q4I", 0x19, 152, name, address, size, at, size, 7, 7, 1, 0) + section
+
+    base, end = 0xFFFFFF8000200000, len(text) + len(symbols)
+    first, second = (end, end + len(drivers)) if drivers else (len(text), len(text))
+    commands = (segment(b"__TEXT", base, 0, len(text)) + segment(b"__LINKEDIT", base + len(text), len(text), len(symbols))
+                + segment(b"__PRELINK_TEXT", base + first, first, len(drivers)) + segment(b"__PRELINK_INFO", base + second, second, len(info)))
+    head = struct.pack("<8I", 0xFEEDFACF, 0x01000007, 3, 2, 4, len(commands), 0, 0) + commands
+    return head + text[len(head):] + symbols + drivers + info
+
+
 def kernel(pack):
-    body = struct.pack("<4I", 0xFEEDFACF, 0x01000007, 3, 2) + os.urandom(3 << 20)
+    text, symbols = os.urandom(3 << 20), os.urandom(1 << 16)
+    plain = macho(text, symbols, b"", b"")
+    body = macho(text, symbols, os.urandom(1 << 20), os.urandom(12345))
     if pack is None:
-        return body, body
+        return plain, body, body
     packed = {b"lzss": lzss, b"lzvn": lzvn}[pack](body)
     head = b"comp" + pack + struct.pack(">3I", zlib.adler32(body), len(body), len(packed))
     thin = head.ljust(0x180, b"\0") + packed
     fat = struct.pack(">2I", 0xCAFEBABE, 1) + struct.pack(">5I", 0x01000007, 3, 4096, len(thin), 12)
-    return body, fat.ljust(4096, b"\0") + thin
+    return plain, body, fat.ljust(4096, b"\0") + thin
 
 
 def udif(disk, method):
@@ -90,7 +106,7 @@ OLD = "System/Library/Caches/com.apple.kext.caches/Startup/kernelcache"
 NEW = "System/Library/PrelinkedKernels/prelinkedkernel"
 for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz2", apm_as_on_discs), (NEW, b"lzvn", "bz2", None), (NEW, None, "plain", bytes)):
     with tempfile.TemporaryDirectory() as folder:
-        body, content = kernel(pack)
+        plain, body, content = kernel(pack)
         disk, inside = volume(folder, path, content)
         space = uuid.UUID("b3e20f39-f292-11d6-97a4-00306543ecac").bytes
         wanted = str(uuid.UUID(bytes=hashlib.md5(space + inside[1024 + 104 : 1024 + 112]).digest(), version=3)).upper()
@@ -100,6 +116,14 @@ for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz
         print(subprocess.run([program, f"{folder}/x.dmg", f"{folder}/out"], check=True, stdout=subprocess.PIPE, text=True).stdout, end="")
         assert open(f"{folder}/out/disk.img", "rb").read() == disk, "another disk"
         assert open(f"{folder}/out/boot.kc", "rb").read() == body, "another kernel"
+        assert open(f"{folder}/out/kernel", "rb").read() == plain, "another kernel without drivers"
+        with open(f"{folder}/content", "ab") as f:
+            f.write(bytes(1 << 20))
+        if pack is not None:
+            subprocess.run([program, "kernel", f"{folder}/content", f"{folder}/again"], check=True)
+            assert open(f"{folder}/again", "rb").read() == body, "another kernel from a disk"
+            subprocess.run([program, "plain", f"{folder}/again", f"{folder}/plain"], check=True)
+            assert open(f"{folder}/plain", "rb").read() == plain, "another kernel without drivers"
         assert open(f"{folder}/out/boot-uuid").read() == wanted, "another UUID"
         with open(f"{folder}/x.dmg", "r+b") as f:
             f.truncate(1 << 20)

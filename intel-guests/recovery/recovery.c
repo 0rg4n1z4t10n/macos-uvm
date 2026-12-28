@@ -1,6 +1,8 @@
 /*
  * recovery DMG FOLDER: makes what uvm-vmm's direct start takes out of Apple's BaseSystem.dmg of macOS 10.9 to 10.15, without mounting it:
- * disk.img (the whole disk, as it is), boot.kc (its kernel, unpacked) and boot-uuid (its volume's UUID, as boot.efi hands it over).
+ * disk.img (the whole disk, as it is), boot.kc (its kernel with drivers, unpacked), kernel (the same without them, as Apple's kextcache wants one) and
+ * boot-uuid (its volume's UUID, as boot.efi hands it over).
+ * recovery kernel FILE OUT: only unpacks a kernel, such as one that kextcache made; recovery plain FILE OUT: also takes the drivers off.
  */
 #include <bzlib.h>
 #include <errno.h>
@@ -438,6 +440,54 @@ unpack_kernel(u8 *in, uint64_t *size)
 	return in;
 }
 
+/* The kernel before kextcache put drivers behind it: their segments are empty and the file ends where the others do. */
+static u8 *
+without_drivers(const u8 *in, uint64_t *size)
+{
+	uint64_t at = 32, end_of = 32 + le(in + 20, 4), length = 0, where = 0;
+	u8 *out;
+
+	if (end_of > *size)
+		end("a kernel that isn't whole");
+	for (int turn = 0; turn < 2; turn++) {
+		if (turn == 1) {
+			out = get(length);
+			memcpy(out, in, length);
+		}
+		for (at = 32; at + 72 <= end_of; at += le(in + at + 4, 4)) {
+			const u8 *c = in + at;
+			uint64_t n = le(c + 4, 4);
+			if (n < 8 || n > end_of - at)
+				end("a kernel with broken load commands");
+			if (le(c, 4) != 0x19)
+				continue;
+			if (strncmp((const char *)c + 8, "__PRELINK_", 10) != 0) {
+				uint64_t to = le(c + 40, 8) + le(c + 48, 8);
+				if (to > *size)
+					end("a kernel that isn't whole");
+				if (turn == 0 && to > length)
+					length = to;
+				if (strncmp((const char *)c + 8, "__LINKEDIT", 16) == 0)
+					where = at;
+				continue;
+			}
+			if (turn == 0 || where == 0)
+				continue;
+			memcpy(out + at + 24, in + where + 24, 8);
+			memset(out + at + 32, 0, 8);
+			memcpy(out + at + 40, in + where + 40, 8);
+			memset(out + at + 48, 0, 8);
+			for (uint64_t i = 0, section = at + 72; i < le(c + 64, 4) && section + 80 <= at + n; i++, section += 80) {
+				memcpy(out + section + 32, in + where + 24, 8);
+				memset(out + section + 40, 0, 8);
+				memcpy(out + section + 48, in + where + 40, 4);
+			}
+		}
+	}
+	*size = length;
+	return out;
+}
+
 static void
 keep(const char *name, const void *data, size_t n)
 {
@@ -489,11 +539,21 @@ main(int argc, char **argv)
 	char id[40], *at;
 	int in, out;
 
-	if (argc != 3)
-		end("recovery DMG FOLDER");
+	const bool plain = argc == 4 && strcmp(argv[1], "plain") == 0, only = plain || (argc == 4 && strcmp(argv[1], "kernel") == 0);
+	if (argc != 3 && !only)
+		end("recovery DMG FOLDER, or recovery kernel or plain FILE OUT");
+	argv += only;
 	if ((in = open(argv[1], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
 		end("%s: %s", argv[1], strerror(errno));
-	const u8 *dmg = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, in, 0);
+	u8 *dmg = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, in, 0);
+	if (dmg != MAP_FAILED && only) {
+		n = (uint64_t)st.st_size;
+		kernel = unpack_kernel(dmg, &n);
+		if (plain)
+			kernel = without_drivers(kernel, &n);
+		keep(argv[2], kernel, n);
+		return 0;
+	}
 	if (dmg == MAP_FAILED || (mkdir(argv[2], 0755) != 0 && errno != EEXIST) || chdir(argv[2]) != 0)
 		end("%s: %s", argv[2], strerror(errno));
 	if ((out = open("disk.img", O_RDWR | O_CREAT | O_TRUNC, 0644)) < 0)
@@ -515,6 +575,8 @@ main(int argc, char **argv)
 		end("no kernel in it");
 	kernel = unpack_kernel(kernel, &n);
 	keep("boot.kc", kernel, n);
+	kernel = without_drivers(kernel, &n);
+	keep("kernel", kernel, n);
 
 	memcpy(name + 16, header + 80 + 24, 8);
 	md5_24(name, uuid);
