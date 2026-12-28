@@ -11,7 +11,7 @@ The [first try](../first-try/README.md) ran the engine's own tests. This one run
 | `where` | The same once more, with the engine's count of where its time goes | 1 min | |
 | `kept` | Both, 6 times each: the first start writes the engine's translations to a file, the others begin with them | 5 min | |
 | `several` | Both with 4 processors, 5 times | 5 min | |
-| `apple` | Apple's own recovery system of 10.15.7, to a shell in single user mode, where it says its version and restarts. 4 starts, the second with the first one's translations | 10 min | 0.5 GB from Apple's server, once; about 5 GB of disk |
+| `apple` | Apple's own recovery system of 10.15.7, to a shell in single user mode, where it says its version and restarts. 4 starts, the second with the first one's translations. If the first doesn't get to the shell, two more models of processor are tried, then it ends | 10 min | 0.5 GB from Apple's server, once; about 5 GB of disk |
 
 - **Changes:** nothing on the Mac. What it writes is in `results/` and `apple/` beside it; delete the folder to be rid of all. `VERSION=10.13.6 ./run.sh apple` takes another release (10.13.6, 10.14.6 or 10.15.7).
 - **Where to stop:** if `devices` or `mavericks` never gets to its end, the later steps have nothing to say.

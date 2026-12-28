@@ -19,8 +19,7 @@ xnu() { # NAME PROCESSORS ROUND
 }
 
 # Single user, so that Apple's own launchd gives a shell on the serial port and nothing of the disk is changed beforehand.
-apple() { # NAME PROCESSORS ARGUMENTS
-  case $version in 10.9.* | 10.1[0-2].*) export UVM_VMM_CPU_MODEL=306a9 ;; *) unset UVM_VMM_CPU_MODEL ;; esac
+apple() { # NAME PROCESSORS ARGUMENTS, with the processor's model in UVM_VMM_CPU_MODEL
   cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 \
     SAY='(sh|bash|root)[^\n]*# $=echo UVM-FIRST; /usr/bin/sw_vers; /usr/bin/uname -a
@@ -56,8 +55,16 @@ for step in $steps; do
         ./fetch.sh "$version" "apple/$version/base.dmg" && ./recovery "apple/$version/base.dmg" "apple/$version" || { rm -rf "apple/$version"; echo "apple: no $version"; continue; }
         rm -f "apple/$version/base.dmg"
       fi
-      rm -f "results/apple-$version.kept"
-      for n in first again; do UVM_VMM_ENGINE_KEPT=results/apple-$version.kept apple "apple-$version-$n" 1 '-v -s'; done
+      # The kernel's drivers choose by the processor's model, so the first one with which it gets to the shell is taken: Coffee Lake, Ivy Bridge, Penryn.
+      case $version in 10.9.* | 10.1[0-2].*) models=${MODELS:-306a9 10677} ;; *) models=${MODELS:-906ea 306a9 10677} ;; esac
+      for UVM_VMM_CPU_MODEL in $models; do
+        export UVM_VMM_CPU_MODEL
+        rm -f "results/apple-$version.kept"
+        UVM_VMM_ENGINE_KEPT=results/apple-$version.kept apple "apple-$version-$UVM_VMM_CPU_MODEL" 1 '-v -s'
+        tail -1 "results/apple-$version-$UVM_VMM_CPU_MODEL.txt" | grep -q ' ms' && break
+      done
+      tail -1 "results/apple-$version-$UVM_VMM_CPU_MODEL.txt" | grep -q ' ms' || { echo "apple: $version doesn't start"; continue; }
+      UVM_VMM_ENGINE_KEPT=results/apple-$version.kept apple "apple-$version-again" 1 '-v -s'
       UVM_VMM_ENGINE_TALLY=results/where-apple-tally.txt apple "apple-$version-where" 1 '-v -s'
       apple "apple-$version-several" 4 '-v -s' ;;
     *) echo "no such step: $step" ;;
