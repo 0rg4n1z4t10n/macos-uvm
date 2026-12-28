@@ -1,9 +1,9 @@
 #!/bin/bash
 # run.sh [STEP...]: our Intel VM on this Apple silicon Mac. Changes nothing on the Mac; what it writes goes to results/ and apple/ beside it. Each start is
-# ended after its time. Steps: devices mavericks sequoia several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
+# ended after its time. Steps: devices mavericks sequoia where several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
 # Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia several apple}
+steps=${*:-devices mavericks sequoia where several apple}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 chmod +x ts uvm-vmm-core recovery fetch.sh
@@ -43,6 +43,7 @@ for step in $steps; do
       done ;;
     mavericks) for ((n = 1; n <= starts; n++)); do xnu mavericks 1 $n; done ;;
     sequoia) for ((n = 1; n <= starts; n++)); do xnu sequoia 1 $n; done ;;
+    where) for k in mavericks sequoia; do UVM_VMM_ENGINE_TALLY=results/where-$k-tally.txt xnu $k 1 where; done ;;
     several) for ((n = 1; n <= starts; n++)); do xnu mavericks 4 $n; xnu sequoia 4 $n; done ;;
     apple)
       version=${VERSION:-10.15.7}
@@ -52,6 +53,7 @@ for step in $steps; do
         rm -f "apple/$version/base.dmg"
       fi
       apple "apple-$version-verbose" 1 '-v -s'
+      UVM_VMM_ENGINE_TALLY=results/where-apple-tally.txt apple "apple-$version-where" 1 '-v -s'
       apple "apple-$version-several" 4 '-v -s' ;;
     *) echo "no such step: $step" ;;
   esac

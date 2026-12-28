@@ -85,8 +85,6 @@ jobs:
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
       - name: Apple's
         run: |
-          curl -fsS --compressed https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog |
-            grep -oE 'https?://[^<]*(Recovery|BaseSystem|InstallESD|InstallMacOSX|InstallOS)[^<]*' | sort -u
           for v in 10.15.7 10.14.6 10.13.6; do
             echo "== $v"
             intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo
