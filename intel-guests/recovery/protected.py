@@ -9,11 +9,11 @@ with open(sys.argv[1], 'rb') as f:
 
 def name(at):
     magic, _, count = struct.unpack_from('>III', data, at)
-    if magic != 0xfade0cc0 or count > 100:
+    if at + 4096 > len(data) or magic != 0xfade0cc0 or count > 100:
         return '(no name)'
     for i in range(count):
         kind, offset = struct.unpack_from('>II', data, at + 12 + 8 * i)
-        if kind == 0:
+        if kind == 0 and at + offset + 24 <= len(data):
             start = at + offset + struct.unpack_from('>I', data, at + offset + 20)[0]
             return data[start:data.find(b'\0', start)].decode(errors='replace')
     return '(no name)'
@@ -28,8 +28,10 @@ for magic, header, segment, sections in (b'\xcf\xfa\xed\xfe\x07\x00\x00\x01', 32
         if 0 < kind < 12 and count < 1000 and p + size <= len(data):
             programs += 1
             for _ in range(count):
+                if p + 8 > at + header + size:
+                    break
                 cmd, length = struct.unpack_from('<II', data, p)
-                if length < 8:
+                if length < 8 or p + length > at + header + size:
                     break
                 if cmd == segment and struct.unpack_from('<I', data, p + sections)[0] & 8:
                     locked = True
