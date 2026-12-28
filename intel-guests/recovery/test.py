@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""test.py PROGRAM HOSTFS: recovery.c with disk images made here, their volume by vmm/hostbase's hostfs."""
+import base64
+import bz2
+import hashlib
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+import uuid
+import zlib
+
+program, hostfs = map(os.path.abspath, sys.argv[1:])
+
+
+def lzss(data):
+    out = bytearray()
+    for i in range(0, len(data), 8):
+        out += b"\xff" + data[i : i + 8]
+    return bytes(out)
+
+
+def lzvn(data):
+    out, i = bytearray(), 0
+    while i < len(data):
+        n = min(len(data) - i, 271)
+        out += (bytes([0xE0 | n]) if n < 16 else bytes([0xE0, n - 16])) + data[i : i + n]
+        i += n
+    return bytes(out + b"\x06" + bytes(7))
+
+
+def kernel(pack):
+    body = struct.pack("<4I", 0xFEEDFACF, 0x01000007, 3, 2) + os.urandom(3 << 20)
+    if pack is None:
+        return body, body
+    packed = {b"lzss": lzss, b"lzvn": lzvn}[pack](body)
+    head = b"comp" + pack + struct.pack(">3I", zlib.adler32(body), len(body), len(packed))
+    thin = head.ljust(0x180, b"\0") + packed
+    fat = struct.pack(">2I", 0xCAFEBABE, 1) + struct.pack(">5I", 0x01000007, 3, 4096, len(thin), 12)
+    return body, fat.ljust(4096, b"\0") + thin
+
+
+def udif(disk, method):
+    chunks, data = b"", b""
+    step = 512 * 512
+    for at in range(0, len(disk), step):
+        part = disk[at : at + step]
+        if not any(part):
+            kind, packed = 0, b""
+        else:
+            kind, packed = {"zlib": (0x80000005, zlib.compress(part)), "bz2": (0x80000006, bz2.compress(part)), "plain": (1, part)}[method]
+        chunks += struct.pack(">2I4Q", kind, 0, at // 512, len(part) // 512, len(data), len(packed))
+        data += packed
+    chunks += struct.pack(">2I4Q", 0xFFFFFFFF, 0, len(disk) // 512, 0, len(data), 0)
+    table = b"mish" + struct.pack(">I2QQ", 1, 0, len(disk) // 512, 0).ljust(196, b"\0") + struct.pack(">I", len(chunks) // 40) + chunks
+    xml = b"<plist><dict><key>resource-fork</key><dict><key>blkx</key><array><dict><key>Data</key><data>\n%s</data></dict></array></dict></dict></plist>" % base64.encodebytes(table)
+    koly = bytearray(512)
+    koly[:4] = b"koly"
+    struct.pack_into(">Q", koly, 0x18, 0)
+    struct.pack_into(">2Q", koly, 0xD8, len(data), len(xml))
+    struct.pack_into(">Q", koly, 0x1EC, len(disk) // 512)
+    return data + xml + bytes(koly)
+
+
+def volume(folder, path, content):
+    """A disk with a GPT, and where its volume lies in it."""
+    with open(f"{folder}/content", "wb") as f:
+        f.write(content)
+    with open(f"{folder}/spec", "w") as f:
+        f.write(f"volume\tTest\ntree\t/usr/share/zoneinfo\t/usr/share/zoneinfo\nfile\t{folder}/content\t/{path}\n")
+    subprocess.run([hostfs, "image", f"{folder}/spec", f"{folder}/disk"], check=True, stdout=subprocess.DEVNULL)
+    disk = open(f"{folder}/disk", "rb").read()
+    first, last = struct.unpack_from("<2Q", disk, struct.unpack_from("<Q", disk, 512 + 72)[0] * 512 + 32)
+    return disk, disk[first * 512 : (last + 1) * 512]
+
+
+def apm(inside):
+    def entry(start, count):
+        return (b"PM\0\0" + struct.pack(">3I", 2, start, count)).ljust(512, b"\0")
+
+    return b"ER".ljust(512, b"\0") + entry(1, 63) + entry(64, len(inside) // 512) + bytes(61 * 512) + inside
+
+
+OLD = "System/Library/Caches/com.apple.kext.caches/Startup/kernelcache"
+NEW = "System/Library/PrelinkedKernels/prelinkedkernel"
+for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (NEW, b"lzvn", "bz2", None), (NEW, None, "plain", bytes)):
+    with tempfile.TemporaryDirectory() as folder:
+        body, content = kernel(pack)
+        disk, inside = volume(folder, path, content)
+        space = uuid.UUID("b3e20f39-f292-11d6-97a4-00306543ecac").bytes
+        wanted = str(uuid.UUID(bytes=hashlib.md5(space + inside[1024 + 104 : 1024 + 112]).digest(), version=3)).upper()
+        disk = wrap(inside) if wrap else disk
+        with open(f"{folder}/x.dmg", "wb") as f:
+            f.write(udif(disk, method))
+        print(subprocess.run([program, f"{folder}/x.dmg", f"{folder}/out"], check=True, stdout=subprocess.PIPE, text=True).stdout, end="")
+        assert open(f"{folder}/out/disk.img", "rb").read() == disk, "another disk"
+        assert open(f"{folder}/out/boot.kc", "rb").read() == body, "another kernel"
+        assert open(f"{folder}/out/boot-uuid").read() == wanted, "another UUID"
+        with open(f"{folder}/x.dmg", "r+b") as f:
+            f.truncate(1 << 20)
+        assert subprocess.run([program, f"{folder}/x.dmg", f"{folder}/out"], capture_output=True).returncode == 1, "half a file"
+print("all good")

@@ -1,0 +1,91 @@
+name: Intel guests on ARM
+
+# Our Intel VMM with the engine for ARM processors on an emulated ARM machine: starts our own builds of Apple's public kernels. No Mac needed.
+# The second job tries recovery/ on Apple's recovery systems and keeps nothing of them.
+on:
+  push:
+    branches: [master, 'claude/project-thread-0yh58v']
+    paths: ['intel-guests/engine/**', 'intel-guests/recovery/**', 'vmm/hv/**', 'vmm/kvm/testkernel/**', .github/workflows/intel-guests.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intel-guests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KERNELS_COMMIT: 036a4d948ed335cd9a1b804ff9ac2262e4c690ad
+
+jobs:
+  starts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q qemu-system-arm cpio gcc-aarch64-linux-gnu clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk tcsh bc > /dev/null
+          for t in clang ld.lld; do sudo ln -sf /usr/lib/llvm-18/bin/$t /usr/local/bin/$t; done
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/ld64" --override-channels -c conda-forge ld64_osx-arm64=956.6 > /dev/null
+          intel-guests/engine/swift.sh "$RUNNER_TEMP/swift"
+      - uses: actions/cache@v4
+        id: kernels
+        with: {path: kernels, key: 'intel-guests-kernels-1-${{ env.KERNELS_COMMIT }}'}
+      - name: Our kernels and the machine's
+        if: steps.kernels.outputs.cache-hit != 'true'
+        run: |
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
+          git fetch -q --depth 1 origin $KERNELS_COMMIT
+          mkdir "$RUNNER_TEMP/k" kernels
+          git archive FETCH_HEAD vmm | tar -x -C "$RUNNER_TEMP/k"
+          linux=$RUNNER_TEMP/k/vmm/kernel/linux
+          TAG=test-kernel-c66f7c58050d "$linux/publish/fetch.sh" "$RUNNER_TEMP/xnu"
+          "$linux/boot/mkcollection.py" "$RUNNER_TEMP/xnu/kernel" kernels/sequoia.kernel
+          CCTOOLS="$RUNNER_TEMP/cctools" "$linux/old/10.9/build.sh" "$RUNNER_TEMP/old" > "$RUNNER_TEMP/old.log" 2>&1 || { tail -40 "$RUNNER_TEMP/old.log"; exit 1; }
+          cp "$RUNNER_TEMP/old/kernel" kernels/mavericks.kernel
+          CCTOOLS="$RUNNER_TEMP/cctools" "$linux/init/build.sh" "$PWD/kernels/init"
+          get() { curl -fsSL --retry 3 -o "$RUNNER_TEMP/x.deb" "http://ports.ubuntu.com/pool/main/$1" && echo "$2 $RUNNER_TEMP/x.deb" | sha256sum -c --quiet && dpkg-deb -x "$RUNNER_TEMP/x.deb" "$RUNNER_TEMP/deb"; }
+          get l/linux-signed/linux-image-6.8.0-31-generic_6.8.0-31.31_arm64.deb 7d0168a6ea0ebc7263fed3cce3dc45153ddd4e0e4a4b2737f74f0bd72cbaa292
+          gzip -dc "$RUNNER_TEMP"/deb/boot/vmlinuz* > kernels/Image
+          docker pull -q --platform linux/arm64 docker.io/library/busybox:1.37.0-musl
+          id=$(docker create --platform linux/arm64 docker.io/library/busybox:1.37.0-musl)
+          docker cp "$id:/bin/busybox" kernels/busybox
+          ls -l kernels
+      - name: Build
+        run: |
+          SWIFT="$RUNNER_TEMP/swift" LD64=$(echo "$RUNNER_TEMP"/ld64/bin/arm64-apple-darwin*-ld) LIBRARY_ONLY=1 intel-guests/engine/build-linux.sh "$RUNNER_TEMP/engine"
+          make -C vmm/hv -j4 ENGINE="$RUNNER_TEMP/engine" 2>&1 | grep -E 'error|\*\*\*' || true
+          make -s -C vmm/kvm/testkernel OUT="$RUNNER_TEMP/tk"
+          mkdir "$RUNNER_TEMP/starts"
+          aarch64-linux-gnu-strip -o "$RUNNER_TEMP/starts/uvm-vmm-core" vmm/hv/build/uvm-vmm-core
+          cp "$RUNNER_TEMP/tk/testkernel.kc" "$RUNNER_TEMP/starts/test-kernel.kc"
+          cp kernels/{init,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
+      - name: Start
+        run: KERNEL=$PWD/kernels/Image BUSYBOX=$PWD/kernels/busybox intel-guests/engine/test/starts.sh "$RUNNER_TEMP/starts" | tee "$RUNNER_TEMP/said" && sed 's/^/- /' "$RUNNER_TEMP/said" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: starts, path: '${{ runner.temp }}/starts/log', retention-days: 14}
+
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Our own disk images
+        run: |
+          sudo apt-get install -y -q libbz2-dev zlib1g-dev > /dev/null
+          make -s -C vmm/hostbase build/hostfs
+          gcc -O1 -g -Wall -Wextra -Werror -D_GNU_SOURCE -fsanitize=address,undefined intel-guests/recovery/recovery.c -lz -lbz2 -lm -o checked
+          ASAN_OPTIONS=detect_leaks=0 python3 intel-guests/recovery/test.py checked vmm/hostbase/build/hostfs
+          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+      - name: Apple's
+        run: |
+          for v in 10.15.7 10.14.6 10.13.6 10.9.5 10.10.5 10.11.6 10.12.6; do
+            echo "== $v"
+            intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo
+            rm -rf base.dmg out
+          done

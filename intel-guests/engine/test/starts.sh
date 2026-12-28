@@ -1,0 +1,34 @@
+#!/bin/bash
+# starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init,
+# mavericks.kernel and sequoia.kernel. Prints a line for each start; exits 1 if one of them doesn't get to its end.
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd) folder=$1 uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 bad=0
+mkdir -p "$folder/log"
+vmm="./uvm-vmm-core -A -H -P -u -w -s 0:0,hostbridge -s 31,lpc -l com1,stdio"
+
+start() { # NAME PROCESSORS KERNEL
+  local work; work=$(mktemp -d)
+  ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/init")" "$(realpath "$folder/$3")" "$work"
+  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=init; $vmm -c $2 -m 1024M -f 'kcboot,$3,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat" > "$folder/log/$1.txt" 2>&1
+  rm -rf "$work"
+  if grep -q '^UVM-INIT done' "$folder/log/$1.txt" && grep -q 'ended with a reset' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
+}
+
+checks() { # NAME PROCESSORS KNOWN_FAILURES OPTIONS
+  local work failed; work=$(mktemp -d)
+  ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/test-kernel.kc")" "$work"
+  "$here/machine.sh" -t 170 "$work" "$vmm -c $2 -m 64M -s 5,virtio-rnd -f 'kcboot,test-kernel.kc,$uuid,kvm uuid=$uuid megabytes=64 $4' 2>&1 | cat" > "$folder/log/$1.txt" 2>&1
+  rm -rf "$work"
+  failed=$(sed -n 's/^FAIL \([^ ]*\).*/\1/p' "$folder/log/$1.txt" | grep -vxE "$3")
+  if grep -q '^DONE' "$folder/log/$1.txt" && [ -z "$failed" ]; then echo "$1: good, $(grep '^DONE' "$folder/log/$1.txt")"; else echo "$1: failed: ${failed:-no end}"; tail -25 "$folder/log/$1.txt"; return 1; fi
+}
+
+pids=()
+start mavericks 1 mavericks.kernel & pids+=($!)
+start sequoia 1 sequoia.kernel & pids+=($!)
+for p in "${pids[@]}"; do wait "$p" || bad=1; done
+pids=()
+start several 4 sequoia.kernel & pids+=($!)
+checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' & pids+=($!)
+for p in "${pids[@]}"; do wait "$p" || bad=1; done
+exit $bad

@@ -34,6 +34,7 @@ typedef __int128_t s128;
 #define CR0_WP (1ull << 16)
 #define CR4_PSE (1ull << 4)
 #define CR4_PAE (1ull << 5)
+#define CR4_PCE (1ull << 8)
 #define CR4_PCIDE (1ull << 17)
 #define CR4_OSXSAVE (1ull << 18)
 #define EFER_SCE 1ull
@@ -1466,6 +1467,11 @@ two_byte(struct cpu *c)
 	case 0x23: modrm(c); kernel_only(c); break;
 	case 0x30: msr(c, true); break;
 	case 0x32: msr(c, false); break;
+	case 0x33:	/* rdpmc: no counters */
+		if (s->cpl != 0 && !(s->cr4 & CR4_PCE))
+			gp(c, 0);
+		s->gpr[X_RAX] = s->gpr[X_RDX] = 0;
+		break;
 	case 0x31:
 		v = c->env->tsc(c->env->arg);
 		s->gpr[X_RAX] = (u32)v;
