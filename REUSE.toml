@@ -194,11 +194,20 @@ SPDX-FileComment = "Adapted from https://github.com/freebsd/freebsd-src (usr.sbi
 
 [[annotations]]
 path = [
+  "vmm/hv/arm64/engine.c",
   "vmm/hv/linux/kvm.c",
 ]
 SPDX-FileCopyrightText = "2026 the macos-uvm authors, 2011 NetApp, Inc., 2015 xhyve developers"
 SPDX-License-Identifier = "Apache-2.0 AND BSD-2-Clause"
-SPDX-FileComment = "rdmsr() and wrmsr() follow vmm/hv/src/lib/vmm/intel/vmx_msr.c, from https://github.com/moby/hyperkit at 3cb0d547"
+SPDX-FileComment = "msr(), rdmsr() and wrmsr() follow vmm/hv/src/lib/vmm/intel/vmx_msr.c, from https://github.com/moby/hyperkit at 3cb0d547"
+
+[[annotations]]
+path = [
+  "intel-guests/engine/patches/linux.patch",
+]
+SPDX-FileCopyrightText = "2026 nfzerox, 2026 the macos-uvm authors"
+SPDX-License-Identifier = "MIT"
+SPDX-FileComment = "Changes https://github.com/nfzerox/virtualintelmaconapplesilicon at 08136f6f"
 
 [[annotations]]
 path = [

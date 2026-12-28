@@ -54,6 +54,7 @@ typedef	unsigned short u_short;
 typedef	unsigned int u_int;
 typedef	unsigned long u_long;
 
+#ifdef __x86_64__
 static inline void cpuid_count(uint32_t ax, uint32_t cx, uint32_t *p) {
 	__asm__ __volatile__ ("cpuid"
 		: "=a" (p[0]), "=b" (p[1]), "=c" (p[2]), "=d" (p[3])
@@ -65,6 +66,24 @@ static inline void do_cpuid(unsigned ax, unsigned *p) {
 		: "=a" (p[0]), "=b" (p[1]), "=c" (p[2]), "=d" (p[3])
 		:  "0" (ax));
 }
+#else
+void cpuid_count(uint32_t ax, uint32_t cx, uint32_t *p);
+static inline void do_cpuid(unsigned ax, unsigned *p) { cpuid_count(ax, 0, p); }
+#endif
+
+/* A device has written to the guest's memory; the engine for ARM hosts has to know (arm64/engine.c). */
+#ifdef __aarch64__
+void uvm_guest_written(uint64_t gpa, uint64_t len);
+#else
+#define uvm_guest_written(gpa, len) ((void)0)
+#endif
+
+/* The local APIC's clock: vlapic.c's, or the engine's. */
+#ifdef __aarch64__
+#define UVM_APIC_HZ 1000000000ull
+#else
+#define UVM_APIC_HZ (128ull * 1024 * 1024)
+#endif
 
 /* Used to trigger a self-shutdown */
 extern void push_power_button(void);

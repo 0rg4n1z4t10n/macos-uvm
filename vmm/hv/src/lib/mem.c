@@ -153,13 +153,23 @@ mem_write(UNUSED void* unused, int vcpu, uint64_t gpa, uint64_t wval, int size,
 	return (error);
 }
 
-int
-emulate_mem(int vcpu, uint64_t paddr, struct vie *vie,
-	struct vm_guest_paging *paging)
-
+/*
+ * The range with PADDR, with mmio_rwlock held if *HELD.
+ *
+ * An 'immutable' memory range is guaranteed to be never removed
+ * so there is no need to hold 'mmio_rwlock' while calling the
+ * handler.
+ *
+ * XXX writes to the PCIR_COMMAND register can cause register_mem()
+ * to be called. If the guest is using PCI extended config space
+ * to modify the PCIR_COMMAND register then register_mem() can
+ * deadlock on 'mmio_rwlock'. However by registering the extended
+ * config space window as 'immutable' the deadlock can be avoided.
+ */
+static struct mem_range *
+find_mem(int vcpu, uint64_t paddr, bool *held)
 {
 	struct mmio_rb_range *entry;
-	int err, immutable;
 
 	pthread_rwlock_rdlock(&mmio_rwlock);
 	/*
@@ -178,33 +188,47 @@ emulate_mem(int vcpu, uint64_t paddr, struct vie *vie,
 			mmio_hint[vcpu] = entry;
 		} else if (mmio_rb_lookup(&mmio_rb_fallback, paddr, &entry)) {
 			pthread_rwlock_unlock(&mmio_rwlock);
-			return (ESRCH);
+			return (NULL);
 		}
 	}
 
-	assert(entry != NULL);
-
-	/*
-	 * An 'immutable' memory range is guaranteed to be never removed
-	 * so there is no need to hold 'mmio_rwlock' while calling the
-	 * handler.
-	 *
-	 * XXX writes to the PCIR_COMMAND register can cause register_mem()
-	 * to be called. If the guest is using PCI extended config space
-	 * to modify the PCIR_COMMAND register then register_mem() can
-	 * deadlock on 'mmio_rwlock'. However by registering the extended
-	 * config space window as 'immutable' the deadlock can be avoided.
-	 */
-	immutable = (entry->mr_param.flags & MEM_F_IMMUTABLE);
-	if (immutable)
+	*held = (entry->mr_param.flags & MEM_F_IMMUTABLE) == 0;
+	if (!*held)
 		pthread_rwlock_unlock(&mmio_rwlock);
+	return (&entry->mr_param);
+}
 
+int
+emulate_mem(int vcpu, uint64_t paddr, struct vie *vie,
+	struct vm_guest_paging *paging)
+
+{
+	struct mem_range *mr;
+	bool held;
+	int err;
+
+	if ((mr = find_mem(vcpu, paddr, &held)) == NULL)
+		return (ESRCH);
 	err = xh_vm_emulate_instruction(vcpu, paddr, vie, paging, mem_read,
-		mem_write, &entry->mr_param);
-
-	if (!immutable)
+		mem_write, mr);
+	if (held)
 		pthread_rwlock_unlock(&mmio_rwlock);
+	return (err);
+}
 
+int
+access_mem(int vcpu, uint64_t paddr, bool write, int size, uint64_t *val)
+{
+	struct mem_range *mr;
+	bool held;
+	int err;
+
+	if ((mr = find_mem(vcpu, paddr, &held)) == NULL)
+		return (ESRCH);
+	err = write ? mem_write(NULL, vcpu, paddr, *val, size, mr) :
+	    mem_read(NULL, vcpu, paddr, val, size, mr);
+	if (held)
+		pthread_rwlock_unlock(&mmio_rwlock);
 	return (err);
 }
 

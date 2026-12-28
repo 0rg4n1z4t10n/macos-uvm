@@ -71,6 +71,7 @@ struct inout_port {
 
 void init_inout(void);
 int emulate_inout(int vcpu, struct vm_exit *vmexit, int strict);
+int access_port(int vcpu, int port, int in, int bytes, uint32_t *val);
 int register_inout(struct inout_port *iop);
 int unregister_inout(struct inout_port *iop);
 void init_bvmcons(void);

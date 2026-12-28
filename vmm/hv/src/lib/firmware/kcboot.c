@@ -44,6 +44,7 @@
 #include <xhyve/firmware/kctrim.h>
 #include <xhyve/firmware/ready.h>
 #include <xhyve/marks.h>
+#include <xhyve/support/misc.h>
 
 uint64_t uvm_host_tsc_hz(void);
 
@@ -57,7 +58,7 @@ uint64_t uvm_host_tsc_hz(void);
 #define LC_SYMTAB 0x2
 #define LC_UNIXTHREAD 0x5
 #define LC_FILESET_ENTRY 0x80000035
-#define FSB_FREQUENCY 134217000ull
+#define FSB_FREQUENCY (UVM_APIC_HZ / 1000 * 1000)
 
 static struct {
 	char *kc;
@@ -948,6 +949,7 @@ extern const uint8_t lazy[] __asm__("uvm_lazy_timer"), lazy_config[] __asm__("uv
 #define LAZY_SET_FOR 0x2222222222222222ull
 #define LAZY_SET 0x3333333333333333ull
 #define LAZY_CONFIG 0x4444444444444444ull
+#ifdef __x86_64__	/* elsewhere arm64/guest_code.py makes it */
 __asm__(
 "	.data\n"
 "	.globl uvm_lazy_timer\n"
@@ -993,6 +995,7 @@ __asm__(
 "uvm_lazy_timer_end:\n"
 "	.text\n"
 );
+#endif
 
 static void
 lazy_timer(const uint8_t *kc, size_t kc_size)
@@ -1043,6 +1046,7 @@ extern const uint8_t commpage_test[] __asm__("uvm_commpage_test"), commpage_test
 #define TEST_TOOK 0x2222222222222222ull
 #define TEST_POINTER 0x3333333333333333ull
 #define TEST_WAIT 0x4444444444444444ull
+#ifdef __x86_64__	/* elsewhere arm64/guest_code.py makes it */
 __asm__(
 "	.data\n"
 "	.globl uvm_commpage_test\n"
@@ -1082,6 +1086,7 @@ __asm__(
 "uvm_commpage_test_end:\n"
 "	.text\n"
 );
+#endif
 
 static void *
 first_writes(void *arg)

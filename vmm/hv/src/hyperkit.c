@@ -429,6 +429,21 @@ vmexit_inout(struct vm_exit *vme, int *pvcpu)
 	}
 }
 
+#ifdef __aarch64__
+/* An MSR that vmm.c doesn't know, for a hypervisor that has to have the answer at once. False: the guest gets #GP. */
+bool uvm_other_msr(int vcpu, uint32_t code, bool write, uint64_t *val);
+bool
+uvm_other_msr(int vcpu, uint32_t code, bool write, uint64_t *val)
+{
+	if ((write ? emulate_wrmsr(vcpu, code, *val) : emulate_rdmsr(vcpu, code, val)) == 0)
+		return (true);
+	fprintf(stderr, "%s to register %#x on vcpu %d\n", write ? "wrmsr" : "rdmsr", code, vcpu);
+	if (!strictmsr && !write)
+		*val = 0;
+	return (!strictmsr);
+}
+#endif
+
 static int
 vmexit_rdmsr(struct vm_exit *vme, int *pvcpu)
 {

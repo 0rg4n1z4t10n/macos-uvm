@@ -1,6 +1,6 @@
 # Intel macOS on Apple silicon: the design
 
-27 December 2026. The engine has run on Pedro's Mac in a [first try](#the-first-try-on-pedros-mac); nothing else of this is built. **[R]** was read in the code named, **[M]** measured there, **[E]** is our estimate or conclusion.
+27 December 2026. The engine has run on Pedro's Mac in a [first try](#the-first-try-on-pedros-mac), and with our devices it [starts our own builds of Apple's public kernels](#on-linux-without-a-mac) in emulation on Linux; Apple's own kernels haven't run on it yet. **[R]** was read in the code named, **[M]** measured there, **[E]** is our estimate or conclusion.
 Before it: [the research](../research/other-processor.md) and [where Rosetta can help](rosetta-options.md).
 
 **Goal.** Mavericks and later Intel releases on an Apple silicon Mac, as fast as Mac apps under Rosetta if that can be done. The same rules as everywhere: one macOS release per VM, the guest's files unchanged where possible, our own VMM, no saved VM states.
@@ -8,6 +8,24 @@ The Mac needs macOS 15 or newer.
 
 **Choice.** Our Intel VMM (`vmm/hv`) keeps its devices, its direct kernel start and its tools. In place of the Intel processor it gets [Hybrid Hypervisor](https://github.com/nfzerox/VirtualIntelMacOnAppleSilicon/tree/08136f6fe7d3d8c0398f8b13db7c0b5f13bfa4e9/Source/HybridHypervisor),
 the open engine by Sam Henri Gold, unchanged and pinned, with few patches of ours. A small interpreter of our own takes the kernel's first steps and the rare instructions that the engine hands back.
+
+## On Linux, without a Mac
+
+28 December 2026. **[M]** Our VMM with this engine runs on Linux, so most work needs no Mac:
+
+- An ordinary x86_64 Linux machine emulates an arm64 one that has its own hypervisor (QEMU, `virtualization=on`), with Linux and KVM inside it.
+- `intel-guests/engine/linux/hvf.c` answers Apple's hypervisor calls on that KVM. `intel-guests/engine/build-linux.sh` builds the engine for it, with four small changes for Swift on Linux.
+- `make -C vmm/hv ENGINE=...` builds the VMM: `vmm/hv/arm64/engine.c` in place of the Intel processor, `interp.c` for real and protected mode and for what the engine hands back.
+
+| Kernel, built by us from Apple's public source | Processors | How far |
+|---|---|---|
+| macOS 10.9.5 (xnu-2422.115.4) | 1 | First program, a child process, clean restart |
+| macOS 15.6 (xnu-11417.140.69) | 1 and 4 | The same |
+
+Of our test kernel's checks these fail: interrupts through the old 8259 chip (macOS doesn't use it), locked instructions on the interrupt controller's registers, single steps and hardware breakpoints (the engine has neither),
+SSE exceptions, `rdpmc` in a program, and starting a processor a second time. One check that expects a fault from `movaps xmm0, xmm0` fails because the engine drops that instruction.
+
+**What this can't tell:** speed (everything runs through two emulators), Apple's order of memory accesses in the processor (the emulator on an Intel machine has Intel's order anyway), and Apple's own kernels, which run on Macs only.
 
 ## Why this engine
 

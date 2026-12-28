@@ -140,6 +140,13 @@ call_handler(int vcpu, int in, int port, int bytes, uint32_t *eax, int strict)
 	return (error);
 }
 
+/* An access without the guest's registers: *VAL is what goes out or came in. */
+int
+access_port(int vcpu, int port, int in, int bytes, uint32_t *val)
+{
+	return (call_handler(vcpu, in, port, bytes, val, 0));
+}
+
 int
 emulate_inout(int vcpu, struct vm_exit *vmexit, int strict)
 {
