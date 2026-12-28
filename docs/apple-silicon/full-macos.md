@@ -189,7 +189,7 @@ From the VM's start, eight processors, the card's compiled programs kept, load 5
 | TextEdit | 3.16 s | 3.75 s | 1 |
 | System Settings | 3.65 s | 4.01 s | 1 |
 | Chess, with its board in 3D | 4.02 s | 4.46 s | 1 |
-| *Calculator beside the whole desktop* | *7.1 to 9.1 s* | – | 3 |
+| *Calculator beside the whole desktop, card programs not kept* | *7.1 to 9.1 s* | – | 3 |
 
 Pictures are taken every quarter to half second, so the second column can be that much late. The prepared disk holds nothing about any app, and the last three weren't tried while this was made. A command typed into Terminal ran, and Calculator showed 42 after 7 × 6, both without a click before.
 
