@@ -151,10 +151,14 @@ By reading what the same recovery does on GitHub's Intel Macs with our own first
 | Start, our own first program, the agent | Yes | The first program is ours and starts no driver loader. Commands go over a small shared disk, as 10.15 has no vsock; its disk driver is in the kernel file |
 | `uvm run` with a command, files in and out, layers | Yes | The same disk driver |
 | Network and names | Yes | The network card's driver is in the kernel file, the address comes from our own program |
-| A build with command line tools | Yes, as far as reading goes | Compilers are plain programs. They have to come as a layer: recovery has none |
+| A build with command line tools | Yes, as far as reading goes | Compilers are plain programs. They have to come as a layer: recovery has none. Apple still offers the ones for 10.15 (clang 12, 0.4 GB, `swcdn.apple.com`), and the recovery has every library that clang, the linker and make load [read, 28 December 2026] |
 | GitHub's runner | Probably | It needs what the lines above need. Never tried on 10.15 |
 | Whatever asks Apple's launchd for a service | Partly | Services can be started one by one; the usual full set would load the remaining drivers and so this one |
 | Windows, Terminal, Safari, Xcode's simulators | No | |
+
+The first four lines are written as `run.sh agent` and `run.sh build` (`intel-guests/second-try/`) and haven't run yet. `build` also makes the same build on the Mac under Rosetta, as the first comparison with a real program.
+
+Apple's packages are checked without a Mac: the digest of a package in Apple's list isn't that of the file but the SHA-1 of the package's own packed table of contents, which holds the hash of what is in it.
 
 ## Speed against Rosetta
 
