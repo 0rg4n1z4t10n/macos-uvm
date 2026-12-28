@@ -83,6 +83,11 @@ kill -9 $parent; sleep 2; exec 7>&-
 check "it ends when this side is killed" gone 901
 begin 300 open-2.txt; hidden 904; check "and runs in a new session" runs 904
 exec 7>&-; sleep 2; check "Stop ends it" gone 904
+LAB_KEEP=100000000 begin 300 open-low.txt; hidden 910; sleep 9
+check "on a nearly full disk what runs goes on" runs 910; check "the session can see it" test "$(on "cat $t/disk-short" 2> /dev/null)" = yes; check "and hears it with each command" grep -q "Mac's disk is nearly full" <<< "$(on true 2>&1)"
+check "but it can't change that file" test -z "$(on "echo no > $t/disk-short && echo changed" 2> /dev/null)"; check "it gets no download" test "$(answer 2> /dev/null)" = "507 000"
+on 'dd if=/dev/zero of=low bs=1m count=60' > /dev/null 2>&1; sleep 4; check "and what makes its folder grow is ended" gone 910; check "while the session stays open" test "$(on 'rm low; echo here' 2> /dev/null)" = here
+exec 7>&-; sleep 2; check "after it the file says no" test "$(cat "$t/disk-short")" = no
 check "a program in a sandbox of its own is still there" kill -0 $foreign; kill $foreign
 
 echo "== a session with windows"
