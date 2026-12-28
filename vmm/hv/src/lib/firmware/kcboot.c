@@ -43,6 +43,7 @@
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
 #include <xhyve/firmware/kctrim.h>
+#include <xhyve/firmware/nvram.h>
 #include <xhyve/firmware/ready.h>
 #include <xhyve/marks.h>
 #include <xhyve/support/misc.h>
@@ -1657,6 +1658,14 @@ prepared:
 	rts[3 + 6] = stub_va + 0x10;
 	rts[3 + 7] = stub_va + 0x10;
 	rts[3 + 8] = stub_va + 0x20;
+	/* UVM_VMM_NVRAM=NAME=VALUE: one variable of Apple's in it */
+	if (getenv("UVM_VMM_NVRAM") != NULL) {
+		if (nvram_put((uint8_t *)gpa(rtcode_pa) + 0x100, PAGE - 0x100, getenv("UVM_VMM_NVRAM"))) {
+			rts[3 + 6] = stub_va + 0x100 + NVRAM_GET;
+			rts[3 + 7] = stub_va + 0x100 + NVRAM_NEXT;
+		} else
+			fprintf(stderr, "uvm-vmm: UVM_VMM_NVRAM is not NAME=VALUE, or too long\n");
+	}
 	rts[3 + 13] = stub_va + 0x30;
 	((uint32_t *)rts)[4] = crc32(rts, 24 + 14 * 8);
 
