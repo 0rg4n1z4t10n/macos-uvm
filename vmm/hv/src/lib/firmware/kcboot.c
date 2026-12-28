@@ -306,6 +306,8 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
 	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL)
 		add_argument("amfi_get_out_of_my_way=1");
+	if (weakens("UVM_VMM_FIXED_ADDRESSES") && strstr(config.cmdline, "-disable_aslr") == NULL)
+		add_argument("-disable_aslr");
 	return 0;
 }
 
@@ -468,6 +470,26 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
 		} else
 			fprintf(stderr, "kcboot: %s left as it is\n", name + 1);
 	}
+}
+
+/*
+ * UVM_VMM_FIXED_ADDRESSES=1: every program and its loader come to the same addresses at each start, and so do the shared libraries up to 10.15, whose loader
+ * reads -disable_aslr itself. The kernel draws an offset below what these two functions return, in pages; with 1 it's always 0. An emulator can use its
+ * translations of a program again then. It weakens a protection inside the VM.
+ */
+static void
+fixed_addresses(const uint8_t *kc, size_t kc_size)
+{
+	static const char *names[] = {"_vm_map_get_max_aslr_slide_pages", "_vm_map_get_max_loader_aslr_slide_pages"};
+	uint64_t start, end;
+	int found = 0;
+
+	for (size_t n = 0; n < 2; n++)
+		if (symbol_range(kc, kc_size, names[n], &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= 6 && end - start <= 256) {
+			memcpy(gpa(start - KERNEL_BASE), "\xb8\x01\0\0\0\xc3", 6);
+			found++;
+		}
+	fprintf(stderr, "kcboot: programs come to the same addresses at each start, %d places\n", found);
 }
 
 /*
@@ -787,7 +809,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "NOT_LOADED", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "FIXED_ADDRESSES", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1589,6 +1611,8 @@ kcboot(void)
 		kept.commands_first = 1;
 		commands_first();
 	}
+	if (weakens("UVM_VMM_FIXED_ADDRESSES"))
+		fixed_addresses(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 

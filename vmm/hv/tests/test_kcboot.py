@@ -58,7 +58,7 @@ def kernel(how, fileset):
 <dict><key>CFBundleIdentifier</key><string>com.apple.last</string><key>AppleSecurityExtension</key><true/></dict></array></dict>""" % (BASE + 0x300000)
     info = listing.ljust(0x1000, b"\0")
     hib = b"\xfa\xfc" + bytes(0xFFE)
-    table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
+    table, names = symbols({"_pstart": BASE + 0x100000, "_pmap_init": BASE + 0x201000, "_after": BASE + 0x201800, "_vm_map_get_max_aslr_slide_pages": BASE + 0x201900, "_vm_map_get_max_loader_aslr_slide_pages": BASE + 0x201940, "_after_both": BASE + 0x201980, "_memset": BASE + 0x202000, "_last": BASE + 0x202800})
     link = (table + names).ljust(0x1000, b"\0")
     parts, commands, at = [], [], 0x4000 if fileset else 0
     for name, va, data, vs in (("__TEXT", 0x200000, text, 0x3000), ("__DATA", 0x203000, os.urandom(0x1000), 0x5000), ("__HIB", 0x100000, hib, 0x1000),
@@ -164,6 +164,17 @@ for fileset in (True, False):
         entries = f.read(0x1000).split(b"<key>CFBundleIdentifier</key>")
     assert [e.count(b"XppleSecurityExtension") for e in entries] == [0, 1, 0, 0] and b"".join(entries).count(b"AppleSecurityExtension") == 2, entries
 print("%-28s %-10s good" % ("a security extension", "not loaded"))
+
+for value in "01":
+    os.environ["UVM_VMM_FIXED_ADDRESSES"] = value
+    code, text = load(write("kernel", kernel("memset", True)), "0", 2 if value == "1" else 0)
+    assert ("same addresses at each start, 2 places" in text) == (value == "1"), text
+    with open(os.path.join(out, "memory"), "rb") as f:
+        for at in (0x201900, 0x201940):
+            f.seek(at)
+            assert (f.read(6).hex() == "b801000000c3") == (value == "1"), value
+del os.environ["UVM_VMM_FIXED_ADDRESSES"]
+print("%-28s %-10s good" % ("programs' addresses", "fixed"))
 
 plain = kernel("memset", False)
 archive = write("packed", packed(plain))

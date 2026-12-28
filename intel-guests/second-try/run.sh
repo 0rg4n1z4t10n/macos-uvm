@@ -10,7 +10,8 @@
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min; and
 # window: the same with our agent as one of its services, which presses a key, opens Terminal and types into it, 4 min; and
 # alone: Terminal at once, without the two jobs that start Apple's installer, 2 min; and
-# quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, QUICK (3) times from the same disk, 4 min; and
+# quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, QUICK (3) times from the same disk, 4 min, with programs at the same addresses
+# each time (FIXED=0 without); and
 # small: the same without eleven services of Apple's that start by themselves and that no window asks for, 4 min.
 # For those five, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
@@ -90,7 +91,7 @@ with_screen() { # FOLDER for the pictures
   screen_arguments=${SCREEN_ARGUMENTS-}
 }
 pictures() { # FOLDER: Apple's sips turns them into PNGs
-  unset UVM_VMM_SMC_KEYS UVM_VMM_NVRAM UVM_VMM_ACPI_PLUGIN
+  unset UVM_VMM_SMC_KEYS UVM_VMM_NVRAM UVM_VMM_ACPI_PLUGIN UVM_VMM_FIXED_ADDRESSES
   local picture
   for picture in "$1"/*.ppm; do sips -s format png "$picture" --out "${picture%.ppm}.png" > /dev/null 2>&1 && rm "$picture"; done
   ls "$1" | tr '\n' ' '; echo
@@ -260,6 +261,7 @@ for step in $steps; do
       for n in $turns; do
         name=$step; [ "$n" = 0 ] || name=$step-$n
         with_screen results/$name
+        [ "$n" = 0 ] || export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
         ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $step results/window.img "${screen_options[@]}"
         what_came results/$name.txt
         [ "$n" -gt 1 ] || grep -v '\$' results/$name-steps.txt | head -80

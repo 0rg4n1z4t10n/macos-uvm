@@ -298,9 +298,13 @@ default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; 
 `UVM_VMM_NVRAM=NAME=VALUE` shows macOS one variable of Apple's in its otherwise empty NVRAM, for example
 `prev-lang:kbd=en-US:0`, the language that recovery then doesn't ask for (that it doesn't is still to be seen).
 
+`UVM_VMM_FIXED_ADDRESSES=1` takes the random part out of programs' addresses, by six bytes in the loaded copy of the kernel, and adds `-disable_aslr`, which the loader of
+macOS up to 10.15 reads for the shared libraries. It's for Intel guests on ARM processors, whose translations then serve the next start too. It weakens a
+protection inside the VM, so it's off by default and `UVM_VMM_SECURE=1` keeps it off.
+
 `UVM_VMM_ACPI_PLUGIN=1` gives the first processor's ACPI object the property `plugin-type` = 1. Then `X86PlatformPlugin` should take the
 processors and not `ACPI_SMC_PlatformPlugin`, which waits 5 s for a driver that a VM never gets (10.15.7 with all its drivers). The table is
-checked with ACPICA's tools; no macOS has started with it yet, so it's off by default.
+checked with ACPICA's tools, and 10.15.7 doesn't wait any more with it. Off by default, as no other macOS has started with it yet.
 
 What the loader hands over: the collection's segments at `vmaddr - 0xffffff8000000000` (no slide), with
 the kexts' chained fixups left to the kernel (`KC_hdrs_vaddr`); boot_args; a device tree like boot.efi's
