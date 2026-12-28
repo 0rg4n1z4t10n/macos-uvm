@@ -11,6 +11,7 @@ From Apple's restore images and whole updates, by names only ([bundled.json](bun
 
 | macOS | Apps with a window of their own | Agents, background | Apps in its recovery | Lack at most two libraries in recovery | Main job needs something a test VM lacks |
 |---|---|---|---|---|---|
+| 27.3.1 | not read yet | not read yet | 18 | open | open |
 | 26.6.2 | 93 | 99 | 18 | 42 | 25 |
 | 15.6.1 | 87 | 95 | 16 | 40 | 22 |
 | 14.6.1 | 81 | 95 | 16 | 39 | 20 |
@@ -18,11 +19,25 @@ From Apple's restore images and whole updates, by names only ([bundled.json](bun
 | 12.6.1 | 73 | 88 | 17 | 38 | 17 |
 | 11.7.11 | 72 | 80 | not read | open | 16 |
 
-- **27.3.1** isn't in it: its images are encrypted, so its list comes from the running system (`uvm-apps list`).
+- **27.3.1:** its recovery opens with the key that Apple's server gives to whoever asks. The full system's list comes from the running system (`uvm-apps list`).
 - **Safari** from 13 on is in a part of its own and is missing from the lists above, though not from the test.
 - **11.7.11's recovery** couldn't be read: its update holds no plain recovery disk.
 - **Agents and background programs** have no window that a person opens. They are listed, and tested only through the apps that use them.
 - **"Lacks at most two libraries"** counts what a program names directly. What those libraries need in turn comes on top, and so do services.
+
+## bundled.json
+
+One entry per app and version, newest macOS first. Other programs read it, so these fields stay as they are:
+
+| Field | What it holds |
+|---|---|
+| `name`, `path`, `id`, `version`, `build` | From the app itself |
+| `kind` | `app`, `agent` or `background` |
+| `macos`, `system` | The version; `full`, `recovery` or `both` |
+| `state` | `{"full": ..., "recovery": ...}`: `works`, `opens` (its job unchecked), `opens, rest not testable`, `fails: ` and how, `not tested`, `not there` |
+| `recovery lacks`, `services recovery lacks`, `test VM lacks`, `may use` | Only where there's something to say |
+
+An app of the full system that recovery hasn't is `not there` in recovery until the second half gives it to recovery.
 
 ## The test, the same for each app and version
 
@@ -54,7 +69,7 @@ A run goes on where it stopped. It takes 5 to 25 s per app, about 20 minutes for
 | An Intel Mac | Boot Camp Assistant, Expansion Slot Utility |
 | Apple's own displays | Pro Display Calibrator, Medical Imaging Calibrator |
 
-For these, pass 1 still counts, and pass 2 says "not testable" with the reason.
+For these, pass 1 still counts. Their state is "opens, rest not testable", which **never counts as passed**.
 
 ## The second half: the full system's apps in recovery
 
