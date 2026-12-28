@@ -102,6 +102,7 @@ Facts and ideas only, no code.
 | Apple's developer forums: [nested VMs](https://developer.apple.com/forums/thread/827663), [the limit of two VMs](https://developer.apple.com/forums/thread/845455), [start times](https://developer.apple.com/forums/thread/830124), [save and restore](https://developer.apple.com/forums/thread/828750), [Tahoe's additions](https://developer.apple.com/forums/thread/787491), [signing over SSH](https://developer.apple.com/forums/thread/712005) and others | What the documentation leaves out |
 | [Virtio specification](https://docs.oasis-open.org/virtio/), OASIS; Intel's processor manuals; UEFI and ACPI specifications | The devices and the processor's virtualization |
 | [GitHub's documentation](https://docs.github.com/en/rest/actions/self-hosted-runners) | Registering runners |
+| [The Apple Wiki on "Dont Steal Mac OS X"](https://theapplewiki.com/wiki/Dont_Steal_Mac_OS_X.kext); the patches for QEMU's SMC by Vladislav Yaroshchuk and Pedro | Which programs Apple encrypted, and how others deal with it |
 
 More links stand beside the facts in our other documents.
 

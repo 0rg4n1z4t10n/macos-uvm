@@ -108,6 +108,33 @@ Which instructions the engine hands back in a full start is only known after a f
 
 The upstream project runs 10.4 to 26 with these two models, by its own account. Nothing that a release needs is known to be missing [E].
 
+## Programs that Apple encrypted
+
+Up to macOS 10.15, Apple encrypted the code of a few of its own programs. 28 December 2026, from reading and from looking at files; nothing was decrypted, and this page names no key.
+
+**How it works.** A flag in the program's file marks the encrypted part. The kernel decrypts it page by page, through a driver of Apple's, "Dont Steal Mac OS X", that asks the Mac's system controller (SMC) for two keys.
+Without that driver's answer the kernel prints "Waiting for DSMOS..." and the program doesn't run ([`page_decrypt.c`](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/page_decrypt.c)). With no SMC or a wrong key the driver stops the whole system, by the wiki named below.
+
+**Which programs.** In the full system: Finder, Dock, loginwindow, SystemUIServer, mds, ATSServer and Rosetta's own; none since macOS 11, by the [Apple Wiki](https://theapplewiki.com/wiki/Dont_Steal_Mac_OS_X.kext). In recovery **[M]** (`intel-guests/recovery/protected.py`):
+
+| Recovery of | Programs looked at | Encrypted |
+|---|---|---|
+| 10.15.7 | 1,454 | None |
+| 10.14.6 | 1,446 | None |
+| 10.13.6 | 1,424 | One, `fontd` |
+@@
+So recovery of 10.14 and 10.15 needs no key for its programs, and the question is about the full systems of 10.15 and older. But the driver itself may already stop the system when the SMC has no key; the first start on his Mac shows it.
+
+**How others do it.**
+
+| Who | How |
+|---|---|
+| Our Intel VMM on an Intel Mac | Asks that Mac's own SMC when the guest does. Stores and logs nothing |
+| QEMU | Has the SMC as a device; the user gives it the key, else a dummy one that macOS refuses. Patches to ask the Mac's own SMC were sent to its list by Pedro ("hw/misc: applesmc: use host osk as default on macs", April 2022) and by Vladislav Yaroshchuk ("isa-applesmc: provide OSK forwarding on Apple hosts"); as far as we could see, neither went in |
+| Virtual Intel Mac, the app around the engine | Gives QEMU's device a key that stands in its source, and loads VirtualSMC through OpenCore as well |
+
+**On Apple silicon** the Mac's own SMC has no such key, so our way doesn't carry over: today the guest is told that there is no key. Where it would come from there is an open question for Pedro. We don't put one into the repository, the logs or a release.
+
 ## How we win start time
 
 Our Intel VMM starts 10.9.5's recovery up to the first command in about 5 s on GitHub's Macs. For the engine we have no figure, and Lima's 93 s for a full Linux with first setup says little.
@@ -150,6 +177,7 @@ What we'd do instead: QEMU as a slow way for old releases, and an arm64 guest wi
 3. **First look on Pedro's Mac:** done, below.
 4. **The backend:** our own small kernels and 10.9.5's and 15.6's from public source are done on Linux. Next is [`intel-guests/second-try`](../../intel-guests/second-try) on his Mac: the same, then Apple's recovery of 10.15.7.
    It comes before 10.9.5 because its files come from a server that needs no question to Apple's recovery service, and before 11 because its kernel and drivers are still one file.
+   **Left out there for now: 10.9.5, 10.10.5, 10.11.6 and 10.12.6.** The sandbox on his Mac may only reach the servers that he was told of, and these four come from two others (osrecovery.apple.com and oscdn.apple.com). We ask him once 10.15.7 or 10.14.6 runs.
 5. **Kept translations:** done on Linux for the kernel and shared libraries. Then 10.9.5, 10.14, 11, 13 and 26, then the window.
 
 ## The first try on Pedro's Mac
