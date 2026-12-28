@@ -2,7 +2,7 @@
 
 28 December 2026. A plan only: nothing here has run. It follows the first tries with Intel guests. The rule for it is Pedro's: **start the system almost unchanged, and give each change its reason.** A trimmed, fast form comes later.
 
-**[M]** measured on Pedro's Mac with recovery, **[L]** read on Linux in Apple's images, **[O]** published by others, **[G]** guess.
+**[M]** measured on Pedro's Mac with recovery, **[L]** read in Apple's images, **[O]** published by others, **[G]** guess.
 
 **In short:** first let Apple's own framework install 27.3.1 once, and start that disk with our monitor. It shows what a right disk looks like, so a failure can only be ours. From then on, build the disks ourselves, down to 11.
 One project already starts disks installed that way, 12.6 to 27.2.1, with its own loader and a changed QEMU, up to remote login ([Ambrosia](https://github.com/steelbrain/ambrosia), GPL, read and not copied) **[O]**. So the way is open.
@@ -20,10 +20,10 @@ One project already starts disks installed that way, 12.6 to 27.2.1, with its ow
 | **Settings store** | Read only | The system writes to it | A file per VM |
 | **Process 1** | Our program, then Apple's launchd | Apple's launchd from the start | None. Our agent becomes an ordinary service |
 
-**Services.** 14.6.1 has 398 services, of which 66 start by themselves [L]. Some look for things that a VM lacks: Bluetooth, Wi-Fi, brightness, fingerprints, temperature. Apple's own VMs run the same list without that hardware, so all of them stay on.
-The ones to watch are those that wait for keys: `keybagd`, `usermanagerd`, `AppleCredentialManagerDaemon`, `mobileactivationd`. In recovery it was such a wait that kept every app in a sandbox from opening [M].
+**Services.** 14.6.1 has 398 services, of which 66 start by themselves [L]. Some look for Bluetooth, Wi-Fi or a fingerprint reader. Apple's own VMs run the same list without them, so all stay on.
+The ones to watch wait for keys: `keybagd`, `usermanagerd`, `AppleCredentialManagerDaemon`, `mobileactivationd`. In recovery such a wait kept every app in a sandbox from opening [M].
 
-**What stays out:** FileVault, Touch ID, Apple Pay and anything else that asks a real secure element. Signing in with an Apple ID needs a Mac that Apple knows, so probably that too [G].
+**What stays out:** FileVault, Touch ID, Apple Pay and anything else that asks a real secure element. Probably signing in with an Apple ID too [G].
 
 ## Two ways to get the disk
 
@@ -48,17 +48,16 @@ The ones to watch are those that wait for keys: `keybagd`, `usermanagerd`, `Appl
 | 12.6.1 | 14.1 GB | 12.6 GB | 16 GB |
 | 11.7.11 | 11.5 GB, an update | about 7.5 GB, by the Intel figures | about 18 GB, likewise |
 
-Sizes from Apple's own lists in the images [L]; the disk is the system, the libraries and the first data, before the VM writes anything. 27 is smaller for B because its libraries for Intel programs are a part of their own (6.5 GB), which we leave out at first.
+From Apple's own lists in the images [L]; disk means before the VM writes anything. 27 keeps its libraries for Intel programs in a part of their own (6.5 GB), which B leaves out at first.
 
 **The test folder on Pedro's Mac** may hold 128 GB and has about 105. A needs up to 45 GB for a while, the image and the disk side by side, and 17 to 20 afterwards. So 20 to 25 GB must go first: files of Apple's that we can fetch again and whose tries are done.
 B fits into what's free today, if the parts are unpacked as they arrive and not kept. After each release its disk goes before the next one comes; its settings, logs and checksums stay.
 
 ## On the way down
 
-- **26 to 15:** the libraries for Intel programs are in the same image, so 4 GB more. The images are encrypted; Apple's public key service gives the key, as for 27 today [M]. 26 encrypts something while it mounts its disk, not tried with our device.
+- **26 to 15:** the libraries for Intel programs are in the same image, so 4 GB more. The images are encrypted; Apple's public key service gives the key, as for 27 today [M].
 - **From 15 on** the system insists that the Data volume is encrypted, unless it's told that there's no secure element [O]. B has to follow that.
-- **14 and 13:** plain images, two cryptexes. Up to 14.0 all programs share their pointer keys.
-- **12:** no cryptexes; the libraries lie on the system volume, as in recovery.
+- **14 and 13:** plain images. Up to 14.0 all programs share their pointer keys. **12:** the libraries lie on the system volume, no cryptexes.
 - **11:** only B, with the kernel that we join ourselves. Drawing with the graphics chip on 11.0.1 to 11.3.1 waits for Pedro's decision on 11.4's drivers.
 
 Order: 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6, 12.6.1, 11.7.11, then the first build of each.
@@ -69,7 +68,7 @@ Order: 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6, 12.6.1, 11.7.11, then the first bui
 2. **We start a copy of that disk.** Our loader hands over what Preboot holds and the seal's hash. No window, everything written to the console. *Passes* when the system volume mounts with its seal, launchd starts and a service of the full system answers.
 3. **First command, then the desktop.** The three files on the Data volume, our agent as a service, a command's answer; then the login window or, with automatic login, the Finder. *Counts:* time from the start to the first answer, and which services wait for more than a second.
 
-If 2 fails at the disk or the keys, a small try between: the same system volume with our own Data volume, which is what works with recovery today.
+If 2 fails at the keys, a try between: the same system volume with our own Data volume, as with recovery today.
 
 ## Sources
 
