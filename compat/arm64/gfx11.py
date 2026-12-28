@@ -94,6 +94,9 @@ for w in names:
             if size(a, c) != size(b, c) or x != y:
                 print("SHAPE", w, c, "size", size(a, c), size(b, c), "functions", len(x), len(y), "other in slot", [(i, p, q) for i, (p, q) in enumerate(zip(x, y)) if p != q][:6],
                       "asked for by the borrowed:", sorted(x for x in asks if "%d%s" % (len(c), c) in x)[:12])
-b = same.join(Both(own, other), "kernel.release.t8020", names, have)
+k = next(n for n in ("kernel.release.vmapple", "kernel.release.t8020") if n in own.dir(own.find("/System/Library/Kernels")[0]))
+b = same.join(Both(own, other), k, names, have)
 open(out, "wb").write(b)
+words = bytes.fromhex("090080921f2500a91f0900f9c0035fd6")
+print("our stand-in for a function that isn't there:", b.count(words), "at", hex(b.find(words)))
 print("joined", len(names), "drivers,", len(b) >> 20, "MB")
