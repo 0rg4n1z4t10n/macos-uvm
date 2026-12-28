@@ -57,7 +57,7 @@ Only on paper. `VZG11.fd` expects a PC around it, and the half of the helper for
 
 ## Who holds the rights?
 
-Read from the signatures of the programs on the system disks: 4,688 programs of 13.0, 5,667 of 27.3.1 [M]. 110 more of 27.3.1, WebKit's among them, are packed in a way that our reader doesn't know yet.
+Read from the signatures of the programs on the system disks, and on a GitHub Mac (26.7.3) also those of Xcode 26.6: 4,688 programs of 13.0, 5,667 of 27.3.1 [M]. 110 more of 27.3.1, WebKit's among them, are packed in a way that our reader doesn't know yet.
 
 | Program | Right | What it is for, and what one may choose |
 |---|---|---|
@@ -65,11 +65,14 @@ Read from the signatures of the programs on the system disks: 4,688 programs of 
 | Its helper for plugins, `PluginLoader` | `com.apple.private.virtualization.plugin-loader` | Loads plugins for VMs of programs with their own right for that |
 | `vrevm`, in `/System/Library/SecurityResearch` | `com.apple.private.virtualization.security-research` | Runs Apple's Private Cloud Compute system for researchers. One may choose processors, memory, network, start arguments, a kernel of one's own. It builds a Mac of Apple's own kind; no emulator, no Intel. Its licence, for that research only, has to be accepted first |
 | `pccvre`, beside it | none but bridged networking | The front end for `vrevm` |
+| `CoreDeviceService`, installed with Xcode 26.6 | `com.apple.private.virtualization` | Starts, stops, pauses, snapshots and exports virtual devices, by its names. It may read product files from folders such as `/AppleInternal/Library/VirtualProducts`. The top level of its public tool, `devicectl`, lists `device`, `diagnose`, `list` and `manage`, nothing for making a VM; we didn't read the help below that. No emulator and no Intel in its names (read on a GitHub Mac with macOS 15) |
 | `remoted` | `com.apple.private.virtualization.private-vsock` | Talks to VMs over a private socket |
 
 In 13.0 the helper is the only one, with `com.apple.private.hypervisor`.
 
-**No program of Apple's offers the setting.** The helper has the right, but only does what its caller may ask for. So there are no steps to try here, and we stop at that: no code in Apple's programs, no use of their services under a false name.
+**None of the programs we could read offers the setting.** The helper has the right, but only does what its caller may ask for. So there are no steps to try here, and we stop at that: no code in Apple's programs, no use of their services under a false name.
+
+Virtualization's classes also have a private switch by the name of `_setTestIgnoreEntitlementChecks:` [M]. It is Apple's own aid for tests. We note it and leave it alone: using it to get past a check is what we don't do.
 
 ## With a Mac whose owner has switched the checks off
 
