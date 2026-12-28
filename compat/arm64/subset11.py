@@ -35,11 +35,25 @@ def parts(vol):
         return n, table(read)
 
 
+def unpacked(im):
+    """13.0 to 14: the disk with the cache lies compressed in the image. It's unpacked to a file."""
+    import zlib
+    from apfs import Disk, Volume
+    p = next(p for p in (i["Manifest"].get("Cryptex1,SystemOS", {}).get("Info", {}).get("Path") for i in plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"]) if p)
+    _, packed, size, at = im.files[im.under + p]
+    h = im.part(at, 30); at += 30 + sum(struct.unpack_from("<2H", h, 26)); z = zlib.decompressobj(-15)
+    f = tempfile.TemporaryFile()
+    for i in range(0, packed, 1 << 26):
+        f.write(z.decompress(im.part(at + i, min(1 << 26, packed - i))))
+    f.write(z.flush()); assert f.tell() == size
+    return Volume(Disk(lambda a, n: (f.seek(a), f.read(n))[1], 0, size))
+
+
 for build in sys.argv[1:]:
     e, im, v = look.volume(build)
     full = parts(v)
     if not full:
-        c = look.cryptex(im); full = c and parts(c)
+        c = look.cryptex(im) or unpacked(im); full = c and parts(c)
     from base11 import recovery
     small = table(recovery(im)[0].read)
     if not full:
