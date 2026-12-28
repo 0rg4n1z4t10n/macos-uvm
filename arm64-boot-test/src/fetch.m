@@ -36,6 +36,8 @@ static NSString *image_of(NSString *version) {
     return nil;
 }
 
+NSString *image_address(NSString *version) { return image_of(version); }
+
 /* The release of macOS 11 that this is about. */
 static NSString *old_version(void) { return getenv("UVM_MACOS") && old_known(@(getenv("UVM_MACOS"))) ? @(getenv("UVM_MACOS")) : nil; }
 

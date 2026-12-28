@@ -17,9 +17,11 @@ arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out -I$out/guest/vmm/hv/src/include -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
 # The names of macOS 11's drivers and of the parts to fetch, as text in the program.
 for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "$f"; echo '},'; done > $out/old-lists.inc
+# What runs inside of a full system's VMs, as text in the program.
+sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' full/inside.sh > $out/full-inside.inc
 src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
-[ "$arch" = arm64 ] && src+=(old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+[ "$arch" = arm64 ] && src+=(full/full.m full/disk.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c src/lab-count.c src/awake.m} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test

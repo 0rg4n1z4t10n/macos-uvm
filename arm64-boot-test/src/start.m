@@ -298,7 +298,7 @@ int start_vm(int argc, char **argv) {
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;
         r.o.frame = windows_frame;
-        if (!plain) windows_resize = gfx_resize;
+        if (!plain && !getenv("UVM_FULL")) windows_resize = gfx_resize; /* a full system looks after its display itself */
         r.o.pointer = windows_pointer;
         r.o.picture = setting("PICTURE", NULL);
     }

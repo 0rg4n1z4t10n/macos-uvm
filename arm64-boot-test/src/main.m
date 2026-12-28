@@ -6,6 +6,7 @@
 #import "base.h"
 #import "image.h"
 #import "start.h"
+#import "../full/full.h"
 #include "ask.h"
 #include "devices.h"
 #ifndef PREVIEW
@@ -65,7 +66,7 @@ void save_guest_clock_rate(uint64_t hz) {
 #define CARD_APART "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps|delete MACOS VERSION | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps|delete MACOS VERSION | full get|open|delete MACOS VERSION [APP] | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
                     "       uvm-boot-test tunnel-set-up NAME | tunnel-remove | remote \"PUBLIC KEY\"\n"
@@ -1543,6 +1544,13 @@ int main(int argc, char **argv) {
             if (argc > 3 && !other_macos(argv[3])) return usage();
             done_at("macOS lets the helper program run", line_one);
             return open_app(argv[2]);
+        }
+        if ([cmd isEqual:@"full"] && argc >= 4 && full_known(@(argv[3]))) {
+            NSString *first = getenv("UVM_FIRST_FOLDER") ? @(getenv("UVM_FIRST_FOLDER")) : cache_dir();
+            if (![@(argv[3]) isEqual:@"27.3.1"]) setenv("UVM_MACOS", argv[3], 1);
+            if (!strcmp(argv[2], "get")) return full_make(@(argv[3]), first);
+            if (!strcmp(argv[2], "open")) return full_open(@(argv[3]), first, argc > 4 ? @(argv[4]) : nil);
+            if (!strcmp(argv[2], "delete")) return full_delete(@(argv[3]), first);
         }
         if (([cmd isEqual:@"get"] || [cmd isEqual:@"apps"] || [cmd isEqual:@"delete"]) && argc == 3) {
             if (!other_macos(argv[2])) return usage();

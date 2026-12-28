@@ -4,7 +4,8 @@ import json, sys
 
 places = {"/System/Installation/CDIS/": "own screen", "/System/Library/CoreServices/": "part"}
 lines = []
-for a in json.load(open(sys.argv[1])):
+apps = json.load(open(sys.argv[1]))
+for a in apps:
     if a["kind"] != "app" or a["system"] == "full":
         continue
     kind = next((k for p, k in places.items() if a["path"].startswith(p) and "/" not in a["path"][len(p):]), "app")
@@ -13,4 +14,10 @@ print("/* Made by rig/apps.py from docs/apps/bundled.json. Version, kind, name, 
 print("static NSString *const known_apps[][5] = {")
 for l in sorted(set(lines)):
     print("    {%s}," % ", ".join('@"%s"' % x for x in (l[1], l[3], l[2], l[4], l[5])))
+print("};")
+print("/* The same of the full systems: version, name, place, state. */")
+print("static NSString *const known_full[][4] = {")
+for a in sorted(apps, key=lambda a: (-float(a["macos"].split(".")[0]), a["name"].lower())):
+    if a["kind"] == "app" and a["system"] != "recovery":
+        print("    {%s}," % ", ".join('@"%s"' % x for x in (a["macos"], a["name"], a["path"], a["state"]["full"])))
 print("};")
