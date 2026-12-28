@@ -44,6 +44,9 @@ for n, bits in sorted(found):
     print(f'  {n} ({bits} bit)')
 
 for kind in b'x86_64h', b'x86_64', b'i386':
-    named = data.find(('dyld_shared_cache_' + kind.decode()).encode('utf-16-be') + (b'' if kind != b'x86_64' else b'\0\0\0\x02')) >= 0
     at = data.find(b'dyld_v1' + kind.rjust(8) + b'\0')
-    print('library cache for %s: %s' % (kind.decode(), 'at %#x' % at if at >= 0 else 'only its name' if named else 'none'))
+    while at >= 0 and at % 4096:
+        at = data.find(b'dyld_v1' + kind.rjust(8) + b'\0', at + 1)
+    if at >= 0:
+        print('library cache for %s at %#x' % (kind.decode(), at))
+print('files named dyld_shared_cache:', data.count('dyld_shared_cache'.encode('utf-16-be')))

@@ -555,8 +555,10 @@ at_exit(void)
 {
 	TrStats t = tr_stats();
 
-	fprintf(stderr, "engine: %llu blocks translated, %llu came back at %llu places%s\n", (unsigned long long)t.blocks,
-	    (unsigned long long)(t.kept_asked + t.kept_neighbours), (unsigned long long)t.kept_asked,
+	unsigned long long file = t.kept_asked + t.kept_neighbours;
+
+	fprintf(stderr, "engine: %llu blocks translated, %llu came back at %llu places, %llu within this start%s\n", (unsigned long long)t.blocks,
+	    file, (unsigned long long)t.kept_asked, (unsigned long long)t.reused - file,
 	    !keep ? "" : tr_kept_save(kept) ? "; kept" : "; not kept");
 }
 
@@ -588,8 +590,9 @@ create(int vcpuid)
 		if ((kept = getenv("UVM_VMM_ENGINE_KEPT")) != NULL) {
 			keep = access(kept, F_OK) != 0;
 			tr_kept(kept);
-			atexit(at_exit);
 		}
+		if (kept != NULL || getenv("UVM_VMM_ENGINE_WHERE") != NULL)
+			atexit(at_exit);
 		for (size_t i = 0; handle != NULL && i < nitems(early); i++)
 			if (early[i].size != 0 && !engine_map_direct(handle, early[i].gpa, early[i].at, early[i].size))
 				fprintf(stderr, "engine: no direct access to %#llx\n", (unsigned long long)early[i].gpa);

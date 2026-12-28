@@ -54,6 +54,47 @@ static u64 kept_settings(void) {
 
 static void kept_forget(void) { kept_count = 0; }
 
+// The code of a process that has ended comes back for the next one under the same view, page by page like the file's. By page and view: the
+// newest blocks of the second part, AGAIN_LOOK of them at most, so that a page which is written over and over doesn't cost more each time.
+#define AGAIN_LOOK 64
+static u32 *again_head, *again_next;
+
+static inline u32 again_slot(u32 key, u64 rip) { return kept_slot(rip ^ (u64)key << 40); }
+
+static void again_note(u32 idx) {
+    if (idx < BLOCKS_MAX || cfg.no_reuse)
+        return;
+    if (!again_head) {
+        again_head = calloc(KEPT_HEADS, sizeof(u32));
+        again_next = calloc(BLOCKS_MAX_1, sizeof(u32));
+    }
+    u32 *head = &again_head[again_slot((u32)hblocks[idx].view, hblocks[idx].rip)];
+    again_next[idx - BLOCKS_MAX] = *head;
+    *head = idx + 1;
+}
+
+static void again_forget(void) {
+    if (again_head)
+        memset(again_head, 0, KEPT_HEADS * sizeof(u32));
+}
+
+static void again_neighbours(u32 key, int cpl, u64 rip) {
+    if (!again_head || key & KEY_DOMAIN)
+        return;
+    HostBlock *asked = last_tr_block;
+    u32 it = again_head[again_slot(key, rip)];
+    for (int look = 0; it && look < AGAIN_LOOK; look++, it = again_next[it - 1 - BLOCKS_MAX]) {
+        HostBlock *hb = &hblocks[it - 1];
+        TrResult other = {0};
+        if (!hb->dead || (u32)hb->view != key || (hb->rip ^ rip) >> 12 || map_find((int)key, hb->rip))
+            continue;
+        dead_slots[dead_slot(key, hb->rip)] = it;
+        if (reuse_dead_block(key, cpl, hb->rip, &other))
+            stats.again_neighbours++;
+    }
+    last_tr_block = asked;
+}
+
 // The file's parts, in their order. Each begins at a multiple of KEPT_ALIGN.
 typedef struct {
     void *at;
