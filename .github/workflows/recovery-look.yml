@@ -1,6 +1,6 @@
-name: What starts the first window of Apple's Intel recovery
+name: A look into Apple's Intel recoveries
 
-# Reads the recovery system of 10.15.7 from Apple's server on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 6
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 7
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,5 +15,19 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip > /dev/null
-      - run: intel-guests/recovery/first-window.sh 10.15.7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip libbz2-dev > /dev/null
+      - run: intel-guests/recovery/asked.sh
+      - run: |
+          intel-guests/recovery/fetch.sh 10.9.5 base.dmg
+          python3 - << 'END'
+          import mmap, plistlib, struct
+          d = open("base.dmg", "rb").read(); k = d[-512:]
+          print("koly", k[:4], struct.unpack(">I", k[4:8]), "sectors", struct.unpack(">Q", k[0x1ec:0x1f4]))
+          off, n = struct.unpack(">QQ", k[0xd8:0xe8])
+          for b in plistlib.loads(d[off:off + n])["resource-fork"]["blkx"]:
+              t = b["Data"]; c = struct.unpack(">I", t[200:204])[0]
+              print(b["Name"], "first", struct.unpack(">Q", t[8:16])[0], "count", struct.unpack(">Q", t[16:24])[0], sorted({hex(struct.unpack(">I", t[204 + 40 * i:208 + 40 * i])[0]) for i in range(c)}))
+          END
+          dmg2img -s base.dmg base.img | tail -3
+          fdisk -l base.img; for s in 0 1 2 64 40; do printf '%s: ' $s; dd if=base.img bs=512 skip=$s count=1 2> /dev/null | xxd -l 64 | cut -c1-70; done
+          for f in $(7z l base.img | awk '/hfs|dmg|img/ { print $NF }' | head -9); do echo "in it: $f"; done; 7z l base.img | tail -25
