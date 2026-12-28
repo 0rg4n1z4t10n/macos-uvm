@@ -209,6 +209,39 @@ static uint64_t now(job *j, uint64_t was) {
     return ~0ull;
 }
 
+/* The library's own list of names says where each one is, counted from the head. In the cache its data lies far away from its code, here right behind it, so each place is written anew in the same number of bytes. */
+static void move_names(job *j, uint64_t head) {
+    image *m = j->self;
+    const uint8_t *end = m->names + m->trie_size;
+    uint32_t *todo = room(j, 4 * (size_t)(m->trie_size + 1));
+    size_t count = 1;
+    while (count) {
+        const uint8_t *p = m->names + todo[--count];
+        uint64_t term = uleb(&p, end);
+        if (term > (uint64_t)(end - p)) fail(j, "a name outside the list");
+        const uint8_t *q = p;
+        uint64_t flags = term ? uleb(&q, end) : 8;
+        if (!(flags & 8) && (flags & 3) != 2)
+            for (int k = 0; k < (flags & 0x10 ? 2 : 1); k++) {
+                uint8_t *at = (uint8_t *)q;
+                uint64_t to = place(j, m->va + uleb(&q, end));
+                if (to == ~0ull) fail(j, "a name for a place outside the library");
+                to -= head;
+                for (; at < q; at++, to >>= 7) *at = (uint8_t)((to & 0x7F) | (at + 1 < q ? 0x80 : 0));
+                if (to) fail(j, "no room for a name's place");
+            }
+        p += term;
+        if (p >= end) fail(j, "a name outside the list");
+        for (uint32_t kids = *p++; kids; kids--) {
+            p += strnlen((const char *)p, (size_t)(end - p)) + 1;
+            uint64_t to = uleb(&p, end);
+            if (to >= m->trie_size || count >= m->trie_size) fail(j, "a name outside the list");
+            todo[count++] = (uint32_t)to;
+        }
+    }
+    free(todo);
+}
+
 static uint8_t *bytes(job *j, uint64_t at, size_t n) {
     for (int i = 0; i < j->part_count; i++)
         if (at >= j->parts[i].now && at - j->parts[i].now + n <= j->parts[i].size) return j->parts[i].data + (at - j->parts[i].now);
@@ -751,6 +784,7 @@ static void write_file(job *j, const char *out, uint8_t hash[20]) {
     memcpy(text->data, head, 32), memcpy(text->data + 32, cmds.p, cmds.n);
     for (int i = 0; i < j->part_count; i++) put(j, &file, j->parts[i].data, j->parts[i].size);
     put(j, &file, chains.p, chains.n);
+    move_names(j, text->now);
     put(j, &file, j->self->names, j->self->trie_size);
     put(j, &file, NULL, sign_at - file.n);
     uint8_t *code = room(j, sign_size), *d = code + 20;

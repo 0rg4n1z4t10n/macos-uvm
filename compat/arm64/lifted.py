@@ -185,7 +185,9 @@ def check(cache, path, b):
     o, z = blobs[0x1D]; assert b[o:o + 4] == bytes.fromhex("fade0cc0"); d = b[o + 20:]; size, = struct.unpack_from(">I", d, 4); h, _, _, k, end = struct.unpack_from(">5I", d, 16); assert end == o
     assert all(hashlib.sha256(b[4096 * i:min(4096 * i + 4096, end)]).digest() == d[h + 32 * i:h + 32 * i + 32] for i in range(k)) and k == (end + 4095) // 4096
     n["code pages signed"] = k
-    t, z = blobs[0x80000033]; mine = names(b[t:t + z]); assert mine == cache.library(path)[4] and mine; n["exports"] = len(mine)
+    t, z = blobs[0x80000033]; mine = names(b[t:t + z]); theirs = cache.library(path)[4]; assert mine and mine.keys() == theirs.keys()
+    for k, (f, a, other) in theirs.items(): assert mine[k] == ((f, a, other) if f & 8 or f & 3 == 2 else (f, new(va + a), other)), k
+    n["exports"] = len(mine)
     return hashlib.sha256(d[:size]).digest()[:20], dict(n)
 
 
