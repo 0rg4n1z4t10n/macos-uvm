@@ -1,7 +1,7 @@
 // Lets macOS 11's Metal know that a shader may read the picture it's drawing on.
 // macOS 11 asks each graphics card for this (isFramebufferReadSupported), Metal's common answer is no, and the file for the VM's card has no answer of its own. macOS 12's file has one.
 // Without it the window server falls back on a way made for Intel Macs, which does nothing on Apple silicon: rounded window corners turn black.
-// The file does answer another question (areProgrammableSamplePositionsSupported) with the same no that Metal gives anyway. That answer gets the name of the missing one, which the file holds because it asks the question itself, and becomes a yes: one name and one instruction.
+// The file does answer another question (areProgrammableSamplePositionsSupported) with the same no that Metal gives anyway. That answer gets the name of the missing one, which the file already holds in a list of all questions, and becomes a yes: one pointer and one instruction.
 // The file has to be signed again afterwards.
 #include "corners.h"
 #include <stdio.h>
@@ -17,18 +17,17 @@ static uint64_t r64(const uint8_t *p) { uint64_t v; memcpy(&v, p, 8); return v; 
 static uint32_t big(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static bool no(char why[200], const char *text) { snprintf(why, 200, "%s", text); return false; }
 
-static uint64_t place(part names, part refs, const char *text) {
+static uint64_t string(part names, const char *text) {
     size_t n = strlen(text) + 1;
-    uint64_t found = 0;
-    for (uint64_t at = 0; at + n <= names.size; at++) {
-        if ((at && names.data[at - 1]) || memcmp(names.data + at, text, n)) continue;
-        for (uint64_t r = 0; r + 8 <= refs.size; r += 8)
-            if ((r64(refs.data + r) & 0xFFFFFFFF) == names.va + at) {
-                if (found) return 0;
-                found = refs.va + r;
-            }
-    }
-    return found;
+    for (uint64_t at = 0; at + n <= names.size; at++)
+        if ((!at || !names.data[at - 1]) && !memcmp(names.data + at, text, n)) return names.va + at;
+    return 0;
+}
+
+static uint8_t *pointer(part refs, uint64_t to) {
+    for (uint64_t at = 0; at + 8 <= refs.size; at += 8)
+        if (r32(refs.data + at) == to) return refs.data + at;
+    return NULL;
 }
 
 bool corners(uint8_t *file, size_t size, char why[200]) {
@@ -60,9 +59,12 @@ bool corners(uint8_t *file, size_t size, char why[200]) {
     }
     if (!names.data || !refs.data || !lists.data || !text.data) return no(why, "a section is missing");
 
-    uint64_t spare = place(names, refs, SPARE), missing = place(names, refs, MISSING), code = 0;
-    if (!spare || !missing) return no(why, "a name isn't there once");
-    uint8_t *entry = NULL;
+    uint64_t missing = string(names, MISSING), old = string(names, SPARE), code = 0;
+    if (!missing || !old) return no(why, "one of the two names isn't there");
+    if (pointer(refs, missing)) return no(why, "it has an answer of its own");
+    uint8_t *name = pointer(refs, old);
+    if (!name) return no(why, "the spare answer isn't there");
+    uint64_t spare = refs.va + (uint64_t)(name - refs.data);
     for (int round = 0; round < 2; round++) {
         int hits = 0;
         for (uint64_t at = 0; at + 8 <= lists.size;) {
@@ -71,9 +73,8 @@ bool corners(uint8_t *file, size_t size, char why[200]) {
             if (flags != 0x8000000C || n > (lists.size - at - 8) / 12) return no(why, "a list of methods in another form");
             for (uint32_t i = 0; i < n; i++) {
                 uint64_t p = at + 8 + 12 * (uint64_t)i, here = lists.va + p;
-                uint64_t name = here + (uint64_t)(int64_t)(int32_t)r32(lists.data + p), does = here + 8 + (uint64_t)(int64_t)(int32_t)r32(lists.data + p + 8);
-                if (name == missing) return no(why, "it has an answer of its own");
-                if (round ? does == code : name == spare) hits++, code = does, entry = lists.data + p;
+                uint64_t called = here + (uint64_t)(int64_t)(int32_t)r32(lists.data + p), does = here + 8 + (uint64_t)(int64_t)(int32_t)r32(lists.data + p + 8);
+                if (round ? does == code : called == spare) hits++, code = does;
             }
             at = (at + 8 + 12 * (uint64_t)n + 7) & ~7ull;
         }
@@ -83,9 +84,8 @@ bool corners(uint8_t *file, size_t size, char why[200]) {
     uint8_t *does = text.data + (code - text.va);
     if (r32(does) != ANSWER_NO || r32(does + 4) != RETURN) return no(why, "the spare answer isn't a plain no");
 
-    uint32_t to = r32(entry) + (uint32_t)(missing - spare);
-    memcpy(entry, &to, 4);
+    memcpy(name, &(uint32_t){(uint32_t)missing}, 4);
     memcpy(does, &(uint32_t){ANSWER_YES}, 4);
-    snprintf(why, 200, "one name and one instruction changed");
+    snprintf(why, 200, "one pointer and one instruction changed");
     return true;
 }
