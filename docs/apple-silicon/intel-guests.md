@@ -123,7 +123,7 @@ Without that driver's answer the kernel prints "Waiting for DSMOS..." and the pr
 | 10.14.6 | 1,446 | None |
 | 10.13.6 | 1,424 | One, `fontd` |
 @@
-So recovery of 10.14 and 10.15 needs no key for its programs, and the question is about the full systems of 10.15 and older. The driver itself didn't stop the system either: 10.15.7's recovery starts to a shell on his Mac with an SMC that says it has no key [M].
+So recovery of 10.14 and 10.15 has no program that needs the key. The driver asks for it all the same, and stops the system without it: see below.
 
 **How others do it.**
 
@@ -133,7 +133,51 @@ So recovery of 10.14 and 10.15 needs no key for its programs, and the question i
 | QEMU | Has the SMC as a device; the user gives it the key, else a dummy one that macOS refuses. Patches to ask the Mac's own SMC were sent to its list by Pedro ("hw/misc: applesmc: use host osk as default on macs", April 2022) and by Vladislav Yaroshchuk ("isa-applesmc: provide OSK forwarding on Apple hosts"); as far as we could see, neither went in |
 | Virtual Intel Mac, the app around the engine | Gives QEMU's device a key that stands in its source, and loads VirtualSMC through OpenCore as well |
 
-**On Apple silicon** the Mac's own SMC has no such key, so our way doesn't carry over: today the guest is told that there is no key. Where it would come from there is an open question for Pedro. We don't put one into the repository, the logs or a release.
+### For Pedro to decide
+
+1. **What it asks for:** the driver reads two values from the SMC, 32 bytes each, and compares or uses them as the key above. If the SMC says that it has no such value, the driver panics: "DSMOS: SMC read error K0: 132" [M]. An Apple silicon Mac has no such values.
+2. **When:** 24.6 s into the usual start of 10.15.7's recovery, about 6 s after macOS began to load its remaining drivers. In single user mode it never came, in 20 starts of up to 13 s, since nothing there loads them [M]. That nothing would after an hour either is our conclusion from how it's loaded, not seen.
+3. **What works without it:** everything before that point, so commands, compilers and the network, as the table below says. The window server, apps with windows and the services of a usual start come after it.
+4. **On an Intel Mac today:** our VMM asks that Mac's own SMC when the guest does, stores nothing and logs nothing. That is the Mac's own key on Apple's own hardware.
+5. **On Apple silicon today:** our VMM says that there is no key, and the driver stays as Apple made it. We supply no value, change nothing in the driver and don't look for the value. Whether anything else is wanted for windows of 10.15 and older is his decision. macOS 11 and later has no encrypted programs; whether its driver still asks has to be looked at before we promise windows there.
+
+### How much of uvm's work comes before that driver
+
+By reading what the same recovery does on GitHub's Intel Macs with our own first program (`docs/guest-versions.md` of the versions work, 10.15.7, 3 of 3 starts) and in single user mode here. "Yes" means nothing in it needs a driver that isn't in the kernel file.
+
+| Work | Before it? | Why |
+|---|---|---|
+| Start, our own first program, the agent | Yes | The first program is ours and starts no driver loader. Commands go over a small shared disk, as 10.15 has no vsock; its disk driver is in the kernel file |
+| `uvm run` with a command, files in and out, layers | Yes | The same disk driver |
+| Network and names | Yes | The network card's driver is in the kernel file, the address comes from our own program |
+| A build with command line tools | Yes, as far as reading goes | Compilers are plain programs. They have to come as a layer: recovery has none |
+| GitHub's runner | Probably | It needs what the lines above need. Never tried on 10.15 |
+| Whatever asks Apple's launchd for a service | Partly | Services can be started one by one; the usual full set would load the remaining drivers and so this one |
+| Windows, Terminal, Safari, Xcode's simulators | No | |
+
+## Speed against Rosetta
+
+28 December 2026, M5 Max, one processor in the VM, `run.sh speed`, best of 5, in ns a step [M]. Copying, files and hand-overs between threads are left out: the sandbox may slow down the Mac's own runs there.
+
+| Job | Mac | Rosetta | VM | VM to Rosetta |
+|---|---|---|---|---|
+| Whole numbers (SHA-256's rounds, 64 bytes) | 138 | 214 | 211 | 0.98 |
+| Floating point and vectors | 8.2 | 9.8 | 10.4 | 1.06 |
+| Sorting, a number | 51 | 68 | 79 | 1.16 |
+| Following a list of 16 MB | 15.9 | 15.9 | 18.8 | 1.18 |
+| A system call | 82 | 165 | 198 | 1.20 |
+| Jumps that can't be foreseen | 2.1 | 5.6 | 7.4 | 1.31 |
+| A process that ends at once | 0.40 ms | 1.71 ms | 2.61 ms | 1.52 |
+| Starting a program | 0.89 ms | 4.99 ms | 11.1 ms | 2.23 |
+| 4 KB of new memory | 128 | 456 | 1,139 | 2.50 |
+
+**Where the slow ones lose it** (the engine's own counts [M], shares [E]):
+
+- **Processes:** each new one had about 900 pieces of code translated again, at 1.2 µs each and as much again around it, though 73 % of them lay unchanged in the same memory a moment before. The engine does look for such pieces, but its table had one place for an address, whatever process it belonged to,
+  so processes that take turns pushed each other out. **Fixed by one line**, and the pieces of a page now come back together. On Linux, 100 processes taking turns by three translate 63 to 134 pieces again in place of 1,439. Estimate for the M5: 2.6 ms becomes 1.3 to 1.7.
+- **Programs:** about 3,500 pieces for each start, 60 to 80 % of its time. Recovery systems up to 15.4.1 hold their libraries as single files without a cache, so each program loads some 40 of them, at an address that the kernel draws anew each time, and code translated for one address doesn't fit another.
+  With `UVM_VMM_SAME_ADDRESSES=1` the kernel draws the same address each time. Estimate: 11 ms becomes 4 to 6. It makes attacks on programs in the VM easier, so it stays an option. Releases with a library cache lose less here: the engine already shares translations of the cache.
+- **New memory:** one page fault takes 1.1 µs here. Rosetta's 456 ns are a quarter of one, since the Mac hands out 16 KB at a time and the guest 4 KB. For each fault we are the faster one, so there's little to win but fewer faults.
 
 ## How we win start time
 
