@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""half11.py TAKER GIVER...: could macOS TAKER (a build) use the graphics driver for VMs of the build GIVER, going by names: what each release has of it, which names the GIVER's Metal bundle, its MetalSerializer and its kernel driver
+"""half11.py TAKER GIVER[:metal]...: could macOS TAKER (a build) use the graphics driver for VMs of the build GIVER, going by names: what each release has of it, which names the GIVER's Metal bundle, its MetalSerializer and its kernel driver
 ask for that the TAKER's libraries and kernel lack, and which classes of the kernel's families differ. Names, numbers and sizes only."""
 import plistlib, re, struct, sys
 builds, sys.argv = sys.argv[1:], [sys.argv[0], sys.argv[1]]
@@ -101,41 +101,7 @@ def say(what, names, limit=60):
     print("  %s: %d" % (what, len(names)), " ".join(names[:limit]), "..." if len(names) > limit else "")
 
 
-taker = Release(builds[0])
-for r in [taker] + [Release(b) for b in builds[1:]]:
-    print("##", r.build)
-    for k in [KEXT] + FAMILIES:
-        x = r.kexts.get(k)
-        print("  kernel", k, x and (x["info"].get("CFBundleVersion"), r.v.size(r.v.find(x["exe"])[0])))
-    print("  bundles", [n for n in r.v.dir(r.v.find(E[:-1])[0]) if re.search("aravirt", n)])
-    print("  libraries", [p for p in r.paths if re.search(r"MetalSerializer|/IOGPU|ParavirtualizedG|/Metal$|IOMobileFramebuffer", p)])
-    if r is taker:
-        continue
-    b = arm64e(r.v.open(E + "AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/MacOS/AppleParavirtGPUMetalIOGPUFamily"))
-    have, want, libs = symbols(b)
-    print("  bundle", len(b), "bytes, needs", libs)
-    own = r.lib("/MetalSerializer.framework/Versions/A/MetalSerializer")
-    serial = next(p for p in r.paths if p.endswith("/MetalSerializer"))
-    for label, needed in (("the Metal bundle", want),):
-        for lib in sorted({l for _, l in needed}):
-            names = taker.names(lib)
-            asked = {n for n, l in needed if l == lib}
-            if names is None:
-                print("  %s asks %s for %d names: no such library" % (label, lib, len(asked)))
-                continue
-            source = r.names(lib) or set()
-            say("%s asks %s for %d names; gone there (and seen in the giver's)" % (label, lib, len(asked)), {n for n in asked - names if n in source})
-            say("  not seen in either", {n for n in asked - names if n not in source}, 12)
-    print("  MetalSerializer needs", len(own.sections), "sections,", sum(s for _, s, _ in own.sections), "bytes")
-    near = ["/System/Library/Frameworks/Metal.framework/Versions/A/Metal", "/System/Library/PrivateFrameworks/IOGPU.framework/Versions/A/IOGPU"]
-    print("  in the taker: MetalSerializer", taker.names(serial) and len(taker.names(serial)), "names; in the giver", len(r.names(serial)))
-    if taker.names(serial):
-        for n, (t, g) in {x.split("/")[-1]: (taker.names(x), r.names(x)) for x in [serial] + near}.items():
-            say(n + ": names only in the giver's", g - t, 40), say(n + ": names only in the taker's", t - g, 25)
-    known = set().union(*(taker.methods(p) for p in near + [serial, "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation", "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation", "/usr/lib/libobjc.A.dylib"]))
-    mine = {s for s in section(b, "__objc_methname").split(b"\0") if s}
-    also = set().union(*(r.methods(p) for p in near + [serial]))
-    say("method names that the bundle holds, the giver's Metal, IOGPU or MetalSerializer too, the taker's not", {s.decode() for s in (mine & also) - known}, 60)
+def kernel_half(r):
     d = r.driver(KEXT)
     kinds = sorted({m for n in d.names.values() for m in re.findall(r"^__ZTV\d+(\w+)$", n)})
     print("  kernel driver's classes", [(k, size(d, k), slots(d, k)) for k in kinds])
@@ -164,3 +130,47 @@ for r in [taker] + [Release(b) for b in builds[1:]]:
             if x != y:
                 differ.append((c, x, y))
         print("  classes of", k, "with another size or number of functions (taker, giver):", differ)
+
+
+taker = Release(builds[0])
+for r, what in [(taker, "")] + [(Release(b.split(":")[0]), b) for b in builds[1:]]:
+    print("##", r.build)
+    for k in [KEXT] + FAMILIES:
+        x = r.kexts.get(k)
+        print("  kernel", k, x and (x["info"].get("CFBundleVersion"), r.v.size(r.v.find(x["exe"])[0])))
+    if KEXT in r.kexts:
+        print("  asks for", {n: {k: x for k, x in q.items() if k[:2] in ("Me", "IO")} for n, q in r.kexts[KEXT]["info"]["IOKitPersonalities"].items()})
+    print("  bundles", [n for n in r.v.dir(r.v.find(E[:-1])[0]) if re.search("aravirt", n)])
+    print("  libraries", [p for p in r.paths if re.search(r"MetalSerializer|/IOGPU|ParavirtualizedG|/Metal$|IOMobileFramebuffer", p)])
+    if r is taker:
+        continue
+    if "metal" not in what:
+        kernel_half(r)
+        continue
+    b = arm64e(r.v.open(E + "AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/MacOS/AppleParavirtGPUMetalIOGPUFamily"))
+    have, want, libs = symbols(b)
+    print("  bundle", len(b), "bytes, needs", libs)
+    serial = next(p for p in r.paths if p.endswith("/MetalSerializer"))
+    own, system = r.lib(serial), set().union(*(taker.names(p) for p in taker.paths if p.startswith("/usr/lib/system/")))
+    for label, needed in (("the Metal bundle", want),):
+        for lib in sorted({l for _, l in needed}):
+            names = taker.names(lib)
+            asked = {n for n, l in needed if l == lib}
+            if names is None:
+                print("  %s asks %s for %d names: no such library" % (label, lib, len(asked)))
+                continue
+            source = r.names(lib) or set()
+            say("%s asks %s for %d names; gone there (and seen in the giver's)" % (label, lib, len(asked)), {n for n in asked - names if n in source})
+            if asked - names - source - system:
+                say("  not seen in either", asked - names - source - system, 12)
+    print("  MetalSerializer needs", len(own.sections), "sections,", sum(s for _, s, _ in own.sections), "bytes")
+    near = ["/System/Library/Frameworks/Metal.framework/Versions/A/Metal", "/System/Library/PrivateFrameworks/IOGPU.framework/Versions/A/IOGPU"]
+    print("  in the taker: MetalSerializer", taker.names(serial) and len(taker.names(serial)), "names; in the giver", len(r.names(serial)))
+    if taker.names(serial):
+        for n, (t, g) in {x.split("/")[-1]: (taker.names(x), r.names(x)) for x in [serial] + near}.items():
+            say(n + ": names only in the giver's", g - t, 40), say(n + ": names only in the taker's", t - g, 25)
+    known = set().union(*(taker.methods(p) for p in near + [serial, "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation", "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation", "/usr/lib/libobjc.A.dylib"]))
+    mine = {s for s in section(b, "__objc_methname").split(b"\0") if s}
+    also = set().union(*(r.methods(p) for p in near + [serial]))
+    say("method names that the bundle holds, the giver's Metal, IOGPU or MetalSerializer too, the taker's not", {s.decode() for s in (mine & also) - known}, 60)
+    kernel_half(r)
