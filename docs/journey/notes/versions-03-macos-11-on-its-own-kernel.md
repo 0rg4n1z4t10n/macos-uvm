@@ -73,6 +73,10 @@ First commands with the small tool, which copies kernel and disk into memory at 
   program that reads the result by itself found no difference in meaning in any of five releases. And each page that went in could be traced to the trust list that Apple signs.
 - **The check that compared the wrong thing.** On the Mac the two files loaded, and then 11.4's Metal file crashed. Our check had proudly found the library's list of names "the same as in the cache". It mustn't be: the data had moved, and the list says where it is.
   With that put right, the two small files do the work of a 2.4 GB cache on 11.3 and 11.0.1.
+- **The helper that was never faster.** For a day the picture copied by our helper beat the graphics card by half a second. Pedro asked for the reason. It was our own test script, which emptied a folder before each start and with it the shaders that the Mac had compiled for the card.
+  Kept, as the app keeps them, they leave 50 ms between the two, and once Terminal runs, the card needs a quarter of the processor time. An explanation written before measuring would have been about something that didn't exist.
+- **Black corners, and a question that Big Sur answers wrongly.** Rounded corners need the color that's already behind the window. macOS asks the card whether a shader may read the picture that it's drawing on. In macOS 11 Metal's common answer is no, and nobody gives a better one for the VM's card.
+  So the system falls back on a way made for Intel Macs, which does nothing on Apple silicon, and reads black. With the answer yes, the corners are right.
 - **The smaller cache isn't simply a part of the larger one.** Pedro asked. Recovery's has two or three libraries that the full system lacks. All others are the very same builds, which is what makes the borrowing between them safe.
 
 Read for this, nothing copied: QEMU's description of its standard VGA and `bochs-display` devices (docs/specs/standard-vga); VESA's E-EDID standard; Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.

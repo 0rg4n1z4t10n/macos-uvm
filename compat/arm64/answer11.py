@@ -82,8 +82,8 @@ def source(x, va, fields):
     for i in md.disasm(x.at(va, 4 * 24), va):
         m, o = i.mnemonic, i.op_str; seen.append(m)
         if m == "adrp": r, v = o.split(", #"); regs[r] = int(v, 16)
-        elif m == "add" and (g := re.fullmatch(r"(\w+), (\w+), #(\w+)", o)) and g[2] in regs: regs[g[1]] = regs[g[2]] + int(g[3], 16 if "x" in g[3] else 10)
-        elif m in ("ldrsw", "ldr") and (g := re.fullmatch(r"(\w+), \[(\w+)(?:, #(\w+))?\]", o)) and g[2] in regs:
+        elif m == "add" and (g := re.fullmatch(r"(\w+), (\w+), #(\w+)", o)) and isinstance(regs.get(g[2]), int): regs[g[1]] = regs[g[2]] + int(g[3], 16 if "x" in g[3] else 10)
+        elif m in ("ldrsw", "ldr") and (g := re.fullmatch(r"(\w+), \[(\w+)(?:, #(\w+))?\]", o)) and isinstance(regs.get(g[2]), int):
             v = regs[g[2]] + int(g[3] or "0", 0)
             if v in where: regs[g[1]] = regs["x" + g[1][1:]] = ("field", where[v])
         elif m.startswith("ldr") and (g := re.search(r"\[x0, (\w+)", o)) and isinstance(regs.get(g[1], regs.get("x" + g[1][1:])), tuple): return "the field %s at %d%s" % (*regs.get(g[1], regs.get("x" + g[1][1:]))[1], rest(x, i, o))
