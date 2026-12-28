@@ -93,6 +93,22 @@ jobs:
             cmp /tmp/other/sbin/mount "$h/uvm-task"; cmp /tmp/other/sbin/launchd "$h/uvm-init"; cmp /tmp/other/usr/lib/uvm-rules.dylib "$h/uvm-rules.dylib"; [ $v != 12.6.1 ] || grep "LaunchDaemons com.apple.diskmanagementd " $c/base-jobs.txt
             hdiutil detach -quiet /tmp/other; rm -rf "$c"
           done
+      - name: A version can be fetched, goes on after a break, tells its apps, stays while it's used and can be deleted
+        if: ${{ !cancelled() }}
+        run: |
+          h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; c=~/Library/Caches/macos-uvm-boot-test; v=14.0
+          "$h/uvm-boot-test" get $v > /tmp/get-1.txt 2>&1 & p=$!
+          for _ in $(seq 600); do [ "$(grep -c ^progress /tmp/get-1.txt)" -ge 4 ] && break; sleep 0.1; done; kill -9 $p; wait $p || true; tail -2 /tmp/get-1.txt
+          "$h/uvm-boot-test" get $v > /tmp/get-2.txt 2>&1 || { tail -40 /tmp/get-2.txt; exit 1; }
+          grep "are here from an earlier try" /tmp/get-2.txt; tail -1 /tmp/get-2.txt | grep -x ready
+          "$h/uvm-boot-test" get 27.3.1 > /tmp/get-3.txt 2>&1 || { tail -40 /tmp/get-3.txt; exit 1; }
+          for n in 2 3; do grep "^app	" /tmp/get-$n.txt | tee /tmp/check/apps-$n.txt; grep -q "Utilities/Terminal.app/Contents/MacOS/Terminal" /tmp/check/apps-$n.txt; grep -q "CDIS/.*Springboard" /tmp/check/apps-$n.txt; done
+          hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/screens "$c/other-macos/$v/recovery-screens.img"; ls /tmp/screens; codesign --verify "/tmp/screens/Recovery Springboard.app"; hdiutil detach -quiet /tmp/screens
+          python3 -c 'import fcntl, sys, time; f = open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_SH); time.sleep(6)' "$c/other-macos/$v/.in-use" & sleep 1
+          ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; wait
+          tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true
+          "$h/uvm-boot-test" delete $v; test ! -e "$c/other-macos/$v"
+          mkdir -p "$c/lab"; touch "$c/lab/keep"; "$h/uvm-boot-test" delete 27.3.1; test -e "$c/lab/keep"; test ! -e "$c/base.img"; ls -A "$c"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

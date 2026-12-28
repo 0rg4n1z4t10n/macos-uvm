@@ -42,7 +42,7 @@ fi
 app="$out/dmg/$name.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" -e "s/@VERSION@/$VERSION/g" -e "s/macOS Boot Test/$name/g" app/App.m > $out/App.m
-clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} ${LAB:+-DLAB} -Isrc -o "$app/Contents/MacOS/BootTest" $out/App.m src/stamp.c -framework AppKit
+clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} ${LAB:+-DLAB} -Isrc -Iapp -o "$app/Contents/MacOS/BootTest" $out/App.m src/stamp.c -framework AppKit
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
 clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore

@@ -646,12 +646,21 @@ static NSString *short_form(NSString *out) {
     return s;
 }
 
+static int making = -1;
+/* This version's files stay as long as this program runs, and nobody else makes any until use_made. */
+static bool hold_files(void) {
+    if (use_begin(in_cache(@"").fileSystemRepresentation)) return false;
+    making = use_making(in_cache(@"").fileSystemRepresentation);
+    return true;
+}
+
 static int check(void) {
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     printf("uvm-boot-test %s, drawing test\nhost %s, macOS %s (%s), power %s\n", VERSION, sysctl_text("machdep.cpu.brand_string").UTF8String, sysctl_text("kern.osproductversion").UTF8String,
            sysctl_text("kern.osversion").UTF8String, power().UTF8String);
-    if (fetch_all(nil) || prepare_kernel() || prepare(beside(@"uvm-init")) || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
+    if (!hold_files() || fetch_all(nil) || prepare_kernel() || prepare(beside(@"uvm-init")) || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
+    use_made(making);
     NSMutableString *whole = [NSMutableString string];
     for (int i = 0; i < COUNT(checks); i++) {
         printf("\n%d. %s\n", i + 1, checks[i].label);
@@ -983,8 +992,8 @@ static int say_apps(void) {
 }
 
 static int get_version(void) {
-    if (use_begin(in_cache(@"").fileSystemRepresentation)) return 1;
-    int making = use_making(in_cache(@"").fileSystemRepresentation), bad = make_all(false) || screens_prepare(beside(@"")) || say_apps();
+    if (!hold_files()) return 1;
+    int bad = make_all(false) || screens_prepare(beside(@"")) || say_apps();
     use_made(making);
     base_clean();
     printf(bad ? "stopped: this version isn't ready\n" : "ready\n");
@@ -1014,10 +1023,9 @@ static int start_app(const char *name, const char *title, const char *start, boo
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
-    if (use_begin(in_cache(@"").fileSystemRepresentation)) return 1;
+    if (!hold_files()) return 1;
     NSString *waits = whole || access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK) ? nil : first_app(@(title));
     done_with("a program for the app's windows");
-    int making = use_making(in_cache(@"").fileSystemRepresentation);
     bool stopped = make_all(true);
     if (full && !stopped) stopped = safari_prepare(beside(@"")), done_with("the disks with the full system's libraries");
     if (screens && !stopped) stopped = screens_prepare(beside(@"")), done_with("the disk with recovery's own screens");
@@ -1316,12 +1324,13 @@ static int remote_session(NSString *key, bool night) {
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
     if (!remote_name()) return printf("error: set the tunnel up first\n"), 1;
-    if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
+    if (!hold_files() || fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1)) return printf("stopped: the disks couldn't be made\n"), 1;
     /* The disks of Safari and Calculator, if they were made before. */
     bool all_disks = !access(in_cache(@"safari.img").fileSystemRepresentation, R_OK) && !safari_prepare(beside(@""));
     /* Parts of this Mac's macOS are of another version than the VM's: its App Store asks the VM's libraries for functions that they no longer have. */
     unlink(in_cache(@"host.img").fileSystemRepresentation);
     bool rosetta_disk = night && all_disks && !rosetta_parts(beside(@""));
+    use_made(making);
     static atomic_bool stopping;
     signal(SIGTERM, SIG_IGN);
     dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
@@ -1437,7 +1446,7 @@ static int report(void) {
     printf("\n== 1. What the hypervisor allows\n");
     run_self(@[@"probe"], 30, true);
     printf("\n== 2. Parts from Apple's restore image\n");
-    if (fetch_all(nil)) {
+    if (!hold_files() || fetch_all(nil)) {
         printf("stopped: the parts couldn't be downloaded\n");
         return 1;
     }
@@ -1446,6 +1455,7 @@ static int report(void) {
         printf("stopped: the disks couldn't be made\nend of report\n");
         return 1;
     }
+    use_made(making);
     double limit = now_ms() + 10 * 60 * 1000;
     for (int i = 0; i < COUNT(logs); i++) {
         printf("\n== 3%c. A start %s\n", 'a' + i, logs[i].label);

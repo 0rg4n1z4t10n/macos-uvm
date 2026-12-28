@@ -17,7 +17,7 @@ enum { NSNormalWindowLevel = kCGNormalWindowLevel, NSFloatingWindowLevel = kCGFl
 typedef enum : NSInteger { NSApplicationActivationPolicyRegular = 0, NSApplicationActivationPolicyAccessory = 1, NSApplicationActivationPolicyProhibited } NSApplicationActivationPolicy;
 typedef enum : NSUInteger { NSTerminateCancel = 0, NSTerminateNow = 1 } NSApplicationTerminateReply;
 enum { NSModalResponseOK = 1, NSLineBorder = 1, NSProgressIndicatorStyleSpinning = 1, NSControlSizeSmall = 1 };
-enum { NSUserInterfaceLayoutOrientationVertical = 1, NSLayoutConstraintOrientationHorizontal = 0, NSLayoutAttributeLeading = 5, NSStackViewGravityLeading = 1, NSStackViewGravityTrailing = 3, NSStackViewDistributionFill = 0 };
+enum { NSUserInterfaceLayoutOrientationVertical = 1, NSLayoutConstraintOrientationHorizontal = 0, NSLayoutAttributeTop = 3, NSLayoutAttributeLeading = 5, NSStackViewGravityLeading = 1, NSStackViewGravityTrailing = 3, NSStackViewDistributionFill = 0 };
 FRAMEWORK const CGFloat NSFontWeightRegular;
 enum { NSBitmapImageFileTypeJPEG = 3, NSBitmapImageFileTypePNG = 4 };
 FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor;
@@ -77,6 +77,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @end
 @interface NSLayoutDimension : NSObject
 - (NSLayoutConstraint *)constraintGreaterThanOrEqualToConstant:(CGFloat)c;
+- (NSLayoutConstraint *)constraintEqualToConstant:(CGFloat)c;
 - (NSLayoutConstraint *)constraintEqualToAnchor:(NSLayoutDimension *)a constant:(CGFloat)c;
 @end
 
@@ -94,6 +95,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (strong) CALayer *layer;
 @property BOOL wantsLayer;
 @property (readonly) NSWindow *window;
+@property (readonly, assign) NSView *superview;
+- (void)removeFromSuperview;
 @property (readonly, copy) NSArray<NSTrackingArea *> *trackingAreas;
 - (instancetype)initWithFrame:(NSRect)r;
 - (void)addSubview:(NSView *)v;
@@ -116,6 +119,8 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (copy) NSString *stringValue;
 @property (getter=isEnabled) BOOL enabled;
 @property (strong) NSFont *font;
+@property (weak) id target;
+@property SEL action;
 @end
 @interface NSTextField : NSControl
 @property (copy) NSString *placeholderString;
@@ -174,6 +179,15 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 @property (strong) NSMenu *menu;
 - (instancetype)initWithFrame:(NSRect)r pullsDown:(BOOL)p;
 - (void)addItemWithTitle:(NSString *)t;
+@property (readonly) NSInteger indexOfSelectedItem;
+- (void)selectItemAtIndex:(NSInteger)i;
+@end
+enum { NSSegmentSwitchTrackingSelectOne = 0 };
+@interface NSSegmentedControl : NSControl
+@property NSInteger selectedSegment;
++ (instancetype)segmentedControlWithLabels:(NSArray<NSString *> *)l trackingMode:(NSUInteger)m target:(id)t action:(SEL)a;
+@end
+@interface NSSearchField : NSTextField
 @end
 @interface NSProgressIndicator : NSView
 @property NSUInteger style, controlSize;
@@ -229,6 +243,35 @@ FRAMEWORK NSString *const NSFontAttributeName, *const NSForegroundColorAttribute
 @interface NSScrollView : NSView
 @property (strong) NSView *documentView;
 @property NSUInteger borderType;
+@property BOOL hasVerticalScroller;
+@end
+enum { NSTableViewFirstColumnOnlyAutoresizingStyle = 5 };
+@class NSTableView;
+@interface NSTableColumn : NSObject
+@property (copy) NSString *identifier, *title;
+@property CGFloat width;
+- (instancetype)initWithIdentifier:(NSString *)i;
+@end
+@protocol NSTableViewDataSource <NSObject>
+@optional
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)t;
+@end
+@protocol NSTableViewDelegate <NSObject>
+@optional
+- (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)c row:(NSInteger)r;
+- (void)tableViewSelectionDidChange:(NSNotification *)n;
+@end
+@interface NSTableView : NSControl
+@property (weak) id<NSTableViewDataSource> dataSource;
+@property (weak) id<NSTableViewDelegate> delegate;
+@property (readonly) NSInteger selectedRow;
+@property NSUInteger columnAutoresizingStyle;
+@property BOOL usesAlternatingRowBackgroundColors, allowsEmptySelection;
+@property CGFloat rowHeight;
+@property SEL doubleAction;
+- (void)addTableColumn:(NSTableColumn *)c;
+- (void)reloadData;
+- (void)selectRowIndexes:(NSIndexSet *)i byExtendingSelection:(BOOL)e;
 @end
 typedef NSString *NSPasteboardType;
 @class NSPasteboard, NSPasteboardItem;
@@ -263,6 +306,7 @@ FRAMEWORK NSNotificationName const NSApplicationDidBecomeActiveNotification;
 @protocol NSWindowDelegate <NSObject>
 @optional
 - (BOOL)windowShouldClose:(NSWindow *)w;
+- (void)windowWillClose:(NSNotification *)n;
 - (void)windowDidExitFullScreen:(NSNotification *)n;
 - (void)windowDidEnterFullScreen:(NSNotification *)n;
 - (void)windowDidEndLiveResize:(NSNotification *)n;
@@ -337,6 +381,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @optional
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a;
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a;
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)a hasVisibleWindows:(BOOL)v;
 - (void)applicationDidFinishLaunching:(NSNotification *)n;
 - (void)applicationWillTerminate:(NSNotification *)n;
 - (NSMenu *)applicationDockMenu:(NSApplication *)a;
@@ -353,7 +398,12 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @property (readonly, getter=isFinishedLaunching) BOOL finishedLaunching;
 @property (readonly) NSApplicationActivationPolicy activationPolicy;
 @end
+@interface NSDockTile : NSObject
+@property (copy) NSString *badgeLabel;
+@end
 @interface NSApplication : NSResponder
+@property (readonly, strong) NSDockTile *dockTile;
+- (void)terminate:(id)s;
 - (NSWindow *)windowWithWindowNumber:(NSInteger)n;
 @property (readonly) NSArray<NSWindow *> *orderedWindows, *windows;
 @property (readonly, strong) NSAppearance *effectiveAppearance;

@@ -211,6 +211,9 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (NSUInteger)countForObject:(T)o;
 @end
 
+@interface NSIndexSet : NSObject
++ (instancetype)indexSetWithIndex:(NSUInteger)i;
+@end
 @interface NSData : NSObject
 @property (readonly) NSUInteger length;
 @property (readonly) const void *bytes __attribute__((objc_returns_inner_pointer));
