@@ -111,9 +111,13 @@ def apm_as_on_discs(inside):
     return apm(inside, 2048)
 
 
+def mbr(inside):
+    return bytes(446) + struct.pack("<8B2I", 0, 254, 255, 255, 0xAF, 254, 255, 255, 2048, len(inside) // 512) + bytes(48) + b"\x55\xaa" + bytes(2047 * 512) + inside
+
+
 OLD = "System/Library/Caches/com.apple.kext.caches/Startup/kernelcache"
 NEW = "System/Library/PrelinkedKernels/prelinkedkernel"
-for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz2", apm_as_on_discs), (NEW, b"lzvn", "bz2", None), (NEW, None, "plain", bytes)):
+for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz2", apm_as_on_discs), (NEW, b"lzvn", "bz2", None), (NEW, None, "plain", bytes), (NEW, b"lzvn", "zlib", mbr)):
     with tempfile.TemporaryDirectory() as folder:
         plain, body, content = kernel(pack)
         disk, inside = volume(folder, path, content)
@@ -139,6 +143,9 @@ for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz
         subprocess.run([program, "system", f"{folder}/out/disk.img", f"{folder}/system"], check=True, stdout=subprocess.DEVNULL)
         assert sorted(os.listdir(f"{folder}/system")) == ["boot-uuid", "boot.kc", "kernel"], "other files out of a disk"
         assert open(f"{folder}/system/boot.kc", "rb").read() == body and open(f"{folder}/system/boot-uuid").read() == wanted, "another system out of a disk"
+        subprocess.run([program, "file", f"{folder}/out/disk.img", path, f"{folder}/one"], check=True)
+        assert open(f"{folder}/one", "rb").read() == open(f"{folder}/content", "rb").read()[: -(1 << 20)], "another file out of a disk"
+        assert subprocess.run([program, "file", f"{folder}/out/disk.img", path + "x", f"{folder}/one"], capture_output=True).returncode == 1, "a file that isn't there"
         for name, content in ("x.pkg", package(udif(disk, method))), ("y.dmg", udif(disk, method)):
             with open(f"{folder}/{name}", "wb") as f:
                 f.write(content)

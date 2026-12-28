@@ -20,6 +20,8 @@
 # old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
 # each started once to a shell, about 3 min each.
 # old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
+# full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
+# desktop: the first makes a user "tester", the others log in by themselves and open Terminal. Some 40 min the first time and 52 GB of free room, 19 GB kept.
 cd "$(dirname "$0")" || exit 1
 steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick small cached linked}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
@@ -101,6 +103,31 @@ window_base() {
   UVM_VMM_CPU_MODEL=906ea made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1" $([ "$1" != cached ] || echo uvm-stubs files.bom)
 }
 
+# All of macOS, from Apple's full installer: its files as one archive, which the recovery's own ditto puts on a new disk. At most some 34 GB of room for 10.15.7, 19 GB
+# in the end.
+full_base() {
+  local to=apple/$version/full
+  [ -s "$to/boot-uuid" ] && return
+  mkdir -p "$to"
+  if [ ! -s "$to/files.img" ]; then
+    [ "$(df -k . | awk 'END { print int($4 / 1048576) }')" -ge "${ROOM:-52}" ] || { echo "full: less than ${ROOM:-52} GB free"; return 1; }
+    ./fetch.sh "$version" "$to/all.pkg" full && ./recovery disk "$to/all.pkg" "$to/esd.img" && rm "$to/all.pkg" && ./recovery file "$to/esd.img" Packages/Core.pkg "$to/core.pkg" && rm "$to/esd.img" &&
+      (cd "$to" && xar -xf core.pkg Bom) && ./payload "$to/core.pkg" "$to/files.txt" > "$to/files.part" && rm "$to/core.pkg" &&
+      dd if=/dev/zero of="$to/files.part" bs=1 count=1 seek=$((($(wc -c < "$to/files.part") / 1048576 + 1) * 1048576 - 1)) conv=notrunc 2> /dev/null && mv "$to/files.part" "$to/files.img" || return
+    echo "full: $(wc -l < "$to/files.txt") files of $version, $(($(wc -c < "$to/files.img") >> 20)) MB"
+  fi
+  { dd if=guest/install-full.sh bs=1048576 conv=sync; dd if=guest/uvm-init bs=1048576 conv=sync; dd if=guest/uvm-hand bs=1048576 conv=sync; dd if="$to/Bom" bs=1048576 conv=sync; dd if=/dev/zero bs=1048576 count=1; } > results/parts.img 2> /dev/null
+  perl -e 'print pack "a446 C8 V2 x48 v", "UVM-BLANK", 0, 254, 255, 255, 0xaf, 254, 255, 255, 2048, 58716160, 0xaa55' > "$to/new.img"
+  dd if=/dev/zero of="$to/new.img" bs=1 count=1 seek=30064771071 conv=notrunc 2> /dev/null
+  copy "apple/$version/disk.img" results/made.img
+  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_CPU_MODEL=906ea \
+    SAY='(sh|bash|root)[^\n]*# $=/sbin/mount -uw /;for d in 0 1 2 3 4;do [ "$(/usr/bin/head -c 9 /dev/disk$d 2>/dev/null|/usr/bin/tail -c 7)" = /bin/sh ]&&/bin/cat /dev/disk$d>/s;done;exec /bin/sh /s' \
+    vm "full-$version-base" "${FULL:-2400}" '^UVM-BASE made' 4 6144 -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 5,ahci-hd,"$to/files.img" -s 6,ahci-hd,"$to/new.img" \
+    -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v -s"
+  rm -f results/parts.img results/made.img
+  grep -q '[0-9] UVM-BASE made' "results/full-$version-base.txt" && ./recovery system "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/files.img"
+}
+
 # A disk that takes a kernel into the VM and one with drivers out of it: a first block with the size, the kernel at 1 MB, the other at 32 MB.
 kernels_disk() {
   printf 'UVM-KERNEL %-500d\n' "$(wc -c < "apple/$version/kernel")" > results/kernels.img
@@ -141,7 +168,7 @@ agent() { # NAME PROCESSORS MB SECONDS STEPS DISK OPTIONS..., with more for the 
   [ ${#card[@]} -gt 0 ] || echo "$name: no network, results/$name-net.txt says why"
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall UVM_VMM_ENGINE_KEPT=results/${KERNEL:-agent}.kept \
     vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,ahci-hd,$disk" -s 5,ahci-hd,results/line/line.img ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
-    -f "kcboot,apple/$version/${KERNEL:-boot}.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk${ARGUMENTS:+ $ARGUMENTS}" > /dev/null & start=$!
+    -f "kcboot,${SYSTEM:-apple/$version}/${KERNEL:-boot}.kc,$(cat "${SYSTEM:-apple/$version}/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk${ARGUMENTS:+ $ARGUMENTS}" > /dev/null & start=$!
   ./agent run results/line "$seconds" "guest/$steps" > "results/$name-steps.txt" 2>&1
   wait $start
   kill $switch 2> /dev/null; wait $switch 2> /dev/null
@@ -290,6 +317,20 @@ for step in $steps; do
         pictures results/$name
       done
       unset version ;;
+    full)
+      base && full_base || { echo "full: no system, $(tail -1 "results/full-$version-base.txt" 2> /dev/null)"; continue; }
+      SYSTEM=apple/$version/full
+      copy "$SYSTEM/disk.img" results/window.img
+      for n in 1 2 3 4; do
+        with_screen "results/full-$version-$n"
+        export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
+        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/full-$version-$n-tally.txt agent "full-$version-$n" 4 4096 "${WINDOW:-400}" "$([ $n = 1 ] && echo full-first || echo full)" results/window.img "${screen_options[@]}"
+        what_came "results/full-$version-$n.txt"
+        grep -v '\$' "results/full-$version-$n-steps.txt" | head -60
+        pictures "results/full-$version-$n"
+      done
+      unset SYSTEM
+      rm -f results/window.img ;;
     window | alone | quick | small | cached | linked)
       changes=$step
       [ $step != linked ] || { [ -s "apple/${VERSION:-10.15.7}/cached.img" ] && changes=cached || changes=small; }

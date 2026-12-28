@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 37
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 38
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,19 +15,15 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { version: [10.15.7, 10.14.6, 10.13.6] }
+      matrix: { version: [10.15.7] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip zlib1g-dev libbz2-dev > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip zlib1g-dev libbz2-dev liblzma-dev > /dev/null
       - run: |
           set +e; top=$PWD; sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w && cd /mnt/w; df -h . / | cat
           gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
           time "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} full.pkg full; ls -l full.pkg
           time ./recovery disk full.pkg esd.img; ls -ls esd.img; rm full.pkg
-          7z x -y -oesd esd.img > /dev/null; rm esd.img; find esd -maxdepth 1 -type f -size +1000M -print0 | while IFS= read -r -d "" f; do 7z x -y -oesd "$f" > /dev/null; rm "$f"; done; find esd -name "*.*pkg"
-          core=$(find esd -name Core.pkg); for f in PackageInfo Scripts; do "$top/intel-guests/full/xar.py" "$core" $f $f; done; "$top/intel-guests/full/xar.py" "$(find esd -name OSInstall.mpkg)" Distribution Distribution
-          echo; echo "== Core.pkg"; sed 's/<bundle.*//' PackageInfo | grep -v '^ *$' | cut -c1-300 | head -40
-          mkdir s; (cd s; gzip -dc ../Scripts | cpio -idm --quiet; find . -type f -exec ls -l {} + | cut -c25-120; grep -rn -i 'template\|firmlink\|/Volumes\|\$3\|apfs' . | cut -c1-200 | head -60)
-          echo "== Distribution"; grep -n -i 'minimum\|volume-check\|installation-check\|allowed-os\|hw\.\|board' Distribution | cut -c1-160 | head -40
-          echo "== Templates"; "$top/intel-guests/full/xar.py" "$core" Payload Payload; rm -rf esd; python3 "$top/intel-guests/full/payload.py" Payload list; grep ' System/Library/Templates/Data' list | cut -d' ' -f3- | cut -d/ -f1-7 | sort | uniq -c | sort -rn | head -70
-          grep -v '/.*/' list | cut -c1-80 | head -60
+          time ./recovery file esd.img Packages/Core.pkg core.pkg; ls -l core.pkg; rm esd.img
+          gcc -O2 -D_GNU_SOURCE "$top/intel-guests/tools/payload.c" -lz -llzma -o payload; time ./payload core.pkg files.txt > files.img; ls -l files.img; wc -l files.txt; rm core.pkg
+          head -c 9 files.img; echo; tail -c 200 files.img | tr -cd '[:print:]' ; echo; ./recovery programs "$PWD/nothing"; tail -3 files.txt

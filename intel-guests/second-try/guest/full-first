@@ -1,0 +1,7 @@
+/usr/bin/sw_vers; /usr/sbin/sysctl -n hw.ncpu kern.version; /bin/df -m /
+i=0; until /usr/bin/dscl . -list /Users > /dev/null 2>&1; do i=$((i+1)); [ $i -lt 300 ] || exit 1; sleep 0.2; done; echo "users after $i looks"
+/usr/sbin/sysadminctl -addUser tester -fullName Tester -password tester -admin 2>&1 | tail -3; /usr/sbin/createhomedir -c -u tester > /dev/null; /usr/bin/dscl . -read /Users/tester UniqueID NFSHomeDirectory
+/usr/bin/defaults write /Library/Preferences/com.apple.loginwindow autoLoginUser tester; printf '\011\354\041\127\267\316\335\352\243\271\037\175' > /private/etc/kcpassword; /bin/chmod 600 /private/etc/kcpassword; /bin/ls -l /private/etc/kcpassword
+p=/Users/tester/Library/Preferences/com.apple.SetupAssistant; for k in DidSeeCloudSetup DidSeePrivacy DidSeeSiriSetup DidSeeAppearanceSetup DidSeeScreenTime DidSeeTouchIDSetup DidSeeApplePaySetup DidSeeTrueTonePrivacy DidSeeiCloudLoginForStorageServices DidSeeSyncSetup DidSeeSyncSetup2 DidSeeActivationLock; do /usr/bin/defaults write $p $k -bool true; done; /usr/bin/defaults write $p LastSeenCloudProductVersion "$(/usr/bin/sw_vers -productVersion)"; /usr/bin/defaults write $p LastSeenBuddyBuildVersion "$(/usr/bin/sw_vers -buildVersion)"; /usr/sbin/chown -R tester /Users/tester
+/usr/local/uvm/uvm-hand any 120 'loginwindow|Setup Assistant'; /usr/local/uvm/uvm-hand windows; /bin/ps -axo pid,time,comm | sort -k2 -r | head -40
+/usr/local/uvm/uvm-hand drivers; sleep 20; /bin/sync

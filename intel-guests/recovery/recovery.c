@@ -5,6 +5,7 @@
  * recovery kernel FILE OUT: only unpacks a kernel, such as one that kextcache made; recovery plain FILE OUT: also takes the drivers off.
  * recovery programs DISK: the paths of all files in it that may be run or are named .dylib.
  * recovery disk FILE OUT: only the disk, also out of the package that Apple's full installers have around InstallESD.dmg.
+ * recovery file DISK PATH OUT: one file of such a disk.
  * recovery system DISK FOLDER: all but the disk, from one that is unpacked already.
  */
 #include <bzlib.h>
@@ -402,6 +403,10 @@ find_volume(const u8 *disk, uint64_t size)
 			if (is_volume(disk, size, le(disk + table + i * each + 32, 8) * SECTOR))
 				return le(disk + table + i * each + 32, 8) * SECTOR;
 	}
+	if (size > SECTOR && disk[510] == 0x55 && disk[511] == 0xaa)
+		for (const u8 *entry = disk + 446; entry < disk + 510; entry += 16)
+			if (entry[4] == 0xaf && is_volume(disk, size, le(entry + 8, 4) * SECTOR))
+				return le(entry + 8, 4) * SECTOR;
 	/* Apple's partition map counts in the blocks that sector 0 names, 2048 bytes in 10.9's and 10.10's recovery. */
 	uint64_t block = size >= 4 && memcmp(disk, "ER", 2) == 0 && be(disk + 2, 2) >= SECTOR ? be(disk + 2, 2) : SECTOR;
 	if (size >= 2 * block && memcmp(disk + block, "PM", 2) == 0)
@@ -572,7 +577,7 @@ keep(const char *name, const void *data, size_t n)
 	int fd = open(name, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 
 	for (size_t done = 0; fd >= 0 && done < n;) {
-		ssize_t w = write(fd, (const u8 *)data + done, n - done);
+		ssize_t w = write(fd, (const u8 *)data + done, n - done < 1u << 30 ? n - done : 1u << 30);
 		if (w <= 0)
 			end("%s: %s", name, strerror(errno));
 		done += (size_t)w;
@@ -633,8 +638,20 @@ main(int argc, char **argv)
 	const bool plain = argc == 4 && strcmp(argv[1], "plain") == 0, only = plain || (argc == 4 && strcmp(argv[1], "kernel") == 0);
 	const bool programs = argc == 3 && strcmp(argv[1], "programs") == 0;
 	const bool whole = argc == 4 && strcmp(argv[1], "disk") == 0, there = argc == 4 && strcmp(argv[1], "system") == 0;
+	if (argc == 5 && strcmp(argv[1], "file") == 0) {
+		if ((in = open(argv[2], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
+			end("%s: %s", argv[2], strerror(errno));
+		const u8 *image = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, in, 0);
+		if (image == MAP_FAILED)
+			end("%s: %s", argv[2], strerror(errno));
+		open_volume(&v, image, (uint64_t)st.st_size);
+		if ((text = read_file(&v, argv[3], &n)) == NULL)
+			end("no %s in it", argv[3]);
+		keep(argv[4], text, n);
+		return 0;
+	}
 	if (argc != 3 && !only && !whole && !there)
-		end("recovery DMG FOLDER, recovery kernel, plain or disk FILE OUT, recovery system DISK FOLDER, or recovery programs DISK");
+		end("recovery DMG FOLDER, recovery kernel, plain or disk FILE OUT, recovery system DISK FOLDER, recovery file DISK PATH OUT, or recovery programs DISK");
 	argv += only || programs || whole || there;
 	if ((in = open(argv[1], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
 		end("%s: %s", argv[1], strerror(errno));

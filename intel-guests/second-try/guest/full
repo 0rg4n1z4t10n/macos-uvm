@@ -1,0 +1,6 @@
+/usr/bin/sw_vers -productVersion
+i=0; until /usr/bin/pgrep -x Dock > /dev/null; do i=$((i+1)); [ $i -lt 1200 ] || exit 1; sleep 0.1; done; echo "the desktop's session is there"
+u='/bin/launchctl asuser 501'; /bin/launchctl asuser 501 /usr/bin/sudo -u tester /usr/bin/open -a Terminal; $u /usr/local/uvm/uvm-hand wait 120 Terminal; $u /usr/local/uvm/uvm-hand windows
+u='/bin/launchctl asuser 501'; $u /usr/local/uvm/uvm-hand any 120 Dock; $u /usr/local/uvm/uvm-hand windows
+u='/bin/launchctl asuser 501'; sleep 3; $u /usr/local/uvm/uvm-hand type 'sw_vers; ls /'; $u /usr/local/uvm/uvm-hand key 36; sleep 8; /bin/ps -axo pid,time,comm | sort -k2 -r | head -50; /bin/ps -ax | wc -l
+/bin/df -m /; /bin/ls -l /private/var/db/dyld; /bin/sync
