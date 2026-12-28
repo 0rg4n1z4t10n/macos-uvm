@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 29
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 30
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -25,7 +25,8 @@ jobs:
           "$top/intel-guests/full/product.sh" ${{ matrix.version }} | tee product
           url=$(awk '/InstallESDDmg.pkg/ { print $2 }' product); curl -fsS --retry 5 -C - -o esd.dmg "${url/#http:/https:}"; head -c 64 esd.dmg | file -; tail -c 512 esd.dmg | head -c 4; echo
           "$top/intel-guests/full/xar.py" esd.dmg; "$top/intel-guests/full/xar.py" esd.dmg InstallESD.dmg inner.dmg; rm esd.dmg
-          7z x -y -oparts inner.dmg '*.hfs' | tail -3; rm inner.dmg; ls -l parts; 7z x -y -oesd parts/*.hfs | tail -5; rm -rf parts
+          7z l inner.dmg | head -50; 7z x -y -oesd inner.dmg | tail -3 || true; rm inner.dmg; ls -l esd
+          for f in $(find esd -maxdepth 1 -type f -size +100M); do 7z x -y -oesd "$f" | tail -5 || true; rm "$f"; done
           find esd -type f -size +100k -printf '%s %P\n' | sort -rn | head -60 || true
           find esd -name '*.pkg' -o -name '*.mpkg' | sort | while read -r p; do
             n=$(basename "$p"); rm -rf x; 7z x -y -ox "$p" > /dev/null 2>&1 || true
