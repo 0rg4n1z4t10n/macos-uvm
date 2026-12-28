@@ -33,7 +33,7 @@ The ones to watch wait for keys: `keybagd`, `usermanagerd`, `AppleCredentialMana
 | How | Virtualization.framework restores Apple's image on the Mac, once | Our VM starts Apple's own restore disk (384 MB, not encrypted) and uses the tools on it as root: `newfs_apfs`, `asr`, `mtree`, `apfs_sealvolume` are all there, in 27.3.1, 26.6.2 and 14.6.1 [L] |
 | Works for | 12 and later. The images of 11 have no part for a VM [L] | All |
 | **On Pedro's Mac, 26.7.2** | A 27 guest is allowed: the image asks for macOS 13 or later, but also for **MobileDevice 1853 or later** [L], a part of macOS that Xcode 27 or Apple's "Device Support" package brings. Others needed it on 26.6 and 26.7 [O]. 26.6.2 asks only for 1827.100.14 | No change |
-| **In our sandbox** | No. It has to talk to services of macOS that our rules refuse, the installer's among them, and our program is signed for the Hypervisor framework only | Yes, like every VM of ours |
+| **In our sandbox** | No. It has to talk to services of macOS that our rules refuse, the installer's among them, and our program is signed for the Hypervisor framework only. Read in our rules, not tried | Yes, like every VM of ours |
 | Good | Apple's layout, seal and Preboot. A failure can then only be ours | Repeatable, and what the product needs |
 | Bad | A step of Pedro's own (below) | We must get the layout right |
 
