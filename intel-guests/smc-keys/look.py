@@ -2,7 +2,6 @@
 """look.py URL CHIP...: what Apple's restore image for Apple silicon says about the SMC's keys on each CHIP (0x6050 is the M5 Max): in the SMC's own program and in the kernel's drivers.
 Reads those parts from Apple's server, runs and keeps nothing. Prints names, places and numbers, never code, and never the bytes beside a key's name."""
 import plistlib, re, struct, subprocess, sys, tempfile, zlib, pathlib, urllib.request
-import capstone
 
 NAMES = {b"OSK0": "OSK0", b"OSK1": "OSK1", b"#KEY": "#KEY", b"TB0T": "TB0T", b"ACLW": "ACLW"}
 
@@ -74,7 +73,7 @@ def unwrap(b):
 class Part:
     """One Mach-O in a kernel collection."""
     def __init__(self, k, name, at):
-        self.name, self.sections, self.k = name, [], k
+        self.name, self.sections, self.k, self.at = name, [], k, at
         n, p = struct.unpack_from("<I", k, at + 16)[0], at + 32
         for _ in range(n):
             c, s = struct.unpack_from("<2I", k, p)
@@ -123,6 +122,60 @@ def constants(k, part):
                     yield want[v], a + 4 * i
 
 
+def symbols(k):
+    """The kernel's own names for its functions."""
+    out = {}
+    for p in collection(k):
+        n, c = struct.unpack_from("<I", k, p.at + 16)[0], p.at + 32
+        for _ in range(n):
+            t, z = struct.unpack_from("<2I", k, c)
+            if t == 2:
+                so, sn, to, _ = struct.unpack_from("<4I", k, c + 8)
+                for i in range(sn):
+                    x, kind, _, _, v = struct.unpack_from("<IBBHQ", k, so + 16 * i)
+                    if v and not kind & 0xE0 and kind & 0xE == 0xE:
+                        out.setdefault(v, k[to + x:k.index(b"\0", to + x)].decode())
+            c += z
+    return out
+
+
+def outline(k, part, names, wanted, numbers):
+    """What the functions of PART do that use one of the WANTED texts or NUMBERS: which texts, numbers and calls, in order. Not their code."""
+    texts = {a: s for a, s in part.strings()}
+    funcs, calls = [], {}
+    for _, a, z, off in part.text():
+        words = struct.unpack_from("<%dI" % (z // 4), k, off)
+        starts = [i for i, w in enumerate(words) if w == 0xD503237F] + [len(words)]
+        for b, e in zip(starts, starts[1:]):
+            page, seen = {}, []
+            for i in range(b, e):
+                w, pc = words[i], a + 4 * i
+                if w & 0x9F000000 == 0x90000000:
+                    imm = (w >> 5 & 0x7FFFF) << 2 | w >> 29 & 3
+                    page[w & 31] = (pc & ~0xFFF) + ((imm - (1 << 21) if imm >> 20 else imm) << 12)
+                elif w & 0xFFC00000 == 0x91000000 and w >> 5 & 31 in page:
+                    t = page[w >> 5 & 31] + (w >> 10 & 0xFFF)
+                    if t in texts:
+                        seen.append((pc, "text", texts[t]))
+                elif w & 0xFC000000 == 0x94000000:
+                    imm = w & 0x3FFFFFF
+                    t = pc + 4 * (imm - (1 << 26) if imm >> 25 else imm)
+                    seen.append((pc, "call", t))
+                    calls.setdefault(t, set()).add(a + 4 * b)
+                elif w & 0x7F800000 == 0x52800000 and not w >> 21 & 3 and (w >> 5 & 0xFFFF) in numbers:
+                    seen.append((pc, "number", hex(w >> 5 & 0xFFFF)))
+                elif w & 0x7F80001F == 0x7100001F and (w >> 10 & 0xFFF) in numbers and not w >> 22 & 1:
+                    seen.append((pc, "compares with", hex(w >> 10 & 0xFFF)))
+            funcs.append((a + 4 * b, a + 4 * e, seen))
+    for b, e, seen in funcs:
+        if any(kind == "text" and x in wanted or kind != "call" and kind != "text" for _, kind, x in seen):
+            print("  function %#x, %d bytes, called directly from %s" % (b, e - b, ", ".join("%#x" % c for c in sorted(calls.get(b, []))) or "nowhere"))
+            for pc, kind, x in seen:
+                if kind == "call":
+                    x = names.get(x, "%#x" % x) if x not in [f[0] for f in funcs] else "%#x here" % x
+                print("    +%#x %s %s" % (pc - b, kind, str(x)[:100]))
+
+
 def look(im, chip, identity):
     man = identity["Manifest"]
     print("\n## chip 0x%x, %s, %s" % (chip, identity["Info"]["DeviceClass"], identity.get("Ap,ProductType", "")))
@@ -146,7 +199,12 @@ def look(im, chip, identity):
         for a, s in p.strings():
             if "OSK" in s and smc or "DSMOS" in s or (smc and re.search(r"entitle|com\.apple\.|privil|root|allow|deny|denied|filter|restrict|blocked|hidden|protect", s, re.I) and len(s) < 160):
                 print("  text in %s: %s" % (p.name, s))
-    return k, parts
+    if chip == 0x6050:
+        names = symbols(k)
+        print("names of functions known: %d" % len(names))
+        smc = next(p for p in parts if p.name == "com.apple.driver.AppleSMC")
+        outline(k, smc, names, ["com.apple.smc.keys_entitlement", "com.apple.private.applesmc.user-access", "kIOReturnNotPrivileged"], [0x84, 0x85, 0x86])
+        print("other parts of the manifest: " + ", ".join(sorted(man)))
 
 
 if __name__ == "__main__":
