@@ -19,6 +19,9 @@ mac() { $zig -target aarch64-macos.15.0 -O2 -Wall -Wextra "$@"; }
 mac -o "$out/agent" "$here/agent.c"
 mac -I "$work/include" -L "$work" -lz -lcompression -o "$out/payload" "$top/intel-guests/tools/payload.c"
 
+mac -o "$out/starts.arm64" "$top/intel-guests/speed/speed.c"
+$zig -target x86_64-macos.10.13 -O2 -Wall -Wextra -o "$out/starts.x86_64" "$top/intel-guests/speed/speed.c"
+
 make -s -C "$top/vmm/guest" CROSS=1 build/old/{uvm-init,lookup,uvm-pid1.o}
 cp "$top"/vmm/guest/build/old/{uvm-init,lookup} "$out/guest/"
 "$ld" -arch x86_64 -static -platform_version macos 10.9 10.9 -adhoc_codesign -e _begin -o "$out/guest/uvm-pid1" "$top/vmm/guest/build/old/uvm-pid1.o" 2>&1 | grep -v "option '-F" || true

@@ -3,15 +3,16 @@
 # ended after its time. Steps: devices mavericks sequoia where kept several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
 # Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/; then
 # speed: the same small jobs in it, under Rosetta and on the Mac itself, 3 min, and a table in results/speed.txt; and
+# fixed: how long a program takes to start there when macOS gives it the same addresses each time, 1 min; then
 # agent: it starts with our own first program in place of launchd and answers commands from the Mac, on a network of its own that leads nowhere, 2 min; then
 # build: Apple's command line tools for that macOS, 0.4 GB from Apple's server once, and a part of uvm built with them in the VM, 10 min; and
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed agent build screen}
+steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
-chmod +x ts uvm-vmm-core recovery fetch.sh speed.arm64 speed.x86_64 agent gvproxy payload tools.sh
+chmod +x ts uvm-vmm-core recovery fetch.sh speed.arm64 speed.x86_64 agent gvproxy payload tools.sh starts.arm64 starts.x86_64
 
 vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...
   local name=$1 seconds=$2 text=$3 cpus=$4 mb=$5; shift 5
@@ -162,13 +163,21 @@ for step in $steps; do
       ./speed.arm64 5 > results/speed-mac.txt
       ./speed.x86_64 5 > results/speed-rosetta.txt
       for model in 306a9 906ea; do UVM_VMM_CPU_MODEL=$model speed "speed-vm-$model" 5 ""; done
-      UVM_VMM_CPU_MODEL=906ea UVM_VMM_SAME_ADDRESSES=1 speed "speed-vm-same" 5 ""
       for job in ${JOBS:-none $(awk '{ print $2 }' results/speed-mac.txt)}; do
         UVM_VMM_CPU_MODEL=906ea UVM_VMM_ENGINE_TALLY=results/speed-tally-$job.txt speed "speed-where-$job" 3 "$job"
       done
-      awk 'BEGIN { print "best of 5, ns a step      Mac   Rosetta  VM, SSE  VM, AVX  VM/Rosetta  VM, same addresses" } / *SPEED [a-z]+ / { sub(/.*SPEED /, ""); v[$1, FILENAME] = $2; if (!($1 in seen)) { seen[$1]; name[++n] = $1 } }
-        END { for (i = 1; i <= n; i++) { j = name[i]; r = v[j, ARGV[2]]; a = v[j, ARGV[4]]; printf "%-16s %12.2f %9.2f %8.2f %8.2f %8.2f %12.2f\n", j, v[j, ARGV[1]], r, v[j, ARGV[3]], a, r ? a / r : 0, v[j, ARGV[5]] } }' \
-        results/speed-mac.txt results/speed-rosetta.txt results/speed-vm-306a9.txt results/speed-vm-906ea.txt results/speed-vm-same.txt | tee results/speed.txt ;;
+      awk 'BEGIN { print "best of 5, ns a step      Mac   Rosetta  VM, SSE  VM, AVX  VM/Rosetta" } / *SPEED [a-z]+ / { sub(/.*SPEED /, ""); v[$1, FILENAME] = $2; if (!($1 in seen)) { seen[$1]; name[++n] = $1 } }
+        END { for (i = 1; i <= n; i++) { j = name[i]; r = v[j, ARGV[2]]; a = v[j, ARGV[4]]; printf "%-16s %12.2f %9.2f %8.2f %8.2f %8.2f\n", j, v[j, ARGV[1]], r, v[j, ARGV[3]], a, r ? a / r : 0 } }' \
+        results/speed-mac.txt results/speed-rosetta.txt results/speed-vm-306a9.txt results/speed-vm-906ea.txt | tee results/speed.txt ;;
+    fixed)
+      base || continue
+      { cat starts.x86_64; head -c 131072 /dev/zero; } | head -c 131072 > results/speed.img
+      ./starts.arm64 5 programs fixed > results/fixed-mac.txt
+      ./starts.x86_64 5 programs fixed > results/fixed-rosetta.txt
+      export UVM_VMM_CPU_MODEL=906ea
+      speed fixed-vm 5 "programs fixed"
+      UVM_VMM_ENGINE_TALLY=results/fixed-tally.txt speed fixed-where 3 fixed
+      for f in mac rosetta vm; do sed -n "s/.*SPEED \([a-z]* [0-9.]* [0-9.]*\)$/$f \1/p" results/fixed-$f.txt; done | tee results/fixed.txt ;;
     agent)
       base || continue
       export UVM_VMM_CPU_MODEL=906ea

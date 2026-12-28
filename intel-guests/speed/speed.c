@@ -246,16 +246,36 @@ forks(uint32_t n)
 
 /* A step starts this program anew, with the system's libraries, and waits for its end. */
 static void
-programs(uint32_t n)
+spawn(uint32_t n, const posix_spawnattr_t *how)
 {
 	char *argv[] = { (char *)(uintptr_t)self, "0", NULL };
 	int status;
 
 	while (n--) {
 		pid_t pid;
-		if ((errno = posix_spawn(&pid, self, NULL, NULL, argv, environ)) != 0 || waitpid(pid, &status, 0) != pid || status != 0)
+		if ((errno = posix_spawn(&pid, self, NULL, how, argv, environ)) != 0 || waitpid(pid, &status, 0) != pid || status != 0)
 			perror("spawn"), exit(1);
 	}
+}
+
+static void
+programs(uint32_t n)
+{
+	spawn(n, NULL);
+}
+
+/* The same with macOS's own way to turn random addresses off, the one that debuggers use. */
+#define _POSIX_SPAWN_DISABLE_ASLR 0x0100
+static void
+fixed(uint32_t n)
+{
+	posix_spawnattr_t how;
+
+	posix_spawnattr_init(&how);
+	if ((errno = posix_spawnattr_setflags(&how, _POSIX_SPAWN_DISABLE_ASLR)) != 0)
+		perror("fixed addresses"), exit(1);
+	spawn(n, &how);
+	posix_spawnattr_destroy(&how);
 }
 
 static const struct job {
@@ -267,6 +287,7 @@ static const struct job {
 	{ "floats", floats, 10000000 },		{ "branches", branches, 20000000 },	{ "sorting", sorting, 100000 },
 	{ "syscalls", syscalls, 200000 },	{ "files", files, 10000 },		{ "pages", pages, 25600 },
 	{ "handoffs", handoffs, 10000 },	{ "forks", forks, 300 },		{ "programs", programs, 60 },
+	{ "fixed", fixed, 60 },
 };
 
 int

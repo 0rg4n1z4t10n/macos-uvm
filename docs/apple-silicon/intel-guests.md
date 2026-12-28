@@ -162,26 +162,27 @@ Apple's packages are checked without a Mac: the digest of a package in Apple's l
 
 ## Speed against Rosetta
 
-28 December 2026, M5 Max, one processor in the VM, `run.sh speed`, best of 5, in ns a step [M]. Copying, files and hand-overs between threads are left out: the sandbox may slow down the Mac's own runs there.
+28 December 2026, M5 Max, one processor in the VM, `run.sh speed`, best of 5, in ns a step unless it says ms [M]. The first run is the engine as it was, the second has the fix below; the Mac itself was a little slower in the second. Copying, files and hand-overs between threads are left out: the sandbox may slow down the Mac's own runs there, and perhaps those of processes and programs too.
 
-| Job | Mac | Rosetta | VM | VM to Rosetta |
-|---|---|---|---|---|
-| Whole numbers (SHA-256's rounds, 64 bytes) | 138 | 214 | 211 | 0.98 |
-| Floating point and vectors | 8.2 | 9.8 | 10.4 | 1.06 |
-| Sorting, a number | 51 | 68 | 79 | 1.16 |
-| Following a list of 16 MB | 15.9 | 15.9 | 18.8 | 1.18 |
-| A system call | 82 | 165 | 198 | 1.20 |
-| Jumps that can't be foreseen | 2.1 | 5.6 | 7.4 | 1.31 |
-| A process that ends at once | 0.40 ms | 1.71 ms | 2.61 ms | 1.52 |
-| Starting a program | 0.89 ms | 4.99 ms | 11.1 ms | 2.23 |
-| 4 KB of new memory | 128 | 456 | 1,139 | 2.50 |
+| Job | Mac | Rosetta | VM | VM to Rosetta | In the first run |
+|---|---|---|---|---|---|
+| Whole numbers (SHA-256's rounds, 64 bytes) | 149 | 230 | 221 | 0.96 | 0.98 |
+| Floating point and vectors | 8.9 | 10.6 | 11.2 | 1.06 | 1.06 |
+| Sorting, a number | 56 | 74 | 83 | 1.12 | 1.16 |
+| Following a list of 16 MB | 27.0 | 32.2 | 31.7 | 0.98 | 1.18 |
+| A system call | 89 | 177 | 211 | 1.19 | 1.20 |
+| Jumps that can't be foreseen | 2.2 | 7.5 | 8.0 | 1.07 | 1.31 |
+| **A process that ends at once** | 0.43 ms | 1.91 ms | 1.65 ms | **0.86** | 1.52 |
+| Starting a program | 0.98 ms | 6.03 ms | 12.6 ms | 2.09 | 2.23 |
+| 4 KB of new memory | 130 | 487 | 1,277 | 2.62 | 2.50 |
 
 **Where the slow ones lose it** (the engine's own counts [M], shares [E]):
 
 - **Processes:** each new one had about 900 pieces of code translated again, at 1.2 µs each and as much again around it, though 73 % of them lay unchanged in the same memory a moment before. The engine does look for such pieces, but its table had one place for an address, whatever process it belonged to,
   so processes that take turns pushed each other out. **Fixed by one line**, and the pieces of a page now come back together. On Linux, 100 processes taking turns by three translate 63 to 134 pieces again in place of 1,439. Estimate for the M5: 2.6 ms becomes 1.3 to 1.7.
-- **Programs:** about 3,500 pieces for each start, 60 to 80 % of its time. Recovery systems up to 15.4.1 hold their libraries as single files without a cache, so each program loads some 40 of them, at an address that the kernel draws anew each time, and code translated for one address doesn't fit another.
-  With `UVM_VMM_SAME_ADDRESSES=1` the kernel draws the same address each time. Estimate: 11 ms becomes 4 to 6. It makes attacks on programs in the VM easier, so it stays an option. Releases with a library cache lose less here: the engine already shares translations of the cache.
+- **Programs:** about 3,500 pieces are translated again for each start, some 9 of its 13 ms [M]. Recovery systems up to 15.4.1 hold their libraries as single files without a cache, so each program loads some 40 of them, at an address that the kernel draws anew each time, and code translated for one address doesn't fit another.
+  Our first try at that did nothing: it changed the two functions of the kernel that say how many addresses there are to draw from, and in Apple's own kernels nobody calls them, since the compiler has put their bodies into the caller (checked with `recovery/calls.py` for 10.13.6, 10.14.6 and 10.15.7). In our own build of the kernel they are called, so the test on Linux passed. That change is out again.
+  macOS has a setting of its own for it: a program that is started without random addresses, as debuggers do, passes that on to all that it starts. So our first program could start commands that way, with no change to the kernel. On Linux, 97 starts of one program at one address bring back all but about 9 pieces for each start. Estimate for the M5: 12.6 ms becomes about 5; `run.sh fixed` measures it. It makes attacks on programs in the VM easier, so it would be an option. Releases with a library cache lose less here: the engine already shares translations of the cache.
 - **New memory:** one page fault takes 1.1 µs here. Rosetta's 456 ns are a quarter of one, since the Mac hands out 16 KB at a time and the guest 4 KB. For each fault we are the faster one, so there's little to win but fewer faults.
 
 ## How we win start time
@@ -194,7 +195,7 @@ Our Intel VMM starts 10.9.5's recovery up to the first command in about 5 s on G
 | Kernel prepared once per base | As today | Exists |
 | **Translations kept between starts** | The engine already revives a dead block after comparing the guest's bytes with those it was made from. We save shared blocks to a file per base and load them as dead ones. Its memory always has the same address, so the code fits the next start | **Done on Linux:** a second start of our kernels translates 3 % of what the first did (`intel-guests/engine/kept.h`, [how](../journey/notes/2026-12-28-kept-translations.md)). Not yet: code that only one program uses |
 | Translated when the base is made | Start the new base once and keep what it used | New |
-| Same addresses each time | A kept block fits only the address it was made for. We choose the kernel's. The libraries' place is drawn by the kernel at each start, so the fast start would fix it in memory, with a switch to turn that off | New; weakens a protection, so it's documented and optional |
+| Same addresses each time | A kept block fits only the address it was made for. We choose the kernel's. The libraries' place is drawn by the kernel at each start; our first program can start others without that, by macOS's own setting | Test written (`run.sh fixed`); weakens a protection, so it's documented and optional |
 | One page table for kernel and programs | The guards against Meltdown swap page tables at each call. XNU has no switch for it, whatever the processor says. The engine knows XNU's code for it and leaves the swap out, since Apple silicon doesn't have that fault | Exists in the engine |
 | Fewer trips out of the VM | One trip costs about 0.9 µs. Virtio devices with few signals, no polling | Mostly exists |
 

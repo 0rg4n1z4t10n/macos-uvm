@@ -895,29 +895,6 @@ keep_bootstrap(const uint8_t *kc)
 }
 
 /*
- * UVM_VMM_SAME_ADDRESSES=1: each program and dyld start where their files say, not at an address drawn for each start, so that the engine for
- * Intel guests on Apple silicon can use the code again that it translated for an earlier process. Attacks on programs no longer have to guess
- * where their code lies. The two functions that say how many addresses there are to choose from answer 1, or 2 from macOS 12 on, where the
- * kernel leaves the first one out.
- */
-static void
-same_addresses(const uint8_t *kc, size_t kc_size)
-{
-	static const char *const names[] = { "_vm_map_get_max_aslr_slide_pages", "_vm_map_get_max_loader_aslr_slide_pages" };
-	static const char version[] = "Darwin Kernel Version ";
-	const char *said = memmem(kc, kc_size, version, sizeof(version) - 1);
-	const uint8_t one[] = { 0xb8, said != NULL && atoi(said + sizeof(version) - 1) >= 21 ? 2 : 1, 0, 0, 0, 0xc3 };	/* movl $1, %eax; ret */
-
-	for (size_t i = 0; i < 2; i++) {
-		uint64_t start, end;
-		if (symbol_range(kc, kc_size, names[i], &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= sizeof(one))
-			memcpy(gpa(start - KERNEL_BASE), one, sizeof(one));
-		else
-			fprintf(stderr, "kcboot: programs keep their random addresses: no %s\n", names[i]);
-	}
-}
-
-/*
  * UVM_VMM_FAST_IPI=1: before each interrupt to another processor the kernel reads the APIC's command register, two exits,
  * to wait until the last one is out, unless it has an x2APIC (lapic_send_ipi). Ours is always out, so it never waits.
  */
@@ -1597,8 +1574,6 @@ kcboot(void)
 	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
 		small_page_chunks(kc, (size_t)st.st_size);
 
-	if (weakens("UVM_VMM_SAME_ADDRESSES"))
-		same_addresses(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_FAST_IPI") != NULL && *getenv("UVM_VMM_FAST_IPI") == '1')
 		no_pending_ipi(kc, (size_t)st.st_size);
 	const char *commpage = getenv("UVM_VMM_COMMPAGE"), *held = getenv("UVM_VMM_COMMPAGE_TEST");
