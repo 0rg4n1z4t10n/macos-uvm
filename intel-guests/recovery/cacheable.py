@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""cacheable.py ROOT: which system libraries of an unpacked recovery Apple's cache tool can take, and what keeps the others out. Prints names only."""
+"""cacheable.py ROOT: which system libraries of an unpacked recovery Apple's cache tool takes, and what keeps the others out. Prints names only.
+The tool leaves out a library if one that it names isn't there, also if the library can do without that one, as many in a recovery have to."""
 import collections
 import os
 import struct
@@ -66,17 +67,12 @@ while True:
         for need, weak in needs:
             there = alias(need)
             if there not in libraries or there in why:
-                if not weak:
-                    more.setdefault(name, need)
-                    missing[need].add(name)
+                more.setdefault(name, need)
+                missing[need, weak].add(name)
     if not more:
         break
     why.update({n: "needs " + d for n, d in more.items()})
-print(len(libraries) - len(why), "can; what the others need, not there at all:")
-for need, by in sorted(missing.items(), key=lambda e: -len(e[1])):
+print(len(libraries) - len(why), "can; not there at all, and named by others:")
+for (need, weak), by in sorted(missing.items(), key=lambda e: (-len(e[1]), e[0])):
     if alias(need) not in libraries:
-        print("  ", need, "- for", len(by), "such as", sorted(by)[0])
-print("there, but out itself, and wanted by most:")
-for need, by in sorted(missing.items(), key=lambda e: -len(e[1]))[:25]:
-    if alias(need) in libraries:
-        print("  ", need, "- for", len(by), "-", why[alias(need)])
+        print("  ", need, "- may be missing" if weak else "- must be there", "-", len(by), "such as", sorted(by)[0])
