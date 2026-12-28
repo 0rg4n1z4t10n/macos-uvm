@@ -1,8 +1,8 @@
 #pragma once
 #include <stdint.h>
 
-#ifdef __linux__
-/* The guest profiler (uvm_prof.c) is for macOS only. */
+#if defined(__linux__) || defined(__aarch64__)
+/* The guest profiler (uvm_prof.c) is for Intel Macs only. */
 static inline void uvm_prof_init(void) { }
 static inline void uvm_prof_stop(void) { }
 static inline void uvm_prof_enter(int vcpu) { (void)vcpu; }

@@ -1,0 +1,33 @@
+name: Our Intel VM for Apple silicon Macs
+
+# Builds uvm-vmm with the engine for ARM processors on one Mac, since that needs Apple's SDK, and keeps it on the branch vmm-logs/RUN-intel. No VM runs here. run 1
+on:
+  push:
+    branches: [claude/project-thread-0yh58v]
+    paths: [.github/workflows/intel-second-try.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: intel-guests/engine/build-mac.sh "$RUNNER_TEMP/engine"
+      - run: make -C vmm/hv -j4 ENGINE="$RUNNER_TEMP/engine" ARCH=arm64 build/uvm-vmm-core
+      - name: Keep
+        run: |
+          mkdir "$RUNNER_TEMP/keep" && cd "$RUNNER_TEMP/keep"
+          cp "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core" "$RUNNER_TEMP/engine/LICENSE.engine" .
+          strip -x uvm-vmm-core
+          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/vmm/hv/uvm-vmm.entitlements" uvm-vmm-core
+          ./uvm-vmm-core -h 2>&1 | head -3 || true
+          ls -l
+          git init -q -b intel
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "uvm-vmm for Intel guests on Apple silicon, run $GITHUB_RUN_ID"
+          git push -q "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "intel:refs/heads/vmm-logs/$GITHUB_RUN_ID-intel"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
