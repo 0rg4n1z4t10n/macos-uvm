@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""merge.py FOLDER OUT.json: catalogue.py's lists of single versions (FOLDER/VERSION.json) as one list, newest first, with what a test VM can't give. Prints the counts and the table of docs/apps/bundled.md."""
+"""merge.py FOLDER OUT.json [RESULTS]: catalogue.py's lists of single versions (FOLDER/VERSION.json) as one list, newest first, with what a test VM can't give and how far each app is tested. Prints the counts and the table of
+docs/apps/bundled.md. Without FOLDER/VERSION.json the entries of a version stay as OUT.json has them. RESULTS holds uvm-apps' lines as VERSION-full.jsonl, VERSION-recovery.jsonl and, for the jobs, VERSION-full-do.jsonl."""
 import json, pathlib, re, sys
 
 # What the main job of an app needs and a test VM hasn't: by hand, since a right in a program says only what it may use.
@@ -11,13 +12,31 @@ NEEDS = {
     "Apple's own display": ["Pro Display Calibrator", "Medical Imaging Calibrator"], "Apple Intelligence": ["Image Playground"], "an account with a mail service": ["Mail"], "AVB network card": ["AVB Configuration", "AVB Audio Configuration"],
 }
 folder = pathlib.Path(sys.argv[1]); out = []
+
+
+def last(name):
+    f = pathlib.Path(sys.argv[3], name + ".jsonl") if len(sys.argv) > 3 else None
+    return {r["path"]: r.get("verdict", "") for r in map(json.loads, open(f))} if f and f.exists() else {}
+
+
+def state(path, opens, does, exists, cannot):
+    """not there, not tested, fails, opens (its job unchecked), opens, rest not testable, works"""
+    if path in opens and opens[path] not in ("runs", "left out"): return "fails: " + opens[path]
+    if path not in opens or opens[path] == "left out": return "not tested" if exists else "not there"
+    if does.get(path) == "does its job": return "works"
+    if does.get(path) == "not testable" or (cannot and path not in does): return "opens, rest not testable"
+    return "opens" if path not in does or does[path] == "not checked" else "fails: " + does[path]
+
+
 for f in sorted(folder.glob("*.json"), key=lambda f: [-int(x) for x in f.stem.split(".")]):
     d = json.load(open(f)); rec = {a["id"] for a in d["recovery"]}
+    seen = {w: (last(d["version"] + "-" + w), last(d["version"] + "-" + w + "-do")) for w in ("full", "recovery")}
     for where in ("full", "recovery"):
         for a in d[where]:
             if where == "recovery" and any(b["id"] == a["id"] and b["path"] == a["path"] for b in d["full"]): continue
             e = {k: a[k] for k in ("name", "path", "id", "version", "build", "kind")}
             e.update(macos=d["version"], system="both" if where == "full" and a["id"] in rec else where)
+            e["state"] = {w: state(a["path"], *seen[w], e["system"] in ("both", w), any(a["name"] in v for v in NEEDS.values())) for w in ("full", "recovery")}
             if d["recovery"] and where == "full": e["recovery lacks"] = [re.sub(r"^/System/Library/|\.framework/.*$", "", x) for x in a.get("recovery lacks", [])]
             if a.get("services recovery lacks"): e["services recovery lacks"] = a["services recovery lacks"]
             n = [k for k, v in NEEDS.items() if a["name"] in v]
@@ -25,7 +44,14 @@ for f in sorted(folder.glob("*.json"), key=lambda f: [-int(x) for x in f.stem.sp
             may = [k for k in ("camera", "microphone", "audio-input", "bluetooth") if any(k in r for r in a["rights"])]
             if may: e["may use"] = may
             out.append(e)
+    if not d["full"]:
+        print("| %s | not read | not read | %d | open | open |" % (d["version"], sum(a["kind"] == "app" for a in d["recovery"])))
+        continue
     full = [a for a in d["full"] if a["kind"] == "app"]
     lacks = [len(a.get("recovery lacks", [])) for a in full]
     print("| %s | %d | %d | %d | %s | %s |" % (d["version"], len(full), sum(a["kind"] != "app" for a in d["full"]), sum(a["kind"] == "app" for a in d["recovery"]), sum(x <= 2 for x in lacks) if d["recovery"] else "open", sum(bool([k for k, v in NEEDS.items() if a["name"] in v]) for a in full)))
+old = pathlib.Path(sys.argv[2])
+if old.exists():
+    new = {e["macos"] for e in out}; out += [e for e in json.load(open(old)) if e["macos"] not in new]
+out.sort(key=lambda e: [-int(x) for x in e["macos"].split(".")])
 json.dump(out, open(sys.argv[2], "w"), indent=0, ensure_ascii=False)

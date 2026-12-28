@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """catalogue.py VERSION OUT: the apps that a macOS brings, in the full system and in its recovery, from Apple's own images: name, path, identifier, version, kind, the libraries that recovery lacks, the services and rights that they
-name. Encrypted restore images stay closed: there the whole update is read. Names only, into OUT/VERSION.json; counts to the log."""
+name. Where the restore image is encrypted, the whole update is read; without one only the recovery, with the key that Apple's server gives to whoever asks (aea.py). Names only, into OUT/VERSION.json; counts to the log."""
 import collections, concurrent.futures, json, os, plistlib, re, struct, subprocess, sys, tempfile, time, zipfile
 from apfs import Disk, Volume
 from image import Image
@@ -140,7 +140,10 @@ def main():
     updates = {x["version"]: x["update"] for x in json.load(open(os.path.join(here, "..", "recoveries.json")))["recoveries"] if x.get("update")}
     d, extra = tempfile.mkdtemp(), []
     major = int(version.split(".")[0])
-    if e and major == 12:
+    if version not in updates:
+        full_apps, full_jobs, count = [], {}, 0
+        print("## %s full: no update that can be read" % version, flush=True)
+    elif e and major == 12:
         _, im, v = volume(e["build"]); full = Apfs(v); full_apps = apps(full); full_jobs, count = jobs(full)
     else:
         full = from_update(updates[version], os.path.join(d, "full"), 13 <= major <= 15); full_apps = apps(full); full_jobs, count = jobs(full)
@@ -151,10 +154,16 @@ def main():
 
     rec, rec_jobs, rec_count, libs = [], {}, 0, set()
     try:
-        lst = os.path.join(d, "l.json"); json.dump([x for x in [e] if x and major <= 14] + [{"version": version, "build": "", "url": updates[version]}], open(lst, "w"))
-        r = subprocess.run([sys.executable, os.path.join(here, "..", "arm64", "recovery.py"), lst, version, os.path.join(d, "r.dmg")], capture_output=True, text=True, cwd=here)
-        print("  recovery:", (r.stdout.strip() or r.stderr.strip()[-300:])[:300], flush=True)
-        b = open(os.path.join(d, "r.dmg"), "rb").read(); v = Volume(Disk(lambda at, n: b[at:at + n], 0, len(b))); s = Apfs(v)
+        if version not in updates:
+            im = Image(e["url"]); ids = plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"]
+            name = next(i["Manifest"]["BaseSystem"]["Info"]["Path"] for i in ids if i["Info"]["DeviceClass"].lower() == "vma2macosap" and "BaseSystem" in i["Manifest"])
+            v = open_disk(im, im.under + name)
+        else:
+            lst = os.path.join(d, "l.json"); json.dump([x for x in [e] if x and major <= 14] + [{"version": version, "build": "", "url": updates[version]}], open(lst, "w"))
+            r = subprocess.run([sys.executable, os.path.join(here, "..", "arm64", "recovery.py"), lst, version, os.path.join(d, "r.dmg")], capture_output=True, text=True, cwd=here)
+            print("  recovery:", (r.stdout.strip() or r.stderr.strip()[-300:])[:300], flush=True)
+            b = open(os.path.join(d, "r.dmg"), "rb").read(); v = Volume(Disk(lambda at, n: b[at:at + n], 0, len(b)))
+        s = Apfs(v)
         rec = apps(s); rec_jobs, rec_count = jobs(s); libs = cached(v)
         print("## %s recovery: %s; %d launchd jobs, %d services, %d libraries in its cache" % (version, ", ".join("%s (%s)" % (a["name"], a["kind"]) for a in rec), rec_count, len(rec_jobs), len(libs)), flush=True)
         for a in full_apps:
