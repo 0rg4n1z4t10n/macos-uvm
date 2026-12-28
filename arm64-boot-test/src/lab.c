@@ -165,7 +165,7 @@ static void passed(const char *why) {
 }
 
 static atomic_bool short_of_room;
-#define NEARLY_FULL "The session's folder is more than 90 % full: what ran was ended, and no new download begins until files are deleted."
+#define NEARLY_FULL "The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted."
 
 static void *watch(void *arg) {
     lab_room room = {0};
@@ -191,7 +191,7 @@ static void *watch(void *arg) {
             if (!turn || is != ROOM_FINE) say("its folder holds %.1f GB of %.0f", (double)size / (1 << 30), (double)now.most_bytes / (1 << 30));
             bool less = room_is_short(size, now.most_bytes);
             if (atomic_exchange(&short_of_room, less) != less) say(less ? "more than 90 %% of that is used, so no new download begins until files are deleted: %.1f GB" : "downloads may begin again: %.1f GB", (double)size / (1 << 30));
-            if (is != ROOM_FULL && room_ends_programs(size, now.most_bytes, &next)) {
+            if (is != ROOM_FULL && room_ends_programs(size, now.most_bytes, &next) && turn) {
                 end_all(mark, not_ours);
                 say("what ran in the session was ended, since its folder is nearly full. The session stays open, so files can be deleted");
             }
