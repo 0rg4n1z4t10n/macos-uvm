@@ -115,10 +115,10 @@ def check(cache, path, b):
     new = lambda a: next((t + a - x for _, x, t, y in pairs if y and x <= a <= x + y), a - va if va <= a < min(x for _, x, _, y in pairs if y) else None)
     text = lambda a: b[a:b.index(b"\0", a)].decode("latin1")
 
-    at, _ = blobs[0x80000034]; _, starts, imports, symbols, many, form, _ = struct.unpack_from("<7I", b, at); assert form == 1
+    at, _ = blobs[0x80000034]; _, starts, imports, symbols, many, form, _ = struct.unpack_from("<7I", b, at); assert form == 2
     named = []
     for i in range(many):
-        w, = struct.unpack_from("<I", b, at + imports + 4 * i); so = text(at + symbols + (w >> 9)); named.append((so, cache.find(needs[(w & 0xFF) - 1], so))); assert named[-1][1], so
+        w, more = struct.unpack_from("<Ii", b, at + imports + 8 * i); so = text(at + symbols + (w >> 9)); to = cache.find(needs[(w & 0xFF) - 1], so); assert to, so; named.append((so, to + more))
     have = {}
     for i in range(struct.unpack_from("<I", b, at + starts)[0]):
         o, = struct.unpack_from("<I", b, at + starts + 4 + 4 * i)

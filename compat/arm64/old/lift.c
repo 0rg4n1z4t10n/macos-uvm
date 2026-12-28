@@ -357,9 +357,13 @@ static void take_imports(job *j) {
     }
 }
 
-static int named(job *j, uint64_t va) {
+static int named(job *j, uint64_t va, uint64_t *beyond) {
+    *beyond = 0;
     for (int i = 0; i < j->import_count; i++)
         if (j->imports[i].va == va) return i;
+    *beyond = 16;
+    for (int i = 0; i < j->import_count; i++)
+        if (j->imports[i].va + 16 == va && !strncmp(j->imports[i].name, "__ZTV", 5)) return i;
     return -1;
 }
 
@@ -367,6 +371,8 @@ static uint64_t own_protocol(job *j, uint64_t shared) {
     uint8_t p[96];
     char want[512], have[512];
     at_va(j, shared, p, 96);
+    mapping *w = mapped(j, u64(p + 8) & 0x7FFFFFFFFFF);
+    if (!w || !(w->prot & 4)) return 0;
     text_at(j, u64(p + 8) & 0x7FFFFFFFFFF, want, sizeof want);
     for (int i = 0; i < j->sect_count; i++) {
         sect *s = j->sects + i;
@@ -402,17 +408,18 @@ static void pointer(job *j, uint64_t at, uint64_t v, uint64_t add_to_signed) {
     else to = v & 0x7FFFFFFFFFF, high = v >> 43 & 0xFF;
     uint64_t own = now(j, to);
     if (own == ~0ull) {
-        int k = named(j, to);
+        uint64_t beyond;
+        int k = named(j, to, &beyond);
         if (k >= 0) {
             if (high) fail(j, "a pointer with a tag to another library");
-            add(j, (fixup){at, is_signed ? NAMED_SIGNED : NAMED, (uint32_t)k, 0, meta}), j->did.binds++;
+            add(j, (fixup){at, is_signed ? NAMED_SIGNED : NAMED, (uint32_t)k, beyond, meta}), j->did.binds++;
             return;
         }
         mapping *m = mapped(j, to);
         if (!m) fail(j, "a pointer out of the cache");
         if (m->prot & 4) own = own_copy(j, to);
         else if ((own = own_protocol(j, to))) j->did.protocols++;
-        else fail(j, "a pointer to another library's data without a name");
+        else fail(j, "a pointer to another library's data without a name, at 0x%llx to 0x%llx", (unsigned long long)at, (unsigned long long)to);
     }
     add(j, (fixup){at, is_signed ? SIGNED : PLAIN, 0, own, is_signed ? meta : high}), j->did.rebases++;
 }
@@ -623,9 +630,16 @@ static buffer write_pointers(job *j) {
     while (j->fixup_count && j->fixups[j->fixup_count - 1].at == ~0ull) j->fixup_count--;
     buffer b = {0}, names = {0};
     uint32_t parts = (uint32_t)j->part_count + 1;
-    int *number = room(j, (size_t)j->import_count * sizeof *number), used = 0;
-    for (int i = 0; i < j->fixup_count; i++)
-        if (j->fixups[i].kind >= NAMED && !number[j->fixups[i].import]) number[j->fixups[i].import] = ++used;
+    struct { uint32_t import; uint64_t beyond; } *list = room(j, ((size_t)j->fixup_count + 1) * sizeof *list);
+    int used = 0;
+    for (int i = 0; i < j->fixup_count; i++) {
+        fixup *x = j->fixups + i;
+        if (x->kind < NAMED) continue;
+        int k = 0;
+        while (k < used && (list[k].import != x->import || list[k].beyond != x->to)) k++;
+        if (k == used) list[used].import = x->import, list[used++].beyond = x->to;
+        x->import = (uint32_t)k;
+    }
     put(j, &b, NULL, 32);
     put32(j, &b, parts);
     put(j, &b, NULL, 4 * parts);
@@ -653,7 +667,7 @@ static buffer write_pointers(job *j) {
                 uint64_t next = f + 1 < j->fixup_count && x[1].at < end ? (x[1].at - x->at) / 8 : 0, v = next << 51;
                 if (x->kind == PLAIN) v |= x->to | x->meta << 43;
                 if (x->kind == SIGNED) v |= 1ull << 63 | x->meta << 32 | x->to;
-                if (x->kind >= NAMED) v |= 1ull << 62 | (uint64_t)(number[x->import] - 1);
+                if (x->kind >= NAMED) v |= 1ull << 62 | x->import;
                 if (x->kind == NAMED_SIGNED) v |= 1ull << 63 | x->meta << 32;
                 w64(bytes(j, x->at, 8), v);
             }
@@ -662,19 +676,18 @@ static buffer write_pointers(job *j) {
     }
     uint32_t imports = (uint32_t)b.n;
     put(j, &names, "", 1);
-    for (int want = 1; want <= used; want++)
-        for (int i = 0; i < j->import_count; i++)
-            if (number[i] == want) {
-                if (j->imports[i].ordinal > 120) fail(j, "too many libraries to name");
-                put32(j, &b, (uint32_t)j->imports[i].ordinal | (uint32_t)j->imports[i].weak << 8 | (uint32_t)names.n << 9);
-                put(j, &names, j->imports[i].name, strlen(j->imports[i].name) + 1);
-            }
+    for (int i = 0; i < used; i++) {
+        import *m = j->imports + list[i].import;
+        if (m->ordinal > 120) fail(j, "too many libraries to name");
+        put32(j, &b, (uint32_t)m->ordinal | (uint32_t)m->weak << 8 | (uint32_t)names.n << 9), put32(j, &b, (uint32_t)list[i].beyond);
+        put(j, &names, m->name, strlen(m->name) + 1);
+    }
     uint32_t texts = (uint32_t)b.n;
     put(j, &b, names.p, names.n);
     put(j, &b, NULL, -b.n & 7);
-    uint32_t head[] = {0, 32, imports, texts, (uint32_t)used, 1, 0, 0};
+    uint32_t head[] = {0, 32, imports, texts, (uint32_t)used, 2, 0, 0};
     memcpy(b.p, head, sizeof head);
-    free(names.p), free(number);
+    free(names.p), free(list);
     return b;
 }
 
