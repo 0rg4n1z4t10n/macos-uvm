@@ -1,0 +1,10 @@
+# Apple's recovery systems have no cache of the system's libraries, so each program finds, maps and links some hundreds of files by itself. The program that a full
+# macOS makes its cache with is there. The recovery has no lists of its files, hence -search_disk. The folder is what the loader looks in.
+df -m /
+mkdir -p /private/var/db/dyld
+/usr/bin/update_dyld_shared_cache -search_disk -force > /cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
+grep -v 'rejected\|@rpath\|not in .bom' /cache.txt | cut -c1-200 | tail -20
+echo "lines: $(wc -l < /cache.txt)"; mv /cache.txt /usr/local/uvm/
+rm -f /private/var/db/dyld/*.map
+ls -l /private/var/db/dyld; df -m /
+[ -n "$(ls /private/var/db/dyld/dyld_shared_cache_x86_64*)" ]

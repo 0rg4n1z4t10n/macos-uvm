@@ -13,13 +13,14 @@
 # quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, QUICK (3) times from the same disk, 4 min, with programs at the same addresses
 # each time (FIXED=0 without); and
 # small: the same without eleven services of Apple's that start by themselves and that no window asks for, 4 min; and
-# linked: the same with a kernel file that has the drivers in it which such a start loads, made in the first of six starts, the last with Apple's again, by Apple's own kextcache, 6 min.
-# For those six, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
+# linked: the same with a kernel file that has the drivers in it which such a start loads, made in the first of six starts, the last with Apple's again, by Apple's own kextcache, 6 min; and
+# cached: as small, with a cache of the system's libraries as a full macOS has one, made once by Apple's own update_dyld_shared_cache, about 10 min; linked then has it too.
+# For those seven, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
 # old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
 # each started once to a shell, about 3 min each.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick small linked}
+steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick small cached linked}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
@@ -75,7 +76,7 @@ made_base() { # NAME SCRIPT PROGRAM...
   dd if=/dev/zero of=results/parts.img bs=1 count=1 seek=4194303 conv=notrunc 2> /dev/null
   copy "apple/$version/disk.img" results/made.img
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 SAY="(sh|bash|root)[^\n]*# \$=d=1;[ -e /dev/disk1s1 ]&&d=0;/sbin/mount -uw /;/bin/cat /dev/disk\$d>/s;exec /bin/sh /s" \
-    vm "$name-base" 240 '^UVM-BASE made' 1 2048 -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
+    vm "$name-base" "${MAKING:-240}" '^UVM-BASE made' "${MAKERS:-1}" "${MAKING_MB:-2048}" -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
     -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v -s"
   rm -f results/parts.img
   grep -q '[0-9] UVM-BASE made' "results/$name-base.txt" && mv results/made.img "apple/$version/$name.img" && echo "$made" > "apple/$version/$name.sum"
@@ -83,7 +84,10 @@ made_base() { # NAME SCRIPT PROGRAM...
 # What vmm/hostbase/base-spec.sh does to a base of macOS 10.x: our first program is the disk's launchd.
 agent_base() { made_base agent install.sh uvm-init lookup uvm-pid1; }
 # Apple's recovery with our agent as one more job of its launchd: with what guest/changes-NAME changes besides.
-window_base() { made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1"; }
+window_base() {
+  [ "$1" != cached ] || { sed '$d' guest/changes-small; cat guest/changes-cache; echo return; } > guest/changes-cached
+  UVM_VMM_CPU_MODEL=906ea made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1"
+}
 
 # A disk that takes a kernel into the VM and two kernels with drivers out of it: a first block with the size, the kernel at 1 MB, the others at 32 and 96 MB.
 kernels_disk() {
@@ -273,14 +277,17 @@ for step in $steps; do
       rm -f results/apple.img
       what_came results/screen.txt
       pictures results/screen ;;
-    window | alone | quick | small | linked)
-      changes=${step/linked/small}
+    window | alone | quick | small | cached | linked)
+      changes=$step
+      [ $step != linked ] || { [ -s "apple/${VERSION:-10.15.7}/cached.img" ] && changes=cached || changes=small; }
+      [ $changes != cached ] || export MAKING=1200 MAKERS=4 MAKING_MB=6144
       base && window_base $changes || { echo "$step: no base, $(tail -1 results/$changes-base.txt)"; continue; }
+      unset MAKING MAKERS MAKING_MB
       copy "apple/$version/$changes.img" results/window.img
-      # quick, small and linked start more than once from the same disk, with what the starts before have left on it.
-      case $step in quick | small) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5 6"; kernels_disk ;; *) turns=0 ;; esac
+      # quick, small, cached and linked start more than once from the same disk, with what the starts before have left on it.
+      case $step in quick | small | cached) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5 6"; kernels_disk ;; *) turns=0 ;; esac
       for n in $turns; do
-        name=$step steps_file=$changes disks=() KERNEL=; [ "$n" = 0 ] || name=$step-$n
+        name=$step steps_file=${changes/cached/small} disks=() KERNEL=; [ "$n" = 0 ] || name=$step-$n
         case $step-$n in
           linked-1) steps_file=linked-first disks=(-s 8,ahci-hd,results/kernels.img) ;;
           linked-[23]) KERNEL=linked ;;

@@ -11,3 +11,4 @@ vmm/guest/build/
 vmm/net/build/
 /arm64-boot-test/stubs/
 /arm64-boot-test/hostfs-linux
+/intel-guests/second-try/guest/changes-cached
