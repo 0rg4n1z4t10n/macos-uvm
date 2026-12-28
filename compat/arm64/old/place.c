@@ -241,6 +241,31 @@ int vm_answer_switch(uint8_t *k, size_t klen, uint32_t kept) {
     return 1;
 }
 
+int old_idle_left_out;
+
+/* When nothing changes for 50 ms, the window server of macOS 11.4 to 11.7 hands over an idle picture, meant for screens that can show their picture again to save power. In a VM nobody draws that picture,
+ * so the screen would show an older or a black one. Such a swap carries the mark 8 (at 0x244). Where the screen's driver for VMs passes on a swap's picture, a few instructions of ours in the unused end of the
+ * kernel's code leave out one with that mark. The swap itself still completes. */
+static int no_idle_pictures(uint8_t *k, size_t klen) {
+    uint64_t fo = 0, size = 0, off = 32, place = 0;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_SEGMENT_64 && !strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) fo = rd64(k + off + 40), size = rd64(k + off + 48);
+    if (!size || fo > klen || size > klen - fo) return 0;
+    uint8_t *code = k + fo;
+    int places = 0;
+    for (uint64_t p = 0; p + 20 <= size; p += 4) /* ldr w9, [x8, #0x230]; tbz w9, #0, no picture; ldr x1, [x8, #0x5a8]; cbz x1, no picture; ldr x2, [x8, #0x5d8] */
+        if (rd32(code + p) == 0xb9423109 && (rd32(code + p + 4) & 0xfff8001f) == 0x36000009 && rd32(code + p + 8) == 0xf942d501 && rd32(code + p + 12) >> 24 == 0xb4 && rd32(code + p + 16) == 0xf942ed02) place = p + 4, places++;
+    uint64_t end = size, none = place + (uint64_t)((int64_t)((uint64_t)(rd32(code + place) >> 5 & 0x3fff) << 50) >> 48);
+    while (end && !code[end - 1]) end--;
+    end = (end + 64 + 63) & ~63ull;
+    if (places != 1 || none >= size || end + 20 > size) return 0;
+    const uint32_t c[5] = {0x36000089, 0xb9424511, 0x37180051, BR(0x14000000, end + 12, place + 4), BR(0x14000000, end + 16, none)}; /* tbz w9, #0; ldr w17, [x8, #0x244]; tbnz w17, #3 */
+    memcpy(code + end, c, sizeof c);
+    uint32_t b = BR(0x14000000, place, end);
+    memcpy(code + place, &b, 4);
+    return 1;
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -258,6 +283,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
         old_moved_register = old_spare ? move_register(AT(out->kc_pa), out->kc_size, CHIP_REG(3, 4, 15, 2, 1), old_spare) : 0;
         old_switch_answered = old_answer ? answer_switch(AT(out->kc_pa), out->kc_size, old_answer, 0) : 0;
         old_no_switch = old_switch_answered ? 0 : no_memory_switch(AT(out->kc_pa), out->kc_size);
+        old_idle_left_out = no_idle_pictures(AT(out->kc_pa), out->kc_size);
     }
     const uint8_t *k = in->kernel.data, *c = k + 32;
     uint64_t base = 0;

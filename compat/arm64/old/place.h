@@ -6,7 +6,7 @@
 dt_node *old_tree(int cpus);
 /* Whether the tree has the PCI host of port.h. */
 extern bool old_port, old_card;
-extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch, old_switch_answered; /* the last two are 1 when the change was made */
+extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch, old_switch_answered, old_idle_left_out; /* the last three are 1 when the change was made */
 /* Registers, as CHIP_REG names them, that keep 64 bits inside the VM on this Mac, or 0: for the rights of pages and for the switch of runnable memory. */
 extern uint32_t old_spare, old_answer;
 /* Where the kernel's own exception vectors were found in its code. */
