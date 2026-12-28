@@ -241,25 +241,63 @@ int vm_answer_switch(uint8_t *k, size_t klen, uint32_t kept) {
     return 1;
 }
 
+/* The kernel's code and, in END, where its unused end begins. */
+static uint8_t *all_code(uint8_t *k, size_t klen, uint64_t *size, uint64_t *end) {
+    uint64_t fo = 0, off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_SEGMENT_64 && !strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) fo = rd64(k + off + 40), *size = rd64(k + off + 48);
+    if (!*size || fo > klen || *size > klen - fo) return NULL;
+    *end = *size;
+    while (*end && !k[fo + *end - 1]) --*end;
+    *end = (*end + 64 + 63) & ~63ull;
+    return k + fo;
+}
+
 int old_idle_left_out;
 
 /* When nothing changes for 50 ms, the window server of macOS 11.4 to 11.7 hands over an idle picture, meant for screens that can show their picture again to save power. In a VM nobody draws that picture,
  * so the screen would show an older or a black one. Such a swap carries the mark 8 (at 0x244). Where the screen's driver for VMs passes on a swap's picture, a few instructions of ours in the unused end of the
  * kernel's code leave out one with that mark. The swap itself still completes. */
-static int no_idle_pictures(uint8_t *k, size_t klen) {
-    uint64_t fo = 0, size = 0, off = 32, place = 0;
-    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4))
-        if (rd32(k + off) == LC_SEGMENT_64 && !strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) fo = rd64(k + off + 40), size = rd64(k + off + 48);
-    if (!size || fo > klen || size > klen - fo) return 0;
-    uint8_t *code = k + fo;
+int no_idle_pictures(uint8_t *k, size_t klen) {
+    uint64_t size = 0, place = 0, end;
+    uint8_t *code = all_code(k, klen, &size, &end);
+    if (!code) return 0;
     int places = 0;
     for (uint64_t p = 0; p + 20 <= size; p += 4) /* ldr w9, [x8, #0x230]; tbz w9, #0, no picture; ldr x1, [x8, #0x5a8]; cbz x1, no picture; ldr x2, [x8, #0x5d8] */
         if (rd32(code + p) == 0xb9423109 && (rd32(code + p + 4) & 0xfff8001f) == 0x36000009 && rd32(code + p + 8) == 0xf942d501 && rd32(code + p + 12) >> 24 == 0xb4 && rd32(code + p + 16) == 0xf942ed02) place = p + 4, places++;
-    uint64_t end = size, none = place + (uint64_t)((int64_t)((uint64_t)(rd32(code + place) >> 5 & 0x3fff) << 50) >> 48);
-    while (end && !code[end - 1]) end--;
-    end = (end + 64 + 63) & ~63ull;
+    uint64_t none = place + (uint64_t)((int64_t)((uint64_t)(rd32(code + place) >> 5 & 0x3fff) << 50) >> 48);
     if (places != 1 || none >= size || end + 20 > size) return 0;
     const uint32_t c[5] = {0x36000089, 0xb9424511, 0x37180051, BR(0x14000000, end + 12, place + 4), BR(0x14000000, end + 16, none)}; /* tbz w9, #0; ldr w17, [x8, #0x244]; tbnz w17, #3 */
+    memcpy(code + end, c, sizeof c);
+    uint32_t b = BR(0x14000000, place, end);
+    memcpy(code + place, &b, 4);
+    return 1;
+}
+
+int old_swaps_taken;
+
+/* The screen's driver of 11.3 and later takes a new picture as a record of 628 bytes. The library of 11.0.1 to 11.2.3 sends 612: 11.3 put 16 bytes for its own diagnosis in at 0x40, just before the swap's
+ * number, and changed nothing else. Where such a driver is lent to an older release, instructions of ours take the shorter record and pass on the longer one, with zeros in the new place. */
+int older_swaps(uint8_t *k, size_t klen) {
+    enum { LONG = 0xf109d15f, SIGN = 0xd503237f, T = 2 }; /* cmp x10, #0x274; pacibsp */
+    uint64_t size = 0, end, place = 0;
+    uint8_t *code = all_code(k, klen, &size, &end);
+    int places = 0;
+    for (uint64_t p = 64; code && p + 4 <= size; p += 4) {
+        if (rd32(code + p) != LONG) continue;
+        for (uint64_t q = p - 4; q >= p - 64; q -= 4) if (rd32(code + q) == SIGN) { place = q, places++; break; }
+    }
+    const uint32_t c[] = {
+        0x7109905f, 0x54000060,                          /* cmp w2, #0x264; b.eq to the fifth */
+        SIGN, BR(0x14000000, end + 12, place + 4),       /* as Apple wrote it */
+        SIGN, 0xa9bf7bfd, 0x910003fd, 0xd10a03ff,        /* stp x29, x30, [sp, #-16]!; mov x29, sp; sub sp, sp, #0x280 */
+        0x910003e9, 0xd280000a,                          /* mov x9, sp; mov x10, #0 */
+        0xb86a682b, 0xf101015f, 0x54000041, 0xa8817d3f,  /* ldr w11, [x1, x10]; cmp x10, #0x40; b.ne over the next; stp xzr, xzr, [x9], #16 */
+        0xb800452b, 0x9100114a, 0xf109915f, 0x54ffff21,  /* str w11, [x9], #4; add x10, x10, #4; cmp x10, #0x264; b.ne to the ldr */
+        0x910003e1, 0x52804e82, BR(0x94000000, 20 * 4, T * 4), /* mov x1, sp; mov w2, #0x274; the driver's own function */
+        0x910a03ff, 0xa8c17bfd, 0xd65f0fff,              /* add sp, sp, #0x280; ldp x29, x30, [sp], #16; retab */
+    };
+    if (places != 1 || end + sizeof c > size) return 0;
     memcpy(code + end, c, sizeof c);
     uint32_t b = BR(0x14000000, place, end);
     memcpy(code + place, &b, 4);
@@ -284,6 +322,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
         old_switch_answered = old_answer ? answer_switch(AT(out->kc_pa), out->kc_size, old_answer, 0) : 0;
         old_no_switch = old_switch_answered ? 0 : no_memory_switch(AT(out->kc_pa), out->kc_size);
         old_idle_left_out = no_idle_pictures(AT(out->kc_pa), out->kc_size);
+        old_swaps_taken = out->darwin < 2004 ? older_swaps(AT(out->kc_pa), out->kc_size) : 0;
     }
     const uint8_t *k = in->kernel.data, *c = k + 32;
     uint64_t base = 0;
