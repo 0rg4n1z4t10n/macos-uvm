@@ -7,6 +7,9 @@ enum { ROOM_FINE, ROOM_OPENS_FULL, ROOM_FITS_AGAIN, ROOM_FULL };
 #define ROOM_LOGS (16ll << 20) /* what the commands that delete may print meanwhile */
 #define ROOM_SECONDS 600
 
+/* From nine tenths on no new download may begin. */
+static inline int room_is_short(long long size, long long most) { return size > most / 10 * 9; }
+
 static inline int room_check(lab_room *r, long long size, long long most, double seconds) {
     if (!r->allowed) {
         r->allowed = size > most ? size + ROOM_LOGS : most;

@@ -28,6 +28,8 @@ int main(void) {
     is(room_check(&r, 120 * GB, 128 * GB, 500), ROOM_FITS_AGAIN, "enough deleted");
     is(room_check(&r, 127 * GB, 128 * GB, 1000), ROOM_FINE, "the usual limit again");
     is(room_check(&r, 129 * GB, 128 * GB, 1005), ROOM_FULL, "the usual limit holds");
+    is(room_is_short(115 * GB, 128 * GB), 0, "downloads below nine tenths");
+    is(room_is_short(116 * GB, 128 * GB), 1, "no downloads above");
     printf("the folder of an experiment session: %d wrong\n", bad);
     return bad != 0;
 }

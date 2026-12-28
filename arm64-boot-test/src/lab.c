@@ -164,6 +164,8 @@ static void passed(const char *why) {
     if (now.over) now.over(why);
 }
 
+static atomic_bool short_of_room;
+
 static void *watch(void *arg) {
     lab_room room = {0};
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
@@ -185,6 +187,8 @@ static void *watch(void *arg) {
             clock_gettime(CLOCK_MONOTONIC, &t);
             int is = room_check(&room, size, now.most_bytes, (double)t.tv_sec);
             if (!turn || is != ROOM_FINE) say("its folder holds %.1f GB of %.0f", (double)size / (1 << 30), (double)now.most_bytes / (1 << 30));
+            bool less = room_is_short(size, now.most_bytes);
+            if (atomic_exchange(&short_of_room, less) != less) say(less ? "more than 90 %% of that is used, so no new download begins until files are deleted: %.1f GB" : "downloads may begin again: %.1f GB", (double)size / (1 << 30));
             if (is == ROOM_OPENS_FULL) say("that is too much: files have to be deleted within %d minutes, and nothing may be added before", ROOM_SECONDS / 60);
             if (is == ROOM_FULL) passed("its folder is full");
         }
@@ -228,16 +232,18 @@ static void *one_download(void *arg) {
     }
     bool good = false;
     if (sscanf(ask, "CONNECT %255[A-Za-z0-9.-]:443 HTTP/1.", host) == 1) for (int i = 0; i < COUNT(hosts); i++) good |= !strcmp(host, hosts[i]);
+    bool room = !atomic_load(&short_of_room);
     struct addrinfo want = {.ai_socktype = SOCK_STREAM}, *all = NULL;
-    if (good && !getaddrinfo(host, "443", &want, &all))
+    if (good && room && !getaddrinfo(host, "443", &want, &all))
         for (struct addrinfo *a = all; a && out < 0; a = a->ai_next) {
             if (!outside_world(a->ai_addr) || (out = socket(a->ai_family, SOCK_STREAM, 0)) < 0) continue;
             if (connect(out, a->ai_addr, a->ai_addrlen)) close(out), out = -1;
         }
     if (all) freeaddrinfo(all);
-    const char *answer = !good ? "HTTP/1.1 403 Forbidden\r\n\r\n" : out < 0 ? "HTTP/1.1 502 Bad Gateway\r\n\r\n" : "HTTP/1.1 200 OK\r\n\r\n";
+    const char *answer = !good ? "HTTP/1.1 403 Forbidden\r\n\r\n" : !room ? "HTTP/1.1 507 Insufficient Storage\r\n\r\n" : out < 0 ? "HTTP/1.1 502 Bad Gateway\r\n\r\n" : "HTTP/1.1 200 OK\r\n\r\n";
     long long back = 0;
     if (!good) say("a connection was refused: %.80s", strtok(ask, "\r\n") ?: "nothing asked");
+    else if (!room) say("no download from %s: the folder is nearly full", host);
     (void)!write(c, answer, strlen(answer));
     if (out >= 0) both_ways(c, out, &back), close(out), say("%.1f MB from %s", (double)back / 1e6, host);
     close(c);

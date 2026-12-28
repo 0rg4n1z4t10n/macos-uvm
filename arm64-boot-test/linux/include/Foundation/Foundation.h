@@ -31,12 +31,10 @@ static inline NSUInteger NSMaxRange(NSRange r) { return r.location + r.length; }
 static inline NSPoint NSMakePoint(CGFloat x, CGFloat y) { return CGPointMake(x, y); }
 static inline NSSize NSMakeSize(CGFloat w, CGFloat h) { return CGSizeMake(w, h); }
 static inline NSRect NSMakeRect(CGFloat x, CGFloat y, CGFloat w, CGFloat h) { return CGRectMake(x, y, w, h); }
-#ifndef MIN
+#undef MIN
 #define MIN(a, b) ({ __typeof__(a) min_a = (a); __typeof__(b) min_b = (b); min_a < min_b ? min_a : min_b; })
-#endif
-#ifndef MAX
+#undef MAX
 #define MAX(a, b) ({ __typeof__(a) max_a = (a); __typeof__(b) max_b = (b); max_a < max_b ? max_b : max_a; })
-#endif
 static inline CGFloat NSMidX(NSRect r) { return r.origin.x + r.size.width * 0.5; }
 static inline CGFloat NSMidY(NSRect r) { return r.origin.y + r.size.height * 0.5; }
 static inline CGFloat NSMinX(NSRect r) { return r.origin.x; }
