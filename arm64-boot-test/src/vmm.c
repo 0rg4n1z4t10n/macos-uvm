@@ -525,7 +525,7 @@ static void *cpu_main(void *arg) {
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
     /* No Mac with the matrix instructions (SME) ran a macOS before 15. Under emulation 14.6.1 panicked when it was given large ones, so an older kernel gets a processor without. */
     uint64_t features;
-    if (((L->darwin && L->darwin < 2400) || getenv("UVM_NO_SME")) && !hv_vcpu_get_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, &features))
+    if (L->darwin && L->darwin < 2400 && !hv_vcpu_get_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, &features))
         HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ID_AA64PFR1_EL1, features & ~(0xfull << 24)));
     HV_OK(hv_vcpu_set_vtimer_offset(c->vcpu, clock_offset));
     hv_ipa_t frame = 0;
