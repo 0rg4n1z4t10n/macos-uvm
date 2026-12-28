@@ -21,6 +21,6 @@ patch -s -d build/guest -p1 < guest/stop-writes.patch
 patch -s -d build/guest -p1 < guest/dns-listener.patch
 patch -s -d build/guest -p1 < guest/private-folder.patch
 patch -s -d build/guest -p1 < guest/clock.patch
-w=ebf6bceea75fb3f014303b0f78f9c6ac8a5bd892
+w=8c637e6265c485e481db16805c5cabb4ec9927b2
 git cat-file -e "$w^{commit}" 2> /dev/null || git fetch -q --depth 1 origin "$w"
 git -C "$(git rev-parse --show-toplevel)" archive "$w" vmm/guest/writable.c vmm/hv/src/lib/block_cow.c vmm/hv/src/include/xhyve/block_cow.h | tar x -C build/guest
