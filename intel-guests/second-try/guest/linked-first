@@ -1,4 +1,4 @@
-export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root; /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/var/tmp/terminal.txt 2>&1 &
+[ -d /System/Applications ] && a=/System; export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root; $a/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/var/tmp/terminal.txt 2>&1 &
 /usr/local/uvm/uvm-hand wait 90 Terminal; /usr/local/uvm/uvm-hand windows
 for d in 0 1 2 3 4 5 6; do [ -e /dev/rdisk$d ] || continue; case $(/bin/dd if=/dev/rdisk$d bs=512 count=1 2>/dev/null | /usr/bin/head -c 10) in UVM-KERNEL) echo $d > /private/var/tmp/kernel-disk ;; esac; done; cat /private/var/tmp/kernel-disk; sleep 5
 cd /private/var/tmp; export _com_apple_kextd_skiplocks=1; d=/dev/rdisk$(cat kernel-disk); set -- $(/bin/dd if=$d bs=512 count=1 2>/dev/null); n=$2; /bin/dd if=$d bs=1048576 skip=1 count=$((n / 1048576 + 1)) 2>/dev/null | /usr/bin/head -c $n > kernel; ls -l kernel

@@ -1,4 +1,4 @@
-export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root; /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/var/tmp/terminal.txt 2>&1 &
+[ -d /System/Applications ] && a=/System; export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root; $a/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/var/tmp/terminal.txt 2>&1 &
 /usr/local/uvm/uvm-hand wait 90 Terminal; /usr/local/uvm/uvm-hand windows
 sleep 1; /usr/local/uvm/uvm-hand type 'sw_vers; ls /'; /usr/local/uvm/uvm-hand key 36; sleep 6; grep -v SCT /private/var/tmp/terminal.txt | head -20
 /usr/local/uvm/uvm-hand drivers

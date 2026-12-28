@@ -295,12 +295,12 @@ for step in $steps; do
       [ $step != linked ] || { [ -s "apple/${VERSION:-10.15.7}/cached.img" ] && changes=cached || changes=small; }
       [ $changes != cached ] || export MAKING=1200 MAKERS=4 MAKING_MB=6144
       base && window_base $changes || { echo "$step: no base, $(tail -1 results/$changes-base.txt)"; continue; }
-      unset MAKING MAKERS MAKING_MB
+      unset MAKING MAKERS MAKING_MB; tag=; [ "$version" = 10.15.7 ] || tag=-$version
       copy "apple/$version/$changes.img" results/window.img
       # quick, small, cached and linked start more than once from the same disk, with what the starts before have left on it.
       case $step in quick | small | cached) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5"; kernels_disk ;; *) turns=0 ;; esac
       for n in $turns; do
-        name=$step steps_file=${changes/cached/small} disks=() KERNEL=; [ "$n" = 0 ] || name=$step-$n
+        name=$step$tag steps_file=${changes/cached/small} disks=() KERNEL=; [ "$n" = 0 ] || name=$step$tag-$n
         case $step-$n in
           linked-1) steps_file=linked-first disks=(-s 8,ahci-hd,results/kernels.img) ;;
           linked-[23]) KERNEL=linked ;;
@@ -309,7 +309,7 @@ for step in $steps; do
         with_screen results/$name
         [ "$n" = 0 ] || export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
         ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
-        [ "$name" != linked-1 ] || kernels_out
+        [ $step-$n != linked-1 ] || kernels_out
         what_came results/$name.txt
         [ "$n" -gt 1 ] || grep -v '\$' results/$name-steps.txt | head -120
         echo "$name: $(grep -h ' there after ' results/$name-steps.txt | grep -v '\$' | awk '{ t = $1; $1 = ""; printf "%s, %d ms from the start;", $0, t }')"
