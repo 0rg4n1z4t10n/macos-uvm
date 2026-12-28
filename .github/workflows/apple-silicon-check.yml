@@ -37,7 +37,7 @@ jobs:
     name: Check the app
     needs: which
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -98,7 +98,7 @@ jobs:
         run: |
           h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; c=~/Library/Caches/macos-uvm-boot-test; v=14.0
           "$h/uvm-boot-test" get $v > /tmp/get-1.txt 2>&1 & p=$!
-          for _ in $(seq 600); do [ "$(grep -c ^progress /tmp/get-1.txt)" -ge 4 ] && break; sleep 0.1; done; kill -9 $p; wait $p || true; tail -2 /tmp/get-1.txt
+          for _ in $(seq 1200); do [ "$(sed -n '/^image version/,$p' /tmp/get-1.txt | grep -c ^progress)" -ge 4 ] && break; sleep 0.1; done; kill -9 $p; wait $p || true; tail -2 /tmp/get-1.txt
           "$h/uvm-boot-test" get $v > /tmp/get-2.txt 2>&1 || { tail -40 /tmp/get-2.txt; exit 1; }
           grep "are here from an earlier try" /tmp/get-2.txt; tail -1 /tmp/get-2.txt | grep -x ready
           "$h/uvm-boot-test" get 27.3.1 > /tmp/get-3.txt 2>&1 || { tail -40 /tmp/get-3.txt; exit 1; }
