@@ -1,5 +1,5 @@
-/usr/bin/true
-/usr/bin/sw_vers; /usr/bin/uname -v
+/bin/echo hello
+/usr/bin/sw_vers; /usr/sbin/sysctl -n kern.version hw.ncpu
 if [ -f /private/var/root/kept ]; then echo "KEPT $(cat /private/var/root/kept)"; else echo "KEPT nothing yet"; fi; echo "from the start of $(date +%H:%M:%S)" >> /private/var/root/kept
 i=0; until /sbin/ifconfig en0 2>/dev/null | grep -q 'inet '; do i=$((i+1)); [ $i -lt 100 ] || exit 1; sleep 0.1; done; /sbin/ifconfig en0 | grep 'inet '
 /usr/local/uvm/lookup -t gateway.uvm.test
