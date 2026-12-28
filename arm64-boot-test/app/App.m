@@ -91,6 +91,8 @@ static BOOL is_here(NSString *v) { return has(v, @"base.img") && has(v, @"base-r
 /* The full system of a version has a folder of its own. In the lists it goes by this name. */
 static NSString *full_name(NSString *v) { return [@"full " stringByAppendingString:v]; }
 static NSString *full_folder(NSString *v) { return [in_caches(@"full-macos") stringByAppendingPathComponent:v]; }
+/* Those that went from the download to the desktop with this app's own steps on a real Mac. */
+static BOOL full_was_tried(NSString *v) { return [@[@"14.6.1"] containsObject:v]; }
 static BOOL full_is_here(NSString *v) { return !access([full_folder(v) stringByAppendingPathComponent:@"user.img"].fileSystemRepresentation, R_OK); }
 
 static double free_gb(void) {
@@ -190,6 +192,7 @@ static size_t row_of(NSString *v) {
     else if (full) says = [NSString stringWithFormat:@"The full macOS %@ downloads %@ from Apple, once, and takes about %@ then, 11 GB more while it is made. An app opens on its desktop.", version, gb(versions[i].full), gb(versions[i].full_disk)];
     else if (is_here(version)) says = [NSString stringWithFormat:@"macOS %@'s recovery is on this Mac and takes %@.", version, gb(here)];
     else says = [NSString stringWithFormat:@"macOS %@'s recovery downloads %@ from Apple, once, and takes up to %@ then.", version, recovery ? gb(recovery) : @"about 1 to 1.6 GB", gb((recovery ?: 1.6) + DISK)];
+    if (full && versions[i].full && !full_was_tried(version)) says = [says stringByAppendingString:@" It hasn't been tried with this app yet. 14.6.1 has."];
     says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     NSInteger row = app_table.selectedRow;
     if (!full && row == 0 && choices.count && !choices[0].what.length && !search.stringValue.length)
@@ -287,7 +290,7 @@ static NSArray<Choice *> *choices_for(NSString *v, BOOL *rest) {
 static NSArray<Choice *> *choices_of_full(NSString *v) {
     NSMutableArray<Choice *> *all = [NSMutableArray array];
     if (!versions[row_of(v)].full) return all;
-    [all addObject:choice(@"desktop", @"The whole system, with its desktop", @"its screen in one window", @"opens")];
+    [all addObject:choice(@"desktop", @"The whole system, with its desktop", @"its screen in one window", full_was_tried(v) ? @"opens" : @"not tested")];
     for (size_t i = 0; i < COUNT(known_full); i++) if ([known_full[i][0] isEqual:v]) [all addObject:choice(known_full[i][2], known_full[i][1], @"opens on the desktop", known_full[i][3])];
     if (all.count == 1) [all addObject:choice(@"", @"Its apps aren't listed yet: open them from its Dock", @"", @"")];
     return all;
