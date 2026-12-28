@@ -56,7 +56,7 @@ check "no home folder" test -z "$(on "ls /Users/$USER" 2> /dev/null)"
 check "Apple's download server answers" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)")" = 206
 check "so does its signing service" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect}' https://gs.apple.com/")" = 200
 check "but only by https and by that name" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect} ' https://gs.apple.com:80/ https://www.gs.apple.com/ https://gs.apple.com.example.com/; https_proxy= http_proxy= curl -s -m 5 -o /dev/null -w '%{http_code}' http://gs.apple.com/")" = "403 403 403 000"
-check "its servers for recoveries answer, one of them by http alone" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect} ' https://osrecovery.apple.com/ https://swdist.apple.com/ https://oscdn.apple.com/; curl -s -m 20 -p -x \$https_proxy -o /dev/null -w '%{http_connect}' http://oscdn.apple.com/")" = "200 200 403 200"
+check "its servers for recoveries answer, one of them by http alone" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect} ' https://osrecovery.apple.com/ https://oscdn.apple.com/; curl -s -m 20 -p -x \$https_proxy -o /dev/null -w '%{http_connect}' http://oscdn.apple.com/")" = "200 403 200"
 on 'ioreg -l -w0' | grep -oE '"[^"]+" = ' | sort | uniq -c | sort -rn > "$out/properties.txt"; echo "properties that can be read of macOS's devices: $(wc -l < "$out/properties.txt")"
 check "some of the devices' properties can be read" grep -q '"IOClass"' "$out/properties.txt"
 check "but none of a disk or of the machine" test -z "$(grep -E 'BSD Name|Characteristics|IOPlatform|IOMedia|Removable|IOMAC|IOObjectClass' "$out/properties.txt")"

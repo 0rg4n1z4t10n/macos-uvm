@@ -77,7 +77,7 @@ static const char for_windows[] =
     " (global-name \"com.apple.distributed_notifications@Uv3\") (global-name \"com.apple.tsm.uiserver\") (global-name \"com.apple.window_proxies\") (global-name \"com.apple.iconservices\")"
     " (global-name \"com.apple.CARenderServer\") (xpc-service-name \"com.apple.hiservices-xpcservice\"))";
 
-static const char *const hosts[] = {"updates.cdn-apple.com:443", "swcdn.apple.com:443", "swscan.apple.com:443", "swdist.apple.com:443", "gdmf.apple.com:443", "wkms-public.apple.com:443", "fcs-keys-pub-prod.cdn-apple.com:443", "gs.apple.com:443",
+static const char *const hosts[] = {"updates.cdn-apple.com:443", "swcdn.apple.com:443", "swscan.apple.com:443", "gdmf.apple.com:443", "wkms-public.apple.com:443", "fcs-keys-pub-prod.cdn-apple.com:443", "gs.apple.com:443",
     "osrecovery.apple.com:443", "oscdn.apple.com:80" /* it has no https; what comes from it is checked by Apple's signature */};
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
