@@ -368,7 +368,7 @@ static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *
     NSMutableArray *trust = [NSMutableArray array];
     for (NSString *n in @[@"os.trust", @"app.trust", @"ours.trust"]) if (there(n)) [trust addObject:at(n)];
     NSMutableDictionary *all = [@{@"UVM_FULL": [NSString stringWithFormat:@"%@ %s %@", volume(@"preboot"), GROUP, volume(@"system")], @"UVM_MATCH": @"1", @"UVM_BOOT_GROUP": @"1", @"UVM_SNAPSHOT": @SNAPSHOT, @"UVM_JUMP": @"",
-        @"UVM_BLOB": at(@"root.boot"), @"UVM_TRUST": [trust componentsJoinedByString:@":"], @"DISKS": helper, @"WRITES": writes, @"MEM": @"8G", @"NET": @"1", @"DRIVER_LIST": @"apple",
+        @"UVM_BLOB": at(@"root.boot"), @"UVM_TRUST": [trust componentsJoinedByString:@":"], @"DISKS": helper, @"WRITES": writes, @"MEM": @"8G", @"CPUS": sysconf(_SC_NPROCESSORS_ONLN) < 8 ? @"4" : @"8", @"NET": @"1", @"DRIVER_LIST": @"apple",
         @"WINDOWS": @"/usr/bin/false", @"BOOT_ARGS": @"serial=0 wdt=-1 keepsyms=1 +no-restore"} mutableCopy];
     if (now->words) all[@"UVM_WORDS"] = now->words;
     if (now->ticket_hash) all[@"UVM_SPIH"] = at(@"ticket-hash");
@@ -455,7 +455,7 @@ int full_open(NSString *version, NSString *first, NSString *app) {
         bool desktop = [said containsString:@"there"];
         printf(desktop ? "first window: its desktop\n" : "error: no desktop came within a minute\n");
         /* An app alone, without the desktop, is still to come. */
-        if (desktop && app && ![app containsString:@"'"]) say([NSString stringWithFormat:@"for i in 1 2; do launchctl asuser 501 sudo -u tester open '%@'; sleep 3; done", app], nil, nil); /* twice, since Finder comes to the front during the login */
+        if (desktop && app && ![app containsString:@"'"]) say([NSString stringWithFormat:@"for i in 1 2; do launchctl asuser 501 sudo -u tester open '%@'; sleep 2; done", app], nil, nil); /* Finder comes to the front once more at the end of the login */
         while (vm.running) sleep(1);
     }
     vm_end(0);

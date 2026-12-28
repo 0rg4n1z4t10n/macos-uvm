@@ -46,6 +46,7 @@ static int usage(void) {
             "          PAGE_CHECKS=on (off: the kernel doesn't compare each page of a signed file with its checksum when the page is first read; the signature itself is checked as before),\n"
             "          MEMORY_AHEAD=0 (2048 with windows: so many MB are taken over from the Mac beside the start, by a processor that the guest doesn't know of),\n"
             "          STORAGE_WAIT=on (off: the key store opens after 50 ms without a storage that this machine doesn't have. Apps in a sandbox and macOS's list of apps wait for it)\n"
+            "          CLOCK_WAIT=on (off: the VM has the clock device that macOS looks for at its start, and macOS gives further network cards no second to come. Without it the login waits 2 s after the kernel's start)\n"
             "Signals: TERM asks the guest to shut down, QUIT powers it off. Status: 0 powered off, 2 bad settings, 10 restarted, 11 the kernel\n"
             "panicked, 12 the VMM failed, 13 it couldn't start, 14 powered off by force\n");
     return VM_BAD_ARGUMENTS;
@@ -227,6 +228,7 @@ int start_vm(int argc, char **argv) {
     bool memory_root = !strcmp(setting("ROOT", secure ? "memory" : "disk"), "memory"), own_keys = !strcmp(setting("KEYS", "process"), "process");
     bool sip = !strcmp(setting("SIP", secure ? "on" : "off"), "on"), nonce_wait = !strcmp(setting("NONCE_WAIT", secure ? "on" : "off"), "on");
     bool storage_wait = !strcmp(setting("STORAGE_WAIT", "off"), "on");
+    bool clock_wait = !strcmp(setting("CLOCK_WAIT", secure ? "on" : "off"), "on");
     bool check_pages = !strcmp(setting("PAGE_CHECKS", secure ? "on" : "off"), "on");
     const char *list = setting("DRIVER_LIST", secure ? "apple" : "short");
     bool with_net = getenv("NET") && *getenv("NET");
@@ -260,7 +262,7 @@ int start_vm(int argc, char **argv) {
     dup2(notes, 1);
     if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
-    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s%s %s %s %s %s %s%s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", !windows ? "" : plain ? " +plain uvm.launchd=1" : " +gfx uvm.launchd=1", sip ? " +sip" : "", check_pages ? " +check-pages" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
+    NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s%s%s %s %s %s %s %s%s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", !windows ? "" : plain ? " +plain uvm.launchd=1" : " +gfx uvm.launchd=1", sip ? " +sip" : "", check_pages ? " +check-pages" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", clock_wait ? "" : " +clock-now", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", check ? "uvm.check=1 " : "", setting("MORE_BOOT_ARGS", "")];
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });

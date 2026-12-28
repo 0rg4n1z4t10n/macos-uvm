@@ -115,6 +115,30 @@ static void find_storage(const uint8_t *k, size_t klen, uint64_t fileoff, const 
     }
 }
 
+/* The clock driver takes its number from the first network card and gives further cards a second to come. The window server's and the login's start wait for that. This finds
+ * the instruction with the upper half of that second, the only one in the driver that is followed by a call. */
+static void find_clock(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
+    uint64_t off = fileoff + 32, found = 0;
+    if (off > klen) return;
+    for (uint32_t i = 0, n = rd32(k + fileoff + 16); i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16) || fo > klen || fs > klen - fo) continue;
+        for (uint64_t at = 0; at + 12 <= fs; at += 4) {
+            uint32_t w = rd32(k + fo + at), to = w & 31;
+            if (w != (0x52800000 | 0xca00 << 5 | to) || rd32(k + fo + at + 4) != (0x72a00000 | 0x3b9a << 5 | to) || rd32(k + fo + at + 8) >> 26 != 0x25) continue;
+            if (found) return;
+            found = va + at + 4;
+        }
+    }
+    if (found) out->clock_va = found - lo + out->kc_va;
+}
+
+/* 0.05 ms are left of the second. */
+bool clock_waits_no_second(uint8_t *ram, const boot_layout *l) {
+    if (l->clock_va) *(uint32_t *)(ram + (l->clock_va - l->virt_base)) = 0xd503201f; /* nop */
+    return l->clock_va != 0;
+}
+
 /* Makes the driver say "nothing stored" after MS milliseconds, and "saved" at once. If it says the first too early, process 1 stops in AppleImage4. */
 bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms) {
     if (!l->storage_va[0] || !l->storage_va[1] || !l->storage_va[2]) return false;
@@ -459,6 +483,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
             if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4") && !in->sites) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
             if (!strcmp(out->kexts[out->nkexts].name, "com.apple.kernel") && !in->sites) find_variant(k, klen, rd64(k + off + 16), lo, out);
+            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.iokit.IOTimeSyncFamily") && !in->sites) find_clock(k, klen, rd64(k + off + 16), lo, out);
             if (!in->sites) find_storage(k, klen, rd64(k + off + 16), out->kexts[out->nkexts].name, lo, out);
             entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
             if (out->kexts[out->nkexts].hi) out->nkexts++;
@@ -472,6 +497,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->sleep_ms = in->sleep_ms;
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
+        out->clock_va = in->clock_at ? out->kc_va + in->clock_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
         out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
         out->page_check_va = in->page_check_at ? out->kc_va + in->page_check_at : 0;
@@ -743,6 +769,8 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
         l->graphics[i].len = rd64(reg->data + 8);
         l->graphics[i].irq = rd32(irq->data);
     }
+    /* Without this device the driver of the system's clock looks for it for two seconds and then does what it does at once with it: it counts by the processor's clock. */
+    if (in->clock_now && !dt_child(io, "timesync")) dt_set32(dt_ensure(root, "arm-io/timesync"), "local-clock", 0);
     if (!dt_path(root, "options")) return -1;
     set_values(root, in->tree_values);
     return 0;

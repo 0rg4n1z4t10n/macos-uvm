@@ -54,19 +54,20 @@ helper() {
 agent() {
   D=$(with Data); [ -n "$D" ] || fail "no Data"
   diskutil unmount force "$D" > /dev/null 2>&1; mkdir -p d; mount_apfs "/dev/$D" d || fail "Data"
-  mkdir -p d/Library/uvm d/Library/LaunchDaemons d/private/var/db; cp uvm-init uvm-window d/Library/uvm/ || fail "our programs"
+  A=d/Library/Apple/System/Library/LaunchDaemons # what lies in /Library/LaunchDaemons waits 1.6 to 2 s for the list of background items since macOS 13
+  mkdir -p d/Library/uvm $A d/private/var/db; cp uvm-init uvm-window d/Library/uvm/ || fail "our programs"
   cat > d/Library/uvm/hands << 'H'
 #!/bin/sh
 until pgrep -x Dock > /dev/null && launchctl print gui/501 > /dev/null 2>&1; do sleep 0.3; done
 exec launchctl asuser 501 /Library/uvm/uvm-window --hands
 H
   chmod 755 d/Library/uvm/*; chown -R root:wheel d/Library/uvm
-  cat > d/Library/LaunchDaemons/dev.uvm.agent.plist << 'P'
+  cat > $A/dev.uvm.agent.plist << 'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>Label</key><string>dev.uvm.agent</string><key>ProgramArguments</key><array><string>/Library/uvm/uvm-init</string><string>agent</string></array><key>RunAtLoad</key><true/><key>KeepAlive</key><true/><key>ProcessType</key><string>Interactive</string><key>StandardErrorPath</key><string>/dev/console</string><key>StandardOutPath</key><string>/dev/console</string></dict></plist>
 P
-  chown root:wheel d/Library/LaunchDaemons/dev.uvm.agent.plist; chmod 644 d/Library/LaunchDaemons/dev.uvm.agent.plist; touch d/private/var/db/.AppleSetupDone; sync; umount d; echo "DONE agent"
+  chown root:wheel $A/dev.uvm.agent.plist; chmod 644 $A/dev.uvm.agent.plist; chflags restricted $A/dev.uvm.agent.plist; touch d/private/var/db/.AppleSetupDone; sync; umount d; echo "DONE agent"
 }
 
 # From here on in the full system itself. A test user who logs in alone, with a password that everybody may know: the VM's disk holds nothing else.
