@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/ticket-facts.py", line 11, in <module>
+    spec.loader.exec_module(parts)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/apple-parts.py", line 16, in <module>
+    IMAGE = re.search(r'https://updates\.cdn-apple\.com/\S+?\.ipsw', (HERE / "../src/fetch.m").read_text())[0]
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
