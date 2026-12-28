@@ -237,7 +237,8 @@ static void *one_download(void *arg) {
         n += (int)k, ask[n] = 0;
     }
     bool good = false;
-    if (sscanf(ask, "CONNECT %255[A-Za-z0-9.-]:443 HTTP/1.", host) == 1) for (int i = 0; i < COUNT(hosts); i++) good |= !strcmp(host, hosts[i]);
+    int whole = 0;
+    if (sscanf(ask, "CONNECT %255[A-Za-z0-9.-]:443 HTTP/1.%n", host, &whole) == 1 && whole) for (int i = 0; i < COUNT(hosts); i++) good |= !strcmp(host, hosts[i]);
     bool room = !atomic_load(&short_of_room);
     struct addrinfo want = {.ai_socktype = SOCK_STREAM}, *all = NULL;
     if (good && room && !getaddrinfo(host, "443", &want, &all))
