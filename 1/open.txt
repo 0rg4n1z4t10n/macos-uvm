@@ -1,0 +1,54 @@
+port 49188
+lab: its folder holds 0.0 GB of 0
+lab: connection 1 opens
+lab: 1: echo $((6 * 7))
+lab: connection 1 is closed
+lab: connection 2 opens
+lab: 2: [ssh: no auth passed yet, not the key of this session]
+lab: connection 2 is closed
+lab: connection 3 opens
+lab: connection 3 is closed
+lab: connection 4 opens
+lab: 4: cat > file
+lab: connection 4 is closed
+lab: connection 5 opens
+lab: 5: ls /Users/runner
+lab: connection 5 is closed
+lab: connection 6 opens
+lab: 6: curl -s -m 20 -o /dev/null -w '%{http_code}' -r 0-9 https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw
+lab: 0.0 MB from updates.cdn-apple.com
+lab: connection 6 is closed
+lab: connection 7 opens
+lab: 7: ioreg -l -w0
+lab: connection 7 is closed
+lab: connection 8 opens
+lab: 8: vm
+lab: connection 8 is closed
+lab: connection 9 opens
+lab: 9: draw metal
+lab: connection 9 is closed
+lab: connection 10 opens
+lab: 10: vm stay
+lab: connection 11 opens
+lab: 11: vm stay
+lab: connection 12 opens
+lab: 12: vm stay
+lab: connection 13 opens
+lab: 13: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 900'
+lab: connection 13 is closed
+lab: connection 14 opens
+lab: 14: dd if=/dev/zero of=big bs=1m count=400
+lab: connection 14 is closed
+lab: its folder holds 0.4 GB of 0
+lab: connection 11 is closed
+lab: connection 12 is closed
+lab: connection 10 is closed
+lab: its folder is full, so everything in the sandbox was ended
+over: its folder is full
+lab: its folder holds 0.4 GB of 0
+lab: its folder is full, so everything in the sandbox was ended
+over: its folder is full
+lab: its folder holds 0.4 GB of 0
+lab: its folder is full, so everything in the sandbox was ended
+over: its folder is full
+lab: the session is closed, and nothing that it started runs any more

@@ -1,0 +1,40 @@
+right: a command runs and writes to its folder
+right: it reads macOS's own files and ours
+right: a file in the home folder can't be read
+right: nor by its other path
+right: nor through a link
+right: the home folder can't be listed
+right: nor what is in it
+right: nor other disks and shared places
+right: nothing can be written to the home folder
+right: nor beside its own folder
+right: nor to the shared temporary folder
+right: no program can be made that runs as somebody else
+right: another port of this Mac can't be reached
+right: no port can be opened
+right: the home network can't be reached
+lab: a connection was refused: CONNECT github.com:443 HTTP/1.1
+right: nor the internet
+lab: a connection was refused: CONNECT 192.168.1.1:443 HTTP/1.1
+lab: a connection was refused: CONNECT localhost:443 HTTP/1.1
+right: nor the home network by way of the download proxy
+right: the keychain can't be read
+right: the clipboard can't be read
+right: no picture of the screen can be taken
+right: no app can be opened
+right: no other app can be told what to do
+right: nothing can be left for launchd
+right: no administrator rights
+right: the system's log can't be read
+right: its folder can't be taken away or replaced
+KNOWN GAP: how other programs were started can be read, with their arguments and settings. You were told so before this started
+right: other programs can't be listed
+right: nor asked for by their numbers
+right: the window server can't be asked
+right: none of 26 numbers, addresses and names of this Mac can be read
+right: settings can't be changed
+right: a program that hides from its parent starts
+right: it's found and ended with the rest
+right: programs of others are left alone, in a sandbox of their own or in none
+0 wrong
+lab: the session is closed, and nothing that it started runs any more
