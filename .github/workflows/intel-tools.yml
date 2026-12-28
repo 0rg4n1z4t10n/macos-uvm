@@ -1,0 +1,32 @@
+name: Apple's command line tools for the Intel guests
+
+# Looks at what Apple's servers have, and keeps none of it. run 1
+on:
+  push:
+    branches: ['claude/project-thread-0yh58v']
+    paths: ['intel-guests/tools/**', .github/workflows/intel-tools.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: The lists
+        run: |
+          for n in 10.15-10.14-10.13-10.12-10.11-10.10-10.9 10.13-10.12-10.11-10.10-10.9 10.9; do
+            curl -fsS --compressed -o "$n" "https://swscan.apple.com/content/catalogs/others/index-$n-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog" || rm -f "$n"
+          done
+          python3 -I intel-guests/tools/list.py 1*
+      - name: The recovery of 10.15.7
+        run: |
+          sudo apt-get install -y -q libbz2-dev zlib1g-dev p7zip-full > /dev/null
+          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          intel-guests/recovery/fetch.sh 10.15.7 base.dmg && ./recovery base.dmg out && rm base.dmg
+          ls -l out | awk '{print $5, $9}'
+          7z l out/disk.img > list || true
+          head -40 list; tail -3 list; awk '{print $NF}' list > names
+          grep -E '/s?bin/[^/]+$' names | sed 's/.*\/\(usr\/\)\{0,1\}\(s\{0,1\}bin\/\)/\1\2/' | sort | tr '\n' ' '
