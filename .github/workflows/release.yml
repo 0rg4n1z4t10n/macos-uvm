@@ -155,6 +155,33 @@ jobs:
       - if: always()
         run: '{ echo "### ${{ needs.check.outputs.round_trip }} check of the installed PKG, part ${{ matrix.part }}"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|kernel drivers|preparation" mac-check.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
+  mac-check-arm64:
+    name: Installed PKG on an Apple silicon Mac, over the last release and an image of it, up to a start (GitHub's Apple silicon Macs start no VM)
+    needs: [check, release]
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-pkg
+          path: dist
+      - name: The last release and an image of it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -p 'macos-uvm-*.pkg' -D old
+          sudo installer -pkg old/macos-uvm-*.pkg -target /
+          mkdir -p b && truncate -s 1m b/disk.img && truncate -s 1k b/nvram.bin
+          echo '{"arch":"arm64","hardwareModel":"AA==","cpuCount":2,"memorySize":2147483648,"diskSize":1048576,"defaultUser":"admin","agent":true}' > b/config.json
+          uvm import b local/older:1
+      - run: (cd dist && shasum -a 256 -c SHA256SUMS) && sudo installer -pkg dist/*.pkg -target /
+      - name: Check
+        timeout-minutes: 45
+        run: OLD_IMAGE=local/older:1 scripts/test-arm64-pkg.sh 2>&1 | tee arm64-pkg.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### The PKG on Apple silicon"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO" arm64-pkg.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+
   mac-check-26:
     name: Installed PKG on an Intel Mac with macOS 26, not needed to publish (quick, or the full round trip when the VMM, base, layers or push/pull changed)
     needs: [check, release]
@@ -224,7 +251,7 @@ jobs:
           retention-days: 14
 
   publish:
-    needs: [check, mac-check, apple-silicon]
+    needs: [check, mac-check, mac-check-arm64, apple-silicon]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
