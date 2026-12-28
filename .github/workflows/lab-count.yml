@@ -1,0 +1,23 @@
+name: The count of an experiment session's folder
+
+# Raising the number in arm64-boot-test/test/count-check runs it. The count needs APFS and no Apple silicon, so an Intel Mac will do. What it prints goes to the branch vmm-logs/RUN-count.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/test/count-check]
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir /tmp/o; cd arm64-boot-test; clang -O1 -Wall -o /tmp/test_count test/test_lab_count_mac.c src/lab-count.c
+          /tmp/test_count "$HOME" > /tmp/o/count.txt 2>&1 && code=0 || code=$?
+          cat /tmp/o/count.txt; cd /tmp/o; git init -q; git add -A; git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm count
+          git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-count"; exit $code
+        env: {T: "${{ github.token }}"}
