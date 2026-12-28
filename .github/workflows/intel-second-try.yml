@@ -1,6 +1,6 @@
 name: Our Intel VM for Apple silicon Macs
 
-# Builds uvm-vmm with the engine for ARM processors on one Mac, since that needs Apple's SDK, and keeps it on the branch vmm-logs/RUN-intel. No VM runs here. run 10
+# Builds uvm-vmm with the engine for ARM processors on one Mac, since that needs Apple's SDK, and keeps it on the branch vmm-logs/RUN-intel. No VM runs here. run 11
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -17,8 +17,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: intel-guests/engine/build-mac.sh "$RUNNER_TEMP/engine"
       - run: make -C vmm/hv -j4 ENGINE="$RUNNER_TEMP/engine" ARCH=arm64 build/uvm-vmm-core
-      - run: make -C vmm/guest old
-      - run: GOOS=darwin GOARCH=arm64 vmm/net/gvproxy/build.sh "$RUNNER_TEMP/gvproxy" "$RUNNER_TEMP/LICENSES.gvproxy"
       - name: Keep
         run: |
           mkdir "$RUNNER_TEMP/keep" && cd "$RUNNER_TEMP/keep"
@@ -26,10 +24,6 @@ jobs:
           xcrun clang -arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/recovery/recovery.c" -lz -lbz2 -lcompression -o recovery
           xcrun clang -arch x86_64 -mmacosx-version-min=10.13 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/speed/speed.c" -o speed.x86_64
           xcrun clang -arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/speed/speed.c" -o speed.arm64
-          xcrun clang -arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/second-try/agent.c" -o agent
-          mkdir guest && cp "$GITHUB_WORKSPACE"/vmm/guest/build/old/{uvm-init,lookup,uvm-pid1} guest/
-          cp "$RUNNER_TEMP/gvproxy" "$RUNNER_TEMP/LICENSES.gvproxy" .
-          codesign -v gvproxy agent guest/uvm-init guest/lookup guest/uvm-pid1
           ./speed.arm64 1
           strip -x uvm-vmm-core speed.x86_64
           codesign -f -s - --entitlements "$GITHUB_WORKSPACE/vmm/hv/uvm-vmm.entitlements" uvm-vmm-core
