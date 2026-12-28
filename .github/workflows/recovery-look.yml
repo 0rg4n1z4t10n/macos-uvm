@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 35
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 36
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,23 +15,19 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { version: [10.15.7, 10.13.6] }
+      matrix: { version: [10.15.7, 10.14.6, 10.13.6] }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip zlib1g-dev libbz2-dev > /dev/null
       - run: |
-          set +e
-          sed 's/^  pieces$/  echo "$product"/; s/^  command curl.*InstallESD.*$/  :/' intel-guests/recovery/fetch.sh > f.sh; p=$(bash f.sh ${{ matrix.version }} x full); p=${p/BaseSystem.dmg/InstallESDDmg.pkg}; ls -l x.pieces
-          curl -fsS -r 0-41943039 -o head "$p"; curl -fsSI "$p" | grep -i 'length\|modified'; curl -fsS "${p/InstallESDDmg.pkg/InstallInfo.plist}" | grep -A3 -i 'chunk\|<key>id\|URL\|size' | head -60
-          sed 's/^          //' > facts.py <<'P'
-          import hashlib, struct
-          c = open('x.pieces', 'rb').read(); h = open('head', 'rb').read()
-          print(struct.unpack('<4sIBBBBQQQ', c[:36]), len(c))
-          n, at = struct.unpack('<QQ', c[12:28]); p = [struct.unpack('<I32s', c[at + 36 * i:at + 36 * i + 36]) for i in range(n)]
-          print('sum', sum(s for s, _ in p), 'sizes', [s for s, _ in p[:3]], [s for s, _ in p[-2:]])
-          want = {d for _, d in p}; z = p[0][0]
-          head, packed = struct.unpack('>4sHHQ', h[:16])[1], struct.unpack('>Q', h[8:16])[0]
-          for o in sorted({0, head, head + packed, head + packed + 20, *range(head + packed, head + packed + 12000, 1), *range(0, 40000, 512)}):
-              if hashlib.sha256(h[o:o + z]).digest() in want: print('fits at', o)
-          P
-          python3 facts.py
+          set +e; top=$PWD; sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w && cd /mnt/w; df -h . / | cat
+          gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
+          time "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} full.pkg full; ls -l full.pkg
+          time ./recovery disk full.pkg esd.img; ls -ls esd.img; rm full.pkg
+          7z x -y -oesd esd.img > /dev/null; for f in $(find esd -maxdepth 1 -type f -size +100M); do 7z x -y -oesd "$f" > /dev/null; rm "$f"; done; rm esd.img
+          core=$(find esd -name Core.pkg); for f in PackageInfo Scripts; do "$top/intel-guests/full/xar.py" "$core" $f $f; done; "$top/intel-guests/full/xar.py" "$(find esd -name OSInstall.mpkg)" Distribution Distribution
+          echo; echo "== Core.pkg"; sed 's/<bundle.*//' PackageInfo | grep -v '^ *$' | cut -c1-300 | head -40
+          mkdir s; (cd s; gzip -dc ../Scripts | cpio -idm --quiet; find . -type f -exec ls -l {} + | cut -c25-120; grep -rn -i 'template\|firmlink\|/Volumes\|\$3\|apfs' . | cut -c1-200 | head -60)
+          echo "== Distribution"; grep -n -i 'minimum\|volume-check\|installation-check\|allowed-os\|hw\.\|board' Distribution | cut -c1-160 | head -40
+          echo "== Templates"; "$top/intel-guests/full/xar.py" "$core" Payload Payload; rm -rf esd; python3 "$top/intel-guests/full/payload.py" Payload list; grep ' System/Library/Templates/Data' list | cut -d' ' -f3- | cut -d/ -f1-7 | sort | uniq -c | sort -rn | head -70
+          grep -v '/.*/' list | cut -c1-80 | head -60

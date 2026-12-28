@@ -1,6 +1,6 @@
 #!/bin/bash
 # fetch.sh VERSION FILE [full]: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers, or with
-# "full" all of 10.13.6, 10.14.6 or 10.15.7 (InstallESDDmg.pkg, 4.7 to 7.7 GB), checked against Apple's signed list of its pieces.
+# "full" all of 10.13.6, 10.14.6 or 10.15.7 (InstallESDDmg.pkg, 4.7 to 7.7 GB), checked by the signature on that package.
 # 10.13.6, 10.14.6 and 10.15.7 come with Apple's installers, on swscan.apple.com and swcdn.apple.com only; "VERSION-service" and older ones come from its recovery service.
 set -euo pipefail
 version=$1 file=$2 full=${3:-}
@@ -15,24 +15,33 @@ key="C3E748CAD9CD384329E10E25A91E43E1A762FF529ADE578C935BDDF9B13F2179D4855E6FC89
 745909F07D415F55FC15A35654D118C55A462D37A3ACDA08612F3F3F6571761EFCCBCC299AEE99B3A4FD6212CCFFF5EF37A2C334E871191F7E1C31960E010A54
 E86FA3F62E6D6905E1CD57732410A3EB0C6B4DEFDABE9F59BF1618758C751CD56CEF851D1C0EAA1C558E37AC108DA9089863D20E2E7E4BF475EC66FE6B3EFDCF"
 
-pieces() { # FILE, or the disk image in it if it is a package, is what FILE.pieces, a list with Apple's signature, says that it is
-  perl -MDigest::SHA=sha256_hex -MMath::BigInt -MCompress::Zlib -e 'my ($file, $list, $key) = @ARGV; local $/; open my $l, "<:raw", $list or die; my $c = <$l>;
+pieces() { # FILE is what FILE.pieces, a list with Apple's signature, says that it is
+  perl -MDigest::SHA=sha256_hex -MMath::BigInt -e 'my ($file, $list, $key) = @ARGV; local $/; open my $l, "<:raw", $list or die; my $c = <$l>;
     my ($magic, undef, undef, $kind, $sign, undef, $n, $at, $end) = unpack "a4 V C C C C Q< Q< Q<", $c;
     $magic eq "CNKL" && $kind == 1 && $sign == 1 && length $c == $end + 256 && $end == $at + 36 * $n or die "unknown list of pieces\n";
     $key =~ s/\s//g;
     my $made = Math::BigInt->from_hex(unpack "H*", scalar reverse substr $c, $end)->bmodpow(65537, Math::BigInt->from_hex($key));
     my $want = "1" . "ff" x 202 . "00" . "3031300d060960864801650304020105000420" . sha256_hex(substr $c, 0, $end);
     $made->bcmp(Math::BigInt->from_hex($want)) == 0 or die "the list of pieces is not signed by Apple\n";
-    open my $f, "<:raw", $file or die; read $f, my $head, 28 or die;
-    my ($start, $over) = (0, -s $f);
-    if ($head =~ /^xar!/) { my (undef, $long, undef, $packed) = unpack "a4 n n Q>", $head; seek $f, $long, 0; read $f, my $names, $packed; $names = uncompress($names) // die;
-      my ($one) = grep { /<name>InstallESD\.dmg</ } split /<file /, $names or die "a package without a disk image\n";
-      my ($at) = $one =~ /<offset>(\d+)</; my ($length) = $one =~ /<length>(\d+)</; $start = $long + $packed + $at; $over = $start + $length }
-    seek $f, $start, 0;
+    open my $f, "<:raw", $file or die;
     for my $i (0 .. $n - 1) { my ($size, $want) = unpack "V H64", substr $c, $at + 36 * $i, 36;
       my $got = ""; { local $/ = \$size; $got = <$f> // "" } length $got == $size && sha256_hex($got) eq $want or die "piece $i is not the one that Apple named\n" }
-    tell $f == $over or die "there is more than Apple named\n"' "$file" "$file.pieces" "$key" || { rm -f "$file" "$file.pieces"; return 1; }
+    eof $f or die "there is more than Apple named\n"' "$file" "$file.pieces" "$key" || { rm -f "$file" "$file.pieces"; return 1; }
   rm -f "$file.pieces"
+}
+
+package() { # FILE is a package signed by Apple, and the disk image in it is the one that was signed. Apple's list of pieces fits neither of the two.
+  if command -v pkgutil > /dev/null; then
+    pkgutil --check-signature "$file" | grep -q 'Status: signed Apple Software' || { echo "fetch.sh: the package is not signed by Apple" >&2; rm -f "$file"; return 1; }
+  else echo "fetch.sh: no pkgutil here, so Apple's signature is not checked" >&2; fi
+  perl -MDigest::SHA -MCompress::Zlib -e 'open my $f, "<:raw", $ARGV[0] or die; read $f, my $head, 28;
+    my ($magic, $long, undef, $packed) = unpack "a4 n n Q>", $head; $magic eq "xar!" or die "not a package\n";
+    seek $f, $long, 0; read $f, my $names, $packed; $names = uncompress($names) // die "a package that is not whole\n";
+    my ($one) = grep { /<name>InstallESD\.dmg</ } split /<file /, $names or die "a package without a disk image\n";
+    my ($at) = $one =~ /<offset>(\d+)</; my ($left) = $one =~ /<length>(\d+)</; my ($kind, $want) = $one =~ /<archived-checksum style="sha(\d+)">(\w+)</i or die "a package without sums\n";
+    my $sum = Digest::SHA->new($kind); seek $f, $long + $packed + $at, 0;
+    while ($left) { my $n = read $f, my $d, $left < 1 << 22 ? $left : 1 << 22 or last; $sum->add($d); $left -= $n }
+    $left == 0 && lc $sum->hexdigest eq lc $want or die "the disk image is not the one that was signed\n"' "$file" || { rm -f "$file"; return 1; }
 }
 
 service() { # BOARD END_OF_THE_SERIAL
@@ -59,9 +68,8 @@ installer() { # NAME_OF_THE_RELEASE
   rm -f "$file.catalog" "$file.about" "$file.where"
   [ -n "$product" ] || { echo "fetch.sh: Apple's list has no $1" >&2; return 1; }
   [ -n "$full" ] || { curl -o "$file" "$product"; return; }
-  curl -o "$file.pieces" "${product/BaseSystem.dmg/InstallESDDmg.chunklist}"
   command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file" "${product/BaseSystem.dmg/InstallESDDmg.pkg}"
-  pieces
+  package
 }
 
 # The service answers with the release that a model came with, by the board and the model's code at the end of a number that is zeros otherwise and no Mac's.
