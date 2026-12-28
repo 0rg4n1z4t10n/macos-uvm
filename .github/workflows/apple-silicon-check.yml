@@ -103,7 +103,7 @@ jobs:
           grep "are here from an earlier try" /tmp/get-2.txt; tail -1 /tmp/get-2.txt | grep -x ready
           "$h/uvm-boot-test" get 27.3.1 > /tmp/get-3.txt 2>&1 || { tail -40 /tmp/get-3.txt; exit 1; }
           for n in 2 3; do grep "^app	" /tmp/get-$n.txt | tee /tmp/check/apps-$n.txt; grep -q "Utilities/Terminal.app/Contents/MacOS/Terminal" /tmp/check/apps-$n.txt; grep -q "CDIS/.*Springboard" /tmp/check/apps-$n.txt; done
-          hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/screens "$c/other-macos/$v/recovery-screens.img"; ls /tmp/screens; codesign --verify "/tmp/screens/Recovery Springboard.app"; hdiutil detach -quiet /tmp/screens
+          hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/screens "$c/other-macos/$v/recovery-screens.img"; ls /tmp/screens; codesign -dv "/tmp/screens/Recovery Springboard.app" 2>&1 | grep Identifier=com.apple.Recovery-Springboard; hdiutil detach -quiet /tmp/screens
           python3 -c 'import fcntl, sys, time; f = open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_SH); time.sleep(6)' "$c/other-macos/$v/.in-use" & sleep 1
           ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; wait
           tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true

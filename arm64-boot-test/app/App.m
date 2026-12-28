@@ -282,7 +282,7 @@ static NSArray<Choice *> *choices_for(NSString *v, BOOL *rest) {
         [all insertObject:choice(@"safari", @"Safari of the full system", @"app, 2.5 GB more", tested(v, @"Safari")) atIndex:0];
         [all insertObject:choice(@"calculator", @"Calculator of this Mac", @"app, 2.5 GB more", tested(v, @"Calculator")) atIndex:0];
     }
-    [all insertObject:choice(@"", @"The whole Recovery isn't available", @"Apple's activation check stops it", @"") atIndex:0];
+    [all insertObject:choice(@"", @"The whole Recovery isn't available", @"Apple's check stops it", @"") atIndex:0];
     return all;
 }
 
@@ -790,7 +790,7 @@ static NSScrollView *scrolled(NSTableView *t, double high) {
 
 /* The versions at the left, what can be started of the picked one at the right. */
 - (NSView *)lists {
-    version_table = [self table:@[@[@"version", @"Version", @110], @[@"state", @"State", @110], @[@"download", @"Download", @85], @[@"here", @"On This Mac", @85]]];
+    version_table = [self table:@[@[@"version", @"Version", @92], @[@"state", @"State", @102], @[@"download", @"Download", @74], @[@"here", @"On This Mac", @74]]];
     app_table = [self table:@[@[@"name", @"Start", @260], @[@"kind", @"What It Is", @180], @[@"tested", @"Test", @90]]];
     app_table.target = self;
     app_table.doubleAction = @selector(go:);
