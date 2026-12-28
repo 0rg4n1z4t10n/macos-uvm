@@ -20,7 +20,7 @@ jobs:
       - name: Keep
         run: |
           mkdir "$RUNNER_TEMP/keep" && cd "$RUNNER_TEMP/keep"
-          cp "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core" "$RUNNER_TEMP/engine/LICENSE.engine" .
+          cp "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core" "$RUNNER_TEMP/engine/LICENSE.engine" "$RUNNER_TEMP/engine/engine.a" .
           xcrun clang -arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/recovery/recovery.c" -lz -lbz2 -lcompression -o recovery
           xcrun clang -arch x86_64 -mmacosx-version-min=10.13 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/speed/speed.c" -o speed.x86_64
           xcrun clang -arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/speed/speed.c" -o speed.arm64

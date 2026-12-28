@@ -222,7 +222,17 @@ The estimate was 4 to 5 s and about 2 s, so for four processors it was wrong. Th
 **Second step, one translation for all processes** (`intel-guests/engine/shared.h`, 28 December 2026): when a second address space reaches a page of code in the same memory at the same address, the page gets pieces of its own that belong to no process. They stand until somebody writes to that memory. A process that starts takes over what others have used of a page at the first touch of it, and one that ends has nothing to throw away.
 What makes it safe: such a piece never leaves its page by a direct jump. Every way to another page goes through the table of the process that runs, and an entry gets in there only after that process's own page tables have led to the same memory. The price is a few instructions for each jump between pages.
 
-On Linux, in emulation, a program of 1,100 pieces started 24 times needed 2,000 new pieces in place of 7,600, and what died with its process went from 27,400 to 2,000 [M]. `intel-guests/engine/test/pages.c` lets 25 processes, four at a time, put other code at each other's addresses, write to shared code and change a page that a call is about to return to: each always ran its own. With the rule for page tables taken out on purpose, the same test finds 2,300 wrong results. `UVM_VMM_ENGINE_SHARE=0` turns the sharing off. On the M5 it's still to be measured.
+On Linux, in emulation, a program of 1,100 pieces started 24 times needed 2,000 new pieces in place of 7,600, and what died with its process went from 27,400 to 2,000 [M]. `intel-guests/engine/test/pages.c` lets 25 processes, four at a time, put other code at each other's addresses, write to shared code and change a page that a call is about to return to: each always ran its own. With the rule for page tables taken out on purpose, the same test finds 2,300 wrong results. `UVM_VMM_ENGINE_SHARE=0` turns the sharing off.
+
+On the M5 [M], 28 December 2026, one start each way, seconds:
+
+| | Fixed, before | Fixed, shared | Random, shared | Rosetta |
+|---|---|---|---|---|
+| One at a time | 5.7 | 5.5 | 10.9 | 2.7 |
+| Four at a time | 6.6 and 6.8 | 3.8 and 4.1 | 8.5 and 8.7 | 0.75 and 0.74 |
+| Pieces translated, all in all | 3.8 million | 0.46 million | 7.0 million | |
+
+With random addresses it does nothing, as expected: no page of clang is at the same address twice. With fixed ones the translator has an eighth of the work left, and four processors now help. One at a time gained almost nothing though, so translation wasn't what it waited for any more. What is left is not taken apart yet; the counts show two candidates: the tables that find a piece ran full 3,828 times instead of 129, and 1.26 million page faults of the programs are answered one by one.
 
 Tried and left out: handing the pieces of an ended process to whichever process starts next. It saved 13 % when many idle processes came and went in between, and nothing when only the build's own processes took turns.
 
@@ -253,7 +263,7 @@ A VM may read it, not write it: one guest must never plant code for the next.
 
 ## A first window: the plan
 
-What it takes until 10.15.7's own recovery shows its Utilities window, and Terminal from there, in a window on the Mac. 28 December 2026, a plan; nothing of it has run on Apple silicon.
+What it takes until 10.15.7's own recovery shows its Utilities window, and Terminal from there, in a window on the Mac. 28 December 2026, a plan. The start with a screen has run on Pedro's Mac up to the driver above: a progress bar, macOS's graphics drivers loaded after 19 s, no window yet.
 
 | Part | What there is | What's missing |
 |---|---|---|
