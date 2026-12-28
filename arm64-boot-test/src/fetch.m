@@ -1,4 +1,5 @@
 #import "fetch.h"
+#import "../old/fetch/old.h"
 #ifdef __arm64__
 #import <Virtualization/Virtualization.h>
 #endif
@@ -34,7 +35,17 @@ static NSString *image_of(NSString *version) {
     return nil;
 }
 
+/* The release of macOS 11 that this is about. */
+static NSString *old_version(void) { return getenv("UVM_MACOS") && old_known(@(getenv("UVM_MACOS"))) ? @(getenv("UVM_MACOS")) : nil; }
+
 bool other_macos(const char *version) {
+    if (old_known(@(version))) {
+        setenv("UVM_MACOS", version, 1);
+        /* The guest's own way with sandbox rules is made for 12 and later. The start disk stays in memory, since macOS 11 finds no memory disk for its own files. */
+        setenv("UVM_RULES", "0", 1), setenv("ROOT", "memory", 0), setenv("ROOM", "512", 0);
+        if (old_plain_screen(@(version))) setenv("SCREEN", "plain", 0);
+        return true;
+    }
     if (!image_of(@(version))) return false;
     if (![images[0][0] isEqual:@(version)]) setenv("UVM_MACOS", version, 1);
     return true;
@@ -198,6 +209,31 @@ static NSData *extract(NSString *name) {
     return e[0].intValue == 8 ? decompress(raw, e[2].unsignedLongLongValue, COMPRESSION_ZLIB) : nil;
 }
 
+/* The payload of one of Apple's signed parts, or the data as it is. */
+static NSData *payload(NSData *d) {
+    blob in = {(uint8_t *)d.bytes, d.length}, pay;
+    char type[5];
+    int lz;
+    size_t raw;
+    if (!d || im4p_payload(in, &pay, type, &lz, &raw)) return d;
+    NSData *inner = [NSData dataWithBytes:pay.data length:pay.len];
+    return lz ? decompress(inner, raw, COMPRESSION_LZFSE) : inner;
+}
+
+bool image_use(NSString *url) {
+    image = [NSURL URLWithString:url];
+    if (![image.scheme isEqual:@"https"] || ![image.host isEqual:@"updates.cdn-apple.com"]) return fprintf(stderr, "the image isn't on Apple's download server\n"), false;
+    return !read_directory() || (fprintf(stderr, "couldn't read the image's table of contents\n"), false);
+}
+NSDictionary<NSString *, NSArray<NSNumber *> *> *image_entries(void) { return entries; }
+NSData *image_bytes(uint64_t at, uint64_t n) { return get(at, n); }
+NSData *image_file(NSString *name) { return name ? payload(extract(name)) : nil; }
+uint64_t image_place(NSString *name) {
+    NSArray<NSNumber *> *e = entries[name];
+    NSData *h = e ? get(e[3].unsignedLongLongValue, 30) : nil;
+    return h && le(h.bytes, 4) == 0x04034b50 ? e[3].unsignedLongLongValue + 30 + le((const uint8_t *)h.bytes + 26, 2) + le((const uint8_t *)h.bytes + 28, 2) : 0;
+}
+
 static NSURL *ask_apple(void) {
 #ifndef __arm64__
     return nil;
@@ -336,6 +372,8 @@ static int store_large(NSString *name, NSString *path) {
     return bad || rename(part.fileSystemRepresentation, in_cache(name).fileSystemRepresentation) ? -1 : 0;
 }
 
+int image_save(NSString *to, NSString *name) { return store_large(to, name); }
+
 /* Every part over 1 MB and every part of the virtual machine. */
 int fetch_list(void) {
     NSDictionary *about, *man = open_image(nil, &about);
@@ -359,6 +397,7 @@ int fetch_part(NSString *part, NSString *name) {
 }
 
 int fetch_base(void) {
+    if (old_version()) return old_fetch_base(old_version());
     if (!access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK) || !access(in_cache(@"base.dmg.aea").fileSystemRepresentation, R_OK)) return 0;
     NSDictionary *about, *man = open_image(nil, &about);
     if (!man || store(@"base-trustcache", man[@"Ap,BaseSystemTrustCache"][@"Info"][@"Path"])) return -1;
@@ -380,6 +419,7 @@ int fetch_safari(void) {
 }
 
 int fetch_all(NSString *url_text) {
+    if (!url_text && old_version()) return old_fetch(old_version());
     NSString *mark = [cache_dir() stringByAppendingPathComponent:@"complete.txt"];
     NSString *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil];
     if (have) {

@@ -1444,6 +1444,7 @@ int main(int argc, char **argv) {
 #endif
         if (argc < 2) return usage();
         NSString *cmd = @(argv[1]);
+        if (getenv("UVM_MACOS") && !other_macos(getenv("UVM_MACOS"))) return usage();
 #ifdef __arm64__
         /* Apple's graphics framework tells what it refuses only in the system's log, which this copies to stderr. */
         if ([cmd isEqual:@"report"] || [cmd isEqual:@"open"] || [cmd isEqual:@"check"]) setenv("OS_ACTIVITY_DT_MODE", "enable", 1);

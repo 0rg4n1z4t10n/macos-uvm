@@ -681,7 +681,6 @@ static NSWindow *new_window(CGRect r, int layer) {
 
 /* The first window of a program has AppKit load what all later ones use. A window that never shows does that while the VM still starts. */
 static void warm_up(void) {
-    if (getenv("UVM_COLD_WINDOW")) return;
     @autoreleasepool {
         NSWindow *w = new_window(CGRectMake(0, 0, 800, 600), 0);
         [w displayIfNeeded];

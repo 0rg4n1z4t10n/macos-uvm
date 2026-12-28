@@ -5,6 +5,9 @@
 #include <dlfcn.h>
 #include <mach/mach.h>
 #include <math.h>
+#include <mach/mach_time.h>
+#include <sys/resource.h>
+#include <unistd.h>
 
 /* On arm64, the window server of macOS 11.0 to 11.3 never opens a screen without a graphics card. It draws for a display of its own, so what is drawn there is copied into the
  * memory of ours, which the host shows. */
@@ -30,6 +33,32 @@ static uint8_t *mirror_memory(size_t need) {
 }
 
 static CGImageRef (*mirror_take)(CGDirectDisplayID, CGRect);
+static const uint8_t *(*mirror_bytes)(CGDataProviderRef);
+
+/* UVM_MIRROR=1 in uvm-window's environment, or the file /private/tmp/uvm-mirror: what each change costs, one line a second. */
+static bool mirror_measured;
+static double mirror_took, mirror_put;
+static double mirror_ms(uint64_t ticks) {
+    static mach_timebase_info_data_t base;
+    if (!base.denom) mach_timebase_info(&base);
+    return (double)ticks * base.numer / base.denom / 1e6;
+}
+static void mirror_note(uint64_t drawn, uint64_t called, uint64_t done, double pixels) {
+    static struct { int n; double wait, took, put, all, most, pixels; } now;
+    static uint64_t since;
+    static double used;
+    if (!since) since = called;
+    now.n++, now.wait += mirror_ms(called - drawn), now.took += mirror_took, now.put += mirror_put, now.all += mirror_ms(done - drawn), now.most = MAX(now.most, mirror_ms(done - drawn)), now.pixels += pixels;
+    mirror_took = mirror_put = 0;
+    if (mirror_ms(done - since) < 1000) return;
+    struct rusage u;
+    getrusage(RUSAGE_SELF, &u);
+    double cpu = (double)(u.ru_utime.tv_sec + u.ru_stime.tv_sec) * 1000 + (double)(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1000;
+    fprintf(stderr, "mirror: %d changes in %.0f ms, %.0f pixels each; from macOS's stamp %.2f ms to us, %.2f ms to get it, %.2f ms to copy it, %.2f ms in all, %.2f at most; %.0f ms of processor\n", now.n,
+            mirror_ms(done - since), now.pixels / now.n, now.wait / now.n, now.took / now.n, now.put / now.n, now.all / now.n, now.most, cpu - used);
+    used = cpu, since = done;
+    memset(&now, 0, sizeof now);
+}
 
 /* The stream tells what changed, but on these versions its own picture stays empty. A still picture of the same part has everything. */
 static void mirror_copy(CGDirectDisplayID display, CGRect r) {
@@ -37,18 +66,27 @@ static void mirror_copy(CGDirectDisplayID display, CGRect r) {
     long left = MAX(0, (long)floor(r.origin.x)) & ~15l, right = MIN((long)mirror_line / 4, ((long)ceil(r.origin.x + r.size.width) + 15) & ~15l);
     long top = MAX(0, (long)floor(r.origin.y)), bottom = MIN(mirror_height, (long)ceil(r.origin.y + r.size.height));
     if (left >= right || top >= bottom) return;
+    uint64_t t0 = mach_absolute_time();
     CGImageRef i = mirror_take(display, CGRectMake(left, top, right - left, bottom - top));
     if (!i) return;
-    size_t w = (size_t)(right - left), h = (size_t)(bottom - top);
-    static CGColorSpaceRef rgb;
-    if (!rgb) rgb = CGColorSpaceCreateDeviceRGB();
-    uint8_t *p = malloc(w * h * 4);
-    CGContextRef c = p ? CGBitmapContextCreate(p, w, h, 8, w * 4, rgb, (CGBitmapInfo)(kCGImageAlphaNoneSkipFirst | kCGBitmapByteOrder32Little)) : NULL;
-    if (c) CGContextDrawImage(c, CGRectMake(0, 0, w, h), i);
-    for (size_t y = 0; c && y < h; y++) memcpy(mirror_to + ((size_t)top + y) * mirror_line + left * 4, p + y * w * 4, w * 4);
-    if (c) CGContextRelease(c);
-    free(p);
+    size_t w = (size_t)(right - left), h = (size_t)(bottom - top), line = CGImageGetBytesPerRow(i);
+    uint32_t order = CGImageGetBitmapInfo(i) & kCGBitmapByteOrderMask, alpha = CGImageGetBitmapInfo(i) & kCGBitmapAlphaInfoMask;
+    /* The picture's own bytes, where they are as ours. Else CoreGraphics turns them into ours. */
+    const uint8_t *from = mirror_bytes && CGImageGetWidth(i) == w && CGImageGetHeight(i) == h && CGImageGetBitsPerPixel(i) == 32 && CGImageGetBitsPerComponent(i) == 8 && order == kCGBitmapByteOrder32Little &&
+                          (alpha == kCGImageAlphaNoneSkipFirst || alpha == kCGImageAlphaPremultipliedFirst) ? mirror_bytes(CGImageGetDataProvider(i)) : NULL;
+    static uint8_t *own;
+    if (!from) {
+        static CGColorSpaceRef rgb;
+        if (!rgb) rgb = CGColorSpaceCreateDeviceRGB(), own = malloc(mirror_line * (size_t)mirror_height);
+        CGContextRef c = own ? CGBitmapContextCreate(own, w, h, 8, line = w * 4, rgb, (CGBitmapInfo)(kCGImageAlphaNoneSkipFirst | kCGBitmapByteOrder32Little)) : NULL;
+        if (c) CGContextDrawImage(c, CGRectMake(0, 0, w, h), i), CGContextRelease(c), from = own;
+    }
+    uint64_t t1 = mach_absolute_time();
+    for (size_t y = 0; from && y < h; y++) memcpy(mirror_to + ((size_t)top + y) * mirror_line + left * 4, from + y * line, w * 4);
+    static bool said;
+    if (!said) said = true, fprintf(stderr, "macOS's picture %s\n", from == own ? "is turned into ours" : "is as ours");
     CGImageRelease(i);
+    mirror_took += mirror_ms(t1 - t0), mirror_put += mirror_ms(mach_absolute_time() - t1);
 }
 
 static void mirror_begin(void) {
@@ -62,17 +100,24 @@ static void mirror_begin(void) {
     int32_t (*start)(CFTypeRef) = dlsym(RTLD_DEFAULT, "CGDisplayStreamStart");
     const CGRect *(*changed)(const void *, int32_t, size_t *) = dlsym(RTLD_DEFAULT, "CGDisplayStreamUpdateGetRects");
     CFStringRef *pointer = dlsym(RTLD_DEFAULT, "kCGDisplayStreamShowCursor"), *often = dlsym(RTLD_DEFAULT, "kCGDisplayStreamMinimumFrameTime");
-    mirror_take = dlsym(RTLD_DEFAULT, "CGDisplayCreateImageForRect");
+    mirror_take = dlsym(RTLD_DEFAULT, "CGDisplayCreateImageForRect"), mirror_bytes = dlsym(RTLD_DEFAULT, "CGDataProviderGetBytePtr");
+    mirror_measured = getenv("UVM_MIRROR") || !access("/private/tmp/uvm-mirror", F_OK);
     if (!mirror_take || !make || !start || !changed || !pointer || !often) return (void)fputs("macOS doesn't hand over what it draws\n", stderr);
     static CFTypeRef stream;
     static bool any;
     stream = make(display, w, h, 'BGRA', (__bridge CFDictionaryRef)@{(__bridge id)*pointer: @NO, (__bridge id)*often: @0},
                   dispatch_queue_create("uvm.mirror", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0)), ^(int32_t status, uint64_t time, IOSurfaceRef from, const void *update) {
                       if (status != MIRROR_COMPLETE || !from) return;
+                      uint64_t called = mach_absolute_time();
                       size_t count = 0;
                       const CGRect *parts = any && update ? changed(update, MIRROR_DIRTY, &count) : NULL;
                       if (!parts) mirror_copy(display, whole);
                       for (size_t i = 0; parts && i < count; i++) mirror_copy(display, parts[i]);
+                      if (mirror_measured) {
+                          double pixels = parts ? 0 : whole.size.width * whole.size.height;
+                          for (size_t i = 0; parts && i < count; i++) pixels += parts[i].size.width * parts[i].size.height;
+                          mirror_note(time, called, mach_absolute_time(), pixels);
+                      }
                       if (!any) any = true, fputs("the first picture of macOS's own display is on our screen\n", stderr);
                   });
     int32_t bad = stream ? start(stream) : -1;

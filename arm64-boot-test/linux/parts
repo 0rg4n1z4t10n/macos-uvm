@@ -1,3 +1,3 @@
 # KEY COMMIT SHA256 of the programs, one after the other (parts.sh)
-aea5c11705f1eabf a60db60883346cca01357813d394b3d5efbc1501 b17a8732b28745c34ee12f670a9fa4beece74f1545dfc99539e2ed2f6b747cc1  # uvm-init uvm-net, built by apple-silicon-parts.yml for macOS 12 and later
+35e8b3bf7add4127 a9fa8943053bf0d2b277a9cb9f65d1a81e5f6301 ce6ef2568176d59fd6febe2b669254e012c6169b05dd5668570e4f4898d08db3  # uvm-init uvm-net, built by apple-silicon-parts.yml for macOS 12 and later
 55b6e08990d576fd ee4e5fd7975b19a329bc49e778c664572ea1fe1a 39274b2c4d4a3692aadc852de29f548966d358823b04414f292807cf927064dc  # uvm-base-key, the same build

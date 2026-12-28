@@ -11,6 +11,8 @@ extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch, old_s
 extern uint32_t old_spare, old_answer;
 /* Where the kernel's own exception vectors were found in its code. */
 extern uint64_t old_vectors;
+/* For Apple's kernels for VMs of macOS 11, as they lie in memory: programs get the A12Z's switch of runnable memory, kept in the register KEPT. 0 if it can't be done. */
+int vm_answer_switch(uint8_t *k, size_t klen, uint32_t kept);
 /* As boot_place, for a kernel for the A12Z joined with its drivers. READONLY gets the memory that the kernel locks. */
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]);
 /* The machine with the A12Z's devices, for a kernel of macOS 11 that knows no other, in place of the one that Apple's framework makes. */

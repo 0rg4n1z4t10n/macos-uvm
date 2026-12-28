@@ -61,7 +61,7 @@ static NSString *list_file(blob kernel) {
 
 static int kernel_make(void);
 int prepare_kernel(void) {
-    NSString *kind = [NSString stringWithFormat:@"places 16 %s", getenv("UVM_SPARE") ?: ""];
+    NSString *kind = [NSString stringWithFormat:@"places 17 %s", getenv("UVM_SPARE") ?: ""];
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
@@ -103,6 +103,10 @@ static int kernel_make(void) {
 #endif
     if (ram == MAP_FAILED || (old_machine ? old_boot_place : boot_place)(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
     if (!has_ssbs()) without_ssbs(ram, &l);
+#if __arm64__
+    const uint32_t kept = CHIP_REG(3, 3, 13, 0, 7);
+    if (!old_machine && l.darwin / 100 == 20 && !(register_kept(kept) && vm_answer_switch(ram + (l.kc_pa - m.ram_base), l.kc_size, kept))) printf("note programs of this kernel can't switch their runnable memory\n");
+#endif
     uint32_t places[PLACES + MAX_SITES] = {l.sleep_va ? (uint32_t)(l.sleep_va - l.kc_va) : 0, l.sleep_ms, l.root_check_va ? (uint32_t)(l.root_check_va - l.kc_va) : 0,
                                       l.halt_va ? (uint32_t)(l.halt_va - l.kc_va) : 0, 0};
     for (int i = 0; i < 3; i++) places[4 + i] = l.storage_va[i] ? (uint32_t)(l.storage_va[i] - l.kc_va) : 0;

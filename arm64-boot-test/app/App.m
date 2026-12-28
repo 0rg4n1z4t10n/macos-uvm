@@ -288,7 +288,7 @@ static NSTextField *label(NSString *s, BOOL bold) {
         item.tag = (NSInteger)i;
     }
     NSMenu *older = [NSMenu new];
-    for (NSString *v in @[@"27.0", @"26.6.2", @"26.0", @"15.6.1", @"15.0", @"14.6.1", @"14.0", @"13.6", @"13.0", @"12.6.1", @"12.0.1"]) {
+    for (NSString *v in @[@"27.0", @"26.6.2", @"26.0", @"15.6.1", @"15.0", @"14.6.1", @"14.0", @"13.6", @"13.0", @"12.6.1", @"12.0.1", @"11.7.11", @"11.3", @"11.0.1"]) {
         NSMenu *in = [NSMenu new];
         for (NSArray *a in @[@[@"Terminal", @"terminal"], @[@"Disk Utility", @"disk-utility"], @[v.intValue < 26 ? @"Safari" : @"Web Browser", @"web-browser"]]) {
             NSMenuItem *item = [in addItemWithTitle:a[0] action:@selector(openOlder:) keyEquivalent:@""];
