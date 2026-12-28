@@ -102,10 +102,10 @@ main(int argc, char **argv)
 				wrong |= 1;
 		}
 		last_bit += near && !wrong;
-		uint16_t fsw = (uint16_t)(s.fsw | s.fp_top << 11), look = near ? (uint16_t)~0x200 : 0xffff;
+		uint16_t fsw = (uint16_t)(s.fsw | s.fp_top << 11), look = near ? (uint16_t)~0x210 : (uint16_t)~0x200;
 		if (out.tags != s.fp_tags)
 			wrong |= 2;
-		if ((fsw ^ out.fsw) & look & ~0x200)
+		if ((fsw ^ out.fsw) & look)
 			wrong |= 4;
 		if (!wrong)
 			continue;

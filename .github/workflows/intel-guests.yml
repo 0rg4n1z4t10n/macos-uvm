@@ -93,7 +93,7 @@ jobs:
         run: |
           for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.9.5; do
             echo "== $v"
-            intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo
+            intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo && intel-guests/recovery/protected.py out/disk.img
             rm -rf base.dmg out
           done
 
