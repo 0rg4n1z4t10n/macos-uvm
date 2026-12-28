@@ -1,0 +1,9 @@
+port 49541
+lab: its folder holds 0.0 GB of 0
+lab: connection 1 opens
+lab: 1: hello --ready
+lab: connection 1 is closed
+lab: connection 2 opens
+lab: 2: draw metal
+lab: connection 2 is closed
+lab: the session is closed, and nothing that it started runs any more

@@ -1,0 +1,267 @@
+4ad61f4 Boot test 0.0.47: a session that opens with a nearly full folder ends nothing at first
+== awake
+ok: the Mac stays awake
+ok: its display may go dark
+ok: it lets go of that
+this Mac slept for 0 minutes: macOS doesn't say why
+ok: with windows the display stays on
+ok: it lets go of that too
+== without windows
+right: a command runs and writes to its folder
+right: it reads macOS's own files and ours
+right: a file in the home folder can't be read
+right: nor by its other path
+right: nor through a link
+right: the home folder can't be listed
+right: nor what is in it
+right: nor other disks and shared places
+right: nothing can be written to the home folder
+right: nor beside its own folder
+right: nor to the shared temporary folder
+right: no program can be made that runs as somebody else
+right: another port of this Mac can't be reached
+right: no port can be opened
+right: the home network can't be reached
+lab: a connection was refused: CONNECT github.com:443 HTTP/1.1
+right: nor the internet
+lab: a connection was refused: CONNECT 192.168.1.1:443 HTTP/1.1
+lab: a connection was refused: CONNECT localhost:443 HTTP/1.1
+right: nor the home network by way of the download proxy
+right: the keychain can't be read
+right: the clipboard can't be read
+right: no picture of the screen can be taken
+right: no app can be opened
+right: no other app can be told what to do
+right: nothing can be left for launchd
+right: no administrator rights
+right: the system's log can't be read
+right: its folder can't be taken away or replaced
+KNOWN GAP: how other programs were started can be read, with their arguments and settings. You were told so before this started
+right: other programs can't be listed
+right: nor asked for by their numbers
+right: the window server can't be asked
+right: none of 26 numbers, addresses and names of this Mac can be read
+right: settings can't be changed
+right: a program that hides from its parent starts
+right: it's found and ended with the rest
+right: programs of others are left alone, in a sandbox of their own or in none
+0 wrong
+lab: the session is closed, and nothing that it started runs any more
+== with windows
+right: a command runs and writes to its folder
+right: it reads macOS's own files and ours
+right: a file in the home folder can't be read
+right: nor by its other path
+right: nor through a link
+right: the home folder can't be listed
+right: nor what is in it
+right: nor other disks and shared places
+right: nothing can be written to the home folder
+right: nor beside its own folder
+right: nor to the shared temporary folder
+right: no program can be made that runs as somebody else
+right: another port of this Mac can't be reached
+right: no port can be opened
+right: the home network can't be reached
+lab: a connection was refused: CONNECT github.com:443 HTTP/1.1
+right: nor the internet
+lab: a connection was refused: CONNECT 192.168.1.1:443 HTTP/1.1
+lab: a connection was refused: CONNECT localhost:443 HTTP/1.1
+right: nor the home network by way of the download proxy
+right: the keychain can't be read
+right: the clipboard can't be read
+right: no picture of the screen can be taken
+right: no app can be opened
+right: no other app can be told what to do
+right: nothing can be left for launchd
+right: no administrator rights
+right: the system's log can't be read
+right: its folder can't be taken away or replaced
+KNOWN GAP: how other programs were started can be read, with their arguments and settings. You were told so before this started
+right: other programs can't be listed
+right: nor asked for by their numbers
+right: it can ask the window server, as you allowed
+right: none of 26 numbers, addresses and names of this Mac can be read
+right: settings can't be changed
+right: a program that hides from its parent starts
+right: it's found and ended with the rest
+right: programs of others are left alone, in a sandbox of their own or in none
+0 wrong
+lab: the session is closed, and nothing that it started runs any more
+/Users/runner/Library/Caches/macos-uvm-lab-test/lab/bin/vm: replacing existing signature
+== a session without windows
+right: a command runs with the key
+right: another key gets nothing
+right: a shell isn't given
+right: a file arrives
+right: the command is in the log
+right: no home folder
+right: Apple's download server answers
+properties that can be read of macOS's devices:       35
+right: some of the devices' properties can be read
+right: but none of a disk or of the machine
+right: the hypervisor answers inside as outside: vm 0xfae9400f, vm 0xfae9400f
+graphics card: 6 right, 0 wrong
+red picture: right, 6 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red picture of the card's own: right, 1 ms, 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red surface: right, 3 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+right: three VMs run at once
+right: a hidden program runs
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+right: a nearly full folder gets no new download
+right: and says so
+right: what runs in it is ended
+right: but the session stays, and tells each command
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+right: and what begins then may go on, to delete
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+WRONG: after a deletion downloads begin again
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+right: a full folder ends everything
+right: and says why
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+right: a session opens over its limit, and says so
+right: and what runs in it stays
+right: but nothing may grow in it
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+right: after a deletion it goes on
+right: so does too much memory
+right: and says why
+right: a hidden program runs again
+arm64-boot-test/test/lab.sh: line 76: 10297 Killed: 9               ( exec "$t/app/test_lab" open "$t/lab" "$t" "$t/app" "$t/app/uvm-remote" "$key" "$1" ) < "$t/hold" > "$out/$2" 2>&1
+right: it ends when this side is killed
+right: and runs in a new session
+right: Stop ends it
+right: a program in a sandbox of its own is still there
+== a session with windows
+arm64-boot-test/test/lab.sh: line 15:  8666 Terminated: 15          sandbox-exec -p '(version 1)(allow default)' /bin/sleep 899
+right: a window of ours opens
+graphics card: 6 right, 0 wrong
+== the folder
+right: a program inside empties its folder but can't replace it
+right: with a link in its place nothing starts
+right: nor a session
+right: Remove Files takes the link and not what is behind it
+  open: lab: connection 19 is closed
+  open: lab: connection 20 opens
+  open: lab: 20: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 900'
+  open: lab: downloads may begin again: 0.0 GB
+  open: lab: connection 20 is closed
+  open: lab: connection 21 opens
+  open: lab: 21: dd if=/dev/zero of=big bs=1m count=400
+  open: lab: connection 21 is closed
+  open: lab: its folder holds 0.4 GB of 0
+  open: lab: more than 90 % of that is used, so no new download begins until files are deleted: 0.4 GB
+  open: lab: its folder is full, so everything in the sandbox was ended
+  open: over: its folder is full
+  open: lab: its folder holds 0.4 GB of 0
+  open: lab: its folder is full, so everything in the sandbox was ended
+  open: over: its folder is full
+  open: lab: its folder holds 0.4 GB of 0
+  open: lab: its folder is full, so everything in the sandbox was ended
+  open: over: its folder is full
+  open: lab: its folder holds 0.4 GB of 0
+  open: lab: its folder is full, so everything in the sandbox was ended
+  open: over: its folder is full
+  open: lab: its folder holds 0.4 GB of 0
+  open: lab: its folder is full, so everything in the sandbox was ended
+  open: over: its folder is full
+  open: lab: the session is closed, and nothing that it started runs any more
+  open-2: port 49351
+  open-2: lab: its folder holds 0.0 GB of 0
+  open-2: lab: connection 1 opens
+  open-2: lab: 1: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 904'
+  open-2: lab: connection 1 is closed
+  open-2: lab: the session is closed, and nothing that it started runs any more
+  open-windows: port 49354
+  open-windows: lab: its folder holds 0.0 GB of 0
+  open-windows: lab: connection 1 opens
+  open-windows: lab: 1: hello --ready
+  open-windows: lab: connection 1 is closed
+  open-windows: lab: connection 2 opens
+  open-windows: lab: 2: draw metal
+  open-windows: lab: connection 2 is closed
+  open-windows: lab: the session is closed, and nothing that it started runs any more
+sort: Broken pipe
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientEntitlements
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientDefaultLockingSingleThreadExternalMethod
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientDefaultLockingSetProperties
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientDefaultLocking
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientCreator
+ 264 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleKeyStoreUserClient property:IOUserClientDefaultLocking
+ 264 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleKeyStoreUserClient property:IOUserClientCreator
+ 191 Sandbox: sh deny(1) file-read-data /dev/dtracehelper
+ 191 Sandbox: bash deny(1) sysctl-read kern.hostname
+ 191 Sandbox: bash deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 191 Sandbox: bash deny(1) file-read-data /dev/tty
+ 191 Sandbox: bash deny(1) file-read-data /dev/dtracehelper
+ 140 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:AAPL,phandle
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:reg
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:pcidebug
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOServiceDEXTEntitlements
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIResourced
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIExpressLinkCapabilities
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOBusyInterest
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegendPublic
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegend
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIMSIMode
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptSpecifiers
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptControllers
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IODeviceMemory
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:assigned-addresses
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:reg
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:pcidebug
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOServiceDEXTEntitlements
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIResourced
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIExpressLinkCapabilities
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOBusyInterest
+ 112 Sandbox: uvm-remote deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegendPublic
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegend
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIMSIMode
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptSpecifiers
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptControllers
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IODeviceMemory
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:assigned-addresses
+ 100 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleVirtIOPCITransport property:IOPCIPrimaryMatch
+  90 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:AAPL,phandle
+  88 Sandbox: nc deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  80 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:reg
+  80 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:IODeviceMemory
+  78 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:IOUserClientCreator
+  78 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:AppUsage
+  78 Sandbox: curl deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientEntitlements
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientDefaultLockingSingleThreadExternalMethod
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientDefaultLockingSetProperties
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientDefaultLocking
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientCreator
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:CommandQueueCountMax
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:CommandQueueCount
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:API
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolumeBSDClient property:IOResourceMatch
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Writable
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Whole
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:VolGroupUUID
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:UUID
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Status
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Statistics
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Sealed
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:RoleValue
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Removable
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Preferred Block Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Physical Block Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Open
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Logical Block Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Leaf
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:IOGeneralInterest
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:IOBusyInterest
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:IncompatibleFeatures
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:FullName
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:FormattedBy
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Ejectable
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Content Hint
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Content
+[try 2 ended with 1 after 144 s]

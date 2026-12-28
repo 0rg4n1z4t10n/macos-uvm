@@ -1,0 +1,150 @@
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientEntitlements
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientDefaultLockingSingleThreadExternalMethod
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientDefaultLockingSetProperties
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientDefaultLocking
+ 459 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:RootDomainUserClient property:IOUserClientCreator
+ 264 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleKeyStoreUserClient property:IOUserClientDefaultLocking
+ 264 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleKeyStoreUserClient property:IOUserClientCreator
+ 191 Sandbox: sh deny(1) file-read-data /dev/dtracehelper
+ 191 Sandbox: bash deny(1) sysctl-read kern.hostname
+ 191 Sandbox: bash deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 191 Sandbox: bash deny(1) file-read-data /dev/tty
+ 191 Sandbox: bash deny(1) file-read-data /dev/dtracehelper
+ 140 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:AAPL,phandle
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:reg
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:pcidebug
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOServiceDEXTEntitlements
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIResourced
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIExpressLinkCapabilities
+ 136 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOBusyInterest
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegendPublic
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegend
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIMSIMode
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptSpecifiers
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptControllers
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IODeviceMemory
+ 132 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:IOPCIDevice property:assigned-addresses
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:reg
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:pcidebug
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOServiceDEXTEntitlements
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIResourced
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIExpressLinkCapabilities
+ 120 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOBusyInterest
+ 112 Sandbox: uvm-remote deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegendPublic
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOReportLegend
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOPCIMSIMode
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptSpecifiers
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IOInterruptControllers
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:IODeviceMemory
+ 110 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPCIDevice property:assigned-addresses
+ 100 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleVirtIOPCITransport property:IOPCIPrimaryMatch
+  90 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:AAPL,phandle
+  88 Sandbox: nc deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  80 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:reg
+  80 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:IODeviceMemory
+  78 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:IOUserClientCreator
+  78 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:AppUsage
+  78 Sandbox: curl deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientEntitlements
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientDefaultLockingSingleThreadExternalMethod
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientDefaultLockingSetProperties
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientDefaultLocking
+  72 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOSurfaceRootUserClient property:IOUserClientCreator
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:CommandQueueCountMax
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:CommandQueueCount
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleParavirtDeviceUserClient property:API
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolumeBSDClient property:IOResourceMatch
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Writable
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Whole
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:VolGroupUUID
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:UUID
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Status
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Statistics
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Sealed
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:RoleValue
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Removable
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Preferred Block Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Physical Block Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Open
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Logical Block Size
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Leaf
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:IOGeneralInterest
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:IOBusyInterest
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:IncompatibleFeatures
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:FullName
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:FormattedBy
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Ejectable
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Content Hint
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Content
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:CaseSensitive
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:BSD Unit
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:BSD Name
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:BSD Minor
+  66 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:BSD Major
+  64 Sandbox: system_profiler deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  64 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOService property:AAPL,phandle
+  60 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:IOInterruptSpecifiers
+  60 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:IOInterruptControllers
+  60 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:Role
+  60 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:IOStorageFeatures
+  58 Sandbox: ls deny(1) file-read-data /dev/dtracehelper
+  57 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:BootPolicyUserClient property:IOUserClientEntitlements
+  57 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:BootPolicyUserClient property:IOUserClientDefaultLockingSingleThreadExternalMethod
+  57 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:BootPolicyUserClient property:IOUserClientDefaultLockingSetProperties
+  57 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:BootPolicyUserClient property:IOUserClientDefaultLocking
+  57 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:BootPolicyUserClient property:IOUserClientCreator
+  54 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleAPFSVolume property:autodiskmount
+  50 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOPlatformDevice property:reg
+  50 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:IOReportLegendPublic
+  50 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:IOReportLegend
+  50 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:interrupts
+  50 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleARMIODevice property:interrupt-parent
+  48 Sandbox: uvm-remote deny(1) file-read-data /dev/dtracehelper
+  48 Sandbox: open deny(1) mach-lookup com.apple.lsd.modifydb
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:port-status
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:port-statistics
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:port
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:locationID
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:link-error-count
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:kUSBWakePortCurrentLimit
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:kUSBSleepPortCurrentLimit
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:kUSBBusCurrentSleepAllocation
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:kUSBBusCurrentAllocation
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB30XHCIPort property:IOGeneralInterest
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleCredentialManagerUserClient property:IOUserClientDefaultLocking
+  48 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleCredentialManagerUserClient property:IOUserClientCreator
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Writable
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Whole
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Size
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Removable
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Preferred Block Size
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Open
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Leaf
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:IOGeneralInterest
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:IOBusyInterest
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Ejectable
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Content Hint
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:Content
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:BSD Unit
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:BSD Name
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:BSD Minor
+  46 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMedia property:BSD Major
+  44 Sandbox: open deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  44 Sandbox: nc deny(1) file-read-data /dev/dtracehelper
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:port-status
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:port-statistics
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:port
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:locationID
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:kUSBWakePortCurrentLimit
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:kUSBSleepPortCurrentLimit
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:kUSBBusCurrentSleepAllocation
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:kUSBBusCurrentAllocation
+  42 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:AppleUSB20XHCIPort property:IOGeneralInterest
+  40 Sandbox: system_profiler deny(1) iokit-get-properties iokit-class:AppleVirtIOPCITransport property:IOPCIPrimaryMatch
+  40 Sandbox: open deny(1) file-read-metadata /System/Volumes/Preboot
+  38 Sandbox: osascript deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  36 Sandbox: screencapture deny(1) mach-lookup com.apple.system.opendirectoryd.libinfo
+  36 Sandbox: nc deny(1) sysctl-read net.routetable.0.0.3.0
+  36 Sandbox: ioreg deny(1) iokit-get-properties iokit-class:IOMediaBSDClient property:IOResourceMatch

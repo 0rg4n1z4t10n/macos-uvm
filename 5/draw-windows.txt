@@ -1,0 +1,6 @@
+card: right, 13 ms, Apple Paravirtual device, unified memory 1
+empty work: right, 1 ms, status 4
+fill: right, 68 ms, 64 of 64 are abababab, the first is abababab, status 4
+red picture: right, 6 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red picture of the card's own: right, 1 ms, 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red surface: right, 2 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
