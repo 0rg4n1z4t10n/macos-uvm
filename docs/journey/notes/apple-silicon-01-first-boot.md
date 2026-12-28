@@ -1,7 +1,7 @@
 # Apple silicon: Apple's kernel without Apple's firmware
 
-2026-12-24. Mac figures: the owner's M5 Max, macOS 26.7.2, guest 27.3.1. Reasons: [decisions](../../apple-silicon/decisions.md), what stopped
-the kernel, in order: [direct-boot-notes](../../apple-silicon/direct-boot-notes.md), all figures: [measured](../../apple-silicon/measured.md).
+2026-12-24. Mac figures: the owner's M5 Max, macOS 26.7.2, guest 27.3.1. Reasons: [decisions](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon/decisions.md), what stopped
+the kernel, in order: [direct-boot-notes](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon/direct-boot-notes.md), all figures: [measured](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon/measured.md).
 
 - **Goal:** put Apple's own VM kernel in memory and jump to it, without the boot ROM and the two iBoot stages that Virtualization.framework always runs.
 - **How we worked:** GitHub's Apple silicon Macs refuse Hypervisor.framework (0xfae9400f). So the kernel first ran there under QEMU without

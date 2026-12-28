@@ -3,9 +3,9 @@
 2026-12-25, 21:12 to 21:33 UTC, boot test 0.0.14 on the owner's M5 Max.
 
 - **Why:** each question took a build, a hand-over and a run by the owner, or a wait for a GitHub Mac. The owner proposed a tunnel with SSH into the VM.
-- **How:** a button in the test app, off until pressed. His own Cloudflare tunnel ends at a port on the Mac's loopback address, from which each connection goes over
+- **How:** a button in the test app, off until pressed. The owner's own tunnel ends at a port on the Mac's loopback address, from which each connection goes over
   vsock to a small SSH server of ours in the VM. It takes one key, no password and no forwarding. The VM has no network, and no way leads to the
-  Mac's files or shell. It closes when he presses Stop, when the VM stops, or after two hours.
+  Mac's files or shell. It closes when the owner presses Stop, when the VM stops, or after two hours.
 - **Worked at the first try.** First command after about 3 s.
 
 | Question | How | Answer |

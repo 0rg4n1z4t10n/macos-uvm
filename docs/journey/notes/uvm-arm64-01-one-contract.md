@@ -19,3 +19,11 @@ arm64 path is tested with `UVM_VMM_ARCH=arm64` without a Mac. The parts build on
 
 What isn't there yet: changes to the system disk kept over a stop (the base is read-only and the guest keeps them in memory), the
 network check, `from: recovery` builds and push and pull of arm64 images.
+
+## Found on GitHub's Apple silicon Mac
+
+GitHub's Apple silicon Macs can't start these VMs, but they can install the PKG, make the base and run every uvm command up to the
+start. That check found a fault no Linux test could: on an Apple silicon Mac, uvm looked for `uvm-start` beside the Intel VMM's
+core first, found the Intel program (which the PKG ships for Intel Macs) and handed it `--make-base`. uvm now takes only
+`libexec/macos-uvm/arm64/uvm-start` on Apple silicon. The same check also confirmed that installing over 0.0.12 keeps its images,
+that every arm64 part is signed, that `uvm-start` has the hypervisor entitlement, and that nothing installed is quarantined.
