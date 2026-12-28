@@ -235,8 +235,10 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     if (old_machine && !map_kernel) old_registers();
 #endif
     load_ms[1] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
-    *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
+    const char *how = getenv("UVM_RAM") ?: "";
+    *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | (!strcmp(how, "shared") ? MAP_SHARED : MAP_PRIVATE) | MAP_NORESERVE, -1, 0);
     if (*ram == MAP_FAILED) return -1;
+    if (!strcmp(how, "touched")) for (uint64_t at = 0; at < m->ram_size; at += 16384) (*ram)[at] = 0;
     if ((old_machine ? old_boot_place : boot_place)(m, &in, *ram, l)) {
         fprintf(stderr, "error: %s\n", l->error);
         return -1;
