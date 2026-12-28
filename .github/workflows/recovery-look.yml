@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 24
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 25
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -28,6 +28,8 @@ jobs:
                   b, t, f = struct.unpack('>3I', d[at + 40:at + 52]); print('volume at', at - 1024, 'MB', b * t >> 20, 'free MB', b * f >> 20, 'disk MB', len(d) >> 20); break
           " | sed 's/^/  /'
             7z x -y -oparts out/disk.img > /dev/null 2>&1 || true
-            intel-guests/recovery/cacheable.py "$(find parts -maxdepth 1 -name '*Base System')"
+            r=$(find parts -maxdepth 1 -name '*Base System'); { echo 'static unsigned char empty[] = {'; head -c 4328 /dev/zero | od -An -v -tx1 | sed 's/ \(..\)/0x\1,/g'; echo '};'; echo 'static const unsigned empty_len = sizeof(empty);'; } > empty.h
+            cp test-stub.h empty.h 2> /dev/null || true; gcc -static -O2 -D_GNU_SOURCE -I. intel-guests/stubs/stubs.c -o "$r/stubs" && sudo chroot "$r" /stubs /overlay /usr/lib /System/Library
+            find "$r/overlay" -type f | wc -l; sudo cp -a "$r/overlay/." "$r/"; intel-guests/recovery/cacheable.py "$r" | head -60
             rm -rf base.dmg out parts
           done

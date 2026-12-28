@@ -1,11 +1,14 @@
 # Apple's recovery systems have no cache of the system's libraries, so each program finds, maps and links some hundreds of files by itself. The program that a full
-# macOS makes its cache with is there, but not the lists of files that it goes by; run.sh has made one. The folder is what the loader looks in.
-mkdir -p /private/var/db/dyld /System/Library/Receipts
-/bin/dd if=/s of=/System/Library/Receipts/com.apple.pkg.uvm.bom bs=1048576 skip=4 2> /dev/null
-/usr/bin/update_dyld_shared_cache -force > /cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
-grep -c 'rejected' /cache.txt || true
-grep -v '@rpath\|not in .bom' /cache.txt | cut -c1-200 | tail -40
+# macOS makes its cache with is there, but not the lists of files that it goes by; run.sh has made one. It also leaves out each library that names one which isn't
+# there, though most may do without it, so uvm-stubs puts empty ones for those beside the system, in a folder that only the cache is made from. The cache then
+# stands for the libraries' files (-dylibs_removed_in_mastering): programs don't look for them any more. The folder is what the loader looks in.
+part 4 /usr/local/uvm/uvm-stubs
+mkdir -p /private/var/db/dyld /System/Library/Receipts /cache-only
+/bin/dd if=/s of=/System/Library/Receipts/com.apple.pkg.uvm.bom bs=1048576 skip=5 2> /dev/null
+/usr/local/uvm/uvm-stubs /cache-only /usr/lib /System/Library
+/usr/bin/update_dyld_shared_cache -force -overlay /cache-only -dylibs_removed_in_mastering > /cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
+grep -v '@rpath\|not in .bom' /cache.txt | cut -c1-900 | tail -60
 echo "lines: $(wc -l < /cache.txt)"; mv /cache.txt /usr/local/uvm/
-rm -f /private/var/db/dyld/*.map /System/Library/Receipts/com.apple.pkg.uvm.bom
-ls -l /private/var/db/dyld; df -m /
+rm -rf /cache-only /private/var/db/dyld/*.map /System/Library/Receipts/com.apple.pkg.uvm.bom
+ls -l /private/var/db/dyld /cache-only 2>&1 || true; df -m /
 [ -n "$(ls /private/var/db/dyld/dyld_shared_cache_x86_64*)" ]

@@ -50,7 +50,8 @@ for top, _, names in os.walk(root):
                 needs.append((text(d, o, o + n), LOADS[c]))
             o += n
         libraries[at] = needs
-        reason = "no split info" if 0x1E not in seen else "flat namespace" if not flags & 0x80 else "install name " + install if install != at else None
+        foreign = [need for need, _ in needs if not need.startswith(("/usr/lib/", "/System/Library/", "/System/iOSSupport/"))]
+        reason = "names " + foreign[0] if foreign else "no split info" if 0x1E not in seen else "flat namespace" if not flags & 0x80 else "install name " + install if install != at else None
         if reason:
             why[at] = reason
 
