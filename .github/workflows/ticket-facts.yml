@@ -1,0 +1,21 @@
+name: What a ticket for a VM names
+
+# Prints names, numbers and rules from Apple's manifests to the branch vmm-logs/RUN-ticket. It asks Apple's signing service nothing.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/ticket-facts.py]
+
+permissions:
+  contents: write
+
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir /tmp/o; python3 arm64-boot-test/rig/ticket-facts.py 14.6.1 26.6.2 27.3.1 > /tmp/o/facts.txt 2>&1; cd /tmp/o; git init -q; git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm facts; git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-ticket"
+        env: {T: "${{ github.token }}"}
