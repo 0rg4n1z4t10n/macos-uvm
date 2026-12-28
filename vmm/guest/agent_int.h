@@ -98,6 +98,7 @@ void conn_linger(struct conn *c, int ms);
 
 void shutdown_serve(struct conn *c);
 extern int agent_signature;	/* commands wait for signature_wait() */
+extern int agent_fixed;	/* commands and what they start get the same addresses each time */
 extern int agent_layers;	/* as many are mounted before a command runs */
 void exec_serve(struct conn *c, struct json *req);
 void put_serve(struct conn *c, struct json *req);

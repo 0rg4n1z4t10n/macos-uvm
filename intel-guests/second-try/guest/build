@@ -1,7 +1,7 @@
-i=0; until [ -d /Volumes/tools/uvm-src ]; do i=$((i+1)); [ $i -lt 50 ] || break; sleep 0.1; done; [ -d /Volumes/tools/uvm-src ] || { mkdir -p /Volumes/tools; for d in 0 1 2 3 4; do /sbin/mount -t hfs /dev/disk$d /Volumes/tools 2>/dev/null && break; done; echo "mounted by hand"; }; cp -R /Volumes/tools/uvm-src /private/var/tmp/src
+i=0; until [ -d /Volumes/tools/uvm-src ]; do i=$((i+1)); [ $i -lt 500 ] || { cat /private/var/run/uvm-disks.log; exit 1; }; sleep 0.01; done; cp -R /Volumes/tools/uvm-src /private/var/tmp/src
 /Volumes/tools/Library/Developer/CommandLineTools/usr/bin/clang --version
 /Volumes/tools/Library/Developer/CommandLineTools/usr/bin/clang --version
-cd /private/var/tmp/src && /Volumes/tools/Library/Developer/CommandLineTools/usr/bin/make -s hello T=/Volumes/tools/Library/Developer/CommandLineTools && ./hello
+cd /private/var/tmp/src && /Volumes/tools/Library/Developer/CommandLineTools/usr/bin/make -s hello T=/Volumes/tools/Library/Developer/CommandLineTools && out/hello
 cd /private/var/tmp/src && /Volumes/tools/Library/Developer/CommandLineTools/usr/bin/make -s hello OUT=again T=/Volumes/tools/Library/Developer/CommandLineTools && again/hello
 cd /private/var/tmp/src && /Volumes/tools/Library/Developer/CommandLineTools/usr/bin/make -s OUT=one T=/Volumes/tools/Library/Developer/CommandLineTools && echo BUILT one at a time
 cd /private/var/tmp/src && /Volumes/tools/Library/Developer/CommandLineTools/usr/bin/make -s -j4 OUT=four T=/Volumes/tools/Library/Developer/CommandLineTools && echo BUILT four at a time

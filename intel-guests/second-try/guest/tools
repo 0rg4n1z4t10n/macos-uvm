@@ -1,5 +1,5 @@
 /usr/sbin/sysctl -n hw.ncpu hw.memsize
 for d in 0 1 2 3 4 5 6; do [ -e /dev/rdisk$d ] || continue; case $(/bin/dd if=/dev/rdisk$d bs=512 count=1 2>/dev/null | /usr/bin/head -c 9) in 070707*) echo $d >> /private/var/tmp/archives ;; UVM-BLANK) echo $d > /private/var/tmp/blank ;; esac; done; echo "archives on" $(cat /private/var/tmp/archives) "blank" $(cat /private/var/tmp/blank)
-/sbin/newfs_hfs -v tools /dev/rdisk$(cat /private/var/tmp/blank) && /bin/mkdir -p /Volumes/tools && /sbin/mount -t hfs -o noatime,async /dev/disk$(cat /private/var/tmp/blank) /Volumes/tools
+/sbin/newfs_hfs -v tools /dev/rdisk$(cat /private/var/tmp/blank)s1 && /bin/mkdir -p /Volumes/tools && /sbin/mount -t hfs -o noatime /dev/disk$(cat /private/var/tmp/blank)s1 /Volumes/tools
 cd /Volumes/tools && for d in $(cat /private/var/tmp/archives); do /bin/dd if=/dev/rdisk$d bs=1048576 2>/dev/null | /usr/bin/cpio -idm --quiet || exit 1; done; /bin/df -m /Volumes/tools | tail -1; /bin/ls uvm-src
 cd /; /bin/rm /private/var/tmp/archives /private/var/tmp/blank; /sbin/umount /Volumes/tools && echo TOOLS-MADE

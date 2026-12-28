@@ -59,6 +59,8 @@ With the code signing driver on (`UVM_VMM_SECURE=1`), a developer's program, suc
 start of `node --version` took 3.7 s on a GitHub Mac and later ones 0.06 s; the three and trustd's helper use 30 MB (live 199).
 
 Boot arguments: `uvm.net=0` (`lo0` still works), `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
+`uvm.aslr=0` (the agent's commands, and what they start, get the same addresses each time, by the setting that debuggers use: on Apple silicon the VMM
+can then use the code again that it translated for the program's last start. It makes attacks on those programs easier, so it's off unless asked for),
 `uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`, `uvm.launchd=1` (launchd takes
 over as soon as our services run; on Apple silicon process 1 takes no signals). Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in

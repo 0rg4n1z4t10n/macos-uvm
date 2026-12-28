@@ -1,6 +1,6 @@
 # Intel macOS on Apple silicon: the design
 
-27 December 2026. The engine has run on Pedro's Mac in a [first try](#the-first-try-on-pedros-mac), and with our devices it [starts our own builds of Apple's public kernels](#on-linux-without-a-mac) in emulation on Linux; Apple's own kernels haven't run on it yet. **[R]** was read in the code named, **[M]** measured there, **[E]** is our estimate or conclusion.
+28 December 2026. The engine has run on Pedro's Mac in a [first try](#the-first-try-on-pedros-mac), and with our devices it [starts our own builds of Apple's public kernels](#on-linux-without-a-mac) in emulation on Linux; Apple's 10.15.7 answers commands on it on Pedro's Mac, with our own first program, a network and a C compiler. **[R]** was read in the code named, **[M]** measured there, **[E]** is our estimate or conclusion.
 Before it: [the research](../research/other-processor.md) and [where Rosetta can help](rosetta-options.md).
 
 **Goal.** Mavericks and later Intel releases on an Apple silicon Mac, as fast as Mac apps under Rosetta if that can be done. The same rules as everywhere: one macOS release per VM, the guest's files unchanged where possible, our own VMM, no saved VM states.
@@ -148,15 +148,16 @@ By reading what the same recovery does on GitHub's Intel Macs with our own first
 
 | Work | Before it? | Why |
 |---|---|---|
-| Start, our own first program, the agent | Yes | The first program is ours and starts no driver loader. Commands go over a small shared disk, as 10.15 has no vsock; its disk driver is in the kernel file |
+| Start, our own first program, the agent | Yes [M] | The first program is ours and starts no driver loader. Commands go over a small shared disk, as 10.15 has no vsock; its disk driver is in the kernel file |
 | `uvm run` with a command, files in and out, layers | Yes | The same disk driver |
-| Network and names | Yes | The network card's driver is in the kernel file, the address comes from our own program |
-| A build with command line tools | Yes, as far as reading goes | Compilers are plain programs. They have to come as a layer: recovery has none. Apple still offers the ones for 10.15 (clang 12, 0.4 GB, `swcdn.apple.com`), and the recovery has every library that clang, the linker and make load [read, 28 December 2026] |
+| Network and names | Yes [M] | The network card's driver is in the kernel file, the address comes from our own program |
+| A build with command line tools | Yes [M] | Compilers are plain programs. They have to come as a layer: recovery has none. Apple still offers the ones for 10.15 (clang 12, 0.4 GB, `swcdn.apple.com`), and the recovery has every library that clang, the linker and make load [read, 28 December 2026] |
 | GitHub's runner | Probably | It needs what the lines above need. Never tried on 10.15 |
 | Whatever asks Apple's launchd for a service | Partly | Services can be started one by one; the usual full set would load the remaining drivers and so this one |
 | Windows, Terminal, Safari, Xcode's simulators | No | |
 
-The first four lines are written as `run.sh agent` and `run.sh build` (`intel-guests/second-try/`) and haven't run yet. `build` also makes the same build on the Mac under Rosetta, as the first comparison with a real program.
+**On the M5 [M], 28 December 2026:** 10.15.7 with our first program, 4 of 4 starts, two with 1 processor and two with 4. The first command was answered 0.53 to 0.66 s after the VMM started. A file that the start before had left was there, the network card had its address, a name was found and its web server answered, and the stop was clean.
+The driver was never loaded. Clang 12 with its linker and make built 23 files of C in it, and the programs ran.
 
 Apple's packages are checked without a Mac: the digest of a package in Apple's list isn't that of the file but the SHA-1 of the package's own packed table of contents, which holds the hash of what is in it.
 
@@ -181,9 +182,42 @@ Apple's packages are checked without a Mac: the digest of a package in Apple's l
 - **Processes:** each new one had about 900 pieces of code translated again, at 1.2 µs each and as much again around it, though 73 % of them lay unchanged in the same memory a moment before. The engine does look for such pieces, but its table had one place for an address, whatever process it belonged to,
   so processes that take turns pushed each other out. **Fixed by one line**, and the pieces of a page now come back together. On Linux, 100 processes taking turns by three translate 63 to 134 pieces again in place of 1,439. Estimate for the M5: 2.6 ms becomes 1.3 to 1.7.
 - **Programs:** about 3,500 pieces are translated again for each start, some 9 of its 13 ms [M]. Recovery systems up to 15.4.1 hold their libraries as single files without a cache, so each program loads some 40 of them, at an address that the kernel draws anew each time, and code translated for one address doesn't fit another.
-  Our first try at that did nothing: it changed the two functions of the kernel that say how many addresses there are to draw from, and in Apple's own kernels nobody calls them, since the compiler has put their bodies into the caller (checked with `recovery/calls.py` for 10.13.6, 10.14.6 and 10.15.7). In our own build of the kernel they are called, so the test on Linux passed. That change is out again.
-  macOS has a setting of its own for it: a program that is started without random addresses, as debuggers do, passes that on to all that it starts. So our first program could start commands that way, with no change to the kernel. On Linux, 97 starts of one program at one address bring back all but about 9 pieces for each start. Estimate for the M5: 12.6 ms becomes about 5; `run.sh fixed` measures it. It makes attacks on programs in the VM easier, so it would be an option. Releases with a library cache lose less here: the engine already shares translations of the cache.
+  macOS can start a program without random addresses, for debuggers, and passes that on to all that the program starts. `run.sh fixed` starts one program 60 times each way: **11.3 ms with random addresses, 5.2 ms with fixed ones**, Rosetta 5.0 and 4.8 [M]. See [the option](#fixed-addresses-an-option).
+  Our first try did nothing: it changed the two functions of the kernel that say how many addresses there are to draw from, and in Apple's own kernels nobody calls them, since the compiler has put their bodies into the caller (`recovery/calls.py` shows it for 10.13.6, 10.14.6 and 10.15.7). That change is out again.
 - **New memory:** one page fault takes 1.1 µs here. Rosetta's 456 ns are a quarter of one, since the Mac hands out 16 KB at a time and the guest 4 KB. For each fault we are the faster one, so there's little to win but fewer faults.
+
+### A build, the measure that counts
+
+What a runner does: 24 C files and 3 links with Apple's clang 12, M5 Max, 4 processors in the VM, `run.sh build` [M].
+
+| | Mac (arm64 half) | Rosetta | VM | VM to Rosetta |
+|---|---|---|---|---|
+| One at a time | 1.12 s | 2.49 s | 9.8 s | 3.9 |
+| Four at a time | 0.33 s | 0.71 s | 7.0 s | 9.9 |
+
+The VM had random addresses in this run. Its engine translated 7.07 million pieces for three builds and some small steps, and brought back 51,000 [M]. Per clang that is about 85,000 pieces, and the shares of one clang's 400 ms are [E]:
+
+| Cause | ms of 400 | How we know |
+|---|---|---|
+| Clang's own code, translated anew for each file | 170 to 210 | 85,000 pieces less those of the start, at 2.3 to 2.8 µs with the trip out of the VM (1.6 µs of it in the translator) |
+| Start of the program and its loader | about 60 | `clang --version` takes 62 to 65 ms [M]; most of that is translation too |
+| Page faults | about 20 | At 1.1 µs each |
+| The compiling itself | about 100 | What Rosetta takes for the whole of it |
+
+**Why four processors hardly help:** one lock guards the translator, so only one processor translates at a time. About 5.9 s of the 9.8 are inside it and don't shrink, the other 4 s do: 5.9 + 1.0 = 6.9 s, and 7.0 were measured. No second cause is needed to explain it, which doesn't prove that there is none.
+
+So both have the same cure: don't translate clang 24 times. The engine keeps the pieces of a program that has ended and compares them with the memory before it uses them again, but each address space has pieces of its own and random addresses make them worthless. On Linux, a program of 1,100 pieces started 24 times by three needed about 28,000 new ones with that reuse off and 6,600 to 8,900 with it on; what's left are the first rounds [M, emulated].
+Estimate for the M5 with fixed addresses: 4 to 5 s one at a time, about 2 s with four [E]. `run.sh build` now makes both.
+
+We also tried to hand the pieces of an ended process to whichever process starts next, wherever the engine puts it. That saved 13 % of all pieces when many idle processes came and went in between, and nothing when only the build's own processes took turns (25,348 against 25,212). It touches the engine's bookkeeping in ten places, so it stays out until a real build shows a need.
+
+### Fixed addresses, an option
+
+`uvm.aslr=0` among the kernel's arguments makes our agent start commands without random addresses, and all that they start inherits it. It's off by default, changes nothing in the kernel or in Apple's files, and leaves other processes alone.
+
+- **What it costs:** random addresses make it harder to turn a fault in a program into an attack. Without them, an attacker who finds such a fault in a program in the VM knows where its code is. For a VM that builds one job and is thrown away that may be fine; for one that opens strangers' files it isn't.
+- **When it helps:** Intel guests on Apple silicon, for programs that start again and again. On Intel Macs nothing is translated, so there is nothing to gain.
+- **On a Mac with little memory** (less than twice the VM's and 4 GB more) the engine keeps no pieces of ended programs, and the option brings nothing.
 
 ## How we win start time
 
@@ -195,7 +229,7 @@ Our Intel VMM starts 10.9.5's recovery up to the first command in about 5 s on G
 | Kernel prepared once per base | As today | Exists |
 | **Translations kept between starts** | The engine already revives a dead block after comparing the guest's bytes with those it was made from. We save shared blocks to a file per base and load them as dead ones. Its memory always has the same address, so the code fits the next start | **Done on Linux:** a second start of our kernels translates 3 % of what the first did (`intel-guests/engine/kept.h`, [how](../journey/notes/2026-12-28-kept-translations.md)). Not yet: code that only one program uses |
 | Translated when the base is made | Start the new base once and keep what it used | New |
-| Same addresses each time | A kept block fits only the address it was made for. We choose the kernel's. The libraries' place is drawn by the kernel at each start; our first program can start others without that, by macOS's own setting | Test written (`run.sh fixed`); weakens a protection, so it's documented and optional |
+| Same addresses each time | A kept block fits only the address it was made for. We choose the kernel's. The libraries' place is drawn by the kernel at each start; our first program can start others without that, by macOS's own setting | Done as an option, `uvm.aslr=0`; weakens a protection, so it's off by default |
 | One page table for kernel and programs | The guards against Meltdown swap page tables at each call. XNU has no switch for it, whatever the processor says. The engine knows XNU's code for it and leaves the swap out, since Apple silicon doesn't have that fault | Exists in the engine |
 | Fewer trips out of the VM | One trip costs about 0.9 µs. Virtio devices with few signals, no polling | Mostly exists |
 
