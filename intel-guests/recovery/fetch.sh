@@ -7,13 +7,26 @@ catalog=https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13
 curl() { command curl -fsS --retry 3 --connect-timeout 20 "$@"; }
 random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n' | tr a-f A-F; }
 
+# The files come without https, as the certificate there is for another name. The answer, which came with it, has the hash of the list of the file's
+# pieces, and the list has theirs.
 service() { # BOARD END_OF_THE_SERIAL
-  local cookie answer url token
+  local cookie answer url
   cookie=$(curl -A InternetRecovery/1.0 -D - -o /dev/null https://osrecovery.apple.com/ | tr -d '\r' | sed -n 's/^[Ss]et-[Cc]ookie: \(session=[^;]*\).*/\1/p' | head -1)
   answer=$(printf 'cid=%s\nsn=%s\nbid=%s\nk=%s\nfg=%s\nos=default' "$(random 8)" "$2" "$1" "$(random 32)" "$(random 32)" |
     curl -A InternetRecovery/1.0 -b "$cookie" -H 'Content-Type: text/plain' --data-binary @- https://osrecovery.apple.com/InstallationPayload/RecoveryImage)
-  url=$(sed -n 's/^AU: //p' <<< "$answer") token=$(sed -n 's/^AT: //p' <<< "$answer")
-  curl -A InternetRecovery/1.0 -b "AssetToken=$token" -o "$file" "${url/#http:/https:}"
+  given() { sed -n "s/^$1: //p" <<< "$answer"; }
+  curl -A InternetRecovery/1.0 -b "AssetToken=$(given CT)" -o "$file.pieces" "$(given CU)"
+  curl -A InternetRecovery/1.0 -b "AssetToken=$(given AT)" -o "$file" "$(given AU)"
+  url=$(given CH)
+  perl -MDigest::SHA=sha256_hex -e 'my ($file, $list, $hash) = @ARGV; local $/; open my $l, "<:raw", $list or die; my $c = <$l>;
+    lc $hash eq sha256_hex($c) or die "the list of pieces is not the one that Apple named\n";
+    my ($magic, undef, undef, $kind, undef, undef, $n, $at) = unpack "a4 V C C C C Q< Q<", $c;
+    $magic eq "CNKL" && $kind == 1 or die "unknown list of pieces\n";
+    open my $f, "<:raw", $file or die;
+    for my $i (0 .. $n - 1) { my ($size, $want) = unpack "V H64", substr $c, $at + 36 * $i, 36;
+      my $got = ""; { local $/ = \$size; $got = <$f> // "" } length $got == $size && sha256_hex($got) eq $want or die "piece $i is not the one that Apple named\n" }
+    eof $f or die "there is more than Apple named\n"' "$file" "$file.pieces" "$url" || { rm -f "$file" "$file.pieces"; return 1; }
+  rm -f "$file.pieces"
 }
 
 installer() { # NAME_OF_THE_RELEASE
