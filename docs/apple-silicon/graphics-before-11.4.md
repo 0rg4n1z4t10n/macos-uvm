@@ -11,8 +11,8 @@ How each statement is known: **[read]** in Apple's own files, by names, sizes an
 | macOS | Has already | A. Pieces of 11.4 | B. Imitated iPad-type screen | C. Today's helper | D. A driver of our own | My recommendation |
 |---|---|---|---|---|---|---|
 | **11.3, 11.3.1** | Apple's own VM graphics driver, kernel half, screen included | **Likely.** One added file, a driver | Not needed | Works | Not needed | First try 11.3's own driver alone (no exception needed). Then allow A for these two |
-| **11.1, 11.2, 11.2.1, 11.2.2, 11.2.3** | Neither half | **Unlikely as it stands.** Three added drivers and at least two replaced parts of Apple's | Possible, large | Works on 11.0.1 and 11.3; not tried here | Possible, medium for the screen alone | Keep C, then D (screen only) |
-| **11.0.1** | Neither half | As above | Possible, large | Works | As above | Keep C, then D (screen only) |
+| **11.1, 11.2, 11.2.1, 11.2.2, 11.2.3** | Neither half | **Unlikely as it stands.** Three added drivers and at least two replaced parts of Apple's | Possible, large | Works on 11.0.1 and 11.3; not tried here | Possible, medium for the screen alone | Keep C; D (screen only) if the helper proves to be the problem |
+| **11.0.1** | Neither half | As above | Possible, large | Works | As above | Keep C; D (screen only) if the helper proves to be the problem |
 
 **The decision that's needed now is small:** may 11.3 and 11.3.1 use one driver file of 11.4, `AppleParavirtGPUMetalIOGPUFamily.bundle`? Everything else can wait or needs no exception.
 
@@ -113,7 +113,17 @@ What it would give: the window server hands over finished pictures itself, with 
 A program of ours in the VM asks the window server for its picture and copies it to a plain screen (Apple's `AppleVirtualGraphics.kext` and a simple device of ours). Terminal opens 1.3 s after the click on 11.3 and 2.3 s on 11.0.1, Safari 1.9 s on 11.3. [tested]
 
 - **Changes:** Apple's own driver from the same release is added. Two notes that the kernel writes about its text screen are left out, because they stop it once the screen is opened. One program of ours runs in the VM.
-- **Speed:** drawing with the processors, plus the copy. *Measured cost of the copy: to be filled in from the measurement on the Mac.*
+- **Speed:** drawing with the processors, plus the copy. Measured on 11.3, one session per case [tested]:
+
+  | From macOS's report of a change to the finished copy | ms |
+  |---|---|
+  | Typing | 1.4 to 3.2 |
+  | Scrolling a normal window | 2.0 to 2.1 |
+  | Scrolling a 230 x 70 window (1.64 million pixels) | 8.9 to 9.6, of which 7.2 to 7.6 is asking macOS for the picture and 1.2 our copy |
+
+  Typing is done 13 ms before the moment at which macOS itself means to show it, the large scroll at worst 3.6 ms after it. The normal window shows 24 to 26 pictures a second, the large one 22. Not compared with a newer macOS yet.
+  In about 5 s of large scrolling the window server used 2.44 s of processor time, Terminal 0.21 s and the helper 0.17 s. Making the extra picture is part of the window server's share: at 22 pictures a second and 7.4 ms each, up to about 0.8 s. [calculated, an upper limit] The rest is the drawing itself, which only a Metal driver takes away.
+- **Open fault:** with 2 to 6 processors, 11.3's window server stops for good after 1 to 3 s of scrolling, and so does 11.0.1's with 2 and 4. With 8 it hasn't in the few runs so far. [tested] The cause is unknown.
 - **Apps:** no Metal. The size is fixed at 1920 by 1080 points.
 - **Security checks:** unchanged. The helper can see the whole screen, as a screen recorder can.
 - **Upkeep:** ours, small.
@@ -123,7 +133,7 @@ A program of ours in the VM asks the window server for its picture and copies it
 **D1. The screen alone.** A kernel driver of ours that offers the window server the kind of screen it wants, and passes each finished picture to our VM. Apple's own does this in 11.3 with about 30 functions, which shows what is needed. [read]
 
 - **Changes:** one added driver, ours. Nothing of Apple's is changed or borrowed. Kind: **driver**.
-- **Speed:** as B: drawing with the processors, no copying helper.
+- **Speed:** as B: drawing with the processors. It saves the helper and the extra picture, up to about a third of the processor time in the large scroll and up to 9 ms for each picture. [calculated from C's figures] The larger part, the drawing, stays.
 - **Security checks:** unchanged. We join the kernel's drivers ourselves already, so no other switch is needed. [tested, with Apple's drivers]
 - **Upkeep:** the shared class has three shapes: 11.0.1 (436 functions), 11.1 to 11.2.3 (437), 11.3 and later (434). [read] So two builds for the releases that need it. Neither will change again.
 - **Unknown:** how much more than those functions the window server insists on. Apple's class for this is private, so we write our own description of it from the names.
@@ -168,13 +178,13 @@ Proposed for A, and the same for any later borrowing. The names may change with 
 | 4 | How far does D1 go on 11.0.1? | A driver that only announces the screen and logs what the window server calls | No |
 | 5 | Can the A12Z's screen driver work without its second processor? | On Linux: read its "normal mode" to the end | No |
 | 6 | Would 11.0.1's library IOGPU understand 11.4's kernel part? | On Linux: compare how both sides read the list of resources | No |
-| 7 | What does the helper's copy cost? | Being measured | No |
+| 7 | Does the window server stop while scrolling because of the helper? | The same scrolling on 11.3 with 2 processors and no helper running | No |
 
 ## Recommendation
 
 1. **11.3, 11.3.1:** run test 1 now. It needs no exception and may already remove the helper there. Then allow test 2, and if it passes, offer the borrowed file as described above, off by default.
-2. **11.0.1 to 11.2.3:** borrow nothing. Keep the helper now and build D1 when these releases get their turn. It costs less than B, needs no second processor played, and nothing of Apple's is touched.
-3. **B** stays on the shelf, as the way without any driver of ours, if D1 fails.
+2. **11.0.1 to 11.2.3:** borrow nothing, and keep the helper. **Changed after the measurement:** I no longer plan D1 as the next step. The helper keeps up with typing and normal scrolling, and D1 wouldn't make the drawing itself faster. First comes the fault that stops the window server while scrolling. D1 is worth building if test 7 shows that the helper causes it, or if large windows matter on these releases.
+3. **B** stays on the shelf. It saves no more than D1 and is far more work.
 
 ## Sources
 
