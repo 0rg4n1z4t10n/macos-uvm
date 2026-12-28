@@ -10,6 +10,8 @@ if sys.argv[1] == "--make-base":
     for name in ["base.img"] + ARM64:
         with open(os.path.join(sys.argv[2], name), "ab") as f:
             f.truncate(1 << 20 if name == "base.img" else 64)
+    if os.environ.get("ROOM"):
+        open(os.path.join(sys.argv[2], "base-volume.txt"), "w").write("room %s\n" % os.environ["ROOM"])
     sys.exit(0)
 base, vm = sys.argv[1:3]
 if os.path.basename(base) == "base.img":

@@ -8,7 +8,9 @@ extension RecoveryBase {
     static let arm64Files = ["kernel.raw", "kernel-placed.raw", "kernel-places.raw", "devicetree.raw", "base-trust.raw", "base-volume.txt"]
     static let arm64Optional: Set<String> = ["kernel-placed.raw", "kernel-places.raw"]
     static let arm64Reference = "recovery:arm64"
-    static let arm64Recipe = "uvm-start --make-base"
+    /// Free space on the base's system disk, in MB, for what a VM writes (WRITES); base.img only looks larger, it takes no more room.
+    static let arm64Room = 51200
+    static let arm64Recipe = "uvm-start --make-base room \(arm64Room)"
     /// What `uvm-start --make-base` downloads from Apple and keeps: with these in its folder it downloads nothing.
     static let arm64Downloads = ["kernel.raw", "devicetree.raw", "trustcache.raw", "ramdisk.raw", "base.dmg"]
 
@@ -40,6 +42,9 @@ extension RecoveryBase {
             let process = Process(), out = try FileHandle(forWritingTo: logFile)
             process.executableURL = start
             process.arguments = ["--make-base", folder.path]
+            var environment = ProcessInfo.processInfo.environment
+            environment["ROOM"] = String(arm64Room)
+            process.environment = environment
             process.standardOutput = out
             process.standardError = out
             try process.run()

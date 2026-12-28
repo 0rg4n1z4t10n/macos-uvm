@@ -75,20 +75,11 @@ check "Apple silicon: uvm run starts it with base.img and its files beside it, a
 check "Apple silicon: uvm recovery base --from takes a made base and runs nothing" '"$UVM_START" --make-base "$W/made" && UVM_VMM_ARCH=arm64 UVM_START=/bin/false "$uvm" recovery base --from "$W/made" local/made:arm64 > /dev/null 2>&1 && "$uvm" inspect local/made:arm64 | grep -q "arm64-direct"'
 check "Apple silicon: uvm recovery base takes the downloads of the boot test app and says so" 'H=$(mktemp -d) && mkdir -p "$H/Library/Caches/macos-uvm-boot-test" && "$UVM_START" --make-base "$H/Library/Caches/macos-uvm-boot-test" && for f in trustcache.raw ramdisk.raw base.dmg; do echo x > "$H/Library/Caches/macos-uvm-boot-test/$f"; done && HOME=$H UVM_HOME=$H/uvm UVM_VMM_ARCH=arm64 "$uvm" recovery base > "$W/seed.txt" 2>&1 && grep -q "took .* files that the boot test app" "$W/seed.txt" && ! grep -q "downloading" "$W/seed.txt" && grep -q "^ready: uvm run" "$W/seed.txt"'
 check "Apple silicon: an Intel Mac or Linux without UVM_VMM_ARCH refuses the image" '! "$uvm" run --rm recovery:arm64 -- true 2> "$W/arm64-no.txt" && grep -q "Apple silicon\|arm64" "$W/arm64-no.txt"'
+check "Apple silicon: the base is made with room for what a VM writes (ROOM)" 'grep -qx "room 51200" "$UVM_HOME/cache/bases/arm64-direct/base-volume.txt"'
 gone() { for p; do case $(ps -o stat= -p "$p" 2> /dev/null) in ''|Z*) ;; *) return 1 ;; esac; done; }
 check "uvm stop ends a VMM that ignores the power-off, with what it started, and says so only then" 'TEST_STUCK=$W/stuck UVM_VMM_KILL_AFTER=2 "$uvm" run -d --name stuck local/x:1 > /dev/null && sleep 1 && "$uvm" stop stuck && sleep 0.5 && gone $(cat "$W/stuck") && "$uvm" rm stuck > /dev/null'
 check "a start whose guest never answers ends its VMM too" 'TEST_STUCK=$W/stuck2 TEST_SILENT=1 UVM_VMM_KILL_AFTER=2 UVM_START_TIMEOUT=3 "$uvm" run --rm local/x:1 -- true 2> /dev/null; [ -s "$W/stuck2" ] && sleep 0.5 && gone $(cat "$W/stuck2")'
 check "a VMM that publishes nothing is refused" '! TEST_OLD_VMM=1 "$uvm" run --rm -p 18095:80 local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "port-not-published" "$W/err"'
-python3 - "$UVM_HOME" "$W" <<'P'
-import glob, json, sys
-for path in glob.glob(sys.argv[1] + "/images/*/image.json"):
-    meta = json.load(open(path))
-    meta["run"] = {"ports": [{"address": "127.0.0.1", "hostPort": 18070, "guestPort": 81}, {"address": "127.0.0.1", "hostPort": 18071, "guestPort": 82}], "shares": []}
-    json.dump(meta, open(path, "w"))
-P
-check "uvm.yaml's ports are used, said, and -p goes first" '"$uvm" run -d --name d -p 18072:82 local/x:1 2> "$W/err" && grep -q "uvm.yaml local/x:1 was built from: -p 127.0.0.1:18070:81$" "$W/err" && [ "$("$uvm" port d | sort | tr "\n" " ")" = "81/tcp -> 127.0.0.1:18070 82/tcp -> 127.0.0.1:18072 " ]'
-"$uvm" rm -f d > /dev/null
-inst=$UVM_HOME/instances/w
 mark() { python3 - "$1" "$2" <<'P'
 import sys
 path, text = sys.argv[1:]
@@ -100,6 +91,22 @@ with open(path, "r+b") as f:
     f.seek(pages * 4096); f.write(bytes([bit]))
 P
 }
+ainst="$UVM_HOME/instances/aw"
+check "Apple silicon: the guest's changes to the system disk go to the instance's disk.writes" 'UVM_VMM_ARCH=arm64 "$uvm" run -d --name aw recovery:arm64 && [ "$(cat /tmp/uvm-0/*/writes-path)" = "$ainst/disk.writes" ] && [ -s "$ainst/disk.writes.json" ]'
+mark "$ainst/disk.writes" arm64-kept
+check "Apple silicon: disk.writes is kept across stop and start" 'UVM_VMM_ARCH=arm64 "$uvm" stop aw && UVM_VMM_ARCH=arm64 "$uvm" start aw && [ "$(head -c 10 "$ainst/disk.writes")" = arm64-kept ] && ! grep -q "starting anew" /tmp/uvm-0/*/vmm.err'
+check "Apple silicon: a VM turned off by uvm kill after it wrote isn't started again with those writes" 'UVM_VMM_ARCH=arm64 "$uvm" kill aw && ! UVM_VMM_ARCH=arm64 "$uvm" start aw 2> "$W/err"; cat "$W/err"; grep -q "writes-unclean: instance aw" "$W/err"'
+UVM_VMM_ARCH=arm64 "$uvm" rm -f aw > /dev/null
+python3 - "$UVM_HOME" "$W" <<'P'
+import glob, json, sys
+for path in glob.glob(sys.argv[1] + "/images/*/image.json"):
+    meta = json.load(open(path))
+    meta["run"] = {"ports": [{"address": "127.0.0.1", "hostPort": 18070, "guestPort": 81}, {"address": "127.0.0.1", "hostPort": 18071, "guestPort": 82}], "shares": []}
+    json.dump(meta, open(path, "w"))
+P
+check "uvm.yaml's ports are used, said, and -p goes first" '"$uvm" run -d --name d -p 18072:82 local/x:1 2> "$W/err" && grep -q "uvm.yaml local/x:1 was built from: -p 127.0.0.1:18070:81$" "$W/err" && [ "$("$uvm" port d | sort | tr "\n" " ")" = "81/tcp -> 127.0.0.1:18070 82/tcp -> 127.0.0.1:18072 " ]'
+"$uvm" rm -f d > /dev/null
+inst=$UVM_HOME/instances/w
 check "the VMM keeps the guest's changes to the system disk in the instance's folder" '"$uvm" run -d --name w local/x:1 && [ "$(cat /tmp/uvm-0/*/writes-path)" = "$inst/disk.writes" ] && [ -s "$inst/disk.writes.json" ]'
 mark "$inst/disk.writes" kept-across-start
 check "disk.writes is kept across stop and start" '"$uvm" stop w && [ -s "$inst/disk.writes" ] && "$uvm" start w && [ "$(head -c 17 "$inst/disk.writes")" = kept-across-start ] && ! grep -q "starting anew" /tmp/uvm-0/*/vmm.err'

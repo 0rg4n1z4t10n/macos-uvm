@@ -26,8 +26,10 @@ page says what uvm takes, what is missing and what comes first. The boot test's 
 
 ## What is missing
 
-1. **Writable disk:** the base is attached read-only and the guest's system volume keeps its changes in memory. `/Volumes/uvmwork`
-   (a writable disk in `DISKS`) works as on Intel; kept changes to the system disk (as `-v` gives on Intel) wait.
+1. **Writable disk:** done on Linux, to try on a Mac. uvm makes the base with `ROOM=51200` (50 GB that the guest sees free, no
+   space on the Mac) and starts every instance with `WRITES` set to its `disk.writes`, the same file and refusals as on Intel
+   (another base, or a VM turned off without a sync). The VM's `base.img` is a hard link to the image's disk, so that the file's
+   name for its disk holds; a copy keeps the disk's times. Bases made by uvm 0.0.13 have no room: `uvm recovery base` makes it again.
 2. **Network:** `NET=1` starts the boot test's own `gvproxy`, as uvm's `NET=user` does on Intel. To check that one VM can't reach the Mac.
 3. **Exec with exit code:** the agent is the same `uvm-init` agent, so `uvm run IMAGE -- CMD` streams and returns the code. To try on a Mac.
 4. **Builds:** `from: recovery` on Apple silicon runs `--make-base`, then the build steps in a VM; push and pull as on Intel.

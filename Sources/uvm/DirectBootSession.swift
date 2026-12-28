@@ -179,7 +179,7 @@ final class DirectBootSession: @unchecked Sendable {
         for case let .image(name) in plan.map(\.source) where !fm.fileExists(atPath: bundle.diskURL(named: name).path) {
             throw UVMError("\(bundle.diskURL(named: name).path) is missing")
         }
-        let writes = arm64 ? nil : try DiskWrites.prepare(directory: bundle.url, disk: bundle.diskURL, base: config.base, instance: bundle.url.lastPathComponent)
+        let writes = try DiskWrites.prepare(directory: bundle.url, disk: bundle.diskURL, base: config.base, instance: bundle.url.lastPathComponent)
         var disks: [DirectBoot.Disk] = []
         for (i, disk) in plan.enumerated() {
             let path: String
@@ -215,7 +215,10 @@ final class DirectBootSession: @unchecked Sendable {
         let fm = FileManager.default, dir = vmDirectory.appendingPathComponent("base", isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let image = dir.appendingPathComponent(RecoveryBase.arm64Image)
-        do { try fm.linkItem(at: bundle.diskURL, to: image) } catch { try fm.copyItem(at: bundle.diskURL, to: image) }
+        do { try fm.linkItem(at: bundle.diskURL, to: image) } catch {
+            try fm.copyItem(at: bundle.diskURL, to: image)
+            try DiskWrites.keepTimes(of: bundle.diskURL, on: image)
+        }
         for name in RecoveryBase.arm64Files {
             let from = bundle.bootDirectory.appendingPathComponent(name)
             guard fm.fileExists(atPath: from.path) else {

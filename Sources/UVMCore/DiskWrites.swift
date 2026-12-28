@@ -150,6 +150,20 @@ public enum DiskWrites {
             + "the changes to the system disk, delete \(writes.path)"
     }
 
+    /// A copy of the base disk keeps its modification time, which the writes file names it by.
+    public static func keepTimes(of source: URL, on copy: URL) throws {
+        var st = stat()
+        guard stat(source.path, &st) == 0 else { throw UVMError("can't read \(source.path): \(String(cString: strerror(errno)))") }
+        #if canImport(Darwin)
+        var times = [st.st_atimespec, st.st_mtimespec]
+        #else
+        var times = [st.st_atim, st.st_mtim]
+        #endif
+        guard utimensat(AT_FDCWD, copy.path, &times, 0) == 0 else {
+            throw UVMError("can't set the times of \(copy.path): \(String(cString: strerror(errno)))")
+        }
+    }
+
     public static func wasRunning(in directory: URL) -> Bool {
         FileManager.default.fileExists(atPath: directory.appendingPathComponent(runningName).path)
     }
