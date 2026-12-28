@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """recovery-facts.py VERSION: what recovery's own start program may do to the system, read from Apple's image: the launchd jobs and scripts that start it, and the names in it that have to do with
-power, modes and arguments. It runs nothing of Apple's and keeps nothing. Needs compat/arm64 of the versions branch as the folder it runs in."""
+power, modes and arguments. It runs nothing of Apple's and keeps nothing. It runs in the folder that boot-test-picker.yml puts together."""
 import json, os, plistlib, re, subprocess, sys, tempfile
 sys.path.insert(0, os.getcwd())
 from apfs import Disk, Volume

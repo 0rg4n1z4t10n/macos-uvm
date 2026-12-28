@@ -62,10 +62,13 @@ jobs:
     strategy: {fail-fast: false, matrix: {version: [27.3.1, 14.6.1]}}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: claude/project-thread-yqp5jv, path: versions}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse 7zip python3-numpy > /dev/null
-      - run: cd versions/compat/arm64 && python3 -u ../../../arm64-boot-test/rig/recovery-facts.py ${{ matrix.version }}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -yqq lzfse 7zip python3-cryptography python3-numpy > /dev/null
+          for b in 2fb9xf yqp5jv; do git fetch -q --depth 1 origin claude/project-thread-$b; git worktree add -q /tmp/$b FETCH_HEAD; done
+          git fetch -q --depth 1 origin claude/apple-silicon-boot-wmwqgu
+          cd /tmp/2fb9xf/compat/virtualmac1; from=/tmp/yqp5jv/compat; mkdir -p ../arm64; cp $from/arm64/*11.py $from/arm64/{catalogue,recovery}.py .; cp $from/arm64/{*.py,images.json} ../arm64/; cp -r $from/whole $from/ci $from/recoveries.json ..
+          sed -i 's#archive FETCH_HEAD arm64-boot-test/src#archive FETCH_HEAD arm64-boot-test/src arm64-boot-test/old/fetch/lzvn.c#; s#"aes_linux.c"#"aes_linux.c", "/tmp/pieces/arm64-boot-test/old/fetch/lzvn.c"#' aea.py
+          python3 -u "$GITHUB_WORKSPACE/arm64-boot-test/rig/recovery-facts.py" ${{ matrix.version }}
 
   app:
     needs: what
