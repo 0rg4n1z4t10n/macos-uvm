@@ -9,13 +9,14 @@
 # for programs and with fixed ones, 10 min; and
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min; and
 # window: the same with our agent as one of its services, which presses a key, opens Terminal and types into it, 4 min; and
-# alone: Terminal at once, without the two jobs that start Apple's installer, 2 min.
-# For those three, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
+# alone: Terminal at once, without the two jobs that start Apple's installer, 2 min; and
+# quick: the same without Apple's 25 RAM disks at the start, and with the lists of drivers made beforehand by Apple's own kextcache, 2 min.
+# For those four, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
 # old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
 # each started once to a shell, about 3 min each.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone}
+steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone quick}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
@@ -68,15 +69,15 @@ made_base() { # NAME SCRIPT PROGRAM...
   dd if=/dev/zero of=results/parts.img bs=1 count=1 seek=4194303 conv=notrunc 2> /dev/null
   copy "apple/$version/disk.img" results/made.img
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 SAY="(sh|bash|root)[^\n]*# \$=d=1;[ -e /dev/disk1s1 ]&&d=0;/sbin/mount -uw /;/bin/cat /dev/disk\$d>/s;exec /bin/sh /s" \
-    vm "$name-base" 90 '^UVM-BASE made' 1 2048 -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
+    vm "$name-base" 240 '^UVM-BASE made' 1 2048 -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
     -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v -s"
   rm -f results/parts.img
   grep -q '[0-9] UVM-BASE made' "results/$name-base.txt" && mv results/made.img "apple/$version/$name.img" && echo "$made" > "apple/$version/$name.sum"
 }
 # What vmm/hostbase/base-spec.sh does to a base of macOS 10.x: our first program is the disk's launchd.
 agent_base() { made_base agent install.sh uvm-init lookup uvm-pid1; }
-# Apple's recovery with our agent as one more job of its launchd: window has all of Apple's jobs, alone has them without those named in guest/jobs-alone.
-window_base() { made_base "$1" install-window.sh uvm-init uvm-hand "jobs-$1"; }
+# Apple's recovery with our agent as one more job of its launchd: with what guest/changes-NAME changes besides.
+window_base() { made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1"; }
 
 # What a start with a screen needs besides, OPTIONS for the VMM in screen_options and arguments of the kernel in screen_arguments.
 with_screen() { # FOLDER for the pictures
@@ -250,7 +251,7 @@ for step in $steps; do
       rm -f results/apple.img
       what_came results/screen.txt
       pictures results/screen ;;
-    window | alone)
+    window | alone | quick)
       base && window_base $step || { echo "$step: no base, $(tail -1 results/$step-base.txt)"; continue; }
       copy "apple/$version/$step.img" results/window.img
       with_screen results/$step

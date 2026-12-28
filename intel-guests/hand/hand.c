@@ -5,6 +5,7 @@
  *   uvm-hand click X Y             a click at that point; move X Y only goes there
  *   uvm-hand key CODE [COMMAND]    a key by its number (36 is Return), with the command key if a second word is there
  *   uvm-hand type TEXT             that text, a letter at a time
+ *   uvm-hand drivers               the kernel's drivers in the order of their loading, with a * at those that weren't in its own file
  */
 #include <signal.h>
 #include <stdbool.h>
@@ -26,6 +27,11 @@ extern ref CGWindowListCopyWindowInfo(uint32_t options, uint32_t window);
 extern bool CGRectMakeWithDictionaryRepresentation(ref dictionary, struct rect *to);
 extern ref CGEventCreateMouseEvent(ref source, uint32_t type, struct point at, uint32_t button), CGEventCreateKeyboardEvent(ref source, uint16_t key, bool down);
 extern void CGEventPost(uint32_t tap, ref event), CGEventSetFlags(ref event, uint64_t flags), CGEventKeyboardSetUnicodeString(ref event, unsigned long n, const uint16_t *text);
+
+extern ref OSKextCopyLoadedKextInfo(ref identifiers, ref keys);
+extern long CFDictionaryGetCount(ref dictionary);
+extern void CFDictionaryGetKeysAndValues(ref dictionary, ref *keys, ref *values);
+extern unsigned char CFBooleanGetValue(ref b);
 
 enum { UTF8 = 0x08000100, INT32 = 3, ON_SCREEN = 1, MOVED = 5, DOWN = 1, UP = 2, COMMAND = 1 << 20 };
 
@@ -98,6 +104,30 @@ look(const char *program)
 }
 
 static void
+drivers(void)
+{
+	ref all = OSKextCopyLoadedKextInfo(NULL, NULL), tag = key("OSBundleLoadTag"), prelinked = key("OSBundlePrelinked");
+	long n = all != NULL ? CFDictionaryGetCount(all) : 0, most = 0;
+	ref *names = calloc((size_t)n + 1, sizeof(*names)), *about = calloc((size_t)n + 1, sizeof(*about));
+
+	if (n > 0)
+		CFDictionaryGetKeysAndValues(all, names, about);
+	for (long want = 0; want <= most; want++)
+		for (long i = 0; i < n; i++) {
+			int32_t t = 0;
+			char name[200] = "?";
+			ref number = CFDictionaryGetValue(about[i], tag), p = CFDictionaryGetValue(about[i], prelinked);
+			if (number != NULL)
+				CFNumberGetValue(number, INT32, &t);
+			most = t > most ? t : most;
+			if (t != want)
+				continue;
+			CFStringGetCString(names[i], name, sizeof(name), UTF8);
+			printf("%d%s %s\n", t, p != NULL && CFBooleanGetValue(p) ? "" : "*", name);
+		}
+}
+
+static void
 post(ref event, uint64_t flags)
 {
 	CGEventSetFlags(event, flags);
@@ -112,6 +142,8 @@ main(int argc, char **argv)
 
 	if (strcmp(what, "windows") == 0) {
 		windows(NULL);
+	} else if (strcmp(what, "drivers") == 0) {
+		drivers();
 	} else if (strcmp(what, "wait") == 0 && argc == 4) {
 		double began = now();
 		while (!look(argv[3])) {
@@ -140,7 +172,7 @@ main(int argc, char **argv)
 			}
 		}
 	} else {
-		fprintf(stderr, "usage: uvm-hand windows | wait SECONDS PROGRAM | click X Y | move X Y | key CODE [COMMAND] | type TEXT\n");
+		fprintf(stderr, "usage: uvm-hand windows | wait SECONDS PROGRAM | click X Y | move X Y | key CODE [COMMAND] | type TEXT | drivers\n");
 		return (2);
 	}
 	return (0);

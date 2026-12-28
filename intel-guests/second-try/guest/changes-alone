@@ -1,0 +1,3 @@
+mkdir /usr/local/uvm/apple
+for job in com.apple.install.cd com.apple.InstallerProgress; do mv "/System/Library/LaunchDaemons/$job.plist" /usr/local/uvm/apple/; done
+return
