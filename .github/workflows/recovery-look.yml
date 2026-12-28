@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 22
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 23
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -27,7 +27,7 @@ jobs:
               if at > 0:
                   b, t, f = struct.unpack('>3I', d[at + 40:at + 52]); print('volume at', at - 1024, 'MB', b * t >> 20, 'free MB', b * f >> 20, 'disk MB', len(d) >> 20); break
           " | sed 's/^/  /'
-            ./recovery programs out/disk.img > list; wc -l < list; grep -cE '^/(bin|sbin|usr|System)/' list; grep -c '/usr/lib/.*dylib$' list; grep -E '(AppKit|Foundation|libSystem.B.dylib|/dyld)$' list | head -8
-            sed 's,^/,,; s,/[^/]*$,,' list | sort | uniq -c | sort -rn | head -12
+            7z x -y -oparts out/disk.img > /dev/null 2>&1 || true
+            intel-guests/recovery/cacheable.py "$(find parts -maxdepth 1 -name '*Base System')"
             rm -rf base.dmg out parts
           done
