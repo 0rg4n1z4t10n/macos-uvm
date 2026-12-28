@@ -25,3 +25,17 @@ for p in sorted(pathlib.Path(sys.argv[1]).iterdir()):
         print(p.name, {k: (sorted(v) if k == "MachServices" else v) for k, v in d.items() if k in ("Label", "ProgramArguments", "Program", "RunAtLoad", "KeepAlive", "MachServices", "LimitLoadToSessionType")})
 END
 for f in System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal bin/sleep bin/ps bin/bash usr/bin/id usr/bin/uname usr/bin/sort usr/bin/grep usr/bin/perl usr/bin/plutil usr/libexec/PlistBuddy usr/bin/od usr/bin/head usr/sbin/screencapture usr/bin/open bin/launchctl; do [ -e "$root/$f" ] && printf '%s ' "$f" || printf '(no %s) ' "$f"; done; echo
+echo "== what the power drivers wait for"
+python3 - "$root/System/Library/Extensions" <<'END'
+import pathlib, plistlib, sys
+for p in sorted(pathlib.Path(sys.argv[1]).rglob("Info.plist")):
+    if any(w in str(p) for w in ("PlatformPlugin", "IntelCPUPowerManagement", "Dont Steal", "AppleSMC.kext", "IONDRVSupport", "AppleACPICPU", "AppleGraphicsControl")):
+        try: d = plistlib.loads(p.read_bytes())
+        except Exception: continue
+        for n, k in d.get("IOKitPersonalities", {}).items():
+            print(p.parent.parent.name, "|", n, {a: b for a, b in k.items() if a in ("IOClass", "IOProviderClass", "IOPropertyMatch", "IOResourceMatch", "IONameMatch", "IOMatchCategory", "IOProbeScore", "IOPCIClassMatch")})
+END
+for k in ACPI_SMC_PlatformPlugin X86PlatformPlugin; do
+  echo "-- $k"; f=$(find "$root/System/Library/Extensions" -type f -path "*$k.kext/Contents/MacOS/*" | head -1)
+  strings -n 5 "$f" | grep -iE 'plugin-type|waitFor|timed|Management|legacy|board|boot-arg|_DSM|csr' | sort -u | cut -c1-160 | head -40
+done
