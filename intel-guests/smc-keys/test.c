@@ -1,4 +1,4 @@
-/* smc-keys with a made-up Mac on Linux: MAC=both, none (no such keys), first (only OSK0), closed (can't be opened) or missing (no service AppleSMC). */
+/* smc-keys with a made-up Mac on Linux: MAC=both, none (no such keys), first (only OSK0), hidden (read without a description, asked for 16 bytes only), half and empty (such an answer isn't all there), closed (can't be opened) or missing (no service AppleSMC). */
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,7 +25,14 @@ IOConnectCallStructMethod(mach_port_t c, uint32_t selector, const void *in, size
 	if (c != 5 || selector != 2 || in_size != 80 || *out_size != 80)
 		abort();
 	memset(a, 0, sizeof(*a));
-	if (!strcmp(mac, "none") || (!strcmp(mac, "first") && (q->key & 255) == '1'))
+	int hidden = !strcmp(mac, "hidden"), half = !strcmp(mac, "half"), empty = !strcmp(mac, "empty");
+	if (hidden || half || empty) {
+		if (q->command != 5 || (hidden && q->size != 16))
+			a->result = 0x84;
+		else if (!empty)
+			memset(a->bytes, (q->key & 255) == '1' ? 'K' : 'k', half ? 16 : 32);
+		a->size = a->result ? 0 : 32;
+	} else if (!strcmp(mac, "none") || (!strcmp(mac, "first") && (q->key & 255) == '1'))
 		a->result = 0x84;
 	else if (q->command == 9)
 		a->size = 32, asked = q->key;

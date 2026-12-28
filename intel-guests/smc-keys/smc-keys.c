@@ -1,6 +1,8 @@
 /*
  * smc-keys FILE: asks this Mac's own system controller (SMC) for OSK0 and OSK1, the two values that macOS up to 10.15 wants to hear from the Mac it runs on.
- * If it gives both, they go to FILE, which only this user can read, for a VM on this Mac. Shown are found or not, the length and the result codes, never the values.
+ * It asks for the key's description first, as the driver wants it, and if there is none it reads without: the controller itself can hold keys that it doesn't describe.
+ * If it gives both, they go to FILE, which only this user can read, for a VM on this Mac. A FILE that is there already is compared, not changed.
+ * Shown are found or not, lengths and result codes, never the values.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -22,7 +24,7 @@ extern kern_return_t IOServiceOpen(io_object_t service, task_port_t task, uint32
 extern kern_return_t IOServiceClose(io_object_t connect);
 extern kern_return_t IOConnectCallStructMethod(mach_port_t connect, uint32_t selector, const void *in, size_t in_size, void *out, size_t *out_size);
 
-enum { SMC_CALL = 2, SMC_READ = 5, SMC_KEY_INFO = 9, SMC_NO_SUCH_KEY = 0x84 };
+enum { SMC_CALL = 2, SMC_READ = 5, SMC_KEY_INFO = 9 };
 
 struct smc {
 	uint32_t key;
@@ -37,29 +39,50 @@ struct smc {
 };
 _Static_assert(sizeof(struct smc) == 80, "the SMC driver takes 80 bytes");
 
+static kern_return_t
+ask(io_object_t connect, const char *name, uint8_t command, uint32_t size, uint32_t type, struct smc *out)
+{
+	struct smc in = { .key = (uint32_t)name[0] << 24 | (uint32_t)name[1] << 16 | (uint32_t)name[2] << 8 | (uint32_t)name[3], .size = size, .type = type, .command = command };
+	size_t n = sizeof(*out);
+
+	memset(out, 0, sizeof(*out));
+	return (IOConnectCallStructMethod(connect, SMC_CALL, &in, sizeof(in), out, &n));
+}
+
+static int
+filled(const uint8_t *bytes, int n)
+{
+	int some = 0;
+
+	while (n-- > 0)
+		some |= bytes[n];
+	return (some != 0);
+}
+
 static int
 look(io_object_t connect, const char *name, uint8_t value[32])
 {
-	struct smc in = { .key = (uint32_t)name[0] << 24 | (uint32_t)name[1] << 16 | (uint32_t)name[2] << 8 | (uint32_t)name[3], .command = SMC_KEY_INFO }, out = { 0 };
-	size_t n = sizeof(out);
-	kern_return_t ret = IOConnectCallStructMethod(connect, SMC_CALL, &in, sizeof(in), &out, &n);
-	uint32_t size = out.size;
-	uint8_t result = out.result;
+	static const struct { uint32_t size, type; const char *said; } tries[] = { { 32, 0, "32 bytes, no type" }, { 32, 0x6368382a, "32 bytes, type ch8*" }, { 16, 0, "16 bytes, no type" }, { 16, 0x6368382a, "16 bytes, type ch8*" } };
+	struct smc out;
+	kern_return_t ret = ask(connect, name, SMC_KEY_INFO, 0, 0, &out);
+	int good = 0;
 
-	printf("  %s: ", name);
-	if (ret != KERN_SUCCESS || result != 0) {
-		printf("%s (call 0x%x, SMC result 0x%02x)\n", result == SMC_NO_SUCH_KEY ? "not there" : "no answer", ret, result);
-		return (0);
+	if (ret == KERN_SUCCESS && out.result == 0) {
+		uint32_t size = out.size, type = out.type;
+		ret = ask(connect, name, SMC_READ, size, type, &out);
+		good = ret == KERN_SUCCESS && out.result == 0 && size == 32;
+		printf("  %s: described, %u bytes, %s (call 0x%x, SMC result 0x%02x)\n", name, size, good ? "read" : "not read", ret, out.result);
+	} else {
+		printf("  %s: not described (call 0x%x, SMC result 0x%02x)\n", name, ret, out.result);
+		for (size_t i = 0; i < sizeof(tries) / sizeof(tries[0]) && !good; i++) {
+			ret = ask(connect, name, SMC_READ, tries[i].size, tries[i].type, &out);
+			int first = filled(out.bytes, 16), second = filled(out.bytes + 16, 16);
+			good = ret == KERN_SUCCESS && out.result == 0 && first && second;
+			printf("  %s: asked for %s: %s (call 0x%x, SMC result 0x%02x, size back %u, first half %s, second half %s)\n", name, tries[i].said, good ? "read" : "not read", ret, out.result, out.size, first ? "filled" : "empty", second ? "filled" : "empty");
+		}
 	}
-	in.size = size;
-	in.command = SMC_READ;
-	n = sizeof(out);
-	ret = IOConnectCallStructMethod(connect, SMC_CALL, &in, sizeof(in), &out, &n);
-	result = out.result;
-	int good = ret == KERN_SUCCESS && result == 0 && size == 32;
 	if (good)
 		memcpy(value, out.bytes, 32);
-	printf("there, %u bytes, %s (call 0x%x, SMC result 0x%02x)\n", size, good ? "can be read" : "can't be read", ret, result);
 	return (good);
 }
 
@@ -84,8 +107,16 @@ smc_classes(void)
 static int
 save(const char *path, const uint8_t values[64])
 {
-	unlink(path);
-	int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0600);
+	uint8_t old[65];
+	int fd = open(path, O_RDONLY);
+
+	if (fd >= 0) {
+		int same = read(fd, old, sizeof(old)) == 64 && memcmp(old, values, 64) == 0;
+		close(fd);
+		printf("This Mac gives both. %s is there already and holds %s. It wasn't changed.\n", path, same ? "the same" : "something else");
+		return (!same);
+	}
+	fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0600);
 	int good = fd >= 0 && write(fd, values, 64) == 64;
 
 	if (fd < 0 || close(fd) != 0 || !good) {

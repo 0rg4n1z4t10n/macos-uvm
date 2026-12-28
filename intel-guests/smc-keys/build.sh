@@ -7,14 +7,21 @@ printf '#include <stdint.h>\ntypedef uint32_t mach_port_t, task_port_t; typedef 
 cc -Wall -Wextra -Werror -Wno-format-security -fsanitize=address,undefined -I "$work" -o "$work/test" "$here/test.c"
 says() { # MAC EXIT LINE
   local said code=0
-  rm -f "$work/keys"; said=$(MAC=$1 "$work/test" "$work/keys" 2>&1) || code=$?
+  [ -n "${KEEP:-}" ] || rm -f "$work/keys"; said=$(MAC=$1 "$work/test" "$work/keys" 2>&1) || code=$?
   [ "$code" = "$2" ] && grep -qxF -- "$3" <<< "$said" && ! grep -qiE 'kk|6b6b|4b4b|1802201963' <<< "$said" || { echo "smc-keys with $1: exit $code"; echo "$said"; exit 1; }
 }
 says both 0 "This Mac gives both. They are in $work/keys, for this user only."
 [ "$(cat "$work/keys")" = "$(printf 'k%.0s' {1..32}; printf 'K%.0s' {1..32})" ] && [ "$(stat -c '%a %s' "$work/keys")" = "600 64" ]
-says both 0 "  OSK1: there, 32 bytes, can be read (call 0x0, SMC result 0x00)"
+says both 0 "  OSK1: described, 32 bytes, read (call 0x0, SMC result 0x00)"
+KEEP=1 says both 0 "This Mac gives both. $work/keys is there already and holds the same. It wasn't changed."
+echo other > "$work/keys"
+KEEP=1 says both 1 "This Mac gives both. $work/keys is there already and holds something else. It wasn't changed."
+[ "$(cat "$work/keys")" = other ]
 says both 0 "service AppleSMCKeysEndpoint: not opened (0xe00002c2)"
-says none 1 "  OSK0: not there (call 0x0, SMC result 0x84)"
+says none 1 "  OSK0: asked for 16 bytes, type ch8*: not read (call 0x0, SMC result 0x84, size back 0, first half empty, second half empty)"
+says hidden 0 "  OSK0: asked for 16 bytes, no type: read (call 0x0, SMC result 0x00, size back 32, first half filled, second half filled)"
+says half 1 "  OSK1: asked for 32 bytes, no type: not read (call 0x0, SMC result 0x00, size back 32, first half filled, second half empty)"
+says empty 1 "This Mac doesn't give both. Nothing was written."
 says first 1 "This Mac doesn't give both. Nothing was written."
 says closed 1 "This Mac doesn't give both. Nothing was written."
 says missing 1 "  AppleOtherSMC"
