@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 7
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 8
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -16,18 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip libbz2-dev > /dev/null
-      - run: intel-guests/recovery/asked.sh
       - run: |
-          intel-guests/recovery/fetch.sh 10.9.5 base.dmg
-          python3 - << 'END'
-          import mmap, plistlib, struct
-          d = open("base.dmg", "rb").read(); k = d[-512:]
-          print("koly", k[:4], struct.unpack(">I", k[4:8]), "sectors", struct.unpack(">Q", k[0x1ec:0x1f4]))
-          off, n = struct.unpack(">QQ", k[0xd8:0xe8])
-          for b in plistlib.loads(d[off:off + n])["resource-fork"]["blkx"]:
-              t = b["Data"]; c = struct.unpack(">I", t[200:204])[0]
-              print(b["Name"], "first", struct.unpack(">Q", t[8:16])[0], "count", struct.unpack(">Q", t[16:24])[0], sorted({hex(struct.unpack(">I", t[204 + 40 * i:208 + 40 * i])[0]) for i in range(c)}))
-          END
-          dmg2img -s base.dmg base.img | tail -3
-          fdisk -l base.img; for s in 0 1 2 64 40; do printf '%s: ' $s; dd if=base.img bs=512 skip=$s count=1 2> /dev/null | xxd -l 64 | cut -c1-70; done
-          for f in $(7z l base.img | awk '/hfs|dmg|img/ { print $NF }' | head -9); do echo "in it: $f"; done; 7z l base.img | tail -25
+          sudo apt-get install -y -qq zlib1g-dev > /dev/null; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          for v in 10.9.5 10.10.5 10.11.6 10.12.6; do
+            echo "== $v"
+            intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out && cat out/boot-uuid && echo && intel-guests/recovery/protected.py out/disk.img
+            7z l out/disk.img > list || true
+            for f in usr/bin/sw_vers sbin/mount bin/ls sbin/reboot bin/sh usr/bin/uname Terminal.app/Contents/MacOS/Terminal IOAHCIFamily AppleACPIPlatform Apple16X50 VirtioBlock; do printf '%s: ' "$f"; grep -c "$f\$" list || true; done
+            rm -rf base.dmg out
+          done

@@ -322,10 +322,12 @@ find_volume(const u8 *disk, uint64_t size)
 			if (is_volume(disk, size, le(disk + table + i * each + 32, 8) * SECTOR))
 				return le(disk + table + i * each + 32, 8) * SECTOR;
 	}
-	if (memcmp(disk + SECTOR, "PM", 2) == 0)
-		for (uint64_t i = 1, count = be(disk + SECTOR + 4, 4); i <= count && (i + 1) * SECTOR <= size; i++)
-			if (is_volume(disk, size, be(disk + i * SECTOR + 8, 4) * SECTOR))
-				return be(disk + i * SECTOR + 8, 4) * SECTOR;
+	/* Apple's partition map counts in the blocks that sector 0 names, 2048 bytes in 10.9's and 10.10's recovery. */
+	uint64_t block = size >= 4 && memcmp(disk, "ER", 2) == 0 && be(disk + 2, 2) >= SECTOR ? be(disk + 2, 2) : SECTOR;
+	if (size >= 2 * block && memcmp(disk + block, "PM", 2) == 0)
+		for (uint64_t i = 1, count = be(disk + block + 4, 4); i <= count && (i + 1) * block <= size; i++)
+			if (is_volume(disk, size, be(disk + i * block + 8, 4) * block))
+				return be(disk + i * block + 8, 4) * block;
 	end("no HFS+ volume in it");
 }
 

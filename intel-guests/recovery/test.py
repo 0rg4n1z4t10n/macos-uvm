@@ -75,16 +75,20 @@ def volume(folder, path, content):
     return disk, disk[first * 512 : (last + 1) * 512]
 
 
-def apm(inside):
+def apm(inside, block=512):
     def entry(start, count):
-        return (b"PM\0\0" + struct.pack(">3I", 2, start, count)).ljust(512, b"\0")
+        return (b"PM\0\0" + struct.pack(">3I", 2, start, count)).ljust(block, b"\0")
 
-    return b"ER".ljust(512, b"\0") + entry(1, 63) + entry(64, len(inside) // 512) + bytes(61 * 512) + inside
+    return struct.pack(">2sH", b"ER", block).ljust(block, b"\0") + entry(1, 63) + entry(64, len(inside) // block) + bytes(61 * block) + inside
+
+
+def apm_as_on_discs(inside):
+    return apm(inside, 2048)
 
 
 OLD = "System/Library/Caches/com.apple.kext.caches/Startup/kernelcache"
 NEW = "System/Library/PrelinkedKernels/prelinkedkernel"
-for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (NEW, b"lzvn", "bz2", None), (NEW, None, "plain", bytes)):
+for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz2", apm_as_on_discs), (NEW, b"lzvn", "bz2", None), (NEW, None, "plain", bytes)):
     with tempfile.TemporaryDirectory() as folder:
         body, content = kernel(pack)
         disk, inside = volume(folder, path, content)
