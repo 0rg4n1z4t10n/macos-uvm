@@ -10,9 +10,14 @@ for name, p in plistlib.load(open(sys.argv[2], 'rb'))['Products'].items():
     files = [f['URL'] for f in p.get('Packages', [])]
     about = p.get('ServerMetadataURL')
     if about and any(f.endswith('/InstallESDDmg.pkg') for f in files):
-        with urllib.request.urlopen(re.sub('^http:', 'https:', about), timeout=60) as r:
-            if plistlib.load(r).get('CFBundleShortVersionString') == sys.argv[1]:
-                found.append((p['PostDate'], p['Packages']))
+        try:
+            with urllib.request.urlopen(re.sub('^http:', 'https:', about), timeout=60) as r:
+                version = plistlib.loads(r.read()).get('CFBundleShortVersionString')
+        except OSError as e:
+            print(f'product.sh: {name}: {e}', file=sys.stderr)
+            continue
+        if version == sys.argv[1]:
+            found.append((p['PostDate'], p['Packages']))
 if not found:
     sys.exit('product.sh: no full installer of ' + sys.argv[1])
 for f in max(found, key=lambda x: x[0])[1]:

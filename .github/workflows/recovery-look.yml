@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 26
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single messages. look 27
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -39,3 +39,5 @@ jobs:
           cut -d' ' -f3- list.* | sed 's|^|/|' | sort -u > in-packages; wc -l in-packages in-recovery
           echo "programs of the recovery that no package has:"; comm -13 in-packages in-recovery | cut -d/ -f1-5 | sort | uniq -c | sort -rn | head -40
           for k in /usr/lib/dyld /sbin/launchd /System/Library/Kernels/kernel /System/Library/PrelinkedKernels/prelinkedkernel /private/var/db/dyld/dyld_shared_cache_x86_64h /usr/bin/update_dyld_shared_cache /private/etc/passwd /private/var/db/dslocal/nodes/Default/users/root.plist /System/Library/CoreServices/SystemVersion.plist /System/Library/LaunchDaemons/com.apple.WindowServer.plist; do grep -qxF "$k" in-packages && echo "have $k: $(grep -lF " ${k#/}" list.* | tr '\n' ' ')" || echo "LACK $k"; done
+          mkdir r; 7z x -y -or out/disk.img > /dev/null 2>&1 || true; r=$(find r -maxdepth 1 -name '*Base System'); ls -d "$r"/{Applications,System/Applications}/Utilities/Terminal.app "$r"/private/etc/rc.* "$r"/System/Library/CoreServices/DefaultDesktop* 2> /dev/null | sed "s|$r||"
+          ls "$r/System/Library/LaunchDaemons" | tr '\n' ' '; echo; grep -n 'launchctl\|RAMDisk\|mount' "$r/private/etc/rc.cdrom" | cut -c1-60 | head -50
