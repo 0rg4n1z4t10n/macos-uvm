@@ -29,11 +29,12 @@ typedef struct {
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
-    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at, release_type_at, console_at[2]; /* likewise, for the places below; 0 if there is none */
+    uint32_t sleep_at, sleep_ms, root_check_at, halt_at, storage_at[3], variant_at, page_check_at, release_type_at, console_at[2], clock_at; /* likewise, for the places below; 0 if there is none */
     int darwin; /* likewise, the kernel's own version */
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     bool key_storage; /* the tree promises a storage for the key store */
     bool graphics; /* keep the graphics card and its surface mapper in the tree */
+    bool clock_now; /* the tree has the device that macOS's clock driver looks for */
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
 
@@ -57,6 +58,7 @@ typedef struct {
     unsigned sleep_ms;
     uint64_t root_check_va; /* the branch taken when the root disk isn't sealed by Apple, 0 if it wasn't found */
     uint64_t storage_va[3]; /* what loads and what saves the key store's data, and the kernel's sleep; 0 if one wasn't found */
+    uint64_t clock_va; /* where the clock driver sets how long it waits after the first network card, 0 if it wasn't found */
     uint64_t halt_va; /* the instruction after the kernel's last word at a shutdown, 0 if it wasn't found */
     uint64_t variant_va; /* what launchd has told the kernel about the kind of system, 0 if it wasn't found */
     uint64_t page_check_va; /* the function that compares a page of a signed file with its hash, 0 if it wasn't found */
@@ -86,6 +88,7 @@ int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_s
 int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out);
 /* From now on the kernel takes each page of a signed file as it is, without computing its hash. False if the place isn't known. */
 bool pages_unchecked(uint8_t *ram, const boot_layout *l);
+bool clock_waits_no_second(uint8_t *ram, const boot_layout *l);
 bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms);
 /* Programs ask libSystem whether they run in recovery (os_variant_is_basesystem). launchd finds out once and leaves the answer in the kernel, where the others read it. This changes
  * it to no, for programs that start later. False if launchd hasn't answered yet. */

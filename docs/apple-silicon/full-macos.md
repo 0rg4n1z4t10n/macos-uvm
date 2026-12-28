@@ -152,6 +152,13 @@ Measured on an M5 Max on 28 December 2026, from a disk where the test user had l
 | the desktop's picture | about 7.4 s | 8 |
 | the desktop's picture with the graphics card's compiled programs kept from the start before | 6.6 s | 8 |
 
+**A wait that isn't needed, taken out on 28 December (`CLOCK_WAIT=on` brings it back).** Apple's clock driver, `IOTimeSyncFamily`, looks for a device called `timesync` for 2 s after the kernel's start. The virtual machine's tree has none. The window server connects to `clocksyncd` at its start, that waits for the driver, and the login window waits for the window server. Two changes together:
+
+1. The tree has `/arm-io/timesync` with `local-clock` 0. The driver then does at once what it did after 2 s: it counts by the processor's clock.
+2. The driver then takes a number from the first network card, and waits one more second for further cards. That second is one instruction in the driver, the only place in it where a second is given to a call (checked in 11.3, 11.7.11, 12.6.1, 13.6, 14.6.1, 15.6.1, 26.6.2 and 27.3.1). It's changed in the VM's memory to 0.05 ms.
+
+The driver's service is there 0.96 s after the kernel's start instead of 1.93 s (27.3.1, one start each, from the system's own log). What it brings to the Dock and the desktop is still to be measured.
+
 **An open fault: the logo that stays.** In about a quarter of the starts the Apple logo stays for more than 14 s, up to 22. The login window then waits for the window server, and that for a job on the graphics card (`desktop_window_effects_update`, 150 to 430 ms each). It isn't the kept programs (2 of 8 with them, 2 of 8 without), nor a VM that has been idle, and the Mac's own graphics card was quick at the same time.
 
 ## 26.6.2: what differs from 27

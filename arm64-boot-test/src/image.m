@@ -61,7 +61,7 @@ static NSString *list_file(blob kernel) {
 
 static int kernel_make(void);
 int prepare_kernel(void) {
-    NSString *kind = [NSString stringWithFormat:@"places 20 %s", getenv("UVM_SPARE") ?: ""];
+    NSString *kind = [NSString stringWithFormat:@"places 21 %s", getenv("UVM_SPARE") ?: ""];
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
@@ -89,7 +89,7 @@ static bool has_ssbs(void) {
     return sysctlbyname("hw.optional.arm.FEAT_SSBS", &has, &n, NULL, 0) || has;
 }
 
-#define PLACES 13 /* words of kernel-places.raw before the key calls */
+#define PLACES 14 /* words of kernel-places.raw before the key calls */
 static int kernel_make(void) {
     machine m = plain_machine(1);
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
@@ -116,6 +116,7 @@ static int kernel_make(void) {
     places[10] = l.release_type_va ? (uint32_t)(l.release_type_va - l.kc_va) : 0;
     places[8] = l.page_check_va ? (uint32_t)(l.page_check_va - l.kc_va) : 0;
     for (int i = 0; i < 2; i++) places[11 + i] = l.console_va[i] ? (uint32_t)(l.console_va[i] - l.kc_va) : 0;
+    places[13] = l.clock_va ? (uint32_t)(l.clock_va - l.kc_va) : 0;
     for (int i = 0; i < l.nsites; i++) places[PLACES + i] = (uint32_t)(l.site_va[i] - l.kc_va);
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
@@ -137,7 +138,7 @@ void also_trust(NSString *disk) {
 /* Off until starts with it were measured on a Mac. */
 #define SHORT_LIST false
 
-typedef struct { bool short_list, own, sleep, base, base_disk, graphics, sip, key_storage, check_pages, launchd_tells, plain; uint16_t storage_ms; } words_given;
+typedef struct { bool short_list, own, sleep, base, base_disk, graphics, sip, key_storage, clock_now, check_pages, launchd_tells, plain; uint16_t storage_ms; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -155,6 +156,7 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+gfx"]) g->graphics = true;
         else if ([w isEqual:@"+plain"]) g->plain = true;
         else if ([w isEqual:@"+key-storage"]) g->key_storage = true;
+        else if ([w isEqual:@"+clock-now"]) g->clock_now = true;
         else if ([w isEqual:@"+no-storage"]) g->storage_ms = 50;
         else if ([w isEqual:@"+no-storage-slowly"]) g->storage_ms = 45000; /* under emulation */
         else if ([w hasPrefix:@"+"] && [w containsString:@"="]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
@@ -199,7 +201,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(g.base || g.base_disk ? @"base-trust.raw" : g.own ? @"own-trustcache.raw" : @"trustcache.raw"),
                       .bootargs = args, .sip_flags = g.sip ? 0 : 0xfff, .slide_blocks = slide, .machine_id = machine_id, .ramdisk_elsewhere = map_disk || g.base,
-                      .graphics = g.graphics, .key_storage = g.key_storage, .tree_values = tree.UTF8String};
+                      .graphics = g.graphics, .key_storage = g.key_storage, .clock_now = g.clock_now, .tree_values = tree.UTF8String};
     NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
     if ((g.base || g.base_disk) && (!volume || !base_size())) return fprintf(stderr, "error: the base is missing\n"), -1;
     if (g.base_disk) in.root_volume = volume.UTF8String;
@@ -216,6 +218,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
         in.darwin = (int)places[9];
         in.release_type_at = places[10];
         memcpy(in.console_at, places + 11, sizeof in.console_at);
+        in.clock_at = places[13];
         in.sites = places + PLACES;
         in.nsites = (int)(sites.len / 4) - PLACES;
     }
@@ -273,6 +276,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     if (!has_ssbs() && without_ssbs(*ram, l)) printf("note this processor lacks a bit that the kernel expects, in %d places\n", l->nssbs);
     if (l->darwin && l->darwin < 2500 && !g.base_disk && !g.launchd_tells && !is_restore_system(*ram, l)) printf("note the kernel's kind of release wasn't found\n");
     if (g.storage_ms && !storage_answers_late(*ram, l, g.storage_ms)) printf("note the key store's storage wasn't found in this kernel\n");
+    if (g.clock_now && !clock_waits_no_second(*ram, l)) printf("note the clock driver's wait for network cards wasn't found in this kernel\n");
     if (!l->halt_va) printf("note the kernel's halt wasn't found, so the VM doesn't see its shutdown\n");
     else *(uint32_t *)(*ram + (l->halt_va - l->virt_base)) = 0xd4000002 | HALTED << 5;
     if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, base_image(), VOLUME_AT);

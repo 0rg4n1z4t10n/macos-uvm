@@ -266,6 +266,10 @@ int main(void) {
     assert(storage_answers_late(code, &late, 2500) && w[2] == 0x52813880 && w[3] == 0x97ffff3d && w[16] == 0xd503245f);
     late.storage_va[2] = 0;
     assert(!storage_answers_late(code, &late, 2500));
+    boot_layout clock = {.virt_base = 0x1000, .clock_va = 0x1700};
+    assert(clock_waits_no_second(code, &clock) && w[0xc0] == 0xd503201f);
+    clock.clock_va = 0;
+    assert(!clock_waits_no_second(code, &clock));
     boot_layout kind = {.virt_base = 0x1000, .variant_va = 0x1800};
     uint64_t *answer = (uint64_t *)(code + 0x800);
     assert(!not_recovery(code, &kind) && !*answer);
