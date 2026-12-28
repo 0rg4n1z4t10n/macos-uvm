@@ -1,93 +1,108 @@
-# Graphics on macOS 11.0.1 to 11.3.1 (Apple silicon): the options
+# Drawing with the graphics chip on macOS before 11.4 (Apple silicon): every way
 
-28 December 2026. For Pedro's decision. No VM with mixed pieces has been built.
+28 December 2026. For Pedro's decision. All of it runs in test VMs only, and nothing here is on by default.
 
-macOS 11.4 is the first release with a complete graphics driver for a VM on Apple silicon. This page says what each older release lacks, the four ways to give it a picture, and what each way changes.
+macOS 11.4 is the first release with a complete graphics driver for a VM on Apple silicon. This page lists every way to let 11.0.1 to 11.3.1 draw with the Mac's graphics chip: how far each got, what it changes, and which rule it breaks. Ways that failed stay in, with the reason.
 
-How each statement is known: **[read]** in Apple's own files, by names, sizes and which function calls which; **[tested]** on Pedro's M5 Max; **[guess]** neither.
+How each statement is known: **[tested]** on Pedro's M5 Max; **[Linux]** built or run on Linux; **[read]** in Apple's own files, by names, sizes and which function calls which; **[guess]** none of these.
 
-## Summary
+## Where it stands
 
-| macOS | Has already | A. Pieces of 11.4 | B. Imitated iPad-type screen | C. Today's helper | D. A driver of our own | My recommendation |
-|---|---|---|---|---|---|---|
-| **11.3, 11.3.1** | Apple's own VM graphics driver, kernel half, screen included | **Likely.** One added file, a driver | Not needed | Works | Not needed | First try 11.3's own driver alone (no exception needed). Then allow A for these two |
-| **11.1, 11.2, 11.2.1, 11.2.2, 11.2.3** | Neither half | **Unlikely as it stands.** Three added drivers and at least two replaced parts of Apple's | Possible, large | Works on 11.0.1 and 11.3; not tried here | Possible, medium for the screen alone | Keep C; D (screen only) if the helper proves to be the problem |
-| **11.0.1** | Neither half | As above | Possible, large | Works | As above | Keep C; D (screen only) if the helper proves to be the problem |
+| Way | 11.3, 11.3.1 | 11.1 to 11.2.3 | 11.0.1 | What it changes |
+|---|---|---|---|---|
+| 1. Add only the missing Metal file | **Draws with the graphics chip** [tested]; its screen needs a cure | Not enough, the kernel half is missing too | Not enough | One added driver |
+| 2. All drivers of 11.4 on the release's own kernel | Joins, waits for the Mac [Linux] | 11.2.3 joins, waits for the Mac [Linux] | Joins, waits for the Mac [Linux] | Added drivers; two of Apple's shared drivers come from 11.4 |
+| 3. 11.3's or 11.4's kernel under the older system | Not needed | Prepared, waits for the Mac | Prepared, waits for the Mac | The kernel is another release's |
+| 4. The release's own Intel-type driver | Not needed | One base part exists for Intel only | One base part exists for Intel only | We'd write that base part |
+| 5. A Metal driver of our own | Possible, very large | Possible, very large | Possible, very large | Two added drivers of ours |
+| 6. An imitated iPad-type screen | No drawing with the chip | No drawing with the chip | No drawing with the chip | New hardware in our VM |
+| 7. Today's helper | Works [tested] | Not tried here | Works [tested] | One program of ours |
 
-**The decision that's needed now is small:** may 11.3 and 11.3.1 use one driver file of 11.4, `AppleParavirtGPUMetalIOGPUFamily.bundle`? Everything else can wait or needs no exception.
+**What I'd do:** way 2 for all of these releases, if the runs on the Mac bear it out. It keeps each release's own kernel and libraries, borrows only drivers, and is one and the same change everywhere. Way 1 is the smaller step for 11.3 and 11.3.1, but it needs a cure of ours for 11.3's own driver, which 11.4's has from Apple. Way 7 stays the one that needs no other release.
 
-Two things that I had said before were wrong, and better than I thought:
+### What I had wrong in the earlier version
 
-- 11.3 does not need a library from 11.4. `MetalSerializer` is in every release back to 11.0.1. [read]
-- 11.3's kernel half brings the screen with it, of the kind that the window server looks for. So 11.3 may not need the helper even without any piece of 11.4. [read; not tested]
-
-### Which versions this covers
-
-11.0.1 (20B29), 11.1 (20C69), 11.2 (20D64), 11.2.1 (20D74), 11.2.2 (20D80), 11.2.3 (20D91), 11.3 (20E232), 11.3.1 (20E241). All eight were compared with 11.4 (20F71). 11.0 (20A2411) is out: it only came installed on the first Macs with an M1, and Apple offers no image of it.
+- "11.4's drivers don't fit 11.0.1 to 11.2.3." They do, if the two shared drivers under them come along. Nothing else in the VM uses those two. [Linux]
+- "The library IOGPU may have to be replaced." It writes the list of what a drawing uses in another way, but the records in it are the same: 64 bytes, up to six pictures each, with the same fields in the same places. [read]
+- "17 of the screen's calls have other numbers." I had counted the filled places of a table that has gaps. 77 calls have the same number in 11.0.1, 11.2.3 and 11.3. Only seven of the ambient light sensor are gone, and one call hands over 628 bytes instead of 612. [read]
+- "Apple left the Metal file out of 11.3 by mistake." The first three betas of 11.3 have it, the fourth no longer does. So it was taken out on purpose. [read]
 
 ## What a picture needs
 
-1. **The kernel half:** a driver that talks to the Mac's graphics through our VM (`AppleParavirtGPUIOGPUFamily.kext`), built on three of Apple's shared kernel parts: IOGPUFamily, IOSurface and IOMobileGraphicsFamily.
-2. **The Metal half:** a file that programs load to use Metal (`AppleParavirtGPUMetalIOGPUFamily.bundle`), built on libraries of the system.
-3. **A screen that the window server accepts.** On Apple silicon it accepts only one kind, `IOMobileFramebuffer`, that of iPhones, iPads and Apple silicon Macs. [read, and seen on the Mac] The kernel half brings one (`AppleParavirtDisplay`), in 11.3 and in 11.4. [read]
+1. **The kernel half:** a driver that talks to the Mac's graphics through our VM (`AppleParavirtGPUIOGPUFamily.kext`), with `AppleParavirtIOSurface.kext`, on two shared parts of Apple's: IOGPUFamily and IOMobileGraphicsFamily.
+2. **The Metal half:** a file that programs load to use Metal (`AppleParavirtGPUMetalIOGPUFamily.bundle`).
+3. **The compiler for shaders:** `libAppleParavirtCompilerPlugin.dylib`, in the library cache of the full system.
+4. **A screen that the window server accepts.** The kernel half brings one. Without it, today's helper can show the picture that the graphics chip has drawn.
 
 | | 11.0.1 | 11.1 to 11.2.3 | 11.3, 11.3.1 | 11.4 |
 |---|---|---|---|---|
-| Kernel half | no | no | yes, 291 KB | yes, 295 KB |
-| Metal half | no | no | **no** | yes, 463 KB (217 KB of it for Apple silicon) |
+| Kernel half | no | no | yes, without one call | yes |
+| Metal half | no | no | no (in betas 1 to 3: yes) | yes, 463 KB |
+| Compiler for shaders | yes | yes | yes | yes |
 | Libraries that the Metal half asks for | all | all | all | all |
-| Names that the Metal half asks for and doesn't find | 0 | 0 | 0 | |
-| Calls into IOGPUFamily and their sizes, against 11.4 | the same 40 | the same 40 | the same 40 | |
-| Calls into IOMobileGraphicsFamily, against 11.4 | 79, not 77; the last 17 have other numbers | as 11.0.1 | the same 77 | |
-| Shared kernel classes of another size or shape than in 11.4 | 12 | 9 | **0** | |
+| Shared kernel classes that another shape would break | 0, if both shared parts come along | the same | 0 | |
 
-All [read]. 11.3's own kernel half even names the missing file as its Metal half. It looks as if Apple left it out of 11.3 by mistake. [guess]
+All [read].
 
-Without a Metal driver the window server draws with the processors: SkyLight has a second way of putting windows together for that case, and it's the one that draws today's pictures on 11.0.1 and 11.3. [read, tested] Core Animation's own drawing gives up when there is no Metal device. [read] So B, C and D's small form all mean drawing with the processors, as Pedro was told.
+### Other kernels, debug kits and betas
 
-## A. Pieces of 11.4
-
-### 11.3 and 11.3.1
-
-| Change | Kind | What it means |
+| Where | Kernel half | Metal half |
 |---|---|---|
-| Add `AppleParavirtGPUMetalIOGPUFamily.bundle` of 11.4 (463 KB) | **driver** | The window server and every program that uses Metal load it. Apple signed it. Its hash goes into the VM's list of trusted programs |
+| The system disks of 11.0.1 to 11.2.3, from which every kernel of theirs is made (M1 and developer kit) | no | no |
+| The system disks of 11.3 and 11.3.1 (M1 and VMs) | yes | no |
+| 33 of Apple's debug kits, from the first beta of 11.0 to 11.4 | no, nor any kernel for VMs [read on Pedro's Mac] | no |
+| 11.0 beta 3 | no | no |
+| 11.3 beta 1 | yes, 252 KB, with the screen in a driver of its own | **yes** |
+| 11.3 beta 2, beta 3 | yes, 291 KB | **yes** |
+| 11.3 beta 4 to beta 8 | yes, 291 KB | no |
+| 11.4 beta 1 | yes, 295 KB | yes |
 
-That's the only borrowed piece. The library cache of 11.3's full system is needed too, because recovery's smaller cache lacks MetalSerializer, but that is 11.3's own. This is how 11.7.11 works today, with 11.7.11's own bundle. [tested there; that 11.3's recovery lacks it too is a guess]
+[read] Apple still serves all of these betas as whole updates. The first beta's kernel half was built against the new shared parts already, so it fits the older releases no better. [Linux]
 
-- **Will it work?** Likely. The names, the calls with their sizes, the shared classes and the libraries Metal and MetalSerializer match by name. [read] Not covered by that: a field that changed its meaning without changing its size. The function that makes compute programs differs between 11.3's and 11.4's kernel halves, so that is the first place to look. [read; whether it matters is a guess]
-- **If it doesn't:** 11.4's kernel half could come along as a second driver. All 751 names that it asks for are in 11.3. [read]
-- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. No figure for 11.3 yet.
-- **Apps:** those that insist on Metal could work. Safari and Terminal already open without it. [tested]
-- **Apple's security checks:** none is switched off for this. One more hash is trusted, for a file that carries Apple's own signature.
-- **Upkeep:** none expected, since neither release changes any more.
+## 1. Add only the missing Metal file: 11.3 and 11.3.1
 
-### 11.0.1 to 11.2.3
+- **Tried:** 11.4's Metal file in 11.3's system, with 11.3's own kernel, drivers and full library cache.
+- **How far:** Metal offers the graphics chip, and filling, compiling, computing and drawing with blending give the right results. [tested on 11.3] The screen first stayed black.
+- **Why the screen stayed black:** 11.3's driver never wakes whoever waits for the graphics chip. Each wait lasts its limit of one second. So the screen appears after the window server has looked for it. 11.4's driver has the missing call. [read, tested] With that call added in the VM's memory, the window server opens the screen. [tested]
+- **Two changes to our copy of the file:** its name for the shader compiler is that of 11.4, and 11.3 has the compiler under another name. Apple's signature no longer covers that one text, which matters only with the checks on each page switched on.
+- **Kind:** driver. **Rule it breaks:** pieces of one release in another.
+- **Left:** a picture on the screen. Way 2 may do that without a cure of ours.
 
-| Change | Kind | What it means |
-|---|---|---|
-| Add 11.4's Metal half (463 KB) | **driver** | As above |
-| Add 11.4's kernel half (295 KB) | **driver** | Doesn't fit by itself, see below |
-| Add `AppleParavirtIOSurface.kext` (138 KB) | **driver** | The kernel half needs it. All 363 names that it asks for are there [read for 11.0.1, 11.1 and 11.2] |
-| Replace IOGPUFamily (929 KB) | **more complex** | See 1 |
-| Replace IOMobileGraphicsFamily (501 KB) | **more complex** | See 2 |
-| Replace IOSurface (592 KB) | **more complex** | See 3, may not be needed |
-| Make the screen's calls match again | **more complex** | See 4 |
-| Replace the system library IOGPU | **more complex** | See 5, may not be needed |
+## 2. All drivers of 11.4 on the release's own kernel
 
-**Why the kernel half doesn't fit by itself.** It asks for nine names. Four come with `AppleParavirtIOSurface.kext`. The other five are missing: four in IOGPUFamily, one in IOSurface. Worse than missing names: its classes extend Apple's shared ones, and those have another size and another number of functions in the older releases. A driver built for one shape writes to the wrong places in the other, and the kernel stops. [the shapes are read; the result is a guess, but a safe one]
+- **Tried on Linux:** the kernels of 11.0.1, 11.2.3 and 11.3, each joined with four drivers of 11.4: IOGPUFamily, IOMobileGraphicsFamily, AppleParavirtIOSurface and AppleParavirtGPUIOGPUFamily. All join and are placed in memory without a missing name. [Linux] 11.3's four drivers join as well.
+- **One gap:** 11.0.1's and 11.2.3's IOSurface lacks a function that only the hardware cursor asks for. Four instructions of ours answer it.
+- **What it replaces:** IOGPUFamily and IOMobileGraphicsFamily, the shared bases for graphics chips and screens. In a VM only these drivers use them. IOSurface, on which 34 other drivers rest, stays the release's own.
+- **What may still go wrong:** a field that means something else in the older library. [guess] The older library hands over 612 bytes for a new picture. The newer driver takes only 628, so 25 instructions of ours lengthen the older record. [Linux, in an emulated processor]
+- **Speed:** the Mac's graphics chip draws, as on 11.4 and later. No figure yet.
+- **Kind:** two added drivers and two in place of Apple's older ones. **Rule it breaks:** pieces of one release in another.
+- **Left:** the runs on the Mac.
 
-The more complex changes, one by one:
+## 3. 11.3's or 11.4's kernel under the older system
 
-1. **IOGPUFamily.** The base of all graphics drivers on Apple silicon. In a VM only ours uses it, so replacing it hurts nobody else. The kernels hold all names that 11.4's asks for, and it offers programs the same 40 calls. [read] Risk: medium.
-2. **IOMobileGraphicsFamily.** The base of all screens of this kind. Also used only by screens that a VM doesn't have. But 11.4 dropped two calls in the middle of its list, so 17 later calls have other numbers than the older system's library uses. Without number 4 below, the window server would call the wrong function. [read] Risk: high.
-3. **IOSurface.** The shared pictures that windows are made of. 34 other drivers of the release are built on it. The older calls keep their numbers, one is added at the end. [read] With 11.3's kernel half in place of 11.4's, the name missing in IOSurface isn't asked for, and this replacement may not be needed. [read; "may" is a guess] Risk: medium to high, because so much rests on it.
-4. **The screen's calls.** Either 11.4's list is put into the old order in the VM's memory, a change of ours to Apple's code, or the library IOMobileFramebuffer is replaced. That library exists only inside the shared cache, and changing the cache touches every program. Risk: high.
-5. **The library IOGPU.** It also exists only inside the shared cache. The functions that list what a drawing uses were renamed and reworked between 11.2.3 and 11.3. [read] If the kernel reads that list, the old library and the new kernel part misunderstand each other, and the library must come along too. [guess]
+- **Idea:** 11.3.1's kernel for VMs with all its own drivers, and only the system above it from 11.2.3 or 11.0.1. Nothing has to be joined by us.
+- **How far:** prepared, not run yet.
+- **Rule it breaks:** "one macOS release per VM", the plainest break of all these: the kernel is what most of a release's behavior comes from. Such a VM says little about how 11.0.1 behaves.
+- **Good for:** a quick answer to whether the older libraries work with the newer drivers.
 
-At the end of that road, 11.0.1's kernel would run with 11.4's graphics system, and part of the shared cache would be 11.4's too. That tells little about how 11.0.1 itself behaves, which is what such a VM is for. **I don't recommend it.**
+## 4. The release's own Intel-type driver
 
-## B. An imitated iPad-type screen
+- **Find:** 11.0.1 to 11.3.1 already hold a second graphics driver for VMs, built for Apple silicon too: `AppleParavirtGPU.kext` and `AppleParavirtGPUMetal.bundle`. Intel VMs use it. [read]
+- **Why it doesn't start:** both rest on an older shared part, `IOAcceleratorFamily2`, and its kernel driver is built for Intel only (971 KB) in 11.0.1, 11.2.3 and 11.3. The library that belongs to it is there for Apple silicon. [read]
+- **What it would take:** that kernel part written by us for Apple silicon, from the names it has to offer and the Intel version's behavior. Months. [guess] Our VM would also have to offer the graphics card as Intel VMs see it.
+- **Its charm:** every file of Apple's in the VM would be the release's own. **Rule it breaks:** none.
+
+## 5. A Metal driver of our own
+
+Three forms, from small to large:
+
+- **Our kernel half under Apple's Metal half.** Apple's kernel half has about 640 functions. With way 2 working there is no reason for it.
+- **Both halves ours, passing Metal's calls on to the Mac's Metal.** The system's own library MetalSerializer turns Metal's calls into a stream, in every release since 11.0.1, and Apple's Metal half is built on it. Ours would have to fill in all of Metal's device interface. Months. [guess]
+- **Metal in software.** I found no complete one in macOS. The part named MTLSimImplementation, in every release, is the receiving end for iPhone simulators and passes their drawing on to a real Metal device, so it needs one below it. [read by name; its use is a guess] It could serve as a pattern.
+
+**Rule it breaks:** none. The A12Z's own graphics chip imitated under Apple's unchanged driver would be the last form. That chip has no public description, its driver loads a program of its own into it, and it would have to run shaders in the A12Z's machine language. I'd call it out of reach. [guess]
+
+## 6. An imitated iPad-type screen
 
 The kernel for 11.0.1 to 11.2.3 is that of Apple's developer kit with an A12Z, the iPad Pro's chip. Its screen driver, `AppleMobileDispH11G.kext`, is in every release from 11.0.1 to 11.4 (1.2 MB). Our VM would play the hardware it expects. Nothing of Apple's changes, and no other release is involved.
 
@@ -100,7 +115,7 @@ What the driver expects, from the developer kit's own device list and from the d
 - **A second processor inside the controller.** The driver loads two programs of Apple's into it, for timing and for colors, and then talks to them through mailboxes: 285 functions. We would have to play those programs, not only the chip. There are settings to force a "normal mode" and a line that says "disabling M3". Whether a picture is possible without the second processor is open.
 - **A plug:** a DisplayPort link. The driver has a stand-in for it, switched on with the start argument `iomfb_video_if_stub`, so this part can probably be left out. [guess]
 
-What it would give: the window server hands over finished pictures itself, with a signal for each, so no helper and no extra copy inside the VM. Drawing still happens on the processors, because no Metal driver comes with it. [read]
+What it would give: no drawing with the graphics chip, only a screen. The window server hands over finished pictures itself, with a signal for each, so no helper and no extra copy inside the VM. Drawing still happens on the processors, because no Metal driver comes with it. [read]
 
 **Size:** the largest piece of hardware imitation in the project so far. Our PCI port and interrupt controller together are a small part of it. [guess] The largest unknown is the second processor. The registers have no public description for this chip. Asahi Linux describes the later M1's, which works in another way, with a much larger program on its second processor.
 
@@ -108,7 +123,7 @@ What it would give: the window server hands over finished pictures itself, with 
 
 **Upkeep:** the driver changed little between 11.0.1 and 11.4 (by size), so one imitation could serve all. [guess]
 
-## C. Today's helper
+## 7. Today's helper, no graphics chip
 
 A program of ours in the VM asks the window server for its picture and copies it to a plain screen (Apple's `AppleVirtualGraphics.kext` and a simple device of ours). Terminal opens 1.3 s after the click on 11.3 and 2.3 s on 11.0.1, Safari 1.9 s on 11.3. [tested]
 
@@ -123,28 +138,16 @@ A program of ours in the VM asks the window server for its picture and copies it
 
   Typing is done 13 ms before the moment at which macOS itself means to show it, the large scroll at worst 3.6 ms after it. The normal window shows 24 to 26 pictures a second, the large one 22. Not compared with a newer macOS yet.
   In about 5 s of large scrolling the window server used 2.44 s of processor time, Terminal 0.21 s and the helper 0.17 s. Making the extra picture is part of the window server's share: at 22 pictures a second and 7.4 ms each, up to about 0.8 s. [calculated, an upper limit] The rest is the drawing itself, which only a Metal driver takes away.
-- **Open fault:** with 2 to 6 processors, 11.3's window server stops for good after 1 to 3 s of scrolling, and so does 11.0.1's with 2 and 4. With 8 it hasn't in the few runs so far. [tested] The cause is unknown.
+- **A fault that's closed:** with 2 to 6 processors, the window server of 11.0.1 and 11.3 stopped for good after 1 to 3 s of scrolling. It was Apple's own fault in how work is handed out (libdispatch), fixed by Apple in macOS 13. With the same bit changed in the VM's copy, 17 of 17 runs stay alive. [tested]
 - **Apps:** no Metal. The size is fixed at 1920 by 1080 points.
 - **Security checks:** unchanged. The helper can see the whole screen, as a screen recorder can.
 - **Upkeep:** ours, small.
 
-## D. A graphics driver of our own
-
-**D1. The screen alone.** A kernel driver of ours that offers the window server the kind of screen it wants, and passes each finished picture to our VM. Apple's own does this in 11.3 with about 30 functions, which shows what is needed. [read]
-
-- **Changes:** one added driver, ours. Nothing of Apple's is changed or borrowed. Kind: **driver**.
-- **Speed:** as B: drawing with the processors. It saves the helper and the extra picture, up to about a third of the processor time in the large scroll and up to 9 ms for each picture. [calculated from C's figures] The larger part, the drawing, stays.
-- **Security checks:** unchanged. We join the kernel's drivers ourselves already, so no other switch is needed. [tested, with Apple's drivers]
-- **Upkeep:** the shared class has three shapes: 11.0.1 (436 functions), 11.1 to 11.2.3 (437), 11.3 and later (434). [read] So two builds for the releases that need it. Neither will change again.
-- **Unknown:** how much more than those functions the window server insists on. Apple's class for this is private, so we write our own description of it from the names.
-
-**D2. Metal too.** Both halves ours, or our kernel half under 11.4's Metal half. Apple's kernel half has 630 to 650 functions. Months of work, and I see no reason for it for releases of this age. [guess]
-
 ## How it would show to the user
 
-Proposed for A, and the same for any later borrowing. The names may change with the uvm tool.
+Proposed for ways 1 to 3, and the same for any later borrowing. The names may change with the uvm tool.
 
-- **Off by default.** Without the lines below, 11.3 starts as pure 11.3, with C. If a program then finds no Metal, nothing is switched on by itself.
+- **Off by default.** Without the lines below, 11.3 starts as pure 11.3, with way 7. If a program then finds no Metal, nothing is switched on by itself.
 - **On in the manifest,** spelled out per piece and release:
 
   ```yaml
@@ -162,30 +165,24 @@ Proposed for A, and the same for any later borrowing. The names may change with 
   Borrowed:  AppleParavirtGPUMetalIOGPUFamily.bundle
              from macOS 11.4 (20F71), driver, sha256 …
              reason: 11.3 has no Metal driver for a VM
+             (one such entry for each borrowed driver)
   ```
 
   and in `uvm images` a mark behind the version: `11.3+graphics-11.4`.
 - **Inside the VM,** a text file with the same list in our own folder, so that a bug report from the VM shows it. macOS's own version number stays 11.3.
 - **In a pushed image:** the image's settings and an annotation hold the list: name, release, build, hash and kind. Apple's file itself is never pushed. Whoever runs the image fetches it from Apple on their own Mac, and its hash is checked. `uvm pull` and `uvm run` show the line above for such an image, and `--no-borrow` refuses it.
 
-## Open points and the smallest test for each
+## In which order I'd test
 
-| # | Question | Smallest test | Needs an exception? |
+| # | Question | Test | State |
 |---|---|---|---|
-| 1 | Does 11.3's own kernel half give the window server a screen, without any Metal half? | 11.3 with today's graphics device in place of the plain screen, no helper. One start, a picture of Terminal | **No**, all from 11.3 |
-| 2 | Does 11.4's Metal half work on 11.3? | As 1, plus the one file and 11.3's own full library cache. First our small program that asks Metal for its device, then Terminal | **Yes, one file** |
-| 3 | Same on 11.3.1? | One start with 2's settings | Same as 2 |
-| 4 | How far does D1 go on 11.0.1? | A driver that only announces the screen and logs what the window server calls | No |
-| 5 | Can the A12Z's screen driver work without its second processor? | On Linux: read its "normal mode" to the end | No |
-| 6 | Would 11.0.1's library IOGPU understand 11.4's kernel part? | On Linux: compare how both sides read the list of resources | No |
-| 7 | Does the window server stop while scrolling because of the helper? | The same scrolling on 11.3 with 2 processors and no helper running | No |
-
-## Recommendation
-
-1. **11.3, 11.3.1:** run test 1 now. It needs no exception and may already remove the helper there. Then allow test 2, and if it passes, offer the borrowed file as described above, off by default.
-2. **11.0.1 to 11.2.3:** borrow nothing, and keep the helper. **Changed after the measurement:** I no longer plan D1 as the next step. The helper keeps up with typing and normal scrolling, and D1 wouldn't make the drawing itself faster. First comes the fault that stops the window server while scrolling. D1 is worth building if test 7 shows that the helper causes it, or if large windows matter on these releases.
-3. **B** stays on the shelf. It saves no more than D1 and is far more work.
+| 1 | Does 11.4's Metal file draw on 11.3? | Metal off screen | **Yes** |
+| 2 | Do 11.4's four drivers give 11.3 a screen as well? | Way 2 on 11.3, Terminal without the helper | Handed over |
+| 3 | Do the older libraries work with the newer drivers? | Way 2 on 11.2.3, then 11.0.1: Metal off screen | Handed over |
+| 4 | Does their window server draw to 11.4's screen? | The same VMs, Terminal without the helper | Handed over |
+| 5 | If 3 fails: is it the kernel or the library? | Way 3 with 11.2.3 | Prepared |
+| 6 | Same on 11.1, 11.2 to 11.2.2 and 11.3.1? | One start each | After 4 |
 
 ## Sources
 
-Apple's restore images of the nine builds, on Apple's server: drivers, library caches and the developer kit's device list (names and sizes only, compared on Linux with `compat/arm64/half11.py`, `calls11.py` and `table11.py`). The tests on the Mac are in `docs/apple-silicon/measured.md` and `decisions.md` of the boot test's branch. Asahi Linux's public notes on the M1's screen, read and not copied. Earlier page: [apple-silicon-windows-11.md](../apple-silicon-windows-11.md).
+Apple's restore images and whole updates, on Apple's server: drivers, library caches and the developer kit's device list (names, sizes and behavior only, compared on Linux with `compat/arm64/half11.py`, `calls11.py`, `table11.py`, `diff11.py`, `numbers11.py`, `slices11.py` and `gfx11.py`). Apple's public source of libdispatch. The debug kits were listed on Pedro's Mac. Asahi Linux's public notes on the M1's screen, read and not copied. Earlier page: [apple-silicon-windows-11.md](../apple-silicon-windows-11.md).

@@ -58,6 +58,14 @@ First commands with the small tool, which copies kernel and disk into memory at 
   screen of the kind the window server wants, and every library. The kernel half even names the file that is missing. For 11.0.1 to 11.2.3 the answer is the other way around: the drivers would fit only if three of Apple's shared kernel parts came along.
   Nothing mixed was built. [The options](../../apple-silicon/graphics-before-11.4.md).
 
+- **Everything on the table.** Pedro took all limits off for one question: can 11.0.1 to 11.2.3 draw with the Mac's graphics chip? Two answers of ours fell the same night. The kernel half does fit, if the two shared parts under it come along, and nothing
+  else in a VM uses those. And the screen's calls hadn't changed their numbers: we had counted the filled places of a table that has gaps. What had changed was one record, 16 bytes longer since 11.3, and 25 instructions lengthen the older one.
+- **A second of waiting that Apple forgot.** On 11.3, 11.4's one Metal file drew with the graphics chip at once, but the screen came two seconds late and the window server had stopped looking. 11.3's driver never wakes those who wait for the chip, so each
+  wait runs into its limit of one second. 11.4's has the call. That's the reason to lend all four drivers of 11.4 and not only the missing file.
+- **The file was there once.** The first three betas of 11.3 have the Metal file that 11.3 lacks. The fourth doesn't. Apple took it out.
+- **A picture for a screen that saves power.** On 11.7.11, Terminal now and then went black or back to an older picture. The window server hands over an idle picture 50 ms after the last change, with a mark, for screens that can show it again by themselves.
+  Nobody draws it in a VM. 15 of 31 pictures in one recording were such. Five instructions leave them out. Not tried on the Mac yet.
+
 Read for this, nothing copied: QEMU's description of its standard VGA and `bochs-display` devices (docs/specs/standard-vga); VESA's E-EDID standard; Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
 
 # Two other finds of the same day
