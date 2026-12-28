@@ -1,6 +1,6 @@
 name: Our Intel VM for Apple silicon Macs
 
-# Builds uvm-vmm with the engine for ARM processors on one Mac, since that needs Apple's SDK, and keeps it on the branch vmm-logs/RUN-intel. No VM runs here. run 5
+# Builds uvm-vmm with the engine for ARM processors on one Mac, since that needs Apple's SDK, and keeps it on the branch vmm-logs/RUN-intel. No VM runs here. run 6
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,7 +22,10 @@ jobs:
           mkdir "$RUNNER_TEMP/keep" && cd "$RUNNER_TEMP/keep"
           cp "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core" "$RUNNER_TEMP/engine/LICENSE.engine" .
           xcrun clang -arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/recovery/recovery.c" -lz -lbz2 -lcompression -o recovery
-          strip -x uvm-vmm-core
+          xcrun clang -arch x86_64 -mmacosx-version-min=10.13 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/speed/speed.c" -o speed.x86_64
+          xcrun clang -arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra "$GITHUB_WORKSPACE/intel-guests/speed/speed.c" -o speed.arm64
+          ./speed.arm64 1
+          strip -x uvm-vmm-core speed.x86_64
           codesign -f -s - --entitlements "$GITHUB_WORKSPACE/vmm/hv/uvm-vmm.entitlements" uvm-vmm-core
           ./uvm-vmm-core -h 2>&1 | head -3 || true
           ls -l

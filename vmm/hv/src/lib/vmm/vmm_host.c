@@ -45,7 +45,14 @@ vmm_host_state_init(void)
 	vmm_xsave_limits.xsave_enabled = 0;
 
 	ln = sizeof(uint32_t);
+#if defined(__aarch64__)
+	(void)ln;
+	cpuid_count(1, 0, regs);
+	avx1_0 = regs[2] & CPUID2_AVX;
+	if (avx1_0) {
+#else
 	if (!sysctlbyname("hw.optional.avx1_0", &avx1_0, &ln, NULL, 0) && avx1_0) {
+#endif
 		cpuid_count(0xd, 0x0, regs);
 		vmm_xsave_limits.xsave_enabled = 1;
 		vmm_xsave_limits.xcr0_allowed = XFEATURE_AVX;

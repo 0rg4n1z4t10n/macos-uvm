@@ -1,9 +1,10 @@
 #!/bin/bash
 # run.sh [STEP...]: our Intel VM on this Apple silicon Mac. Changes nothing on the Mac; what it writes goes to results/ and apple/ beside it. Each start is
 # ended after its time. Steps: devices mavericks sequoia where kept several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
-# Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/.
+# Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/; then
+# speed: the same small jobs in it, under Rosetta and on the Mac itself, 3 min, and a table in results/speed.txt.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple}
+steps=${*:-devices mavericks sequoia where kept several apple speed}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
@@ -11,12 +12,29 @@ chmod +x ts uvm-vmm-core recovery fetch.sh
 
 vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...
   local name=$1 seconds=$2 text=$3 cpus=$4 mb=$5; shift 5
-  ./ts "$seconds" "$text" ./uvm-vmm-core -A -H -P -u -w -c "$cpus" -m "${mb}M" -s 0:0,hostbridge "$@" > "results/$name.txt"
+  ./ts "$seconds" "$text" ./uvm-vmm-core -A -H -P -u -w -U "$uuid" -c "$cpus" -m "${mb}M" -s 0:0,hostbridge "$@" > "results/$name.txt"
   echo "$name: $(tail -1 "results/$name.txt")"
 }
 
 xnu() { # NAME PROCESSORS ROUND
   UVM_VMM_RAMDISK=init vm "$1-$2-$3" 30 'UVM-INIT done' "$2" 1024 -s 31,lpc -l com1,stdio -f "kcboot,$1.kernel,$uuid,serial=3 debug=0x8 rd=md0"
+}
+
+base() {
+  version=${VERSION:-10.15.7}
+  [ -s "apple/$version/boot-uuid" ] && return
+  mkdir -p "apple/$version"
+  ./fetch.sh "$version" "apple/$version/base.dmg" && ./recovery "apple/$version/base.dmg" "apple/$version" || { rm -rf "apple/$version"; echo "apple: no $version"; return 1; }
+  rm -f "apple/$version/base.dmg"
+}
+
+# The program comes on a disk of its own and is run from the recovery's, a copy that is thrown away.
+speed() { # NAME ROUNDS JOB
+  cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img
+  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 SAY="(sh|bash|root)[^\n]*# \$=d=1;[ -e /dev/disk1s1 ]&&d=0;/sbin/mount -uw /;/bin/cat /dev/disk\$d>/s;/bin/chmod 755 /s;/s $2 $3;echo SPEED-END;/sbin/reboot -q" \
+    vm "$1" 90 '^SPEED-END' 1 2048 -s 3,ahci-hd,results/apple.img -s 4,ahci-hd,results/speed.img -s 31,lpc -l com1,stdio \
+    -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v -s"
+  rm -f results/apple.img
 }
 
 # Single user, so that Apple's own launchd gives a shell on the serial port and nothing of the disk is changed beforehand.
@@ -50,12 +68,7 @@ for step in $steps; do
       done ;;
     several) for ((n = 1; n <= starts; n++)); do xnu mavericks 4 $n; xnu sequoia 4 $n; done ;;
     apple)
-      version=${VERSION:-10.15.7}
-      if [ ! -s "apple/$version/boot-uuid" ]; then
-        mkdir -p "apple/$version"
-        ./fetch.sh "$version" "apple/$version/base.dmg" && ./recovery "apple/$version/base.dmg" "apple/$version" || { rm -rf "apple/$version"; echo "apple: no $version"; continue; }
-        rm -f "apple/$version/base.dmg"
-      fi
+      base || continue
       # The kernel's drivers choose by the processor's model, so the first one with which it gets to the shell is taken: Coffee Lake, Ivy Bridge, Penryn.
       case $version in 10.9.* | 10.1[0-2].*) models=${MODELS:-306a9 10677} ;; *) models=${MODELS:-906ea 306a9 10677} ;; esac
       for UVM_VMM_CPU_MODEL in $models; do
@@ -68,6 +81,18 @@ for step in $steps; do
       UVM_VMM_ENGINE_KEPT=results/apple-$version.kept apple "apple-$version-again" 1 '-v -s'
       UVM_VMM_ENGINE_TALLY=results/where-apple-tally.txt apple "apple-$version-where" 1 '-v -s'
       apple "apple-$version-several" 4 '-v -s' ;;
+    speed)
+      base || continue
+      { cat speed.x86_64; head -c 131072 /dev/zero; } | head -c 131072 > results/speed.img
+      ./speed.arm64 5 > results/speed-mac.txt
+      ./speed.x86_64 5 > results/speed-rosetta.txt
+      for model in 306a9 906ea; do UVM_VMM_CPU_MODEL=$model speed "speed-vm-$model" 5 ""; done
+      for job in none $(awk '{ print $2 }' results/speed-mac.txt); do
+        UVM_VMM_CPU_MODEL=906ea UVM_VMM_ENGINE_TALLY=results/speed-tally-$job.txt speed "speed-where-$job" 3 "$job"
+      done
+      awk 'BEGIN { print "best of 5, ns a step      Mac   Rosetta  VM, SSE  VM, AVX  VM/Rosetta" } / *SPEED [a-z]+ / { sub(/.*SPEED /, ""); v[$1, FILENAME] = $2; if (!($1 in seen)) { seen[$1]; name[++n] = $1 } }
+        END { for (i = 1; i <= n; i++) { j = name[i]; r = v[j, ARGV[2]]; a = v[j, ARGV[4]]; printf "%-16s %12.2f %9.2f %8.2f %8.2f %8.2f\n", j, v[j, ARGV[1]], r, v[j, ARGV[3]], a, r ? a / r : 0 } }' \
+        results/speed-mac.txt results/speed-rosetta.txt results/speed-vm-306a9.txt results/speed-vm-906ea.txt | tee results/speed.txt ;;
     *) echo "no such step: $step" ;;
   esac
 done

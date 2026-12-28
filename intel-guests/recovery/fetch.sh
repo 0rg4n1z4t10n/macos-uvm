@@ -1,6 +1,6 @@
 #!/bin/bash
 # fetch.sh VERSION FILE: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers.
-# 10.13.6, 10.14.6 and 10.15.7 come with Apple's installers on swcdn.apple.com; "VERSION-service" and older ones come from its recovery service.
+# 10.13.6, 10.14.6 and 10.15.7 come with Apple's installers, on swscan.apple.com and swcdn.apple.com only; "VERSION-service" and older ones come from its recovery service.
 set -euo pipefail
 version=$1 file=$2
 catalog=https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog
@@ -40,10 +40,10 @@ installer() { # NAME_OF_THE_RELEASE
   local product
   curl --compressed -o "$file.catalog" "$catalog"
   perl -0777 -ne 'while (m{<dict>(?:(?!</?dict>).|<dict>(?:(?!</?dict>).|<dict>(?:(?!</?dict>).)*</dict>)*</dict>)*</dict>}sg) {
-    my $p = $&; my ($b) = $p =~ m{<string>(\S+/BaseSystem\.dmg)</string>} or next; my ($d) = $p =~ m{<string>(\S+English\.dist)</string>} or next; print "$b $d\n" }' "$file.catalog" |
+    my $p = $&; my ($b) = $p =~ m{<string>(\S+/BaseSystem\.dmg)</string>} or next; my ($d) = $p =~ m{<string>(\S+\.smd)</string>} or next; print "$b $d\n" }' "$file.catalog" |
   while read -r image about; do
     curl -o "$file.about" "${about/#http:/https:}" || continue
-    if grep -A1 '<key>VERSION</key>' "$file.about" | grep -q "<string>$1</string>"; then echo "${image/#http:/https:}"; fi
+    if grep -A1 '<key>CFBundleShortVersionString</key>' "$file.about" | grep -q "<string>$1</string>"; then echo "${image/#http:/https:}"; fi
   done | tail -1 > "$file.where"
   product=$(cat "$file.where")
   rm -f "$file.catalog" "$file.about" "$file.where"
