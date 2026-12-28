@@ -1,0 +1,6 @@
+port 49227
+lab: its folder holds 0.0 GB of 0
+lab: connection 1 opens
+lab: 1: cd /; rm -rf /Users/runner/Library/Caches/macos-uvm-lab-test/lab; rmdir /Users/runner/Library/Caches/macos-uvm-lab-test/lab; ln -s /Users/runner /Users/runner/Library/Caches/macos-uvm-lab-test/lab; mkdir /Users/runner/Library/Caches/macos-uvm-lab-test/other
+lab: connection 1 is closed
+lab: the session is closed, and nothing that it started runs any more
