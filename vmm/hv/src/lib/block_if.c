@@ -50,6 +50,7 @@
 #include <xhyve/block_cow.h>
 #include <xhyve/block_map.h>
 #include <xhyve/dtrace.h>
+#include <xhyve/support/misc.h>
 
 #include "mirage_block_c.h"
 
@@ -580,6 +581,10 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 		br->br_resid = 0;
 		break;
 	}
+
+	if (be->be_op == BOP_READ)
+		for (i = 0; i < br->br_iovcnt; i++)
+			uvm_host_written(br->br_iov[i].iov_base, br->br_iov[i].iov_len);
 
 	pthread_mutex_lock(&bc->bc_mtx);
 	be->be_status = BST_DONE;

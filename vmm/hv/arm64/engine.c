@@ -63,6 +63,7 @@ static struct vcpu_engine vcpus[VM_MAXCPU];
 static struct apic_page apic_pages[VM_MAXCPU];
 static uint64_t started_ns;
 static bool trace;
+static struct early_map { uint64_t gpa; void *at; size_t size; } early[8];
 static pthread_mutex_t post_lock = PTHREAD_MUTEX_INITIALIZER;
 
 #ifdef __linux__
@@ -566,6 +567,9 @@ create(int vcpuid)
 		handle = engine_create(&config, &ops);
 		if (handle != NULL)
 			engine_prepare_count(handle, (uint32_t)guest_ncpus);
+		for (size_t i = 0; handle != NULL && i < nitems(early); i++)
+			if (early[i].size != 0 && !engine_map_direct(handle, early[i].gpa, early[i].at, early[i].size))
+				fprintf(stderr, "engine: no direct access to %#llx\n", (unsigned long long)early[i].gpa);
 	} else {
 		handle = engine_create_secondary(vcpus[0].handle, (uint32_t)vcpuid, &ops);
 	}
@@ -921,21 +925,45 @@ uvm_guest_written(uint64_t gpa, uint64_t len)
 		engine_note_write(handle, gpa, len);
 }
 
+/* The same, where the device only knows the host's address; AT may lie outside of the guest's memory. */
+void
+uvm_host_written(const void *at, uint64_t len)
+{
+	uint64_t offset = (uint64_t)((uintptr_t)at - (uintptr_t)uvm_engine_ram);
+
+	if (offset < uvm_engine_low)
+		uvm_guest_written(offset, len);
+	else if (offset < uvm_engine_low + uvm_engine_high)
+		uvm_guest_written(offset - uvm_engine_low + (1ull << 32), len);
+}
+
+/* A device's memory that the guest reaches without its help, such as a screen. The engine gets it when it's there. */
 hv_return_t
 hv_vm_map(const void *uva, uint64_t gpa, size_t size, unsigned flags)
 {
 	EngineHandle *handle = vcpus[0].handle;
 
-	if (handle == NULL || (flags & HV_MEMORY_WRITE) == 0)
+	if ((flags & HV_MEMORY_WRITE) == 0)
 		return (-1);
-	return (engine_map_direct(handle, gpa, (void *)(uintptr_t)uva, size) ? 0 : -1);
+	if (handle != NULL)
+		return (engine_map_direct(handle, gpa, (void *)(uintptr_t)uva, size) ? 0 : -1);
+	for (size_t i = 0; i < nitems(early); i++)
+		if (early[i].size == 0) {
+			early[i] = (struct early_map){ gpa, (void *)(uintptr_t)uva, size };
+			return (0);
+		}
+	return (-1);
 }
 
 hv_return_t
 hv_vm_unmap(uint64_t gpa, size_t size)
 {
-	if (vcpus[0].handle == NULL)
-		return (-1);
+	if (vcpus[0].handle == NULL) {
+		for (size_t i = 0; i < nitems(early); i++)
+			if (early[i].gpa == gpa)
+				early[i].size = 0;
+		return (0);
+	}
 	engine_unmap_direct(vcpus[0].handle, gpa, size);
 	return (0);
 }

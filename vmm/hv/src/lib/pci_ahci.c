@@ -956,6 +956,7 @@ write_prdt(struct ahci_port *p, int slot, uint8_t *cfis,
 			break;
 		sublen = (len < ((int) dbcsz)) ? len : ((int) dbcsz);
 		memcpy(ptr, from, sublen);
+		uvm_host_written(ptr, sublen);
 		len -= sublen;
 		from = (void *) (((uintptr_t) from) + ((uintptr_t) sublen));
 		prdt++;

@@ -74,8 +74,10 @@ static inline void do_cpuid(unsigned ax, unsigned *p) { cpuid_count(ax, 0, p); }
 /* A device has written to the guest's memory; the engine for ARM hosts has to know (arm64/engine.c). */
 #ifdef __aarch64__
 void uvm_guest_written(uint64_t gpa, uint64_t len);
+void uvm_host_written(const void *at, uint64_t len);
 #else
 #define uvm_guest_written(gpa, len) ((void)0)
+#define uvm_host_written(at, len) ((void)0)
 #endif
 
 /* The local APIC's clock: vlapic.c's, or the engine's. */

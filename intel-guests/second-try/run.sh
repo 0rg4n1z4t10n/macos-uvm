@@ -1,11 +1,12 @@
 #!/bin/bash
-# run.sh [STEP...]: our Intel VM on this Apple silicon Mac, with kernels that we built ourselves. Needs nothing from the network and changes nothing; what it
-# writes goes to results/ beside it (a few MB). Each start is ended after its time. Steps: devices mavericks sequoia several
+# run.sh [STEP...]: our Intel VM on this Apple silicon Mac. Changes nothing on the Mac; what it writes goes to results/ and apple/ beside it. Each start is
+# ended after its time. Steps: devices mavericks sequoia several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
+# Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia several}
+steps=${*:-devices mavericks sequoia several apple}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
-chmod +x ts uvm-vmm-core
+chmod +x ts uvm-vmm-core recovery fetch.sh
 
 vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...
   local name=$1 seconds=$2 text=$3 cpus=$4 mb=$5; shift 5
@@ -15,6 +16,17 @@ vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...
 
 xnu() { # NAME PROCESSORS ROUND
   UVM_VMM_RAMDISK=init vm "$1-$2-$3" 30 'UVM-INIT done' "$2" 1024 -s 31,lpc -l com1,stdio -f "kcboot,$1.kernel,$uuid,serial=3 debug=0x8 rd=md0"
+}
+
+# Single user, so that Apple's own launchd gives a shell on the serial port and nothing of the disk is changed beforehand.
+apple() { # NAME PROCESSORS ARGUMENTS
+  case $version in 10.9.* | 10.1[0-2].*) export UVM_VMM_CPU_MODEL=306a9 ;; *) unset UVM_VMM_CPU_MODEL ;; esac
+  cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img
+  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 \
+    SAY='(sh|bash|root)[^\n]*# $=echo UVM-FIRST; /usr/bin/sw_vers; /usr/bin/uname -a
+ProductVersion=/sbin/mount; /bin/ls /; echo UVM-LAST; /sbin/reboot -q' \
+    vm "$1" 150 '^UVM-FIRST' "$2" 2048 -s 3,ahci-hd,results/apple.img -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $3"
+  rm -f results/apple.img
 }
 
 echo "second try, $(sw_vers -productVersion) $(sw_vers -buildVersion), $(sysctl -n machdep.cpu.brand_string)"
@@ -32,6 +44,15 @@ for step in $steps; do
     mavericks) for ((n = 1; n <= starts; n++)); do xnu mavericks 1 $n; done ;;
     sequoia) for ((n = 1; n <= starts; n++)); do xnu sequoia 1 $n; done ;;
     several) for ((n = 1; n <= starts; n++)); do xnu mavericks 4 $n; xnu sequoia 4 $n; done ;;
+    apple)
+      version=${VERSION:-10.15.7}
+      if [ ! -s "apple/$version/boot-uuid" ]; then
+        mkdir -p "apple/$version"
+        ./fetch.sh "$version" "apple/$version/base.dmg" && ./recovery "apple/$version/base.dmg" "apple/$version" || { rm -rf "apple/$version"; echo "apple: no $version"; continue; }
+        rm -f "apple/$version/base.dmg"
+      fi
+      apple "apple-$version-verbose" 1 '-v -s'
+      apple "apple-$version-several" 4 '-v -s' ;;
     *) echo "no such step: $step" ;;
   esac
 done
