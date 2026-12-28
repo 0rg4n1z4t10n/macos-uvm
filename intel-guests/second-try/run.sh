@@ -8,7 +8,7 @@
 # build: Apple's command line tools for that macOS, 0.4 GB from Apple's server once, and a part of uvm built with them in the VM, with random addresses
 # for programs and with fixed ones, 10 min; and
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min. macOS up to 10.15 needs two values of this
-# Mac's SMC for that. Where a sandbox keeps the VMM from it, KEYS (default ~/smc-keys) is the file that smc-keys wrote.
+# Mac's SMC for that. Where a sandbox keeps the VMM from it, KEYS (default ~/smc-keys) is the file that holds them, 64 bytes.
 cd "$(dirname "$0")" || exit 1
 steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff

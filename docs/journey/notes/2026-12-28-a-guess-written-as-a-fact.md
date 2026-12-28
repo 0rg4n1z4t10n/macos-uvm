@@ -10,4 +10,6 @@ Pedro read the line and knew better: Apple silicon Macs hold both. And he knows 
 
 So the VM is to get them from the Mac it runs on, as our Intel version always has. A small program asks, outside the sandbox, started by the owner of the Mac, and says only whether the values are there. While writing it we found a second reason why asking could have failed: these Macs have several services of the class that Intel Macs have once, and only one of them answers for keys. Our code took the first.
 
-What stays: the values come from the Mac and from nowhere else, and they don't appear in anything we publish.
+Then the program ran on his M5 Max, and the controller said "no such key", twice. Our guess had been right about the answer, and still not about the reason. Pedro came back with a third thing: the output of Asahi Linux's m1n1, running in place of macOS on an Apple silicon Mac, with both keys read. m1n1 doesn't ask what a key looks like before it reads it. Apple's driver wants that question first, and that is the one the controller answers with "no such key". The program now reads without asking first. Whether the driver lets that through is open as this is written.
+
+What stays: the values come from the Mac or from its owner, never from us, and they don't appear in anything we publish.

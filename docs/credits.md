@@ -61,7 +61,7 @@ Facts and ideas only, no code.
 | [reims-vgpu](https://github.com/steelbrain/reims-vgpu), [metal2vulkan](https://github.com/steelbrain/metal2vulkan) | steelbrain | GPL-2.0-or-later or LGPL-3.0-or-later; GPL-2.0 and GPL-3.0 texts | How macOS talks to a virtual graphics card |
 | [metal-virtio](https://github.com/defilantech/metal-virtio) | defilantech | Apache-2.0 | Metal over a virtio device |
 | qemu-macos | to be confirmed | not checked | Read for the graphics card; we still need the link from whoever read it |
-| [m1n1](https://github.com/AsahiLinux/m1n1), [asahi-nvram](https://github.com/AsahiLinux/asahi-nvram), [Asahi Linux's documentation](https://asahilinux.org/docs/) | Asahi Linux | m1n1 MIT with GPL-2.0 parts; asahi-nvram MIT | Handing over to the kernel, watching macOS from below, the settings store |
+| [m1n1](https://github.com/AsahiLinux/m1n1), [asahi-nvram](https://github.com/AsahiLinux/asahi-nvram), [Asahi Linux's documentation](https://asahilinux.org/docs/) | Asahi Linux | m1n1 MIT with GPL-2.0 parts; asahi-nvram MIT | Handing over to the kernel, watching macOS from below, the settings store; that the Mac's SMC gives keys it doesn't describe |
 | [xnulinux](https://github.com/AFK-surf/xnulinux) | AFK-surf | GPL-2.0-only and others, by folder | Starting Apple's programs without launchd; how fast macOS can come up |
 | [vphone-cli](https://github.com/Lakr233/vphone-cli) and its research pages | Lakr233 | MIT | That a monitor of one's own on the public Hypervisor framework is enough |
 | [kido](https://github.com/kido-sh/kido) and [KidoDarwin](https://github.com/kido-sh/darwin) | kido-sh | Apache-2.0; KidoDarwin by part: APSL-2.0, BSD, Apache-2.0, MPL-2.0 | A Darwin guest that starts in about a second |
