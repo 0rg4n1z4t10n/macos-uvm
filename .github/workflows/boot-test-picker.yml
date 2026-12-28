@@ -17,6 +17,7 @@ jobs:
       app: ${{ steps.c.outputs.app }}
       check: ${{ steps.c.outputs.check }}
       sizes: ${{ steps.c.outputs.sizes }}
+      facts: ${{ steps.c.outputs.facts }}
       version: ${{ steps.c.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +27,7 @@ jobs:
         run: |
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' || git ls-files)
           { echo "app=$(grep -cxE 'arm64-boot-test/app/(release|mac-check)' <<< "$f")"; echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")"
-            echo "sizes=$(grep -cx arm64-boot-test/rig/sizes.py <<< "$f")"; echo "version=$(cat arm64-boot-test/app/release)"; } >> "$GITHUB_OUTPUT"
+            echo "sizes=$(grep -cx arm64-boot-test/rig/sizes.py <<< "$f")"; echo "facts=$(grep -cx arm64-boot-test/rig/recovery-facts.py <<< "$f")"; echo "version=$(cat arm64-boot-test/app/release)"; } >> "$GITHUB_OUTPUT"
 
   test:
     runs-on: ubuntu-latest
@@ -52,6 +53,19 @@ jobs:
           mkdir /tmp/o; python3 arm64-boot-test/rig/sizes.py | tee /tmp/o/sizes.txt; cd /tmp/o; git init -q; git add -A
           git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm sizes; git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-sizes"
         env: {T: "${{ github.token }}"}
+
+  facts:
+    needs: what
+    if: needs.what.outputs.facts != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {version: [27.3.1, 14.6.1]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: claude/project-thread-yqp5jv, path: versions}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse 7zip python3-numpy > /dev/null
+      - run: cd versions/compat/arm64 && python3 -u ../../../arm64-boot-test/rig/recovery-facts.py ${{ matrix.version }}
 
   app:
     needs: what
