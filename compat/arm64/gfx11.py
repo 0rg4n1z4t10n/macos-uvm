@@ -8,7 +8,7 @@ import near11, same
 from kexts import arm64e, drivers
 from look import volume
 E = "/System/Library/Extensions/"
-BORROWED = more or ["com.apple.iokit.IOGPUFamily", "com.apple.iokit.IOMobileGraphicsFamily", "com.apple.driver.AppleParavirtGPUIOGPUFamily"]
+BORROWED = more or ["com.apple.iokit.IOGPUFamily", "com.apple.iokit.IOMobileGraphicsFamily", "com.apple.iokit.AppleParavirtIOSurface", "com.apple.driver.AppleParavirtGPUIOGPUFamily"]
 
 
 class Both:
