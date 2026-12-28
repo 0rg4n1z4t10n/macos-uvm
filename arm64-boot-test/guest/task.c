@@ -48,6 +48,11 @@ static int data_volume(void) {
     fd = open("private/var/root/Library/Preferences/.GlobalPreferences.plist", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd < 0 || n <= 0 || write(fd, data, (size_t)n) != n) perror("the preferences");
     close(fd);
+    if ((n = whole("/usr/local/uvm/all-preferences.plist")) > 0) {
+        fd = open("Library/Preferences/.GlobalPreferences.plist", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (fd < 0 || write(fd, data, (size_t)n) != n) perror("everyone's preferences");
+        close(fd);
+    }
     /* Until this is done the root is mounted from "root_device", which Disk Utility can't match with a disk. Nothing before the first app asks. */
     struct statfs root;
     bool writable = !statfs("/", &root) && !(root.f_flags & MNT_RDONLY);

@@ -400,6 +400,12 @@ int fetch_part(NSString *part, NSString *name) {
     return d && [d writeToFile:in_cache(name) atomically:YES] ? 0 : -1;
 }
 
+int fetch_large(NSString *part, NSString *name) {
+    NSDictionary *about, *man = open_image(nil, &about);
+    NSString *path = man[part][@"Info"][@"Path"];
+    return path ? store_large(name, path) : -1;
+}
+
 int fetch_base(void) {
     if (old_version()) return old_fetch_base(old_version());
     if (!access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK) || !access(in_cache(@"base.dmg.aea").fileSystemRepresentation, R_OK)) return 0;

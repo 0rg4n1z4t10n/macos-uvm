@@ -61,7 +61,7 @@ static NSString *list_file(blob kernel) {
 
 static int kernel_make(void);
 int prepare_kernel(void) {
-    NSString *kind = [NSString stringWithFormat:@"places 17 %s", getenv("UVM_SPARE") ?: ""];
+    NSString *kind = [NSString stringWithFormat:@"places 20 %s", getenv("UVM_SPARE") ?: ""];
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
@@ -104,6 +104,7 @@ static int kernel_make(void) {
     if (ram == MAP_FAILED || (old_machine ? old_boot_place : boot_place)(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
     if (!has_ssbs()) without_ssbs(ram, &l);
 #if __arm64__
+    if (!old_machine && l.darwin / 100 == 20) no_idle_pictures(ram + (l.kc_pa - m.ram_base), l.kc_size);
     const uint32_t kept = CHIP_REG(3, 3, 13, 0, 7);
     if (!old_machine && l.darwin / 100 == 20 && !(register_kept(kept) && vm_answer_switch(ram + (l.kc_pa - m.ram_base), l.kc_size, kept))) printf("note programs of this kernel can't switch their runnable memory\n");
 #endif
@@ -224,6 +225,8 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     }
     for (NSString *p in more_trust)
         if (!(in.trustcache = trust_merge(in.trustcache, map_file(p))).data) return fprintf(stderr, "error: %s can't be read\n", p.UTF8String), -1;
+    for (NSString *p in [@(getenv("UVM_TRUST") ?: "") componentsSeparatedByString:@":"])
+        if (p.length && !(in.trustcache = trust_merge(in.trustcache, map_file(p))).data) return fprintf(stderr, "error: %s can't be read\n", p.UTF8String), -1;
     arc4random_buf(in.seed, sizeof in.seed);
 #if __arm64__
     if (old_machine && !map_kernel) old_registers();
@@ -247,6 +250,24 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     else if (!g.sleep) *wait &= ~(0xffffu << 5);
     if (g.base_disk && !l->root_check_va) printf("note the check of the root disk wasn't found in this kernel\n");
     else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
+    for (NSString *words in [@(getenv("UVM_SKIP") ?: "") componentsSeparatedByString:@"|"]) {
+        uint64_t at[8];
+        int n = words.length ? lab_branches(in.kernel.data, in.kernel.len, words.UTF8String, at, 8) : 0;
+        if (words.length) printf("skip \"%s\": %d\n", words.UTF8String, n);
+        for (int i = 0; i < n; i++) printf("  at %#llx\n", at[i]), *(uint32_t *)(*ram + (l->kc_va + at[i] - l->virt_base)) = 0xd503201f;
+    }
+    for (NSString *words in [@(getenv("UVM_JUMP") ?: "") componentsSeparatedByString:@"|"]) {
+        uint32_t always;
+        uint64_t at = words.length ? lab_jump(in.kernel.data, in.kernel.len, words.UTF8String, &always) : 0;
+        if (words.length) printf("skip \"%s\" at %#llx\n", words.UTF8String, at);
+        if (at) *(uint32_t *)(*ram + (l->kc_va + at - l->virt_base)) = always;
+    }
+    for (NSString *pair in [@(getenv("UVM_WORDS") ?: "") componentsSeparatedByString:@","]) {
+        unsigned long long at, w;
+        if (sscanf(pair.UTF8String, "%llx:%llx", &at, &w) != 2) continue;
+        uint32_t *p = (uint32_t *)(*ram + (l->kc_va + at - 0xfffffe0007004000 - l->virt_base));
+        printf("word at %#llx: %08x, now %08llx\n", at, *p, w), *p = (uint32_t)w;
+    }
     if (!g.check_pages && !pages_unchecked(*ram, l)) printf("note the check of signed pages wasn't found in this kernel\n");
     if (g.plain && !screen_can_open(*ram, l)) printf("note where the kernel switches its console wasn't found, so a screen can't be opened\n");
     if (!has_ssbs() && without_ssbs(*ram, l)) printf("note this processor lacks a bit that the kernel expects, in %d places\n", l->nssbs);

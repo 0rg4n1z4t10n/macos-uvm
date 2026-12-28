@@ -17,6 +17,7 @@ uint64_t fetched_bytes(void);
 int fetch_list(void);
 /* Leaves one small part of the build manifest there under another name. */
 int fetch_part(NSString *part, NSString *name);
+int fetch_large(NSString *part, NSString *name);
 /* A file of that folder, or any by its full path. */
 blob map_file(NSString *name);
 bool other_macos(const char *version); /* from here on all is about this version's recovery, in a folder of its own */

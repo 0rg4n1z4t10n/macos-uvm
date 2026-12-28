@@ -1,4 +1,6 @@
 #include "gfx.h"
+#include "probe.h"
+#include "enc.h"
 #include "inside.h"
 #import <AppKit/AppKit.h>
 #import <IOSurface/IOSurfaceRef.h>
@@ -123,6 +125,7 @@ static bool fetch(void) {
         static bool told;
         if (done.error && !told) told = true, printf("gfx: %s\n", done.error.localizedDescription.UTF8String);
         if (C.frame) C.frame(to.iosurface);
+        probe(to.iosurface);
         static _Atomic(double) next;
         double now = CFAbsoluteTimeGetCurrent();
         if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? between : 0.1)), dispatch_async(frames, ^{ measure(to); });
@@ -227,17 +230,48 @@ static bool mend_framework(void) {
     return true;
 }
 
+static void traced(const char *what, uint64_t at, uint64_t v) {
+    static int on = -1; static _Atomic int n;
+    if (on < 0) on = getenv("UVM_GFX_TRACE") ? 1 : 0;
+    if (on && n++ < 1500) printf("gfxt %.2f %s %#llx %#llx\n", (CFAbsoluteTimeGetCurrent() - began) * 1000, what, at, v);
+}
+static void later(uint32_t v) {
+    static int us = -1; static dispatch_queue_t q;
+    if (us < 0) us = atoi(getenv("UVM_GFX_LATE") ?: "0"), q = dispatch_queue_create("late", 0);
+    if (!us) return traced("card-irq", v, 0), C.interrupt(C.ctx, C.card.irq);
+    traced("card-irq-asked", v, 0);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, us * 1000), q, ^{ traced("card-irq", v, 0); C.interrupt(C.ctx, C.card.irq); });
+}
+
+typedef void (*command_way)(id, SEL, const uint16_t *, uint32_t, const void *, size_t);
+static command_way swap_before, define_before;
+static void dump(const char *what, const uint8_t *p, size_t n) { char t[400] = ""; for (size_t i = 0; i + 4 <= n && i < 64; i += 4) snprintf(t + strlen(t), 20, " %08x", *(const uint32_t *)(p + i)); printf("gfxt %.2f %s %zu bytes:%s\n", (CFAbsoluteTimeGetCurrent() - began) * 1000, what, n, t); }
+static void swap_mapping(id self, SEL s, const uint16_t *head, uint32_t stamp, const void *p, size_t n) {
+    if (getenv("UVM_GFX_TRACE")) dump("swap", p, n);
+    const char *task = getenv("UVM_GFX_TASK"); uint32_t own[64];
+    if (task && n <= sizeof own) memcpy(own, p, n), own[1] = (uint32_t)atoi(task), p = own;
+    swap_before(self, s, head, stamp, p, n);
+}
+static void define_task(id self, SEL s, const uint16_t *head, uint32_t stamp, const void *p, size_t n) { if (getenv("UVM_GFX_TRACE")) dump("task", p, n); define_before(self, s, head, stamp, p, n); }
+
+static IMP set_way(Method m, IMP i) { return ((IMP (*)(Method, IMP))dlsym(RTLD_DEFAULT, "method_setImplementation"))(m, i); }
+
 static int start_devices(void) {
+    Class fifo = NSClassFromString(@"PGFIFO");
+    Method m = class_getInstanceMethod(fifo, NSSelectorFromString(@"CmdDisplaySwapMapping:stampValue:withPayload:payloadSize:"));
+    if (m) swap_before = (command_way)set_way(m, (IMP)swap_mapping);
+    m = class_getInstanceMethod(fifo, NSSelectorFromString(@"CmdDefineTask2:stampValue:withPayload:payloadSize:"));
+    if (m) define_before = (command_way)set_way(m, (IMP)define_task);
     id d = [NSClassFromString(@"PGIOSurfaceHostDeviceDescriptor") new];
     [d setMmioLength:C.mapper.len];
     [d setMemoryMapDescriptor:memory_map()];
-    [d setRaiseInterrupt:^(uint32_t v) { C.interrupt(C.ctx, C.mapper.irq); }];
+    [d setRaiseInterrupt:^(uint32_t v) { traced("mapper-irq", v, 0); C.interrupt(C.ctx, C.mapper.irq); }];
     mapper = [[NSClassFromString(@"PGIOSurfaceHostDevice") alloc] initWithDescriptor:d];
 
     PGDeviceDescriptor *c = [PGDeviceDescriptor new];
     c.device = gpu;
     c.mmioLength = C.card.len;
-    c.raiseInterrupt = ^(uint32_t v) { C.interrupt(C.ctx, C.card.irq); };
+    c.raiseInterrupt = ^(uint32_t v) { later(v); };
     [(id)c setMemoryMapDescriptor:memory_map()];
     [(id)c setUsingIOSurfaceMapper:YES];
     if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@0 forKey:@"deviceFeatureLevel"];
@@ -271,6 +305,7 @@ int gfx_start(const gfx_config *c) {
         if (getenv("UVM_SHADERS") && keep_at) keep_at(@(getenv("UVM_SHADERS")));
         gpu = MTLCreateSystemDefaultDevice();
         commands = [gpu newCommandQueue];
+        enc_watch(gpu, commands);
         frames = dispatch_queue_create("uvm.frames", getenv("UVM_THREADS") ? DISPATCH_QUEUE_SERIAL : dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0));
         @try {
             if (!gpu || start_devices() || (C.width && add_display())) return fprintf(stderr, "gfx: the card can't be made\n"), -1;
@@ -296,6 +331,7 @@ bool gfx_access(uint64_t pa, unsigned size, bool write, uint64_t *value) {
             for (unsigned o = 0; o < size; o += 4) *value |= (uint64_t)[card mmioReadAtOffset:at + o] << 8 * o;
         }
     }
+    traced(to_card ? write ? "card-w" : "card-r" : write ? "mapper-w" : "mapper-r", at, *value);
     return true;
 }
 

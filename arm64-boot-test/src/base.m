@@ -158,6 +158,10 @@ static void change_jobs(NSMutableString *spec, NSString *root, NSString *helpers
     NSDictionary *preferences = macos_of(root) < 27 ? @{@"NSAutomaticWindowAnimationsEnabled": @NO} : @{@"NSRunningInBaseSystem": @NO, @"NSAutomaticWindowAnimationsEnabled": @NO};
     [spec appendFormat:@"file\t%@\t/usr/local/uvm/preferences.plist\t644\n",
                        write_file(@"preferences.plist", [NSPropertyListSerialization dataWithPropertyList:preferences format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
+    /* On an A12Z, whose kernel starts macOS 11.0.1 and 11.2.3 here, the window server wants its pictures compressed. The virtual card can't do that. This is Apple's own switch. */
+    if (macos_of(root) == 11)
+        [spec appendFormat:@"file\t%@\t/usr/local/uvm/all-preferences.plist\t644\n",
+                           write_file(@"all-preferences.plist", [NSPropertyListSerialization dataWithPropertyList:@{@"CAEnableFramebufferCompression": @NO, @"CAEnableIOSurfaceCompression": @NO} format:NSPropertyListXMLFormat_v1_0 options:0 error:nil])];
     /* Recovery has a script for it, whose shell starts others. */
     [spec appendFormat:@"file\t%@/uvm-task\t/usr/libexec/rc.temporaryDataVolume\t755\n", helpers];
     [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];

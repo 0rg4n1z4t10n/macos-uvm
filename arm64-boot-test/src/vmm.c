@@ -210,8 +210,10 @@ static uint64_t aes_access(uint32_t off, unsigned size, bool write, uint64_t v) 
 
 static _Thread_local int self; /* the processor of this thread, set for an old machine only */
 static uint64_t psci_on(uint64_t mpidr, uint64_t entry, uint64_t context);
+static struct { uint64_t pa, n, pc; } fine[512];
 static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint64_t v) {
     n_mmio++;
+    if (getenv("UVM_PROFILE")) for (int i = 0; i < 512; i++) { if (fine[i].n && fine[i].pa != (pa | write)) continue; fine[i].pa = pa | write; fine[i].pc = pc; fine[i].n++; break; }
     if (!old_machine && pa >= M->gicd && pa < M->gicr + M->gicr_size) {
         static int told;
         if (!told++) printf("note the framework passed on an interrupt controller access at %#llx\n", pa);
@@ -460,7 +462,38 @@ static bool waiting(cpu_t *c, uint64_t pc) {
     return false;
 }
 
+static int profile_us;
+static uint64_t by_class[64], p_user, p_wait, p_kernel, p_other;
+static struct { uint64_t at, n; } spots[1 << 17];
+static void profile(cpu_t *c) {
+    uint64_t pc = pc_of(c);
+    if ((cpsr_of(c) & 0xf) == 0) { p_user++; return; }
+    if (waiting(c, pc)) { p_wait++; return; }
+    for (int i = 0; i < L->nkexts; i++) {
+        if (pc < L->kexts[i].lo || pc >= L->kexts[i].hi) continue;
+        if (strcmp(L->kexts[i].name, "com.apple.kernel")) break;
+        uint64_t at = (pc - L->kexts[i].lo) >> 6;
+        p_kernel++;
+        for (uint64_t h = at * 0x9e3779b97f4a7c15ull >> 47;; h = (h + 1) & 0x1ffff) if (!spots[h].n || spots[h].at == at) { spots[h].at = at, spots[h].n++; break; }
+        return;
+    }
+    p_other++;
+}
+static int by_spot(const void *a, const void *b) { uint64_t x = ((const uint64_t *)a)[1], y = ((const uint64_t *)b)[1]; return x < y ? 1 : x > y ? -1 : 0; }
+static void profile_say(void) {
+    fprintf(stderr, "PROF exits device=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\nPROF class", n_mmio, n_hvc, n_sysreg, n_wfx, n_vtimer);
+    for (int i = 0; i < 64; i++) if (by_class[i]) fprintf(stderr, " %#x:%llu", i, by_class[i]);
+    fprintf(stderr, "\nPROF samples user %llu wait %llu kernel %llu other %llu\n", p_user, p_wait, p_kernel, p_other);
+    for (int i = 0; i < 64 && regs_seen[i].n; i++) { uint32_t k = regs_seen[i].key; fprintf(stderr, "PROF register s%u_%u_c%u_c%u_%u %llu times from %#llx\n", k >> 20 & 3, k >> 14 & 7, k >> 10 & 15, k >> 1 & 15, k >> 17 & 7, regs_seen[i].n, regs_seen[i].pc); }
+    for (int i = 0; i < 512 && fine[i].n; i++) if (fine[i].n > 200) fprintf(stderr, "PROF device %#llx %s %llu times, last from %#llx\n", fine[i].pa & ~1ull, fine[i].pa & 1 ? "written" : "read", fine[i].n, fine[i].pc);
+    qsort(spots, 1 << 17, sizeof *spots, by_spot);
+    uint64_t lo = 0; for (int i = 0; i < L->nkexts; i++) if (!strcmp(L->kexts[i].name, "com.apple.kernel")) lo = L->kexts[i].lo;
+    fprintf(stderr, "PROF kernel at %#llx slide %#llx\n", lo, 0ull);
+    for (int i = 0; i < 400 && spots[i].n; i++) fprintf(stderr, "SPOT %llu %#llx\n", spots[i].n, spots[i].at << 6);
+}
+
 static void sample(cpu_t *c) {
+    if (profile_us) { profile(c); return; }
     uint64_t pc = pc_of(c), cpsr = cpsr_of(c);
     if ((cpsr & 0xf) == 0 && !user_ms) {
         user_ms = now_ms();
@@ -527,6 +560,7 @@ static void *cpu_main(void *arg) {
             break;
         }
         uint64_t esr = c->exit->exception.syndrome, pc = pc_of(c);
+        if (profile_us) by_class[esr >> 26 & 63]++;
         switch (esr >> 26 & 63) {
         case 0x01:
             n_wfx++;
@@ -728,14 +762,15 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     psci_on(0, l->entry_pa, l->bootargs_pa);
     pthread_t ahead;
     if (o->ahead_mb && m->cpus < MAX_CPUS && !pthread_create(&ahead, &a, look_ahead, NULL)) pthread_detach(ahead);
+    if (getenv("UVM_PROFILE")) profile_us = atoi(getenv("UVM_PROFILE"));
     double end = o->serial ? INFINITY : now_ms() + o->seconds * 1000.0;
     while (!atomic_load(&stopping)) {
-        dispatch_semaphore_wait(ended, dispatch_time(DISPATCH_TIME_NOW, (o->serial ? 1000000 : o->sample_us ? o->sample_us : 5000) * 1000ll));
+        dispatch_semaphore_wait(ended, dispatch_time(DISPATCH_TIME_NOW, (profile_us ? profile_us : o->serial ? 1000000 : o->sample_us ? o->sample_us : 5000) * 1000ll));
         double t = now_ms();
         if (t > end) stop("time limit");
         if (panic_ms && t > panic_ms + 3000) vm_stop(VM_CRASHED, "the guest's kernel panicked");
         if (user_ms && !o->serial && !o->vsock_dir && t > user_ms + o->after_user_ms) stop("reached the first program");
-        if (o->sample_us)
+        if (o->sample_us || profile_us)
             for (int i = 0; i < m->cpus; i++)
                 if (cpus[i].started) hv_vcpus_exit(&cpus[i].vcpu, 1);
     }
@@ -754,6 +789,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     if (line_len) uart_char('\n');
     if (o->graphics) gfx_finish();
     if (o->plain) plain_finish();
+    if (profile_us) profile_say();
     if (o->serial) {
         fprintf(stderr, "stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
         if (stop_how == VM_RESTARTED || panic_ms) print_panic(stderr);

@@ -1,0 +1,20 @@
+# Full macOS: what each version is started with
+
+`src/loader.c` and `src/image.m` read these from the environment. They're lab switches: nothing is set unless it's asked for.
+
+| Switch | What it does | Versions |
+|---|---|---|
+| `UVM_FULL="PREBOOT GROUP SYSTEM"` | the three volumes' UUIDs go to `/chosen`, and what names recovery goes | all |
+| `UVM_MATCH=1`, `UVM_BOOT_GROUP=1`, `UVM_SNAPSHOT=NAME` | the system is found by its volume, `boot-uuid` is the group's, the sealed snapshot's name | all |
+| `UVM_BLOB=FILE` | 48 bytes of our own and Apple's 208 bytes of the `SystemVolume` part, so that the kernel checks the volume itself | all |
+| `UVM_SPIH=FILE` | SHA-384 of the ticket for the library images, as `/chosen/asmb` `lp-spih` | 13 |
+| `UVM_TRUST=FILE:FILE` | more lists of trusted programs | all |
+| `UVM_WORDS=ADDRESS:WORD,...` | words of the kernel in memory, each printed with what stood there | 13, 12 |
+
+The words, by build. An address counts only for that build.
+
+| Build | Words | Why |
+|---|---|---|
+| 13.6 (22G120) | `0xfffffe0008746a14:aa1f03e1,0xfffffe0008746a18:97ec6305` | `AppleImage4` publishes the resource `IONVRAM` itself, since no driver of a settings store does here. Without it apfs gives up on `AppleImage4` and setting a password hangs |
+| 12.6.1 (21G217) | `0xfffffe00081e79cc:aa1f03e1,0xfffffe00081e79d0:97ed2ff8,0xfffffe00081e79ec:92800001` | the same. The kernel's text also needs `AppleImage4`'s `IOResourceMatch` as `IOKit` in place of `IONVRAM` (same length, two spaces after the tag) |
+| 12.6.1 (21G217) | `0xfffffe0007cd421c:1400004b` | disks other than the root's stay visible to programs (`IOService::doServiceMatch`). Without it launchd's first step doesn't find the helper volumes |

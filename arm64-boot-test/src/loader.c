@@ -213,6 +213,49 @@ static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_lay
     }
 }
 
+/* Lab: the conditional branches that lead to the code using WORDS, from the kernel's lowest address on. */
+int lab_branches(const uint8_t *k, size_t klen, const char *words, uint64_t *at, int most) {
+    text_use u;
+    uint64_t lo = ~0ull, off = 32;
+    int found = 0;
+    for (uint32_t i = 0, n = rd32(k + 16); i < n; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_SEGMENT_64 && rd64(k + off + 24) < lo && rd64(k + off + 32)) lo = rd64(k + off + 24);
+    if (!find_use(k, klen, words, &u)) return -1;
+    uint64_t from = u.p > 0x100000 ? u.p - 0x100000 : 0, to = u.fs - u.p > 0x100000 ? u.p + 0x100000 : u.fs - 4, first = u.p;
+    for (int i = 0; i < 60 && first >= 4; i++) {
+        uint32_t w = rd32(k + u.fo + first - 4);
+        if (w >> 26 == 0x05 || w == 0xd65f0fff || w == 0xd65f03c0 || w >> 26 == 0x25) break;
+        first -= 4;
+    }
+    for (uint64_t q = from; q < to && found < most; q += 4) {
+        uint32_t w = rd32(k + u.fo + q);
+        uint64_t goes;
+        if ((w & 0x7e000000) == 0x34000000 || (w & 0xff000010) == 0x54000000) goes = q + (uint64_t)((int64_t)((uint64_t)(w >> 5 & 0x7ffff) << 45) >> 43);
+        else if ((w & 0x7e000000) == 0x36000000) goes = q + (uint64_t)((int64_t)((uint64_t)(w >> 5 & 0x3fff) << 50) >> 48);
+        else continue;
+        if (goes >= first && goes <= u.p && (q < first || q > u.p)) at[found++] = u.va + q - lo;
+    }
+    return found;
+}
+
+/* Lab: the last conditional branch before the code using WORDS that goes past it, and the same as one without a condition. */
+uint64_t lab_jump(const uint8_t *k, size_t klen, const char *words, uint32_t *always) {
+    text_use u;
+    uint64_t lo = ~0ull, off = 32;
+    for (uint32_t i = 0, n = rd32(k + 16); i < n; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_SEGMENT_64 && rd64(k + off + 24) < lo && rd64(k + off + 32)) lo = rd64(k + off + 24);
+    if (!find_use(k, klen, words, &u)) return 0;
+    for (uint64_t q = u.p - 4; q > u.p - 160; q -= 4) {
+        uint32_t w = rd32(k + u.fo + q);
+        if ((w & 0x7e000000) != 0x34000000 && (w & 0xff000010) != 0x54000000) continue;
+        int64_t by = (int64_t)((uint64_t)(w >> 5 & 0x7ffff) << 45) >> 45;
+        if (by <= 0 || q + 4 * (uint64_t)by <= u.p) continue;
+        *always = 0x14000000 | (uint32_t)by;
+        return u.va + q - lo;
+    }
+    return 0;
+}
+
 /* At the end of a shutdown the kernel prints "CPU halted", asks its platform driver to switch off, which here has no way to do so, and
  * loops. This finds the instruction after that printf. */
 static void find_halt(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
@@ -568,8 +611,54 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
         char matching[256];
         snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", in->root_volume);
         dt_setstr(chosen, "root-matching", matching);
+        /* Lab: a whole system, UVM_FULL="PREBOOT GROUP SYSTEM", the UUIDs of its volumes. */
+        char preboot[40], group[40], system[40];
+        if (getenv("UVM_FULL") && sscanf(getenv("UVM_FULL"), "%39s %39s %39s", preboot, group, system) == 3) {
+            dt_remove(chosen, "osenvironment"), dt_remove(chosen, "boot-type"), dt_remove(chosen, "boot-command");
+            if (!getenv("UVM_MATCH")) dt_remove(chosen, "root-matching");
+            dt_setstr(chosen, "boot-uuid", getenv("UVM_BOOT_GROUP") ? group : system);
+            dt_setstr(chosen, "apfs-preboot-uuid", preboot);
+            dt_setstr(chosen, "associated-volume-group", group);
+            snprintf(matching, sizeof matching, "/%s/boot", group);
+            dt_setstr(chosen, "boot-objects-path", matching);
+            if (getenv("UVM_SNAPSHOT")) dt_setstr(chosen, "root-snapshot-name", getenv("UVM_SNAPSHOT"));
+            if (getenv("UVM_LIVE")) dt_set32(chosen, "root-live-fs", 1);
+            /* Lab: UVM_BLOB, the system volume's hash with its ticket (IMG4) behind the 48 bytes of that ticket's own hash, as iBoot hands it over. */
+            FILE *f = getenv("UVM_BLOB") ? fopen(getenv("UVM_BLOB"), "rb") : NULL;
+            if (f) {
+                static uint8_t blob[65536];
+                size_t n = fread(blob, 1, sizeof blob, f);
+                fclose(f);
+                if (n > 48) dt_set(chosen, "boot-manifest-hash", blob, 48), dt_set(dt_ensure(root, "chosen/secure-boot-hashes"), "system-volume-auth-blob", blob + 48, (uint32_t)(n - 48));
+            }
+            /* Lab: UVM_SPIH, 48 bytes: the hash of the cryptexes' ticket, which the Mac's own policy holds and iBoot hands over. macOS 13 compares it with the ticket. */
+            f = getenv("UVM_SPIH") ? fopen(getenv("UVM_SPIH"), "rb") : NULL;
+            if (f) {
+                uint8_t spih[48];
+                if (fread(spih, 1, 48, f) == 48) dt_set(dt_ensure(root, "chosen/asmb"), "lp-spih", spih, 48);
+                fclose(f);
+            }
+        }
     } else {
         dt_setrange(map, "RAMDisk", l->ramdisk_pa, in->ramdisk.len);
+        char preboot[40], group[40], system[40], place[64];
+        if (getenv("UVM_FULL") && sscanf(getenv("UVM_FULL"), "%39s %39s %39s", preboot, group, system) == 3) {
+            const char *w = getenv("UVM_PART") ? getenv("UVM_PART") : "abcdefg";
+            if (strchr(w, 'a')) dt_remove(chosen, "osenvironment");
+            if (strchr(w, 'b')) dt_remove(chosen, "boot-type");
+            if (strchr(w, 'c')) dt_remove(chosen, "boot-command");
+            if (strchr(w, 'd')) dt_setstr(chosen, "boot-uuid", group);
+            if (strchr(w, 'e')) dt_setstr(chosen, "apfs-preboot-uuid", preboot);
+            if (strchr(w, 'f')) dt_setstr(chosen, "associated-volume-group", group);
+            snprintf(place, sizeof place, "/%s/boot", group);
+            if (strchr(w, 'g')) dt_setstr(chosen, "boot-objects-path", place);
+        }
+        FILE *f = getenv("UVM_BLOB") ? fopen(getenv("UVM_BLOB"), "rb") : NULL;
+        if (f) {
+            static uint8_t blob[256];
+            if (fread(blob, 1, 256, f) == 256) dt_set(chosen, "boot-manifest-hash", blob, 48), dt_set(dt_ensure(root, "chosen/secure-boot-hashes"), "system-volume-auth-blob", blob + 48, 208);
+            fclose(f);
+        }
     }
 
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);

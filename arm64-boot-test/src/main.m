@@ -310,6 +310,9 @@ static int boot(int argc, char **argv) {
         o.vsock_dir = dir;
         o.commands = steps;
         o.ncommands = v.net ? COUNT(steps) : 1;
+        static vm_command line;
+        if (getenv("UVM_LINE")) line = (vm_command){"line", strdup([NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"/bin/sh\",\"-c\",\"%s\"]}", getenv("UVM_LINE")].UTF8String), 25000, "line.out"}, o.commands = &line, o.ncommands = 1;
+        for (NSString *d in [@(getenv("UVM_LAB_DISKS") ?: "") componentsSeparatedByString:@","]) if (d.length) device_disk(d.UTF8String, false);
         o.add_devices = devices_add;
         vm_pci(&m);
         words = [words stringByAppendingString:v.root == BASE_ON_DISK ? @" +base-disk" : v.root == BASE_IN_MEMORY ? @" +base" : @" +own"];
@@ -1476,6 +1479,7 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"prepare-safari"] && argc > 2) return safari_prepare(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"fetch-base"]) return fetch_base() ? 1 : 0;
         if ([cmd isEqual:@"fetch-part"] && argc > 3) return fetch_part(@(argv[2]), @(argv[3])) ? 1 : 0;
+        if ([cmd isEqual:@"fetch-large"] && argc > 3) return fetch_large(@(argv[2]), @(argv[3])) ? 1 : 0;
         if ([cmd isEqual:@"list"]) return fetch_list() ? 1 : 0;
         if ([cmd isEqual:@"place"] && argc > 3) return place(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "");
         if ([cmd isEqual:@"prepare"] && argc > 2) return prepare(@(argv[2]));

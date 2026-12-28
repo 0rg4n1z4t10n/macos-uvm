@@ -91,6 +91,8 @@ bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms);
  * it to no, for programs that start later. False if launchd hasn't answered yet. */
 bool not_recovery(uint8_t *ram, const boot_layout *l);
 /* For a processor without FEAT_SSBS: the kernel no longer expects its bit in SCTLR_EL1. Returns in how many places. */
+uint64_t lab_jump(const uint8_t *k, size_t klen, const char *words, uint32_t *always);
+int lab_branches(const uint8_t *k, size_t klen, const char *words, uint64_t *at, int most);
 int without_ssbs(uint8_t *ram, const boot_layout *l);
 /* Tells the kernel that it's a restore system, as Apple's launchd does later. False if it knows or the place wasn't found. */
 bool is_restore_system(uint8_t *ram, const boot_layout *l);
