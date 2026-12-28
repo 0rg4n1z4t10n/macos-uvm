@@ -37,7 +37,7 @@ cat > "$out/link" << END
 set -euo pipefail
 objects=() out=
 while [ \$# -gt 0 ]; do case \$1 in -framework) shift ;; -o) out=\$2; shift ;; *) objects+=("\$1") ;; esac; shift; done
-exec "\${LD64:-ld64.lld}" -arch arm64 -platform_version macos 15.0 26.5 -fixup_chains -headerpad 0x400 -dead_strip -ignore_auto_link -x -o "\$out" "\${objects[@]}" "$out/engine.a" "$out/lib/older.o" \$(cat "$out/lib/flags")
+exec "\${LD64:?}" -arch arm64 -platform_version macos 15.0 26.5 -fixup_chains -headerpad 0x400 -ignore_auto_link -o "\$out" "\${objects[@]}" "$out/engine.a" "$out/lib/older.o" \$(cat "$out/lib/flags")
 END
 chmod +x "$out/cc" "$out/link"
 # Swift's additions for macOS 12 and older, which the engine asks for by these names; the VMM needs macOS 15.

@@ -14,5 +14,5 @@ while [ $# -gt 0 ]; do
 done
 [ "$arch" != arm64 ] || arch=aarch64
 [ -z "$link" ] || args+=(-Wl,-headerpad,0x400)
-"${ZIG:?}" cc -target "$arch-macos.$min" -isystem "$here/include" -isystem "${TREE:?}/vmm/hv/linux-check/include" -F"$here/stubs" -F"$TREE/vmm/hv/linux-check/frameworks" "${args[@]}"
+"${ZIG:?}" cc -UNDEBUG -target "$arch-macos.$min" -isystem "$here/include" -isystem "${TREE:?}/vmm/hv/linux-check/include" -F"$here/stubs" -F"$TREE/vmm/hv/linux-check/frameworks" "${args[@]}"
 [ -z "$link" ] || "$here/bin/codesign" -s - --force "$out"

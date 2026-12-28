@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 11
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 12
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -20,6 +20,13 @@ jobs:
           python3 -m pip install -q capstone
           intel-guests/recovery/fetch.sh 10.15.7 base.dmg && dmg2img -s base.dmg base.img && rm base.dmg
           7z x -y -oparts base.img > /dev/null 2>&1 || true
-          p=$(find parts -path '*Language Chooser.app/Contents/MacOS/Language Chooser' | head -1)
-          intel-guests/recovery/words.py "$p" lca_has lca_ignore systemHas LCA+BT2 prev-lang HARDWARE_CHECK
-          sed -n 95,190p "$(find parts -name rc.install | head -1)" | grep -nE '^ *(if|el|fi|for|while|export|"|/)' | cut -c1-120
+          r=$(dirname "$(find parts -type d -path '*System/Installation' | head -1)")/..
+          for f in usr/sbin/kextcache usr/sbin/kextstat usr/sbin/kextutil usr/sbin/kextfind usr/libexec/kextd sbin/kextload usr/sbin/spctl; do [ -e "$r/$f" ] && printf '%s ' $f || printf '(no %s) ' $f; done; echo
+          find "$r/System/Library/Caches" "$r/System/Library/PrelinkedKernels" "$r/Library/Extensions" -maxdepth 6 | sed "s|^$r||" | head -40
+          ls "$r/System/Library/Extensions" | wc -l; find "$r/System/Library/Extensions" -name Info.plist | wc -l
+          find "$r/System/Installation" -maxdepth 3 | sed "s|^$r||" | head -60
+          p=$(find parts -path '*Utilities/Terminal.app/Contents/MacOS/Terminal' | head -1)
+          strings -n 6 "$p" | grep -iE 'OSINSTALL|login|/bin/|SHELL' | sort -u | head -40
+          intel-guests/recovery/words.py "$p" OSINSTALL_ENV /usr/bin/login login | cut -c1-140 | head -150
+          strings -n 6 "$r/usr/sbin/kextcache" | grep -E '^ *-|prelinked|system-caches' | sort -u | head -60
+          grep -vE '^ *#|^ *$' "$r/etc/rc.cdrom" | cut -c1-150 | head -150
