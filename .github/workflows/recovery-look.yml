@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 17
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 18
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -20,8 +20,13 @@ jobs:
           sudo apt-get install -y -qq zlib1g-dev llvm > /dev/null; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.11.6 10.10.5 10.9.5; do
             intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; echo "== $v"; stat -c %s out/boot.kc
-            7z x -y -oparts out/disk.img > /dev/null 2>&1 || true; r=$(find parts -maxdepth 4 -type d -name CoreServices -path '*System/Library*' | head -1); [ -n "$r" ] || r=$(find parts -type d -path '*/System/Library/CoreServices' | head -1); r=${r%/System/Library/CoreServices}
-            echo "root $r"; ls -la "$r/private/var/db/dyld" "$r/System/Library/dyld" "$r/System/Library/Caches/com.apple.dyld" 2>&1 | grep -v 'cannot access' || true; find "$r" -name '*dyld*' | grep -v Extensions | head -20 || true
-            echo "programs:"; ls "$r/bin" "$r/usr/bin" "$r/usr/sbin" | tr '\n' ' '; echo; echo "drivers $(ls "$r/System/Library/Extensions" | wc -l) libraries $(find "$r" -type f \( -name '*.dylib' -o -path '*.framework/Versions/*' \) | wc -l)"
-            rm -rf base.dmg out parts
+            python3 -c "
+          import mmap, struct
+          d = mmap.mmap(open('out/disk.img', 'rb').fileno(), 0, access=1)
+          for at in [d.find(b'H+\\0\\x04', i * 512 + 1024, i * 512 + 1028) for i in range(0, 1 << 17)]:
+              if at > 0:
+                  b, t, f = struct.unpack('>3I', d[at + 40:at + 52]); print('volume at', at - 1024, 'MB', b * t >> 20, 'free MB', b * f >> 20, 'disk MB', len(d) >> 20); break
+          " | sed 's/^/  /'
+            od -A d -t x1z -j 512 -N 1536 out/disk.img | grep -v ' 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ' | cut -c1-90 | head -30
+            rm -rf base.dmg out
           done
