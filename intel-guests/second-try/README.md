@@ -1,0 +1,19 @@
+# Second try: our Intel VM on an Apple silicon Mac
+
+The [first try](../first-try/README.md) ran the engine's own tests. This one runs `uvm-vmm`, our VMM, with that engine in place of an Intel processor, first with kernels that we built ourselves, then with Apple's.
+
+`./run.sh` does all of it, `./run.sh STEP...` a part. Each start ends by itself or after its time; every line of a start is in `results/`, with its time in ms.
+
+| Step | What runs | Longest | Needs |
+|---|---|---|---|
+| `devices` | Our test kernel: disks, interrupts, clocks, 1 and 4 processors. Known to fail: `single-step`, `watchpoint`, `trap-nm`, `trap-xm`, `trap-gp-msr`, `mmio-lapic`, `pic-*` | 3 min | |
+| `mavericks`, `sequoia` | The kernels of 10.9.5 and 15.6, built from Apple's public source, to our own first program, 5 times each | 5 min | |
+| `where` | The same once more, with the engine's count of where its time goes | 1 min | |
+| `several` | Both with 4 processors, 5 times | 5 min | |
+| `apple` | Apple's own recovery system of 10.15.7, to a shell in single user mode, where it says its version and restarts. 3 starts | 8 min | 0.5 GB from Apple's server, once; about 5 GB of disk |
+
+- **Changes:** nothing on the Mac. What it writes is in `results/` and `apple/` beside it; delete the folder to be rid of all. `VERSION=10.13.6 ./run.sh apple` takes another release (10.13.6, 10.14.6 or 10.15.7).
+- **Where to stop:** if `devices` or `mavericks` never gets to its end, the later steps have nothing to say.
+- **Which macOS first, and why:** 10.15.7. Its recovery comes from a server that needs no question to Apple's recovery service, its kernel needs no AVX, and it is the last release whose kernel and drivers are one file. 10.9.5 is next.
+
+Made by `.github/workflows/intel-second-try.yml` (the VMM and `recovery`) and `intel-guests.yml` (the kernels). `LICENSE.engine` is the engine's licence (MIT, nfzerox); the kernels are Apple's public source under the APSL 2.0 with our replacements for what isn't public.
