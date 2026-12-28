@@ -198,7 +198,7 @@ public final class ExternalBackend: VMBackend {
                 throw handle.stopError ?? UVMError("\(name) backend exited before the VM started")
             }
             if (try? ControlSocket.command(options.controlPath, "STATUS")) == "running" { return handle }
-            try? await Task.sleep(nanoseconds: 50_000_000)
+            try? await Task.sleep(nanoseconds: 10_000_000)
         }
         p.terminate()
         throw UVMError("\(name) backend did not start the VM")
@@ -247,11 +247,11 @@ public final class ExternalHandle: VMHandle {
         if stopped { return }
         _ = try? ControlSocket.command(controlPath, force ? "KILL" : "STOP")
         let deadline = Date().addingTimeInterval(force ? 15 : timeout)
-        while !stopped, Date() < deadline { try? await Task.sleep(nanoseconds: 200_000_000) }
+        while !stopped, Date() < deadline { try? await Task.sleep(nanoseconds: 10_000_000) }
         if !stopped {
             _ = try? ControlSocket.command(controlPath, "KILL")
             let hard = Date().addingTimeInterval(10)
-            while !stopped, Date() < hard { try? await Task.sleep(nanoseconds: 200_000_000) }
+            while !stopped, Date() < hard { try? await Task.sleep(nanoseconds: 10_000_000) }
         }
         if !stopped { kill(process.processIdentifier, SIGKILL) }
     }
@@ -281,7 +281,7 @@ public final class ExternalHandle: VMHandle {
                     throw UVMError("uvm can't reach the VM's agent: the VMM's sockets belong to another user (NET=1 runs the VMM as root; NET=user needs no root) (\(error))", tag: "agent-unreachable")
                 }
             }
-            try? await Task.sleep(nanoseconds: 250_000_000)
+            try? await Task.sleep(nanoseconds: 50_000_000)
         }
         throw UVMError("guest agent did not answer within \(Int(timeout)) s (\(last))", tag: "agent-timeout")
     }
