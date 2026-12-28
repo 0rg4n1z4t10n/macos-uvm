@@ -21,6 +21,10 @@ on:
         description: With vm, also run the plain Intel image test
         type: boolean
         default: false
+      try:
+        description: Also push the PKG's payload, unpacked, to the branch vmm-logs/RUN-try, for a try without an install
+        type: boolean
+        default: false
       part:
         description: With vm, only this part of scripts/test-recovery.sh (1, 2, 3 or writes), on one Intel Mac and without the Apple silicon job
         type: string
@@ -110,6 +114,8 @@ jobs:
     if: needs.changes.outputs.mac == 'true' && needs.changes.outputs.released == 'true'
     runs-on: macos-15-intel
     timeout-minutes: 60
+    permissions:
+      contents: write  # only the try step pushes, to vmm-logs/RUN-try
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -134,6 +140,16 @@ jobs:
           name: macos-uvm-pkg
           path: dist/*.pkg
           retention-days: 14
+      - name: The payload, unpacked, on vmm-logs/RUN-try
+        if: github.event_name == 'workflow_dispatch' && inputs.try
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pkgutil --expand-full dist/*.pkg x
+          mkdir try && for p in x/*/Payload; do cp -R "$p"/usr/local/. try/ 2> /dev/null || cp -R "$p"/. try/; done
+          ls -R try | head -40
+          cd try && git init -q -b try && git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Payload of run $GITHUB_RUN_ID"
+          git push -q "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "try:refs/heads/vmm-logs/$GITHUB_RUN_ID-try"
 
   vmm:
     name: Installed PKG boots macOS recovery with uvm-vmm (Intel, ${{ matrix.os }})
@@ -213,7 +229,7 @@ jobs:
     # Started by hand: installs 0.0.12 and an image of it, then this PKG over it, and makes the base (about 1.7 GB from Apple,
     # which stays on the runner). GitHub's Apple silicon Macs can't start the VM itself.
     needs: [macos]
-    if: github.event_name == 'workflow_dispatch' && inputs.part == ''
+    if: github.event_name == 'workflow_dispatch' && inputs.part == '' && !inputs.try
     runs-on: macos-15
     timeout-minutes: 60
     steps:
