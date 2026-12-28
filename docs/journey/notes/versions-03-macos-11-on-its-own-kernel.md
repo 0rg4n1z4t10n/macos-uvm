@@ -54,6 +54,9 @@ First commands with the small tool, which copies kernel and disk into memory at 
 - **Real pictures and a browser window.** Late that night Terminal and Disk Utility showed real pictures on 11.0.1 (2.3 s from the click), Terminal on 11.3 too (1.3 s), and Safari opened its window on 11.7.11.
 - **Safari on the other two.** 11.3's kernel for VMs keeps nothing per thread for the missing register, so our instructions keep the numbers themselves. On 11.0.1 Safari waits for the key store of a security chip that a VM lacks. We looked for a way
   to end the wait, and found that Apple's own key store driver of that release registers itself without the chip. It only wasn't among the drivers we had joined. Both work in our Linux tests, not tried on the Mac yet.
+- **The driver that lacked one file.** Pedro asked whether 11.4's graphics driver couldn't simply be reused. We had written that 11.3 has no driver for a VM's graphics card. Read again, name by name, 11.3 has all of it but one file: the kernel half, the
+  screen of the kind the window server wants, and every library. The kernel half even names the file that is missing. For 11.0.1 to 11.2.3 the answer is the other way around: the drivers would fit only if three of Apple's shared kernel parts came along.
+  Nothing mixed was built. [The options](../../apple-silicon/graphics-before-11.4.md).
 
 Read for this, nothing copied: QEMU's description of its standard VGA and `bochs-display` devices (docs/specs/standard-vga); VESA's E-EDID standard; Apple's XNU source 7195.50.7.100.1; Asahi Linux's documents and drivers for the interrupt controller, PCI port and pins; m1n1; Zhuowei Zhang's start of an A12Z kernel in QEMU.
 

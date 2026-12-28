@@ -2,6 +2,8 @@
 
 27 December 2026. Read from Apple's files of each release (names, matching rules, which function calls which). Nothing here has run on a Mac yet.
 
+All options side by side, with 11.4's pieces, for each release: [graphics-before-11.4.md](apple-silicon/graphics-before-11.4.md) (28 December).
+
 ## What the releases hold
 
 - No Metal driver for an arm64 VM until 11.4 (AppleParavirtGPUMetalIOGPUFamily.bundle). The older AppleParavirtGPU.kext needs IOAcceleratorFamily2, which exists for Intel only.
