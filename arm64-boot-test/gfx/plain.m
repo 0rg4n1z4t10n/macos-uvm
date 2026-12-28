@@ -1,4 +1,5 @@
 #include "plain.h"
+#include "probe.h"
 #include "../pci/screen.h"
 #import <AppKit/AppKit.h>
 #import <IOSurface/IOSurfaceRef.h>
@@ -58,6 +59,7 @@ static void look(void) {
     }
     IOSurfaceUnlock(s, 0, NULL);
     if (to) to(s);
+    probe(s);
     static double next;
     double now = CFAbsoluteTimeGetCurrent();
     if (file && now > next) next = now + (to ? 0.5 : 0.05), keep(&v);

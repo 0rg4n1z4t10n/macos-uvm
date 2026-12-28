@@ -373,6 +373,30 @@ static bool widen(work *w, part *p) {
 
 /* ---- pointers ---- */
 
+/* What a driver of a later release needs and an older one doesn't have, in our own words. An older IOSurface always shows its whole picture. */
+static const struct { const char *name; uint32_t code[4]; } OWN[] = {
+    {"__ZN9IOSurface24getImageOriginAndExtentsEv", {0x92800009, 0xa900251f, 0xf900091f, 0xd65f03c0}}, /* x8 = {0, 0, no limit, no limit, 0, 0} */
+};
+static symbol own_code[sizeof OWN / sizeof *OWN];
+
+static const symbol *stand_in(work *w, const part *p, const char *name) {
+    for (size_t i = 0; i < sizeof OWN / sizeof *OWN; i++) {
+        if (strcmp(name, OWN[i].name)) continue;
+        for (int k = 0; k < p->segs; k++) {
+            const segment *s = &p->seg[k];
+            uint64_t end = s->at + s->room;
+            if (s->region != EXEC) continue;
+            while (end > s->at && !w->image[end - 1]) end--;
+            end = (end + 31) & ~15ull;
+            if (end + sizeof OWN[i].code > s->at + s->room) continue;
+            memcpy(w->image + end, OWN[i].code, sizeof OWN[i].code);
+            own_code[i] = (symbol){OWN[i].name, end};
+            return &own_code[i];
+        }
+    }
+    return NULL;
+}
+
 static bool read_pointers(work *w, part *p) {
     if (!p->fix_size) return true;
     const uint8_t *h = p->m + p->fix, *starts = h + r32(h + 4), *end = h + p->fix_size;
@@ -406,6 +430,7 @@ static bool read_pointers(work *w, part *p) {
                     uint32_t which = v & 0xffff;
                     if (which >= imports) return free(b), stop(w, "%s: its chain of pointers is broken", p->in->id);
                     int64_t plus = f.sign ? 0 : (int64_t)(v >> 32 << 45) >> 45;
+                    if (!b[which].to && p->in->loose) b[which].to = stand_in(w, p, b[which].name);
                     if (!b[which].to && p->in->loose) b[which].to = look(&w->p[0].out, f.sign ? "_enodev" : "_gOSKextUnresolved"), w->stood_in++;
                     f.bind = b[which].name, f.missing = !b[which].to, f.to = f.missing ? 0 : b[which].to->at + (uint64_t)plus;
                     w->bound++;

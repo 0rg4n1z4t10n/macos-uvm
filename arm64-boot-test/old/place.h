@@ -6,7 +6,7 @@
 dt_node *old_tree(int cpus);
 /* Whether the tree has the PCI host of port.h. */
 extern bool old_port, old_card;
-extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch, old_switch_answered; /* the last two are 1 when the change was made */
+extern int old_clocks, old_clock_waits, old_moved_register, old_no_switch, old_switch_answered, old_idle_left_out, old_swaps_taken; /* the last four are 1 when the change was made */
 /* Registers, as CHIP_REG names them, that keep 64 bits inside the VM on this Mac, or 0: for the rights of pages and for the switch of runnable memory. */
 extern bool old_quiet; /* the kernel gets no serial port that it knows */
 enum { OLD_SPARES = 6 };
@@ -15,6 +15,8 @@ extern uint32_t old_spares[OLD_SPARES], old_answer;
 extern uint64_t old_vectors;
 /* For Apple's kernels for VMs of macOS 11, as they lie in memory: programs get the A12Z's switch of runnable memory, kept in the register KEPT. 0 if it can't be done. */
 int vm_answer_switch(uint8_t *k, size_t klen, uint32_t kept);
+int no_idle_pictures(uint8_t *k, size_t klen);
+int older_swaps(uint8_t *k, size_t klen);
 /* As boot_place, for a kernel for the A12Z joined with its drivers. READONLY gets the memory that the kernel locks. */
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]);
 /* The machine with the A12Z's devices, for a kernel of macOS 11 that knows no other, in place of the one that Apple's framework makes. */

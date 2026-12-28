@@ -1,0 +1,4 @@
+com.apple.iokit.IOGPUFamily IOGPUFamily.kext
+com.apple.iokit.IOMobileGraphicsFamily IOMobileGraphicsFamily.kext
+com.apple.iokit.AppleParavirtIOSurface AppleParavirtIOSurface.kext
+com.apple.driver.AppleParavirtGPUIOGPUFamily AppleParavirtGPUIOGPUFamily.kext loose

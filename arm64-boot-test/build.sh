@@ -25,6 +25,7 @@ clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foun
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
 if [ -n "$mac" ]; then swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift
 else linux/parts.sh $out "$(sha256sum < src/basekey.swift | cut -c1-16)" uvm-base-key; fi
+[ "$arch" = arm64 ] && clang "${flags[@]}" -o $out/uvm-old-lift old/lift.c old/lift_main.c && clang "${flags[@]}" -o $out/uvm-caches old/caches.c && clang "${flags[@]}" -o $out/uvm-old-corners old/corners.c old/corners_main.c
 [ "${1:-}" = tool ] && exit
 if [ "${1:-}" = parts ]; then
   to=${2:?the folder for the parts}; mkdir -p "$to/licenses"; to=$(cd "$to" && pwd)

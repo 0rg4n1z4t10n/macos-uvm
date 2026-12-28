@@ -19,6 +19,7 @@ static const old_release RELEASES[] = {
     {@"11.2.3", @"kernel.release.t8020", @"drivers-keys-11.0.txt", nil, @"2021WinterFCS/fullrestores/071-14756/5676903C-6D55-4412-B9DF-969F15F5491A/UniversalMac_11.2.3_20D91_Restore.ipsw", true},
     {@"11.3", @"kernel.release.vmapple", @"drivers-11.3.txt", nil, @"2021SpringFCS/fullrestores/071-29178/0E506A34-BA6B-40DF-AB6C-AAA981AD5953/UniversalMac_11.3_20E232_Restore.ipsw", true},
     {@"11.3.1", @"kernel.release.vmapple", @"drivers-11.3.txt", nil, @"2021SpringFCS/fullrestores/071-32411/2A29A9DC-01C7-4A50-A6C4-9705269F780D/UniversalMac_11.3.1_20E241_Restore.ipsw", true},
+    {@"11.4", @"kernel.release.t8020", @"drivers-late-11.0.txt", nil, @"2021SpringFCS/fullrestores/071-00710/AB478B0E-D78C-4DFE-9BDA-5497969A5272/UniversalMac_11.4_20F71_Restore.ipsw", true},
     {@"11.6", @"kernel.release.t8020", @"drivers-late-11.0.txt", nil, @"2021FallFCS/fullrestores/071-97388/C361BF5E-0E01-47E5-8D30-5990BC3C9E29/UniversalMac_11.6_20G165_Restore.ipsw", true},
     {@"11.7.11", @"kernel.release.t8020", @"drivers-late-11.0.txt", @"pieces-11.7.11.txt",
      @"2023SpringFCS/patches/047-32255/8C537538-2276-4D30-AEA3-8934521EA560/com_apple_MobileAsset_MacSoftwareUpdate/e7e703b5528a1d73fbcdb37c487160f9e4af5948.zip", true},
@@ -113,6 +114,7 @@ static bool from_disk(void *base, uint64_t at, void *to, size_t n) {
     }
 }
 
+static NSString *const LENT = @"drivers-lent.txt";
 static NSDictionary *flat(NSDictionary *info) {
     NSMutableDictionary *out = [NSMutableDictionary dictionary];
     for (NSString *end in @[@"", @"_arm64", @"_arm64e"]) {
@@ -146,9 +148,16 @@ static NSData *for_arm64e(NSData *d) {
     return nil;
 }
 
-static NSData *joined(NSString *disk, NSString *list, NSString *kernel_name) {
+/* An experiment, on request only: UVM_LEND names a release whose drivers of drivers-lent.txt join another release's kernel, in place of its own of the same name. */
+static NSData *joined(NSString *disk, NSString *list, NSString *kernel_name, NSString *lent) {
     NSMutableArray *kept = [NSMutableArray array];
-    NSArray<NSString *> *lines = list_of(list);
+    NSArray<NSString *> *others = lent ? list_of(LENT) : nil;
+    NSMutableArray<NSString *> *lines = [(others ?: @[]) mutableCopy];
+    for (NSString *line in list_of(list)) {
+        bool ours = true;
+        for (NSString *other in others) ours = ours && (!other.length || ![[line componentsSeparatedByString:@" "][0] isEqual:[other componentsSeparatedByString:@" "][0]]);
+        if (ours) [lines addObject:line];
+    }
     NSData *kernel = [NSData dataWithContentsOfFile:[disk stringByAppendingPathComponent:kernel_name]];
     join_part *parts = calloc(lines.count + 1, sizeof *parts);
     /* A driver for Intel only takes along all that name it as something they need. A line "- NAME" says that nobody uses anything of it here. */
@@ -162,7 +171,7 @@ round:
     for (NSString *line in lines) {
         NSArray<NSString *> *w = [line componentsSeparatedByString:@" "];
         if (w.count < 2 || [w[0] isEqual:@"-"]) continue;
-        NSString *at = [disk stringByAppendingPathComponent:w[1]], *base = [at stringByAppendingPathComponent:@"Contents"];
+        NSString *at = [[others containsObject:line] ? lent : disk stringByAppendingPathComponent:w[1]], *base = [at stringByAppendingPathComponent:@"Contents"];
         if (access([base stringByAppendingPathComponent:@"Info.plist"].fileSystemRepresentation, R_OK)) base = at;
         NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[base stringByAppendingPathComponent:@"Info.plist"]];
         if (!info) {
@@ -186,6 +195,7 @@ round:
             printf("left out: %s\n", w[0].UTF8String);
             continue;
         }
+        if ([others containsObject:line]) printf("lent: %s %s\n", w[0].UTF8String, [info[@"CFBundleVersion"] UTF8String]);
         [kept addObjectsFromArray:@[w[0], folder, about, exe ?: @"", program]];
         parts[count++] = (join_part){.id = w[0].UTF8String, .folder = folder.UTF8String, .program = name ? [program substringFromIndex:at.length + 1].UTF8String : NULL, .exe = exe.bytes, .exe_size = exe.length,
                                      .about = about.bytes, .about_size = about.length, .loose = w.count > 2};
@@ -264,13 +274,21 @@ int old_fetch(NSString *version) {
         if (!d || ![d writeToFile:in_cache(name) atomically:YES]) return fprintf(stderr, "%s couldn't be fetched\n", name.UTF8String), -1;
     }
     if (r->pieces ? !from_update(r->pieces, disk, false) : !drivers_of(pick, r, disk, list)) return -1;
-    NSData *kernel = joined(disk, list, r->kernel);
+    NSString *lender = getenv("UVM_LEND") ? @(getenv("UVM_LEND")) : nil, *lent = lender ? in_cache(@"lent") : nil;
+    if (lender) {
+        const old_release *from = release_of(lender);
+        NSDictionary *other, *parts = from && !from->pieces ? manifest_of(from, &other) : nil;
+        [NSFileManager.defaultManager createDirectoryAtPath:lent withIntermediateDirectories:YES attributes:nil error:nil];
+        if (!parts || !drivers_of(parts, from, lent, LENT)) return fprintf(stderr, "no drivers from macOS %s\n", lender.UTF8String), -1;
+    }
+    NSData *kernel = joined(disk, list, r->kernel, lent);
     dt_node *tree = own_tree(16);
     NSMutableData *t = [NSMutableData dataWithLength:dt_size(tree)];
     dt_write(tree, t.mutableBytes);
-    NSString *note = [NSString stringWithFormat:@"image version %@ build %@, %llu MB downloaded\n", about[@"ProductVersion"], about[@"ProductBuildVersion"], fetched_bytes() >> 20];
+    NSString *note = [NSString stringWithFormat:@"image version %@ build %@%@, %llu MB downloaded\n", about[@"ProductVersion"], about[@"ProductBuildVersion"], lender ? [@" with graphics drivers of " stringByAppendingString:lender] : @"", fetched_bytes() >> 20];
     if (![kernel writeToFile:in_cache(@"kernel.raw") atomically:YES] || ![t writeToFile:in_cache(@"devicetree.raw") atomically:YES]) return fprintf(stderr, "error: the kernel couldn't be joined\n"), -1;
     [NSFileManager.defaultManager removeItemAtPath:disk error:nil];
+    if (lent) [NSFileManager.defaultManager removeItemAtPath:lent error:nil];
     printf("%s", note.UTF8String);
     return [note writeToFile:mark atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
 }
