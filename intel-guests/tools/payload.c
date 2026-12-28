@@ -12,7 +12,8 @@
 #include <string.h>
 #include <zlib.h>
 #ifdef __APPLE__
-#include <compression.h>
+size_t compression_decode_buffer(uint8_t *, size_t, const uint8_t *, size_t, void *, int);	/* <compression.h> */
+#define COMPRESSION_LZMA 0x306
 #else
 #include <lzma.h>
 #endif

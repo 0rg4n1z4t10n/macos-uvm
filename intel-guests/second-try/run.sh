@@ -3,14 +3,15 @@
 # ended after its time. Steps: devices mavericks sequoia where kept several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
 # Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/; then
 # speed: the same small jobs in it, under Rosetta and on the Mac itself, 3 min, and a table in results/speed.txt; and
-# agent: it starts with our own first program in place of launchd and answers commands from the Mac, on a network of its own that leads nowhere, 2 min; and
+# agent: it starts with our own first program in place of launchd and answers commands from the Mac, on a network of its own that leads nowhere, 2 min; then
+# build: Apple's command line tools for that macOS, 0.4 GB from Apple's server once, and a part of uvm built with them in the VM, 10 min; and
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed agent screen}
+steps=${*:-devices mavericks sequoia where kept several apple speed agent build screen}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
-chmod +x ts uvm-vmm-core recovery fetch.sh speed.arm64 speed.x86_64 agent gvproxy
+chmod +x ts uvm-vmm-core recovery fetch.sh speed.arm64 speed.x86_64 agent gvproxy payload tools.sh
 
 vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...
   local name=$1 seconds=$2 text=$3 cpus=$4 mb=$5; shift 5
@@ -64,25 +65,61 @@ agent_base() {
   grep -q '[0-9] UVM-BASE made' results/agent-base.txt && mv results/agent.img "apple/$version/agent.img"
 }
 
-# A start on results/agent.img. gvproxy is the other end of the network card: its answers come from its own table, and it opens no port on the Mac.
-agent() { # ROUND PROCESSORS
-  local net=${TMPDIR:-/tmp} card=() switch=
+# A start of DISK that runs the commands of guest/STEPS. gvproxy is the other end of the network card: its answers come from its own table, and it opens no
+# port on the Mac.
+agent() { # NAME PROCESSORS MB SECONDS STEPS DISK OPTIONS...
+  local name=$1 cpus=$2 mb=$3 seconds=$4 steps=$5 disk=$6 net=${TMPDIR:-/tmp} card=() switch start n; shift 6
   net=${net%/}/uvm-n
   rm -f "$net" "$net.vm"; rm -rf results/line; ./agent make results/line
-  ./gvproxy -config guest/net.yaml -listen-vfkit "unixgram://$net" > "results/agent-$1-net.txt" 2>&1 & switch=$!
+  ./gvproxy -config guest/net.yaml -listen-vfkit "unixgram://$net" > "results/$name-net.txt" 2>&1 & switch=$!
   for ((n = 0; n < 50; n++)); do [ -S "$net" ] && { card=(-s "6,virtio-tap,unixgram=$net"); break; }; sleep 0.1; done
-  [ ${#card[@]} -gt 0 ] || echo "agent-$1: no network, results/agent-$1-net.txt says why"
+  [ ${#card[@]} -gt 0 ] || echo "$name: no network, results/$name-net.txt says why"
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall UVM_VMM_ENGINE_KEPT=results/agent.kept \
-    vm "agent-$1" 60 'Darwin Kernel Version' "$2" 2048 -W -s 3,ahci-hd,results/agent.img -s 5,ahci-hd,results/line/line.img ${card[@]+"${card[@]}"} -s 31,lpc -l com1,stdio \
-    -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk" > /dev/null &
-  local start=$!
-  ./agent run results/line 55 guest/steps > "results/agent-$1-steps.txt" 2>&1
+    vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,ahci-hd,$disk" -s 5,ahci-hd,results/line/line.img ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
+    -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk" > /dev/null & start=$!
+  ./agent run results/line "$seconds" "guest/$steps" > "results/$name-steps.txt" 2>&1
   wait $start
   kill $switch 2> /dev/null; wait $switch 2> /dev/null
   rm -rf "$net" "$net.vm" results/line
-  grep -v 'DNS servers' "results/agent-$1-net.txt" > results/net.new; mv results/net.new "results/agent-$1-net.txt"
-  echo "agent-$1, $2 processors: $(awk '/ AGENT there/ { a = $1 } / STATUS / && !b { b = $1 } / AGENT stops/ { c = $1 } END { print "agent after " a " ms, first command answered after " b ", stop asked at " c }' "results/agent-$1-steps.txt"), $(tail -1 "results/agent-$1-steps.txt"), $(tail -1 "results/agent-$1.txt")"
-  grep -h 'panic(cpu' "results/agent-$1.txt"
+  grep -v 'DNS servers' "results/$name-net.txt" > results/net.new; mv results/net.new "results/$name-net.txt"
+  echo "$name, $cpus processors: $(awk '/ AGENT there/ { a = $1 } / STATUS / && !b { b = $1 } / AGENT stops/ { c = $1 } END { print "agent after " a " ms, first command answered after " b ", stop asked at " c }' "results/$name-steps.txt"), $(tail -1 "results/$name-steps.txt"), $(tail -1 "results/$name.txt")"
+  grep -h 'panic(cpu' "results/$name.txt"
+  tail -1 "results/$name-steps.txt" | grep -q '^AGENT-END 0 '
+}
+
+# The same build with the same tools on the Mac itself: under Rosetta, then as they are.
+build_here() {
+  local t=$PWD/apple/tools/Library/Developer/CommandLineTools arch n
+  [ -x "$t/usr/bin/clang" ] || return
+  for arch in x86_64 arm64; do
+    for n in hello:hello:1 hello:hello:2 all:one:1 all:four:4 all:more:4; do
+      rm -rf "results/here/$arch/${n#*:}"
+      TIMEFORMAT="HERE $arch ${n%%:*} with ${n##*:}: %R s"
+      time arch -$arch "$t/usr/bin/make" -s -C guest/uvm-src -j"${n##*:}" "${n%%:*}" OUT="$PWD/results/here/$arch/${n#*:}" T="$t"
+    done
+  done 2>&1 | tee results/build-here.txt
+  rm -rf results/here
+}
+
+copy() { cp -c "$1" "$2" 2> /dev/null || cp "$1" "$2"; }
+
+# Apple's command line tools as a disk with a volume "tools", made by the guest from the archives in Apple's two packages. Left out: what isn't for C.
+tools_disk() {
+  [ -s apple/tools.img ] && return
+  local f
+  mkdir -p apple/packages
+  ./tools.sh apple/packages || return
+  ./payload apple/packages/CLTools_Executables.pkg results/tools-programs.txt '*/PrivateFrameworks/*' '*/usr/bin/swift*' '*/sourcekit*' '*/libclang.dylib' '*/clangd' '*/Frameworks/Python3*' '*/usr/lib/swift*' '*/share/*' > results/tools-1.img &&
+    ./payload apple/packages/CLTools_macOSNMOS_SDK.pkg results/tools-sdk.txt '*.swiftmodule*' '*.swiftinterface' '*/share/*' > results/tools-2.img &&
+    (cd guest && find uvm-src | cpio -o -H odc 2> /dev/null) > results/tools-3.img || return
+  for f in results/tools-[123].img; do dd if=/dev/zero of="$f" bs=1 count=1 seek=$((($(wc -c < "$f") / 1048576 + 1) * 1048576 - 1)) conv=notrunc 2> /dev/null; done
+  printf UVM-BLANK > results/tools.img; dd if=/dev/zero of=results/tools.img bs=1 count=1 seek=3221225471 conv=notrunc 2> /dev/null
+  mkdir -p apple/tools && (cd apple/tools && cpio -idm --quiet < ../../results/tools-1.img && cpio -idm --quiet < ../../results/tools-2.img)
+  copy "apple/$version/agent.img" results/agent.img
+  agent tools 4 2048 "${TOOLS:-300}" tools results/agent.img -s 4,ahci-hd,results/tools-1.img -s 8,ahci-hd,results/tools-2.img -s 9,ahci-hd,results/tools-3.img -s 10,ahci-hd,results/tools.img &&
+    grep -q ' TOOLS-MADE' results/tools-steps.txt && mv results/tools.img apple/tools.img
+  f=$?
+  rm -f results/agent.img results/tools.img results/tools-[123].img; return $f
 }
 
 echo "second try, $(sw_vers -productVersion) $(sw_vers -buildVersion), $(sysctl -n machdep.cpu.brand_string)"
@@ -137,10 +174,22 @@ for step in $steps; do
       export UVM_VMM_CPU_MODEL=906ea
       rm -f results/agent.kept
       agent_base || { echo "agent: no base, $(tail -1 results/agent-base.txt)"; continue; }
-      cp -c "apple/$version/agent.img" results/agent.img 2> /dev/null || cp "apple/$version/agent.img" results/agent.img
-      agent 1 1; agent 2 1; agent 3 4; agent 4 4
+      copy "apple/$version/agent.img" results/agent.img
+      n=0; for cpus in 1 1 4 4; do n=$((n + 1)); agent "agent-$n" $cpus 2048 55 steps results/agent.img; done
       rm -f results/agent.img
-      grep -h KEPT results/agent-[1-4]-steps.txt ;;
+      grep -h KEPT results/agent-[1-4]-steps.txt | grep -v '\$' ;;
+    build)
+      base && agent_base || { echo "build: no base"; continue; }
+      export UVM_VMM_CPU_MODEL=906ea
+      tools_disk || echo "build: no tools for the VM"
+      build_here
+      [ -s apple/tools.img ] || continue
+      for n in 1 2; do
+        copy "apple/$version/agent.img" results/agent.img; copy apple/tools.img results/tools.img
+        agent "build-$n" 4 4096 "${BUILD:-300}" build results/agent.img -s 8,ahci-hd,results/tools.img
+        rm -f results/agent.img results/tools.img
+        grep -hE 'hello from|BUILT|SPEED|TIME' "results/build-$n-steps.txt" | grep -v '\$'
+      done ;;
     screen)
       base || continue
       cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img

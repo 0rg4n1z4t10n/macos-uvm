@@ -1,0 +1,30 @@
+#!/bin/bash
+# programs.sh OUT: on Linux, the programs of the second try besides the VMM, for the Mac and for the guest. ZIG: how to call zig's C compiler (default
+# python3's ziglang package); LD64: Apple's linker as conda-forge builds it (cctools' ld), for our first program, which has no libraries.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd) top=$(cd "$(dirname "$0")/../.." && pwd)
+mkdir -p "$1/guest"; out=$(cd "$1" && pwd)
+zig=${ZIG:-python3 -m ziglang cc} ld=${LD64:?}
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+
+library() { # NAME SYMBOL...: enough of a library of macOS to link with it
+  local name=$1; shift
+  printf -- '--- !tapi-tbd\ntbd-version: 4\ntargets: [ arm64-macos ]\ninstall-name: /usr/lib/%s.dylib\nexports:\n  - targets: [ arm64-macos ]\n    symbols: [ %s ]\n...\n' "$name" "$(IFS=,; echo "$*")" > "$work/${name%.1}.tbd"
+}
+library libz.1 _uncompress
+library libcompression _compression_decode_buffer
+mkdir "$work/include"; cp /usr/include/{zlib,zconf}.h "$work/include"
+
+mac() { $zig -target aarch64-macos.15.0 -O2 -Wall -Wextra "$@"; }
+mac -o "$out/agent" "$here/agent.c"
+mac -I "$work/include" -L "$work" -lz -lcompression -o "$out/payload" "$top/intel-guests/tools/payload.c"
+
+make -s -C "$top/vmm/guest" CROSS=1 build/old/{uvm-init,lookup,uvm-pid1.o}
+cp "$top"/vmm/guest/build/old/{uvm-init,lookup} "$out/guest/"
+"$ld" -arch x86_64 -static -platform_version macos 10.9 10.9 -adhoc_codesign -e _begin -o "$out/guest/uvm-pid1" "$top/vmm/guest/build/old/uvm-pid1.o" 2>&1 | grep -v "option '-F" || true
+
+GOOS=darwin GOARCH=arm64 "$top/vmm/net/gvproxy/build.sh" "$out/gvproxy" "$out/LICENSES.gvproxy"
+cp "$here"/guest/{install.sh,steps,tools,build,net.yaml} "$out/guest/"
+mkdir -p "$out/guest/uvm-src"
+cp "$here"/guest/src/* "$top/intel-guests/speed/speed.c" "$top/vmm/guest/"{lookup.c,json.h,dns_msg.h,net_dhcp.h,net_iokit.h,agent_int.h,uvm.h} "$out/guest/uvm-src/"
+for f in $(sed -n 's/^AGENT := //p' "$here/guest/src/Makefile"); do cp "$top/vmm/guest/$f.c" "$out/guest/uvm-src/"; done
