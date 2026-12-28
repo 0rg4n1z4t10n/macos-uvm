@@ -61,6 +61,8 @@ static NSDictionary *surroundings(NSDictionary *more) {
     return env;
 }
 
+static pid_t vm_pid, child;
+
 /* A program to its end, whose output goes to the log, or into the file TO. */
 static int run(NSArray<NSString *> *args, NSDictionary *more, NSString *to) {
     NSTask *t = [NSTask new];
@@ -69,16 +71,18 @@ static int run(NSArray<NSString *> *args, NSDictionary *more, NSString *to) {
     t.environment = surroundings(more);
     if (to) [NSFileManager.defaultManager createFileAtPath:to contents:nil attributes:nil], t.standardOutput = [NSFileHandle fileHandleForWritingAtPath:to];
     if (![t launchAndReturnError:nil]) return -1;
+    child = t.processIdentifier;
     [t waitUntilExit];
+    child = 0;
     return t.terminationStatus;
 }
 
 /* The VM at work: one at a time. */
 static NSTask *vm;
-static pid_t vm_pid;
 static char vm_dir[NEW_FOLDER], vsock[100];
 static void end_by_signal(int s) {
     if (vm_pid > 0) kill(vm_pid, SIGKILL);
+    if (child > 0) kill(child, SIGTERM);
     _exit(128 + s);
 }
 
@@ -111,10 +115,11 @@ static bool vm_start(NSString *image, NSDictionary *settings, int wait_ms) {
     return ready;
 }
 
+/* Waits so long for the VM to end by itself, then asks it to shut down. */
 static void vm_end(int seconds) {
     for (int i = 0; i < seconds * 10 && vm.running; i++) usleep(100000);
-    if (vm.running) kill(vm_pid, SIGQUIT);
-    for (int i = 0; i < 100 && vm.running; i++) usleep(100000);
+    if (vm.running) kill(vm_pid, SIGTERM);
+    for (int i = 0; i < 150 && vm.running; i++) usleep(100000);
     if (vm.running) kill(vm_pid, SIGKILL);
     [vm waitUntilExit];
     vm_pid = 0;
@@ -182,7 +187,7 @@ static int large(NSString *part, NSString *name) {
         if (memcmp(magic, "AEA1", 4)) rename(at(got).fileSystemRepresentation, at(image).fileSystemRepresentation);
         else {
             NSString *key;
-            if (run_tool(@[beside(@"uvm-base-key"), at(got)], &key) || !key.length) return wrong(@"Apple's key server gave no key");
+            if (run_tool(@[@(getenv("UVM_KEY_TOOL") ?: beside(@"uvm-base-key").UTF8String), at(got)], &key) || !key.length) return wrong(@"Apple's key server gave no key");
             key = [@"base64:" stringByAppendingString:[key stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]];
             NSString *part_of = [image stringByAppendingString:@".part"];
             if (run_tool(@[@"/usr/bin/aea", @"decrypt", @"-i", at(got), @"-o", at(part_of), @"-key-value", key], NULL)) return drop(part_of), wrong(@"the download can't be opened");
@@ -264,8 +269,9 @@ static int system_disk(void) {
     if (clonefile(at(@"os.raw").fileSystemRepresentation, at(@"base.img").fileSystemRepresentation, 0)) return wrong(@"the disk can't be copied");
     if (disk_group(at(@"base.img").fileSystemRepresentation, group, &why)) return wrong(@(why));
     if (truncate(at(@"base.img").fileSystemRepresentation, (off_t)ROOM_GB << 30)) return wrong(@"the disk can't grow");
+    [NSFileManager.defaultManager copyItemAtPath:at(@"trustcache.raw") toPath:at(@"ramdisk.raw.trust") error:nil];
     NSMutableString *said = [NSMutableString string];
-    bool good = workshop(@[[[first_folder stringByAppendingPathComponent:@"ramdisk.raw"] stringByAppendingString:@":ro"], at(@"base.img")]) && bring(at(@"list/mtree.txt"), @"mtree.txt") &&
+    bool good = workshop(@[[at(@"ramdisk.raw") stringByAppendingString:@":ro"], at(@"base.img")]) && bring(at(@"list/mtree.txt"), @"mtree.txt") &&
                 bring(at(@"root_hash.im4p"), @"root_hash.im4p") && do_inside(@"seal", nil, said);
     vm_end(0);
     if (!good) return wrong(@"the system's disk couldn't be made");
@@ -345,9 +351,9 @@ static int agent(void) {
         uint8_t *p = k.mutableBytes, *end = p + k.length;
         int n = 0;
         while ((p = memmem(p, (size_t)(end - p), tag, strlen(tag)))) {
-            uint8_t *q = memmem(p, MIN(80, (size_t)(end - p)), was, strlen(was));
-            if (q) memcpy(q, is, strlen(is)), n++;
             p += strlen(tag);
+            while (p < end && *p && strchr(" \t\n", *p)) p++;
+            if ((size_t)(end - p) > strlen(was) && !memcmp(p, was, strlen(was))) memcpy(p, is, strlen(is)), n++;
         }
         if (n) [k writeToFile:at(@"kernel.raw") atomically:YES];
         else if (!there(@"kernel-text.txt")) return wrong(@"the kernel isn't the one that this change is for");

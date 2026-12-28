@@ -54,6 +54,7 @@ jobs:
           ./APP/Contents/Helpers/uvm-remote
           ./APP/Contents/Helpers/uvm-rules.dylib
           ./APP/Contents/Helpers/uvm-task
+          ./APP/Contents/Helpers/uvm-ticket
           ./APP/Contents/Helpers/uvm-where
           ./APP/Contents/Helpers/uvm-window
           ./APP/Contents/Helpers/uvm-windows

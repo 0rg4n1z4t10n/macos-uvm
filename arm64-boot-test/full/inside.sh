@@ -1,20 +1,19 @@
 # What full.m has done in the VM. V (version), B (build), G (volume group), SNAP and N (the VM's number) are set before this text, and the name of one function follows it.
 # Every function ends with "DONE NAME", or with "FAIL" and why.
 cd /private/tmp || exit 1
-R=/Volumes/ramdisk; A=$R/System/Library/Filesystems/apfs.fs/Contents/Resources
+R=/Volumes/ramdisk A=/System/Library/Filesystems/apfs.fs/Contents/Resources
 on() { mount | sed -n "s#^/dev/\(disk[0-9s]*\) on $1 (.*#\1#p" | head -1; } # the volume at a folder
 with() { diskutil apfs list ${2:+"$2"} | grep "($1)" | sed -E 's/.*: *(disk[0-9]+s[0-9]+).*/\1/' | head -1; } # role, container
 uuid() { diskutil info "$1" | awk '/Volume UUID/ { print $NF }'; }
 fail() { echo "FAIL $*"; exit 1; }
-ready() { for _ in $(seq 100); do diskutil list > /dev/null 2>&1 && return; sleep 0.2; done; fail "no answer from the disks' service"; }
 
 seal() {
   for _ in $(seq 50); do
     for v in /Volumes/*; do [ "$(plutil -extract ProductVersion raw "$v/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null)" = "$V" ] && [ -d "$v/System/Library/Templates/Data" ] && AT=$v; done
-    [ -n "$AT" ] && [ -d "$A" ] && break; sleep 0.3
+    [ -n "$AT" ] && [ -x $R/usr/sbin/mtree ] && break; sleep 0.3
   done
   [ -n "$AT" ] || fail "no volume with $V: $(ls /Volumes | tr '\n' ' ')"
-  [ -d "$A" ] || fail "no tools: $(ls /Volumes | tr '\n' ' ')"
+  [ -x $R/usr/sbin/mtree ] || fail "no tools: $(ls /Volumes | tr '\n' ' ')"; [ -x $A/apfs_sealvolume ] || A=$R$A
   S=$(on "$AT"); C=$(echo "$S" | sed -E 's/^(disk[0-9]+)s.*/\1/'); S=$(echo "$S" | sed -E 's/^(disk[0-9]+s[0-9]+).*/\1/'); [ -n "$S" ] || fail "no name for $AT"
   $R/usr/sbin/mtree -p "$AT" -m /private/tmp/remap.xml -f mtree.txt > /dev/null 2>&1; echo "list $?"; [ -s remap.xml ] || fail "mtree wrote no second list"
   diskutil unmount force "$S"; diskutil apfs resizeContainer "$C" 0 2>&1 | tail -1

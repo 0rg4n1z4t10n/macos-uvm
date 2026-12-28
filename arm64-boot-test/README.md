@@ -10,7 +10,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 ## Pick and start
 
 1. **Pick a version** in the list at the left. It shows what each one downloads, whether it is on this Mac, and what it takes.
-2. **Recovery or Full.** Recovery works now. The full macOS comes with the next build: its sizes show already, Start stays gray.
+2. **Recovery or Full.** The full macOS is there for 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6 and 12.6.1. Its first start downloads the system from Apple (the size is shown first), makes the disk with Apple's own tools in a VM, checks it against Apple's hash and creates a user "tester" with the password "uvm-tester". Stop at any time: the next start goes on after the last whole step. From macOS 13 on Apple's signing service is asked once for a ticket, with a made-up number for the VM and nothing of your Mac.
 3. **Pick what to start:** the whole recovery, whose screen shows in one window, or one app. The list comes from the version's own files, and before those are here from the table of apps read from Apple's images
    ([docs/apps](../docs/apps)). "Recovery starts it itself" marks screens such as Boot Picker or Share Disk, which recovery opens at the right moment and which may do little alone. They only see the VM's own disks.
    **Test** says "opens" for what was seen to open, and "not tested" for the rest: most of these apps have never been tried here.
