@@ -7,6 +7,7 @@
  *
  *   UVM_VMM_ENGINE_TALLY=FILE  the engine's own statistics
  *   UVM_VMM_ENGINE_TRACE=1     each instruction that the engine hands back
+ *   UVM_VMM_ENGINE_WHERE=1     where each processor was when the VM ended, with its callers
  *   UVM_VMM_ENGINE_KEPT=FILE   translations of an earlier start; made at this one's end if it isn't there
  */
 #include <errno.h>
@@ -65,7 +66,7 @@ static struct vm *the_vm;
 static struct vcpu_engine vcpus[VM_MAXCPU];
 static struct apic_page apic_pages[VM_MAXCPU];
 static uint64_t started_ns;
-static bool trace;
+static bool trace, where;
 static struct early_map { uint64_t gpa; void *at; size_t size; } early[8];
 static pthread_mutex_t post_lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -510,6 +511,7 @@ static int
 engine_init(void)
 {
 	trace = getenv("UVM_VMM_ENGINE_TRACE") != NULL;
+	where = getenv("UVM_VMM_ENGINE_WHERE") != NULL;
 	return (0);
 }
 
@@ -794,6 +796,37 @@ uvm_dump_vcpus(void)
 		engine_tally_write(vcpus[0].handle);
 }
 
+static bool
+guest_word(struct x86_state *x, uint64_t at, uint64_t *v)
+{
+	const struct x86_env env = { .memory = i_memory };
+	uint64_t gpa;
+	void *host;
+
+	if ((at & 7) || !x86_translate(x, &env, at, &gpa) || (host = vm_gpa2hva(the_vm, gpa, 8)) == NULL)
+		return (false);
+	memcpy(v, host, 8);
+	return (true);
+}
+
+static void
+say_where(int vcpuid)
+{
+	struct x86_state x = *state(vcpuid);
+	uint64_t frame = x.gpr[X_RBP], next, caller;
+	char line[640];
+	int n = snprintf(line, sizeof(line), "engine: vCPU %d was at %#llx, flags %#llx, cr3 %#llx, from", vcpuid, (unsigned long long)x.rip,
+	    (unsigned long long)x.rflags, (unsigned long long)x.cr3);
+
+	x.cpl = 0;
+	for (int i = 0; i < 24 && guest_word(&x, frame, &next) && guest_word(&x, frame + 8, &caller); i++, frame = next) {
+		n += snprintf(line + n, sizeof(line) - (size_t)n, " %#llx", (unsigned long long)caller);
+		if (next <= frame)
+			break;
+	}
+	fprintf(stderr, "%s\n", line);
+}
+
 static int
 engine_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *suspend)
 {
@@ -808,6 +841,8 @@ engine_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *s
 	while (!v->has_exit) {
 		__atomic_store_n(&v->kicked, false, __ATOMIC_SEQ_CST);
 		if (vcpu_suspended(suspend)) {
+			if (where)
+				say_where(vcpuid);
 			vm_exit_suspended(the_vm, vcpuid, state(vcpuid)->rip);
 			break;
 		}

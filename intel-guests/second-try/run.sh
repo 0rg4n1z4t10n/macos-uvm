@@ -6,6 +6,7 @@ cd "$(dirname "$0")" || exit 1
 steps=${*:-devices mavericks sequoia where kept several apple}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
+export UVM_VMM_ENGINE_WHERE=1
 chmod +x ts uvm-vmm-core recovery fetch.sh
 
 vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...

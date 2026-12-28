@@ -13,7 +13,7 @@ my $pid = open(my $from, '-|') // die "fork: $!\n";
 if (!$pid) { if (@say) { open STDIN, '<&', $read } else { open STDIN, '<', '/dev/null' } close $to; open STDERR, '>&', \*STDOUT; { exec @command } print "cannot start: $!\n"; exit 126 }
 close $read;
 my ($line, $all, $found, $select) = ('', '', undef, IO::Select->new($from));
-my $show = sub { my ($said, $ms) = (shift, (time - $began) * 1000); $found //= $ms if $said =~ /$text/; printf "%7.0f %s\n", $ms, $said };
+my $show = sub { my ($said, $ms) = (shift, (time - $began) * 1000); $found //= $ms if $ms < $limit * 1000 and $said =~ /$text/; printf "%7.0f %s\n", $ms, $said };
 while ((my $left = $began + $limit - time) > 0) {
 	next unless $select->can_read($left);
 	last unless sysread($from, my $bytes, 65536);
@@ -21,13 +21,21 @@ while ((my $left = $began + $limit - time) > 0) {
 	$show->($1) while $line =~ s/^([^\n]*?)\r*\n//;
 	if (@say && ($all .= $bytes) =~ /$say[0][0]/) { syswrite $to, (shift @say)->[1] . "\n"; $all = '' }
 }
-$show->($line) if length $line;
 my $how;
 if (time - $began >= $limit) {
 	print "        ended after $limit s\n";
+	if ($^O eq 'darwin') { kill 'INFO', $pid; select undef, undef, undef, 0.5 }
 	kill 'QUIT', $pid;
+	my $end = time + 5;
+	while ((my $left = $end - time) > 0) {
+		next unless $select->can_read($left);
+		last unless sysread($from, my $bytes, 65536);
+		$line .= $bytes;
+		$show->($1) while $line =~ s/^([^\n]*?)\r*\n//;
+	}
 	for (1 .. 50) { if (waitpid($pid, 1) == $pid) { $how = $?; last } select undef, undef, undef, 0.1 }
 	kill 'KILL', $pid unless defined $how;
 }
+$show->($line) if length $line;
 if (!defined $how) { waitpid $pid, 0; $how = $? }
 printf "RESULT %s, %s\n", defined $found ? sprintf('%.0f ms', $found) : 'not reached', $how & 127 ? 'signal ' . ($how & 127) : 'exit ' . ($how >> 8);
