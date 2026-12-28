@@ -3,7 +3,8 @@
 they or the compiler hold as a path in their text and may load while they run. Paths and sizes only."""
 import json, re, struct, sys
 from kexts import arm64e
-from look import open_disk, volume
+from base11 import recovery
+from look import volume
 lib11 = {"__name__": "lib11"}
 exec(open("lib11.py").read().split("\n_, im, v = volume")[0], lib11)
 CACHE, E = "/System/Library/dyld/dyld_shared_cache_arm64e", "/System/Library/Extensions/"
@@ -51,8 +52,7 @@ def there(v, path):
 
 
 whole = Cache(full)
-name = next(n for n in im.files if n.endswith("arm64eBaseSystem.dmg"))
-base = open_disk(im, name)
+base = recovery(im)
 less = Cache(base)
 print("##", e["version"], build, "full cache %.0f MB, %d libraries; recovery's %.0f MB, %d libraries, of which not in the full one: %s" % (whole.size / 1e6, len(whole.at), less.size / 1e6, len(less.at), [p for p in less.at if p not in whole.at][:5]))
 short = lambda p: p.replace("/System/Library/", "").replace("PrivateFrameworks/", "P/").replace("Frameworks/", "F/")
@@ -98,6 +98,27 @@ for l in sorted(missing):
     total += sum(own.values())
     print("  LACKS %7.0f KB %s, for %s" % (sum(own.values()) / 1e3, l, short(why[l])))
 print("  together %.1f MB" % (total / 1e6))
+names_of, sizes = {}, {}
+for p in whole.at:
+    segs, libs = whole.head(p)
+    names_of[p], sizes[p] = [known[x] for x in libs if x in known], sum(s for n, _, s, _ in segs if n != "__LINKEDIT")
+
+
+def closed(first):
+    todo, got = list(first), set()
+    while todo:
+        x = todo.pop()
+        if x not in got:
+            got.add(x)
+            todo += names_of[x]
+    return got
+
+
+in_base = [p for p in less.at if p in whole.at]
+for what, first in ("recovery's", in_base), ("recovery's and what drawing needs", in_base + missing), ("what drawing needs", missing):
+    got = closed(first)
+    print("  CLOSED %s: %d libraries, %.0f MB; recovery's alone %d, %.0f MB" % (what, len(got), sum(sizes[x] for x in got) / 1e6, len(in_base), sum(sizes[x] for x in in_base) / 1e6))
+print("  all of the full cache's libraries: %.0f MB" % (sum(sizes.values()) / 1e6))
 for t, by in sorted(texts.items()):
     if t not in missing:
         print("  as a text: %s in %s" % (short(t), [short(b) for b in sorted(by)][:3]))
