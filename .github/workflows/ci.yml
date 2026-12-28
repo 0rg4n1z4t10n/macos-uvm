@@ -21,6 +21,10 @@ on:
         description: With vm, also run the plain Intel image test
         type: boolean
         default: false
+      part:
+        description: With vm, only this part of scripts/test-recovery.sh (1, 2, 3 or writes), on one Intel Mac and without the Apple silicon job
+        type: string
+        default: ''
 
 concurrency:
   group: ci-${{ github.ref }}-${{ github.event_name }}
@@ -138,7 +142,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel]
+        os: ${{ fromJSON(inputs.part != '' && '["macos-15-intel"]' || '["macos-15-intel", "macos-26-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     permissions:
@@ -176,6 +180,7 @@ jobs:
           PUSH: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '1' || '0' }}
           QUICK: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '0' || '1' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}-${{ matrix.os }}
+          PART: ${{ inputs.part }}
         run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
       - name: Plain Intel image on uvm-vmm
         if: always() && inputs.plain
@@ -208,7 +213,7 @@ jobs:
     # Started by hand: installs 0.0.12 and an image of it, then this PKG over it, and makes the base (about 1.7 GB from Apple,
     # which stays on the runner). GitHub's Apple silicon Macs can't start the VM itself.
     needs: [macos]
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.part == ''
     runs-on: macos-15
     timeout-minutes: 60
     steps:
