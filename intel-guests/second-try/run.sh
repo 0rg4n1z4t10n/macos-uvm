@@ -8,11 +8,12 @@
 # build: Apple's command line tools for that macOS, 0.4 GB from Apple's server once, and a part of uvm built with them in the VM, with random addresses
 # for programs and with fixed ones, 10 min; and
 # screen: it starts as usual, not to a shell, with a screen that nobody sees but the pictures in results/screen/, 2 min; and
-# window: the same with our agent as one of its services, which presses a key, opens Terminal and types into it, 4 min.
-# For the last two, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
+# window: the same with our agent as one of its services, which presses a key, opens Terminal and types into it, 4 min; and
+# alone: Terminal at once, without the two jobs that start Apple's installer, 2 min.
+# For the last three, macOS up to 10.15 needs two values that Intel Macs have in their SMC. For a Mac that doesn't give them, KEYS (default ~/smc-keys) is a file
 # that holds them, 64 bytes.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window}
+steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent build screen window alone}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1
@@ -72,8 +73,8 @@ made_base() { # NAME SCRIPT PROGRAM...
 }
 # What vmm/hostbase/base-spec.sh does to a base of macOS 10.x: our first program is the disk's launchd.
 agent_base() { made_base agent install.sh uvm-init lookup uvm-pid1; }
-# Apple's recovery as it is, with our agent as one more job of its launchd.
-window_base() { made_base window install-window.sh uvm-init uvm-hand; }
+# Apple's recovery with our agent as one more job of its launchd: window has all of Apple's jobs, alone has them without those named in guest/jobs-alone.
+window_base() { made_base "$1" install-window.sh uvm-init uvm-hand "jobs-$1"; }
 
 # What a start with a screen needs besides, OPTIONS for the VMM in screen_options and arguments of the kernel in screen_arguments.
 with_screen() { # FOLDER for the pictures
@@ -236,15 +237,15 @@ for step in $steps; do
       rm -f results/apple.img
       what_came results/screen.txt
       pictures results/screen ;;
-    window)
-      base && window_base || { echo "window: no base, $(tail -1 results/window-base.txt)"; continue; }
-      copy "apple/$version/window.img" results/window.img
-      with_screen results/window
-      ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/window-tally.txt agent window 4 4096 "${WINDOW:-240}" window results/window.img "${screen_options[@]}"
+    window | alone)
+      base && window_base $step || { echo "$step: no base, $(tail -1 results/$step-base.txt)"; continue; }
+      copy "apple/$version/$step.img" results/window.img
+      with_screen results/$step
+      ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$step-tally.txt agent $step 4 4096 "${WINDOW:-240}" $step results/window.img "${screen_options[@]}"
       rm -f results/window.img
-      what_came results/window.txt
-      grep -v '\$' results/window-steps.txt | head -80
-      pictures results/window ;;
+      what_came results/$step.txt
+      grep -v '\$' results/$step-steps.txt | head -80
+      pictures results/$step ;;
     *) echo "no such step: $step" ;;
   esac
 done

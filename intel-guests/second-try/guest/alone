@@ -1,0 +1,4 @@
+/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/var/tmp/terminal.txt 2>&1 &
+/usr/local/uvm/uvm-hand wait 90 Terminal; /usr/local/uvm/uvm-hand windows
+sleep 1; /usr/local/uvm/uvm-hand type 'sw_vers; ls /'; /usr/local/uvm/uvm-hand key 36; sleep 6; cat /private/var/tmp/terminal.txt | head -20
+/bin/ps -axo pid,time,comm | sort -k2 -r | head -40
