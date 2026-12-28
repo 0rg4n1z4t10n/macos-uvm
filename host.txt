@@ -1,0 +1,218 @@
+right: the guest hears where the Dock is: dock 0 706 1024 62 2
+
+window 1 of the guest, layer 0, 400 x 300 at 100 100
+said at 1798493558941: the VM tells of the app Terminal
+the program is Terminal, without an icon
+said at 1798493558983: window 1 shows on this Mac, still empty
+right: a window shows at once, empty
+said at 1798493559310: the VM's screen sends its first picture
+right: a few points of color are no picture yet
+a window's first picture came 0.9 s after it opened
+said at 1798493559814, a picture: window 1 has its first real picture on this Mac
+right: then with its picture
+the Mac's pointer takes the guest's look: 16.0 x 24.0, hot spot 4.0 5.0
+right: the Mac's pointer looks like the guest's: 16 x 24, hot spot 4 5
+window 2 of the guest, layer 0, 300 x 250 at 300 200
+a window's first picture came 0.0 s after it opened
+said at 1798493561808: window 2 shows on this Mac, still empty
+said at 1798493561808, a picture: window 2 has its first real picture on this Mac
+right: the covered window is all its own: 0 of the front one, 4800 its own, 0 of the desktop, 0 black
+right: a window that turns black keeps its picture: 4800 its own, 0 black
+right: a window that stays black is black
+right: its picture is back
+window 2 of the guest, layer 0, 300 x 250 at 300 200
+a window's first picture came 0.0 s after it opened
+said at 1798493569555: window 2 shows on this Mac, still empty
+said at 1798493569555, a picture: window 2 has its first real picture on this Mac
+right: what shows follows, what is covered stays: ff00ee00 ff00ff00
+right: the order of the windows
+right: the guest's own picture fills what is covered or in a shadow: ff00ee00 ff119922 ff119922
+the program's menu bar has 3 menus
+right: the menu bar: 3, 3, 3 entries
+right: mark and shortcut
+right: a disabled entry, Export Text As…
+right: Hide acts on the Mac's side
+right: the Dock's menu: front* back small  New Shell New Shell with  Same Other  Show Whole Screen
+right: an entry for the Option key
+right: what the guest hears:
+choose Basic 2 0 0
+choose Next 2 2
+menus
+menus
+raise 1
+dockdo 2 0
+dockdo 2 1
+
+right: a changed menu
+right: a closed window goes
+right: a window that the guest puts into its Dock goes into the Mac's
+right: taken out of the Dock, the guest hears: key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+dock 0 711 1024 57 2
+raise 1
+dock 0 709 1024 59 2
+
+right: and the window is back
+right: a window that the guest takes out itself comes out here too
+right: the whole screen in place of the windows, with the program's menus and ours
+right: it shows the guest's screen
+right: the guest hears: whole 1
+dock 0 0 0 0 2
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+clip none
+leave
+clip none
+
+right: a click there, meant for 300 250: 298.8 249.3
+window 3 of the guest, layer 0, 300 x 200 at 200 150
+a window's first picture came 0.0 s after it opened
+said at 1798493583610, a picture: window 3 has its first real picture on this Mac
+right: a window that opens then stays inside
+said at 1798493584179: the VM's window server is there
+right: with a menu bar of the guest's own, the Mac's has only ours
+said at 1798493584509: window 3 shows on this Mac, still empty
+right: back to the windows, with the new one
+right: in the guest's order
+right: the guest hears: whole 0
+dock 0 709 1024 59 2
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+clip none
+leave
+clip none
+
+right: one that closes there leaves the Dock
+right: what the guest copies is on the clipboard
+right: and isn't offered to the guest again
+right: the guest hears only that there is text: clip offer t
+
+right: and gets it when something pastes: clip data t ZnJvbSB0aGUgTWFj
+
+right: nothing of a password: clip none
+clip data t 
+
+window 1 of the guest, layer 0, 400 x 300 at 100 10
+a window's first picture came 0.0 s after it opened
+window 5 of the guest, layer 101, 120 x 90 at 150 60
+a window's first picture came 0.0 s after it opened
+window 6 of the guest, layer 8, 100 x 60 at 120 80
+a window's first picture came 0.0 s after it opened
+said at 1798493590983: window 1 shows on this Mac, still empty
+said at 1798493590983, a picture: window 1 has its first real picture on this Mac
+said at 1798493590984: window 6 shows on this Mac, still empty
+said at 1798493590984, a picture: window 6 has its first real picture on this Mac
+right: a window at the guest's menu bar is right below the Mac's: 743 and 743
+right: a menu has the shape that the guest tells
+right: only a menu lies above other programs
+right: a dialog is in front of its window
+right: the guest hears that another program is in front
+window 11 of the guest, layer 0, 400 x 300 at 100 100
+a window's first picture came 0.0 s after it opened
+said at 1798493592110: window 11 shows on this Mac, still empty
+said at 1798493592111, a picture: window 11 has its first real picture on this Mac
+right: a window with tabs
+right: another tab shows in the same window
+window 13 of the guest, layer 0, 400 x 310 at 100 100
+a window's first picture came 0.0 s after it opened
+said at 1798493593104, a picture: window 13 has its first real picture on this Mac
+right: so does one that was there for a moment before the old one went
+right: and one that is a little narrower, as after a full screen
+right: and one that comes a moment after
+window 15 of the guest, layer 0, 400 x 310 at 100 100
+a window's first picture came 0.0 s after it opened
+window 16 of the guest, layer 0, 300 x 250 at 200 200
+a window's first picture came 0.0 s after it opened
+said at 1798493594950, a picture: window 15 has its first real picture on this Mac
+said at 1798493594950: window 16 shows on this Mac, still empty
+said at 1798493594952, a picture: window 16 has its first real picture on this Mac
+said at 1798493595138: window 15 shows on this Mac, still empty
+right: a second window at the same place is one of its own
+right: a window picked on the Mac comes to the front in the guest: key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+mouse 5 0 0 360.0 256.0 0
+raise 16
+
+right: the window takes Cmd+` and an arrow
+right: the guest hears: raise 15
+key 123 1 0
+
+right: the last one closes
+said at 1798493597588: the VM tells of the app Tabs
+the program is Tabs, without an icon
+window 21 of the guest, layer 0, 400 x 300 at 100 100
+a window's first picture came 0.0 s after it opened
+said at 1798493597625: window 21 shows on this Mac, still empty
+said at 1798493597625, a picture: window 21 has its first real picture on this Mac
+right: macOS starts it out of its folder
+said at 1798493597720: macOS made the program for an app's windows
+said at 1798493597748: its first line runs
+said at 1798493597748: it has met the program that runs the VM
+said at 1798493597799: its first window was tried out unseen
+said at 1798493597962: the VM tells of the app Second App
+right: it bounces as long as it has no window
+said at 1798493598777: window 31 shows on this Mac, still empty
+said at 1798493598777, a picture: window 31 has its first real picture on this Mac
+right: its window belongs to program 2169 and not to 1788
+right: and isn't one of this program's
+right: it no longer bounces
+the second app's program is active and says of the clipboard: there is text
+right: a window of the first app, picked on the Mac: key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+leave
+clip none
+clip offer t
+mouse 5 0 0 360.0 256.0 0
+for 70 menus
+raise 21
+
+right: it ends with its app
+right: the last app's menus stay for a moment
+right: then ours
+0 wrong

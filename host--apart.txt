@@ -1,0 +1,56 @@
+right: open starts the first app's program: 0
+said at 1798493605714: macOS made the program for an app's windows
+said at 1798493605756: its first line runs
+said at 1798493605839: it has met the program that runs the VM
+said at 1798493605905: its first window was tried out unseen
+right: macOS counts the first app's program as starting, so it bounces in the Dock: it runs, is starting
+said at 1798493606880: the VM tells of the app First App
+said at 1798493606888: window 41 shows on this Mac, still empty
+right: its window is there
+right: and it no longer bounces
+right: this program has no place in the Dock and no window
+said at 1798493607025: the VM's screen sends its first picture
+said at 1798493607027, a picture: window 41 has its first real picture on this Mac
+right: it has its picture
+right: with the clipboard off, as in a remote session, nothing of it goes either way
+window 42 of the guest, layer 0, 420 x 200 at 200 200
+a window's first picture came 0.0 s after it opened
+said at 1798493613603: window 42 shows on this Mac, still empty
+said at 1798493613603, a picture: window 42 has its first real picture on this Mac
+right: a window of a program without a Dock icon needs none here
+said at 1798493614639: the VM tells of the app First App
+said at 1798493617752: macOS made the program for an app's windows
+said at 1798493617796: its first line runs
+said at 1798493617797: it has met the program that runs the VM
+said at 1798493617916: its first window was tried out unseen
+said at 1798493617925: the VM tells of the app First App
+said at 1798493617961: window 41 shows on this Mac, still empty
+said at 1798493617961, a picture: window 41 has its first real picture on this Mac
+right: a program that is killed comes back with its window
+said at 1798493619257: macOS made the program for an app's windows
+said at 1798493619289: its first line runs
+said at 1798493619289: it has met the program that runs the VM
+said at 1798493619374: its first window was tried out unseen
+right: the whole screen has a program called macOS VM
+right: and the app's window makes room
+right: the guest hears of it: key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+leave
+whole 1
+dock 0 0 0 0 2
+size 730 548 1
+for 80 menus
+
+right: then it ends and the window is back
+right: the guest hears of that: whole 0
+dock 0 709 1024 59 2
+mouse 5 0 0 360.0 271.0 0
+
+right: the first app's program ends with it
+0 wrong
