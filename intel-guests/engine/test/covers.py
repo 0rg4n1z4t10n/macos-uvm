@@ -14,8 +14,10 @@ def code(data, every):
         n += 1
         if n % every == 0 and ncmds < 1000 and p + size <= len(data):
             for _ in range(ncmds):
+                if p + 8 > at + 32 + size:
+                    break
                 cmd, length = struct.unpack_from('<II', data, p)
-                if length < 8:
+                if length < 8 or p + length > at + 32 + size:
                     break
                 if cmd == 0x19:
                     text = data[p + 8:p + 24].rstrip(b'\0') == b'__TEXT'
