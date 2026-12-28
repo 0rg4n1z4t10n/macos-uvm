@@ -26,6 +26,8 @@ typedef struct {
 typedef struct {
     bool quiet;
     bool shared_keys;
+    bool all_key_calls;
+    int ahead_mb; /* so much memory is taken over from the Mac beside the start */
     int sample_us;
     int seconds;
     int after_user_ms;
@@ -35,7 +37,7 @@ typedef struct {
     int ncommands;
     FILE *serial; /* run until the guest ends and write its console here, in place of measuring a start */
     int (*add_devices)(void);
-    bool graphics;
+    bool graphics, plain; /* the graphics card, or the screen without one of ../pci/screen.h */
     int width, height, per_inch; /* of its display, 0 for none */
     const char *picture;
     void (*frame)(void *surface); /* each new picture of the display, an IOSurface */
@@ -49,6 +51,8 @@ extern double process_start_ms;
 
 void vm_defaults(machine *m, uint64_t mem_mb, int cpus);
 void vm_pci(machine *m);
+/* An access to the PCI bus: its configuration space, message frame and memory. */
+bool vm_bus(uint64_t pa, unsigned size, bool write, uint64_t *value);
 void vm_create(const machine *m, void *ram);
 /* Ends a VM from another thread. */
 void vm_stop(int how, const char *why);

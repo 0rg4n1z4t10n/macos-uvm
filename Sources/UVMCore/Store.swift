@@ -167,7 +167,9 @@ public struct VMBundle: Sendable {
     public var bootDirectory: URL { url.appendingPathComponent(BundleFile.boot) }
     /// disk.img starts by direct kernel boot: boot/boot.kc and boot/boot-uuid are there.
     public var hasDirectBoot: Bool {
-        ["boot.kc", "boot-uuid"].allSatisfy { FileManager.default.fileExists(atPath: bootDirectory.appendingPathComponent($0).path) }
+        let fm = FileManager.default
+        return ["boot.kc", "boot-uuid"].allSatisfy { fm.fileExists(atPath: bootDirectory.appendingPathComponent($0).path) }
+            || fm.fileExists(atPath: bootDirectory.appendingPathComponent("kernel.raw").path)
     }
     public func diskURL(named name: String) -> URL {
         url.appendingPathComponent(BundleFile.disks).appendingPathComponent("\(name).img")

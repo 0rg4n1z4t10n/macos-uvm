@@ -3,7 +3,11 @@
 #include "clip.h"
 
 #define CLIP_SETTINGS @"io.github.0rg4n1z4t10n.macos-uvm"
-static bool clip_never(void) { const char *s = getenv("UVM_CLIPBOARD"); return s && *s == '0'; }
+static bool clip_given; /* the program that runs the VM lets this one, for an app of its own, share it */
+static bool clip_never(void) {
+    const char *s = getenv("UVM_CLIPBOARD");
+    return (s && *s == '0') || (mine && !clip_given);
+}
 static NSUserDefaults *clip_settings(void) {
     static NSUserDefaults *d;
     return d = d ?: [[NSUserDefaults alloc] initWithSuiteName:CLIP_SETTINGS];

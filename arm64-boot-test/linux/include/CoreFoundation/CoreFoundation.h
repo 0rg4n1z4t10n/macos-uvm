@@ -20,6 +20,7 @@ typedef unsigned long CFTypeID;
 
 FRAMEWORK CFTypeRef CFRetain(CFTypeRef);
 FRAMEWORK void CFRelease(CFTypeRef);
+FRAMEWORK CFArrayRef CFArrayCreate(const void *allocator, const void **values, long count, const void *callbacks);
 FRAMEWORK CFTypeID CFGetTypeID(CFTypeRef);
 FRAMEWORK unsigned char CFEqual(CFTypeRef, CFTypeRef);
 FRAMEWORK const CFBooleanRef kCFBooleanTrue, kCFBooleanFalse;

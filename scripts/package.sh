@@ -99,11 +99,22 @@ else
   echo "leaving the Intel VMM out (missing:$vmm_missing)"
 fi
 
+# Apple silicon's VMM: the boot test's uvm-start with its helpers (docs/apple-silicon/uvm-tool.md); uvm runs arm64 images with it.
+# On Linux it needs zig 0.15.2 (arm64-boot-test/linux/README.md). UVM_REQUIRE_ARM64=1 fails instead of leaving it out.
+if [ -x arm64-boot-test/build.sh ] && { [ -n "$mac" ] || python3 -c 'import ziglang' 2> /dev/null; }; then
+  arm64-boot-test/build.sh parts "$LIBEXEC/arm64"
+elif [ "${UVM_REQUIRE_ARM64:-0}" = 1 ]; then
+  echo "can't build Apple silicon's VMM here (arm64-boot-test/build.sh parts)" >&2; exit 1
+else
+  echo "leaving Apple silicon's VMM out"
+fi
+
 # Example manifests, the runner's guest scripts (examples/runner and examples/runner-recovery refer to them
 # as ../../runner/...), uvm-runner's example configs and the benchmark, for `uvm build
 # --example NAME` and `uvm bench`.
 cp -R examples "$SHARE/examples"
 cp scripts/bench.sh "$SHARE/bench.sh"
+cp scripts/try-apple-silicon.sh "$SHARE/try-apple-silicon.sh"
 [ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
 mkdir -p "$SHARE/runner/recovery" "$SHARE/runner/examples"
 cp runner/recovery/layer.sh runner/recovery/tools-layer.sh "$SHARE/runner/recovery/" && cp -R runner/recovery/guest "$SHARE/runner/recovery/guest"
@@ -118,6 +129,11 @@ for f in "$BIN_DIR/uvm" "$LIBEXEC/uvm-agent"; do
   lipo "$f" -verify_arch arm64 x86_64 || { echo "$f is not universal" >&2; exit 1; }
 done
 [ -z "$mac" ] || { "$BIN_DIR/uvm" --version; "$BIN_DIR/uvm" backends; }
+if [ -d "$LIBEXEC/arm64" ]; then
+  lipo "$LIBEXEC/arm64/uvm-start" -verify_arch arm64 || { echo "arm64/uvm-start is not an arm64 program" >&2; exit 1; }
+  [ -z "$mac" ] || codesign -d --entitlements - "$LIBEXEC/arm64/uvm-start" 2>&1 | grep -q com.apple.security.hypervisor \
+    || { echo "arm64/uvm-start is missing the hypervisor entitlement" >&2; exit 1; }
+fi
 if [ -f "$LIBEXEC/uvm-vmm-core" ]; then
   codesign --display --entitlements - "$LIBEXEC/uvm-vmm-core" 2>&1 | grep -q com.apple.security.hypervisor \
     || { echo "uvm-vmm-core is missing the hypervisor entitlement" >&2; exit 1; }

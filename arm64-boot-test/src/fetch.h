@@ -19,3 +19,11 @@ int fetch_list(void);
 int fetch_part(NSString *part, NSString *name);
 /* A file of that folder, or any by its full path. */
 blob map_file(NSString *name);
+bool other_macos(const char *version); /* from here on all is about this version's recovery, in a folder of its own */
+/* Any image on Apple's download server, for macOS 11: its files by name (packed or not, size there, size, place), their bytes, and one of them whole or straight into the cache folder. */
+bool image_use(NSString *url);
+NSDictionary<NSString *, NSArray<NSNumber *> *> *image_entries(void);
+uint64_t image_place(NSString *name);
+NSData *image_bytes(uint64_t at, uint64_t n);
+NSData *image_file(NSString *name);
+int image_save(NSString *to, NSString *name);

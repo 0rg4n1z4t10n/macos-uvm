@@ -1,4 +1,5 @@
 #import "fetch.h"
+#import "../old/fetch/old.h"
 #ifdef __arm64__
 #import <Virtualization/Virtualization.h>
 #endif
@@ -13,10 +14,53 @@ static NSString *folder;
 
 void use_folder(NSString *path) { folder = path; }
 
+/* Apple's images of the recovery systems that Terminal, Disk Utility and the browser were seen to open in. The first is the one that the app uses unless UVM_MACOS names another. */
+#define FROM_APPLE @"https://updates.cdn-apple.com/"
+static NSString *const images[][2] = {
+    {@"27.3.1", FROM_APPLE @"2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw"},
+    {@"27.0", FROM_APPLE @"2026FallFCS/afcfc88e-bbe6-44bf-a5da-07c56eebc06c/UniversalMac_27.0_26A428_Restore.ipsw"},
+    {@"26.6.2", FROM_APPLE @"2026SummerFCS/fullrestores/140-75212/A2A24B94-1FC1-45A3-93F7-C51B02AF1F4D/UniversalMac_26.6.2_25G83_Restore.ipsw"},
+    {@"26.0", FROM_APPLE @"2025FallFCS/fullrestores/093-37622/CE01FAB2-7F26-48EE-AEE4-5E57A7F6D8BB/UniversalMac_26.0_25A354_Restore.ipsw"},
+    {@"15.6.1", FROM_APPLE @"2025SummerFCS/fullrestores/093-10809/CFD6DD38-DAF0-40DA-854F-31AAD1294C6F/UniversalMac_15.6.1_24G90_Restore.ipsw"},
+    {@"15.0", FROM_APPLE @"2024FallFCS/fullrestores/062-78489/BDA44327-C79E-4608-A7E0-455A7E91911F/UniversalMac_15.0_24A335_Restore.ipsw"},
+    {@"14.6.1", FROM_APPLE @"2024SummerFCS/fullrestores/062-52859/932E0A8F-6644-4759-82DA-F8FA8DEA806A/UniversalMac_14.6.1_23G93_Restore.ipsw"},
+    {@"14.0", FROM_APPLE @"2023FallFCS/fullrestores/042-54934/0E101AD6-3117-4B63-9BF1-143B6DB9270A/UniversalMac_14.0_23A344_Restore.ipsw"},
+    {@"13.6", FROM_APPLE @"2023FallFCS/fullrestores/042-55833/C0830847-A2F8-458F-B680-967991820931/UniversalMac_13.6_22G120_Restore.ipsw"},
+    {@"13.0", FROM_APPLE @"2022FallFCS/fullrestores/012-92188/2C38BCD1-2BFF-4A10-B358-94E8E28BE805/UniversalMac_13.0_22A380_Restore.ipsw"},
+    {@"12.6.1", FROM_APPLE @"2022FallFCS/fullrestores/012-66032/8D8D90C6-A876-4FFF-BBF4-D158939B3841/UniversalMac_12.6.1_21G217_Restore.ipsw"},
+    {@"12.0.1", FROM_APPLE @"2021FCSFall/fullrestores/002-23780/D3417F21-41BD-4DDF-9135-FA5A129AF6AF/UniversalMac_12.0.1_21A559_Restore.ipsw"}};
+
+static NSString *image_of(NSString *version) {
+    for (size_t i = 0; i < sizeof images / sizeof *images; i++) if (!version || [images[i][0] isEqual:version]) return images[i][1];
+    return nil;
+}
+
+/* The release of macOS 11 that this is about. */
+static NSString *old_version(void) { return getenv("UVM_MACOS") && old_known(@(getenv("UVM_MACOS"))) ? @(getenv("UVM_MACOS")) : nil; }
+
+bool other_macos(const char *version) {
+    if (old_known(@(version))) {
+        setenv("UVM_MACOS", version, 1);
+        /* The guest's own way with sandbox rules is made for 12 and later. The start disk stays in memory, since macOS 11 finds no memory disk for its own files. */
+        setenv("UVM_RULES", "0", 1), setenv("ROOT", "memory", 0), setenv("ROOM", "512", 0);
+        if (old_plain_screen(@(version))) {
+            setenv("SCREEN", "plain", 0);
+            /* There the window server draws in up to 8 pieces, and without our change to libdispatch (rules.h) it soon waits for ever for one of them if it has fewer processors. */
+            if (!strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) setenv("CPUS", "8", 0);
+        }
+        return true;
+    }
+    if (!image_of(@(version))) return false;
+    if (![images[0][0] isEqual:@(version)]) setenv("UVM_MACOS", version, 1);
+    return true;
+}
+
 NSString *cache_dir(void) {
     if (folder) return folder;
+    if (getenv("UVM_CACHE")) return folder = @(getenv("UVM_CACHE"));
     NSString *base = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
     NSString *d = [base stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+    if (getenv("UVM_MACOS")) d = [[d stringByAppendingPathComponent:@"other-macos"] stringByAppendingPathComponent:@(getenv("UVM_MACOS"))];
     [NSFileManager.defaultManager createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:nil];
     return d;
 }
@@ -28,7 +72,34 @@ static uint64_t image_size, downloaded;
 
 uint64_t fetched_bytes(void) { return downloaded; }
 
+/* In a session of experiments the way to Apple's servers is a proxy of the app, which NSURLSession doesn't take from the environment. */
+static NSURLSession *session(void) {
+    static NSURLSession *s;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURL *proxy = getenv("https_proxy") ? [NSURL URLWithString:@(getenv("https_proxy"))] : nil;
+        NSURLSessionConfiguration *c = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+        if (proxy.port) c.connectionProxyDictionary = @{@"HTTPSEnable": @1, @"HTTPSProxy": @"127.0.0.1", @"HTTPSPort": proxy.port};
+        s = proxy.port ? [NSURLSession sessionWithConfiguration:c] : NSURLSession.sharedSession;
+    });
+    return s;
+}
+
+/* UVM_DOWNLOAD_LIMIT=MB: nothing is asked for beyond that many in one run. */
+static bool too_much(NSString *range) {
+    static atomic_ullong asked;
+    const char *limit = getenv("UVM_DOWNLOAD_LIMIT");
+    uint64_t from = 0, to = 0;
+    if (!range || sscanf(range.UTF8String, "bytes=%llu-%llu", &from, &to) != 2) return false;
+    uint64_t all = atomic_fetch_add(&asked, to + 1 - from) + to + 1 - from;
+    if (!limit || all <= strtoull(limit, NULL, 10) << 20) return false;
+    fprintf(stderr, "error: the limit of %s MB for downloads is reached\n", limit);
+    return true;
+}
+
 static NSData *request(NSString *method, NSString *range, NSHTTPURLResponse **resp) {
+    if (resp) *resp = nil;
+    if (too_much(range)) return nil;
     for (int attempt = 0; attempt < 4; attempt++) {
         NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:image];
         r.HTTPMethod = method;
@@ -39,7 +110,7 @@ static NSData *request(NSString *method, NSString *range, NSHTTPURLResponse **re
         __block NSURLResponse *response;
         __block NSError *error;
         dispatch_semaphore_t s = dispatch_semaphore_create(0);
-        [[NSURLSession.sharedSession dataTaskWithRequest:r completionHandler:^(NSData *d, NSURLResponse *p, NSError *e) {
+        [[session() dataTaskWithRequest:r completionHandler:^(NSData *d, NSURLResponse *p, NSError *e) {
             data = d; response = p; error = e;
             dispatch_semaphore_signal(s);
         }] resume];
@@ -60,7 +131,7 @@ static NSData *get(uint64_t off, uint64_t len) {
     const uint64_t step = 32 << 20;
     for (uint64_t o = 0; o < len; o += step) {
         uint64_t n = MIN(step, len - o);
-        NSHTTPURLResponse *h;
+        NSHTTPURLResponse *h = nil;
         NSData *d = request(@"GET", [NSString stringWithFormat:@"bytes=%llu-%llu", off + o, off + o + n - 1], &h);
         if (h.statusCode != 206 || d.length != n) return nil;
         [all appendData:d];
@@ -79,7 +150,7 @@ static uint64_t le(const uint8_t *p, int n) {
 static NSMutableDictionary<NSString *, NSArray *> *entries;
 
 static int read_directory(void) {
-    NSHTTPURLResponse *h;
+    NSHTTPURLResponse *h = nil;
     if (!request(@"HEAD", nil, &h)) return -1;
     image_size = (uint64_t)h.expectedContentLength;
     if (image_size < 1 << 20) return -1;
@@ -142,9 +213,30 @@ static NSData *extract(NSString *name) {
     return e[0].intValue == 8 ? decompress(raw, e[2].unsignedLongLongValue, COMPRESSION_ZLIB) : nil;
 }
 
-/* macOS 27.3.1 (26C91), the version that the loader was checked with. */
-static NSString *tested_image =
-    @"https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw";
+/* The payload of one of Apple's signed parts, or the data as it is. */
+static NSData *payload(NSData *d) {
+    blob in = {(uint8_t *)d.bytes, d.length}, pay;
+    char type[5];
+    int lz;
+    size_t raw;
+    if (!d || im4p_payload(in, &pay, type, &lz, &raw)) return d;
+    NSData *inner = [NSData dataWithBytes:pay.data length:pay.len];
+    return lz ? decompress(inner, raw, COMPRESSION_LZFSE) : inner;
+}
+
+bool image_use(NSString *url) {
+    image = [NSURL URLWithString:url];
+    if (![image.scheme isEqual:@"https"] || ![image.host isEqual:@"updates.cdn-apple.com"]) return fprintf(stderr, "the image isn't on Apple's download server\n"), false;
+    return !read_directory() || (fprintf(stderr, "couldn't read the image's table of contents\n"), false);
+}
+NSDictionary<NSString *, NSArray<NSNumber *> *> *image_entries(void) { return entries; }
+NSData *image_bytes(uint64_t at, uint64_t n) { return get(at, n); }
+NSData *image_file(NSString *name) { return name ? payload(extract(name)) : nil; }
+uint64_t image_place(NSString *name) {
+    NSArray<NSNumber *> *e = entries[name];
+    NSData *h = e ? get(e[3].unsignedLongLongValue, 30) : nil;
+    return h && le(h.bytes, 4) == 0x04034b50 ? e[3].unsignedLongLongValue + 30 + le((const uint8_t *)h.bytes + 26, 2) + le((const uint8_t *)h.bytes + 28, 2) : 0;
+}
 
 static NSURL *ask_apple(void) {
 #ifndef __arm64__
@@ -196,7 +288,7 @@ static int store(NSString *part, NSString *path) {
 
 /* Opens the restore image and gives the parts list of its virtual machine entry. */
 static NSDictionary *open_image(NSString *url_text, NSDictionary **about) {
-    image = [NSURL URLWithString:url_text ?: tested_image];
+    image = [NSURL URLWithString:url_text ?: image_of(getenv("UVM_MACOS") ? @(getenv("UVM_MACOS")) : nil)];
     if (!url_text && !get(0, 4)) {
         printf("the tested image isn't there any more, asking for the current one\n");
         image = ask_apple();
@@ -223,12 +315,32 @@ static NSDictionary *open_image(NSString *url_text, NSDictionary **about) {
     return pick[@"Manifest"];
 }
 
-/* Copies one stored part to a file as it arrives. */
+static int unpack_large(NSString *packed, NSString *to, uint64_t size) {
+    blob in = map_file(packed);
+    size_t room = 4 << 20;
+    uint8_t *out = malloc(room);
+    int fd = open(to.fileSystemRepresentation, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    compression_stream s;
+    if (!in.data || fd < 0 || compression_stream_init(&s, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB) != COMPRESSION_STATUS_OK) return -1;
+    s.src_ptr = in.data, s.src_size = in.len;
+    compression_status now = COMPRESSION_STATUS_OK;
+    for (uint64_t made = 0; now == COMPRESSION_STATUS_OK; made += (uint64_t)(room - s.dst_size)) {
+        s.dst_ptr = out, s.dst_size = room;
+        now = compression_stream_process(&s, COMPRESSION_STREAM_FINALIZE);
+        if (now == COMPRESSION_STATUS_ERROR || write(fd, out, room - s.dst_size) != (ssize_t)(room - s.dst_size) || (now == COMPRESSION_STATUS_END && made + room - s.dst_size != size)) now = COMPRESSION_STATUS_ERROR;
+    }
+    compression_stream_destroy(&s);
+    free(out);
+    close(fd);
+    munmap(in.data, in.len);
+    return now == COMPRESSION_STATUS_END ? 0 : -1;
+}
+
+/* Copies one part to a file as it arrives. */
 static int store_large(NSString *name, NSString *path) {
     NSArray<NSNumber *> *e = entries[path];
     NSData *lh = e ? get(e[3].unsignedLongLongValue, 30) : nil;
     if (!lh || le(lh.bytes, 4) != 0x04034b50) return -1;
-    if (e[0].intValue) return fprintf(stderr, "%s is compressed\n", path.UTF8String), -1;
     const uint8_t *l = lh.bytes;
     const uint64_t at = e[3].unsignedLongLongValue + 30 + le(l + 26, 2) + le(l + 28, 2), len = e[1].unsignedLongLongValue, step = 32 << 20;
     NSString *part = in_cache([name stringByAppendingString:@".part"]);
@@ -244,7 +356,7 @@ static int store_large(NSString *name, NSString *path) {
         dispatch_group_async(g, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             @autoreleasepool {
                 const uint64_t n = MIN(step, len - o);
-                NSHTTPURLResponse *h;
+                NSHTTPURLResponse *h = nil;
                 NSData *d = request(@"GET", [NSString stringWithFormat:@"bytes=%llu-%llu", at + o, at + o + n - 1], &h);
                 if (h.statusCode != 206 || d.length != n || pwrite(fd, d.bytes, n, (off_t)o) != (ssize_t)n) bad = 1;
                 printf("progress %llu of %llu MB\n", (atomic_fetch_add(&done, n) + n) >> 20, len >> 20);
@@ -255,8 +367,16 @@ static int store_large(NSString *name, NSString *path) {
     dispatch_group_wait(g, DISPATCH_TIME_FOREVER);
     close(fd);
     downloaded += done;
+    if (!bad && e[0].intValue) {
+        NSString *packed = part;
+        part = in_cache([name stringByAppendingString:@".plain"]);
+        if (unpack_large(packed, part, e[2].unsignedLongLongValue)) bad = fprintf(stderr, "couldn't unpack %s\n", path.UTF8String);
+        unlink(packed.fileSystemRepresentation);
+    }
     return bad || rename(part.fileSystemRepresentation, in_cache(name).fileSystemRepresentation) ? -1 : 0;
 }
+
+int image_save(NSString *to, NSString *name) { return store_large(to, name); }
 
 /* Every part over 1 MB and every part of the virtual machine. */
 int fetch_list(void) {
@@ -281,6 +401,7 @@ int fetch_part(NSString *part, NSString *name) {
 }
 
 int fetch_base(void) {
+    if (old_version()) return old_fetch_base(old_version());
     if (!access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK) || !access(in_cache(@"base.dmg.aea").fileSystemRepresentation, R_OK)) return 0;
     NSDictionary *about, *man = open_image(nil, &about);
     if (!man || store(@"base-trustcache", man[@"Ap,BaseSystemTrustCache"][@"Info"][@"Path"])) return -1;
@@ -302,6 +423,7 @@ int fetch_safari(void) {
 }
 
 int fetch_all(NSString *url_text) {
+    if (!url_text && old_version()) return old_fetch(old_version());
     NSString *mark = [cache_dir() stringByAppendingPathComponent:@"complete.txt"];
     NSString *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil];
     if (have) {

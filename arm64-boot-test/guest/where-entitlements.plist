@@ -8,5 +8,7 @@
 	<true/>
 	<key>com.apple.system-task-ports.read</key>
 	<true/>
+	<key>com.apple.private.set-exception-port</key>
+	<true/>
 </dict>
 </plist>

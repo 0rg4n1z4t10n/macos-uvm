@@ -155,6 +155,8 @@ public struct BaseImage: Codable, Equatable, Sendable {
     public var kernel: String?
 
     public static let hfsKCBoot = "hfs-kcboot"
+    /// Apple silicon: base.img of `uvm-start --make-base`, its kernel and other files in boot/, started by the arm64 uvm-start.
+    public static let arm64Direct = "arm64-direct"
     public static let apfsOpenCore = "apfs-opencore"
 
     public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,

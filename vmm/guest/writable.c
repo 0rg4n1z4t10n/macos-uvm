@@ -1,5 +1,8 @@
 /* uvm-init writable FOLDER...: makes each folder if it isn't there, and sees to it that files can be made in it.
  *
+ * The Data volume is in memory, and some folders of the system disk lead into it (/opt -> System/Volumes/Data/opt): what is written
+ * there would be gone at the next start. Such a link, where nothing is behind it yet, gives way to a folder on the system disk.
+ *
  * The system disk is mounted read-only, since nearly no VM writes to it, and a start is quicker so. A VM's disk is its own, though,
  * with free space on it (hostfs.c): so the first folder that needs it makes the disk writable, and it stays so until the VM ends.
  * Where that can't be, as on a layer that several VMs share, a small volume in memory goes over the folder, through which what is
@@ -8,6 +11,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <dirent.h>
 #include <limits.h>
 #include <spawn.h>
 #include <stdbool.h>
@@ -185,6 +189,59 @@ static void deepest(const char *path, char *there, size_t size)
 	}
 }
 
+static bool empty(const char *path)
+{
+	DIR *d = opendir(path);
+	struct dirent *e;
+	bool none = true;
+
+	if (d == NULL)
+		return errno == ENOENT;
+	while (none && (e = readdir(d)) != NULL)
+		none = !strcmp(e->d_name, ".") || !strcmp(e->d_name, "..");
+	closedir(d);
+	return none;
+}
+
+/* Whether LINK, a symbolic link, leads into a volume in memory where nothing is yet */
+static bool in_memory(const char *link)
+{
+	char to[PATH_MAX], at[PATH_MAX], there[PATH_MAX];
+	struct statfs fs;
+	ssize_t n = readlink(link, to, sizeof to - 1);
+
+	if (n <= 0)
+		return false;
+	to[n] = '\0';
+	if (to[0] == '/')
+		snprintf(at, sizeof at, "%s", to);
+	else
+		snprintf(at, sizeof at, "%.*s/%s", (int)(strrchr(link, '/') - link), link, to);
+	deepest(at, there, sizeof there);
+	return statfs(there, &fs) == 0 && !strcmp(fs.f_fstypename, "tmpfs") && empty(at);
+}
+
+/* A link of the system disk on the way to PATH that leads into memory becomes a folder of the system disk. */
+static void on_the_disk(const char *path)
+{
+	char part[PATH_MAX];
+	struct statfs root;
+	struct stat st, top;
+
+	if (stat("/", &top))
+		return;
+	for (const char *p = path + 1;; p++) {
+		if (*p != '/' && *p != '\0')
+			continue;
+		snprintf(part, sizeof part, "%.*s", (int)(p - path), path);
+		if (!lstat(part, &st) && S_ISLNK(st.st_mode) && st.st_dev == top.st_dev && in_memory(part) && !statfs("/", &root)
+		    && (!(root.f_flags & MNT_RDONLY) || make_writable(&root)) && !unlink(part))
+			mkdir(part, 0755);
+		if (*p == '\0')
+			return;
+	}
+}
+
 int writable(const char *folder)
 {
 	char path[PATH_MAX], there[PATH_MAX];
@@ -194,6 +251,7 @@ int writable(const char *folder)
 	if (folder[0] != '/' || strlen(folder) >= sizeof path)
 		return EINVAL;
 	snprintf(path, sizeof path, "%s", folder);
+	on_the_disk(path);
 	for (;;) {
 		int e = make_folders(path);
 

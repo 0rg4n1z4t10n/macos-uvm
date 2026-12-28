@@ -1,0 +1,22 @@
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -523,8 +523,17 @@
+ 		(void)!write(fd, pid, (size_t)snprintf(pid, sizeof pid, "%d", services[i].pid));
+ 		close(fd);
+ 	}
+-	usleep(20000);
+-	reap();
++	/* Those without a job end at once, and process 1 has to pick them up. */
++	for (int ms = 0, left = 1; left && ms < 20; ms++) {
++		usleep(500);
++		reap();
++		left = 0;
++		for (int i = 0; i < SERVICES; i++) {
++			char p[128];
++			snprintf(p, sizeof p, "/System/Library/LaunchDaemons/com.github.uvm.%s.plist", services[i].argv[1]);
++			left |= services[i].pid > 0 && access(p, F_OK) != 0;
++		}
++	}
+ 	if (limit_at && fork() == 0) {
+ 		setsid();
+ 		while (raise_limit())

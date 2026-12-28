@@ -1,0 +1,24 @@
+name: Where Apple serves the VM's missing parts
+
+# Changing arm64-boot-test/rig/pieces.py runs it. It prints names and sizes. What it fetches stays on the runner and goes away with it.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/pieces.py]
+
+permissions:
+  contents: read
+
+jobs:
+  pieces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q cryptography pyliblzfse
+      - run: |
+          F=/System/Library/PrivateFrameworks
+          python3 arm64-boot-test/rig/pieces.py OS /usr/libexec/rosetta/runtime /usr/libexec/rosetta/oahd /usr/lib/dyld "/System/Applications/App Store.app/Contents/Info.plist" \
+            /System/Library/LaunchDaemons/com.apple.oahd.plist +/usr/libexec/rosetta "+/System/Applications/App Store.app" +$F/AppStoreKit.framework +$F/AppStoreDaemon.framework \
+            +$F/AppStoreComponents.framework +$F/CommerceKit.framework +$F/InputAnalytics.framework +/System/Library/CoreServices/UIKitSystem.app \
+            +$F/MobileInstallation.framework +$F/InstallCoordination.framework +$F/AuthKit.framework +$F/AppleMediaServices.framework /System/iOSSupport /System/iOSSupport/System/Library

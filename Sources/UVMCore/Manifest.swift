@@ -385,7 +385,7 @@ extension BuildManifest {
         var config = VMConfig(cpuCount: cpus ?? 4, memorySize: memory ?? 4 * 1024 * 1024 * 1024,
                               diskSize: 0, display: display ?? VMConfig.Display(width: 1280, height: 800, pixelsPerInch: 72),
                               defaultUser: "root", agent: true)
-        config.arch = Arch.amd64
+        config.arch = base.layout == BaseImage.arm64Direct ? Arch.arm64 : Arch.amd64
         config.base = base
         if codeSigningChecks { config.codeSigningChecks = true }
         config.osVersion = base.osVersion

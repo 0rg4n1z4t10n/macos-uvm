@@ -88,8 +88,14 @@ final class PortPublisherTests: XCTestCase {
         return publisher.published[0].hostPort
     }
 
+    /// A connect that fails once is tried again, and its error said, since GitHub's Intel Macs refused one now and then (twice in 2026-12).
     func dial(_ port: UInt16) -> Int32 {
-        let fd = uvm_tcp_open("127.0.0.1", port, 0)
+        var fd = uvm_tcp_open("127.0.0.1", port, 0)
+        for _ in 0..<2 where fd < 0 {
+            print("connect to 127.0.0.1:\(port) failed: \(String(cString: strerror(errno))); trying again")
+            usleep(200_000)
+            fd = uvm_tcp_open("127.0.0.1", port, 0)
+        }
         XCTAssertGreaterThanOrEqual(fd, 0)
         var wait = timeval(tv_sec: 20, tv_usec: 0)
         setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))

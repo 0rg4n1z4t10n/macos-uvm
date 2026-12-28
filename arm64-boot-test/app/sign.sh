@@ -1,6 +1,6 @@
 #!/bin/bash
 # Signs the boot test with your own certificate.
-# usage: bash "/Volumes/macOS Boot Test/sign.sh" "Developer ID Application: Your Name (TEAMID)" [APP]
+# usage: bash "/Volumes/@VOLUME@/sign.sh" "Developer ID Application: Your Name (TEAMID)" [APP]
 # APP is "/Applications/macOS Boot Test.app" unless you name another copy.
 set -euo pipefail
 [ $# -ge 1 ] || { sed -n '3,4s/^# //p' "$0"; echo "Your certificates:"; security find-identity -v -p codesigning; exit 64; }

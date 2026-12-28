@@ -1,11 +1,15 @@
 #include "host.h"
 #include "../src/ask.h"
+#include "../pci/quick.h"
+#include <servers/bootstrap.h>
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
 #include "cover.h"
 #include "keys.h"
+#include "../src/stamp.h"
 #include "place.h"
 #include <IOSurface/IOSurfaceRef.h>
+#include <compression.h>
 #include <dlfcn.h>
 #include <pthread.h>
 #include <signal.h>
@@ -18,9 +22,11 @@ static CGSize points; /* the guest's screen, as its programs count it */
 static NSMutableDictionary<NSNumber *, NSWindow *> *windows;
 static NSRect home; /* the screen that stands for the guest's; a window has the same place on both */
 
-static NSArray<NSNumber *> *order; /* the guest's normal windows, front to back */
+static NSArray<NSNumber *> *order; /* the guest's normal windows, front to back, as far as this program shows them */
+static int front_window; /* the first of all of them */
 static NSArray<NSDictionary *> *away; /* those in its Dock: t is the title, n the number */
 static NSArray<NSDictionary *> *own_entries; /* the program's own part of its Dock menu, as window/dock.h has it */
+static int pointer_moves;
 static NSCursor *pointer; /* the guest's, once it has told of one */
 static bool pointer_told; /* by its own program. The card then has nothing to say about it: it only hears that the pointer is hidden */
 
@@ -54,11 +60,34 @@ static NSRect here(CGRect r) {
     return NSMakeRect(NSMinX(home) + r.origin.x, NSMaxY(home) - CGRectGetMaxY(r) + up, r.size.width, r.size.height);
 }
 
-static void say(NSString *line) {
+static pid_t mine; /* the guest's app that this program is for, if another one runs the VM (apps.h) */
+static int parent = -1;
+static bool first_of_all; /* it was there before the VM */
+
+static void say_to_guest(NSString *line) {
     dispatch_async(sender, ^{
         const char *s = line.UTF8String;
         for (size_t left = strlen(s), n; left && channel >= 0; left -= n, s += n) n = left < 32768 ? left : 32768, ask_send(channel, s, (unsigned)n);
     });
+}
+
+static pid_t own_app; /* the guest's app that this program shows if it runs the VM, -1 for none */
+/* These mean the app whose windows are here, which needn't be in front in the guest. */
+static void say(NSString *line) {
+    static const char *const to_app[] = {"choose ", "dockdo ", "quit", "reopen", "menus"};
+    pid_t app = mine ?: own_app;
+    if (app < 0) app = 0;
+    for (int i = 0; app && i < 5; i++) if ([line hasPrefix:@(to_app[i])]) line = [NSString stringWithFormat:@"for %d %@", app, line], app = 0;
+    if (!mine) return say_to_guest(line);
+    dispatch_async(sender, ^{ (void)!write(parent, line.UTF8String, strlen(line.UTF8String)); });
+}
+
+void (*windows_said)(double at, const char *text, bool picture);
+void (*windows_ready)(void);
+/* For the log of the times. */
+static void said_at(double at, bool picture, NSString *text) {
+    if (mine) say([NSString stringWithFormat:@"mac said %.3f %d %@\n", at, picture, text]);
+    else if (windows_said) windows_said(at, text.UTF8String, picture);
 }
 
 static const struct { unsigned short code; NSEventModifierFlags flag; } modifiers[] = {
@@ -74,7 +103,9 @@ static void fill_vm_item(void);
 @end
 static GuestMenus *menus;
 static NSMutableArray<NSMenuItem *> *local_entries; /* entries that act on the Mac's side */
-@class GuestView;
+@class GuestView, Beside;
+static bool next_window_key(NSEvent *e);
+static void next_window(NSEvent *e);
 static void present(GuestView *v), wear_icon(void), arrange(void), tell_dock(void), give_layers(GuestView *v, bool filled);
 
 void (*windows_resize)(int, int);
@@ -83,9 +114,8 @@ static bool whole_on; /* the guest's whole screen shows, as window/whole.h has i
 static NSWindow *whole;
 static NSMenu *guest_menu;
 static NSMenuItem *vm_item; /* our own menu beside those of the guest's app */
-static void set_whole(bool on);
+static void set_whole(bool on), windows_again(void);
 static NSMenuItem *switch_entry(void), *menu_named(NSString *title);
-static NSImage *whole_icon(void);
 static NSMenu *menu_of_whole(void), *menu_now(void);
 static void take_bar(NSString *line);
 static void show_switch(void);
@@ -104,7 +134,9 @@ static void show_switch(void);
     clip_told = -2;
     clip_offer();
 }
-- (void)switchView:(NSMenuItem *)i { set_whole(!whole_on); }
+- (void)switchView:(NSMenuItem *)i {
+    set_whole(!whole_on);
+}
 - (void)dock:(NSMenuItem *)i {
     [NSApp activateIgnoringOtherApps:YES];
     say([NSString stringWithFormat:@"dockdo %@\n", i.representedObject]);
@@ -178,8 +210,13 @@ static void take_menus(NSString *line) {
 }
 
 
+/* FULL: on the way into a full screen of its own, in it, or on the way out. */
+@interface GuestWindow : NSWindow <NSWindowDelegate>
+@property bool full;
+@end
+
 @interface GuestView : NSView
-@property int number; /* the guest's */
+@property int number, pid; /* the guest's */
 @property bool presented;
 @property int asleep; /* in the Dock: 1 once the guest has said so, 2 once it's also gone from the guest's list */
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
@@ -187,6 +224,7 @@ static void take_menus(NSString *line) {
 @property (nonatomic, strong) CALayer *front, *spinner; /* the guest's picture, over the empty window's own color; what shows until there is one */
 @property (nonatomic, strong) NSData *fronts; /* the boxes of the windows in front of it that cover a part, in the guest's points */
 @property double moved; /* when those or its own place last changed */
+@property bool filled; /* it has had the size of its full screen, so another size is the guest's own wish */
 @end
 
 /* The Mac's own look for something that takes a moment. */
@@ -250,13 +288,28 @@ static bool black(CGRect r, bool fresh) {
     bool later;
     IOSurfaceRef shown[2];
     int turn;
-    bool frozen;
+    bool frozen, drawn;
+    uint32_t *pane; /* the guest's own picture of the whole window, once it was covered */
+    size_t pane_x, pane_y;
     double first, rounded, empty; /* when its first picture came; when its corners were last looked at; since when the guest draws it black */
 }
 - (void)dealloc {
     free(own);
     free(newest);
+    free(pane);
     for (int i = 0; i < 2; i++) if (shown[i]) CFRelease(shown[i]);
+}
+
+/* A strip of that picture. The guest sends all of them when the size changes, and later those with something new. */
+- (void)strip:(NSData *)packed of:(size_t)x by:(size_t)y at:(size_t)from rows:(size_t)rows last:(bool)last {
+    if (!x || !y || x > 16384 || y > 16384 || from > y || rows > y - from) return;
+    if (x != pane_x || y != pane_y) free(pane), pane = calloc(x * y, 4), pane_x = x, pane_y = y;
+    if (!pane) return (void)(pane_x = pane_y = 0);
+    if (rows && compression_decode_buffer((uint8_t *)(pane + from * x), rows * x * 4, packed.bytes, packed.length, NULL, COMPRESSION_LZ4) != rows * x * 4) return;
+    size_t wide = MIN(x, across), high = MIN(y, tall);
+    if (!last || !_fronts.length || !own || MAX(x, across) - wide > 2 || MAX(y, tall) - high > 2) return;
+    for (size_t j = 0; j < high; j++) for (size_t i = 0; i < wide; i++) own[j * across + i] = pane[j * x + i] | 0xff000000;
+    [self show];
 }
 
 - (box)box:(CGRect)r by:(double)k { return (box){(int)lround(r.origin.x * k), (int)lround(r.origin.y * k), (int)lround(CGRectGetMaxX(r) * k), (int)lround(CGRectGetMaxY(r) * k)}; }
@@ -274,13 +327,17 @@ static bool black(CGRect r, bool fresh) {
     box w = [self box:_guest by:k];
     size_t x = (size_t)(w.x1 - w.x0), y = (size_t)(w.y1 - w.y0);
     if (x != across || y != tall) {
-        free(own);
+        uint32_t *old = own;
+        size_t old_x = across, old_y = tall;
         free(newest);
         own = calloc(x * y, 4), newest = calloc(x * y, 4);
         for (int i = 0; i < 2; i++) if (shown[i]) CFRelease(shown[i]), shown[i] = NULL;
         across = x, tall = y, copied = 0;
-        if (!own || !newest) return across = 0, NULL;
-        [self copy:&w count:1 of:w to:own];
+        if (!own || !newest) return free(old), across = 0, NULL;
+        /* The guest's screen changes its size while a window with a full screen covers this one. Then the old picture stays, at the new size. */
+        if (old && old_x && old_y && _fronts.length) stretch(old, old_x, old_y, own, x, y);
+        else [self copy:&w count:1 of:w to:own];
+        free(old);
     }
     int n = (int)(_fronts.length / sizeof(CGRect));
     if (!n) {
@@ -301,7 +358,7 @@ static bool black(CGRect r, bool fresh) {
     /* While windows move, the picture and the list don't fit together to the point. */
     bool moving = now - _moved < 0.15;
     if (n > 32) n = 32;
-    for (int i = 0; i < n; i++) front[i] = [self box:CGRectInset(((const CGRect *)_fronts.bytes)[i], moving ? -12 : 0, moving ? -12 : 0) by:k];
+    for (int i = 0; i < n; i++) front[i] = [self box:CGRectInset(with_shadow(((const CGRect *)_fronts.bytes)[i]), moving ? -12 : 0, moving ? -12 : 0) by:k];
     [self copy:left count:left_of(w, front, n, left, 256) of:w to:own];
     if (moving && !later) {
         later = true;
@@ -390,12 +447,6 @@ static bool black(CGRect r, bool fresh) {
 /* The layer holds the whole screen, moved so that the guest's window shows. */
 - (void)show {
     if (_spinner) place_spinner(_spinner, self.bounds);
-    if (!CGRectEqualToRect(_front.frame, self.bounds)) {
-        [CATransaction begin];
-        CATransaction.disableActions = YES;
-        _front.frame = self.bounds;
-        [CATransaction commit];
-    }
     if (!screen || !points.width || _asleep) return;
     double now = CFAbsoluteTimeGetCurrent();
     if (!black(_guest, !_pictured || now - first < 1)) {
@@ -409,27 +460,54 @@ static bool black(CGRect r, bool fresh) {
     if (empty && now - empty < BLACK_ITSELF) return [self freeze];
     if (!_pictured) {
         first = now;
-        note([NSString stringWithFormat:@"window %d has its first picture", _number]);
-        printf("a window's first picture came %.1f s after it opened\n", now - _opened);
         [_spinner removeFromSuperlayer];
         _spinner = nil;
+        if (empty) printf("window %d is still black after %.0f s, that's no picture\n", _number, BLACK_ITSELF);
+    }
+    if (!drawn && !empty) {
+        drawn = true;
+        note([NSString stringWithFormat:@"window %d has its first picture", _number]);
+        printf("a window's first picture came %.1f s after it opened\n", now - _opened);
+        if (self.window.level == NSNormalWindowLevel) {
+            int number = _number;
+            [CATransaction flush];
+            dispatch_async(dispatch_get_main_queue(), ^{ said_at(wall_ms(), true, [NSString stringWithFormat:@"window %d has its first real picture on this Mac", number]); });
+        }
     }
     if (!_pictured || now - rounded > 1) rounded = now, [self round];
     _pictured = now;
     frozen = false;
     IOSurfaceRef alone = [self alone];
     if (!alone && now - first < 1) alone = [self at_once];
-    double sx = self.bounds.size.width / _guest.size.width, sy = self.bounds.size.height / _guest.size.height;
-    [self put:(__bridge id)(alone ?: screen) at:alone ? self.bounds : CGRectMake(-_guest.origin.x * sx, (CGRectGetMaxY(_guest) - points.height) * sy, points.width * sx, points.height * sy)];
+    CGRect in = self.area;
+    double sx = in.size.width / _guest.size.width, sy = in.size.height / _guest.size.height;
+    if (!CGRectEqualToRect(_front.frame, in)) {
+        [CATransaction begin];
+        CATransaction.disableActions = YES;
+        _front.frame = in;
+        if (!CGRectEqualToRect(in, self.bounds)) self.layer.backgroundColor = NSColor.blackColor.CGColor;
+        [CATransaction commit];
+    }
+    in.origin = CGPointMake(0, 0);
+    [self put:(__bridge id)(alone ?: screen) at:alone ? in : CGRectMake(-_guest.origin.x * sx, (CGRectGetMaxY(_guest) - points.height) * sy, points.width * sx, points.height * sy)];
     [self uncover:true];
 }
 
-- (CGPoint)place { return place_in_guest(NSEvent.mouseLocation, self.window.frame, _guest); }
+/* Where the guest's window shows: everywhere, but in its real size once it has filled a full screen and then took another size. */
+- (CGRect)area {
+    CGRect b = self.bounds;
+    if (!((GuestWindow *)self.window).full) _filled = false;
+    if (fabs(b.size.width - _guest.size.width) < 2 && fabs(b.size.height - _guest.size.height) < 2) return _filled = ((GuestWindow *)self.window).full, b;
+    return _filled ? centered(b, _guest.size) : b;
+}
+
+- (CGPoint)place { return place_in_guest(NSEvent.mouseLocation, [self.window convertRectToScreen:[self convertRect:self.area toView:nil]], _guest); }
 
 - (void)resetCursorRects { if (pointer) [self addCursorRect:self.bounds cursor:pointer]; }
 
 - (void)mouse:(NSEvent *)e as:(CGEventType)type {
     CGPoint m = self.place;
+    pointer_moves++;
     if (pointer && NSApp.isActive) [pointer set];
     say([NSString stringWithFormat:@"mouse %d %ld %ld %.1f %.1f %lu\n", (int)type, (long)e.buttonNumber, type == kCGEventMouseMoved ? 0 : (long)e.clickCount, m.x,
          m.y, (unsigned long)e.modifierFlags]);
@@ -439,6 +517,16 @@ static bool black(CGRect r, bool fresh) {
 - (void)mouseUp:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseUp]; }
 - (void)mouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventLeftMouseDragged]; }
 - (void)mouseMoved:(NSEvent *)e { [self mouse:e as:kCGEventMouseMoved]; }
+/* The guest hears that the pointer went away, or what opened under it, such as the green button's menu, stays open and keeps the pointer's look and the arrow keys. */
+- (void)mouseExited:(NSEvent *)e {
+    (void)e;
+    int before = pointer_moves;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80000000), dispatch_get_main_queue(), ^{
+        if (before != pointer_moves || !self.window.visible || NSEvent.pressedMouseButtons) return;
+        CGPoint m = self.place;
+        say([NSString stringWithFormat:@"mouse %d 0 0 %.1f %.1f 0\n", (int)kCGEventMouseMoved, m.x, m.y]);
+    });
+}
 - (void)rightMouseDown:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseDown]; }
 - (void)rightMouseUp:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseUp]; }
 - (void)rightMouseDragged:(NSEvent *)e { [self mouse:e as:kCGEventRightMouseDragged]; }
@@ -458,7 +546,13 @@ static bool black(CGRect r, bool fresh) {
         if (modifiers[i].code == e.keyCode) [self key:e down:(e.modifierFlags & modifiers[i].flag) != 0];
 }
 - (BOOL)performKeyEquivalent:(NSEvent *)e {
-    if (!self.window.isKeyWindow || e.type != NSEventTypeKeyDown || !(e.modifierFlags & NSEventModifierFlagCommand)) return NO;
+    if (!self.window.isKeyWindow || e.type != NSEventTypeKeyDown) return NO;
+    /* The guest's program looks through its shortcuts itself. Its menus are here too, and an entry such as "move left", with an arrow key, would take that key from the window. */
+    if (!(e.modifierFlags & NSEventModifierFlagCommand)) {
+        [self key:e down:e.isARepeat ? 2 : 1];
+        return YES;
+    }
+    if (next_window_key(e)) return next_window(e), YES;
     const NSEventModifierFlags all = NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl;
     if (!whole_on) for (NSMenuItem *i in local_entries)
         if (i.keyEquivalent.length && [i.keyEquivalent isEqual:e.charactersIgnoringModifiers.lowercaseString] && i.keyEquivalentModifierMask == (e.modifierFlags & all)) return [NSApp sendAction:i.action to:i.target from:i];
@@ -469,15 +563,22 @@ static bool black(CGRect r, bool fresh) {
 
 - (void)updateTrackingAreas {
     for (NSTrackingArea *a in self.trackingAreas) [self removeTrackingArea:a];
-    [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:self.bounds options:NSTrackingMouseMoved | NSTrackingActiveAlways | NSTrackingInVisibleRect owner:self userInfo:nil]];
+    [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:self.bounds options:NSTrackingMouseEnteredAndExited | NSTrackingMouseMoved | NSTrackingActiveAlways | NSTrackingInVisibleRect owner:self userInfo:nil]];
     [super updateTrackingAreas];
 }
 @end
 
-/* FULL: on the way into a full screen of its own, in it, or on the way out. */
-@interface GuestWindow : NSWindow <NSWindowDelegate>
-@property bool full;
-@end
+/* Cmd+` or what the Mac's settings have in its place. In the guest nobody handles it. */
+static bool next_window_key(NSEvent *e) {
+    static int (*ask)(int, unichar *, unichar *, unsigned *);
+    unichar c = 0, code = 0;
+    unsigned held = 0;
+    const NSEventModifierFlags all = NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl;
+    if (!ask) ask = dlsym(RTLD_DEFAULT, "CGSGetSymbolicHotKeyValue");
+    if (!ask || ask(27, &c, &code, &held) || !(held & NSEventModifierFlagCommand)) code = 50, held = NSEventModifierFlagCommand;
+    return e.keyCode == code && (e.modifierFlags & all) == (held & all);
+}
+
 @implementation GuestWindow
 - (int)number { return ((GuestView *)self.contentView).number; }
 - (void)fill:(NSSize)s { say([NSString stringWithFormat:@"fill %d %.0f %.0f\n", self.number, s.width, s.height]); }
@@ -508,6 +609,18 @@ static bool black(CGRect r, bool fresh) {
 - (void)windowDidFailToEnterFullScreen:(NSWindow *)w { [self windowDidExitFullScreen:nil]; }
 - (BOOL)canBecomeKeyWindow { return self.level == NSNormalWindowLevel; }
 - (BOOL)canBecomeMainWindow { return self.level == NSNormalWindowLevel; }
+/* A window picked on the Mac's side, as in Mission Control. A click tells the guest by itself. */
+- (void)becomeKeyWindow {
+    [super becomeKeyWindow];
+    NSUInteger now = NSApp.currentEvent.type;
+    if (whole_on || now == NSEventTypeLeftMouseDown || now == NSEventTypeRightMouseDown) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100000000), dispatch_get_main_queue(), ^{
+        GuestView *v = (GuestView *)self.contentView;
+        if (!self.isKeyWindow || whole_on || v.asleep || front_window == v.number || ![order containsObject:@(v.number)]) return;
+        note([NSString stringWithFormat:@"window %d was picked on the Mac", v.number]);
+        say([NSString stringWithFormat:@"raise %d\n", v.number]);
+    });
+}
 /* A key held while another program takes over would stay down in the guest. */
 - (void)resignKeyWindow {
     [super resignKeyWindow];
@@ -566,6 +679,17 @@ static NSWindow *new_window(CGRect r, int layer) {
     return w;
 }
 
+/* The first window of a program has AppKit load what all later ones use. A window that never shows does that while the VM still starts. */
+static void warm_up(void) {
+    @autoreleasepool {
+        NSWindow *w = new_window(CGRectMake(0, 0, 800, 600), 0);
+        [w displayIfNeeded];
+        [CATransaction flush];
+        [w close];
+    }
+    said_at(wall_ms(), false, @"its first window was tried out unseen");
+}
+
 /* Where the Mac's Dock is on the screen that stands for the guest's, as far as it keeps windows off there. */
 static void tell_dock(void) {
     NSRect v = NSScreen.mainScreen.visibleFrame;
@@ -573,6 +697,17 @@ static void tell_dock(void) {
     if (!beside_dock.width && !beside_dock.height) beside_dock = CGSizeMake(fmax(left, right), left > 5 || right > 5 ? 0 : below);
     CGRect r = whole_on || one_full ? CGRectMake(0, 0, 0, 0) : left > 5 ? CGRectMake(0, 0, left, high) : right > 5 ? CGRectMake(across - right, 0, right, high) : CGRectMake(0, high - below, across, below);
     say([NSString stringWithFormat:@"dock %.0f %.0f %.0f %.0f %d\n", r.origin.x, r.origin.y, r.size.width, r.size.height, left > 5 ? 3 : right > 5 ? 4 : 2]);
+}
+
+static NSNumber *behind(NSEvent *e) {
+    int pid = order.count ? ((GuestView *)windows[order[0]].contentView).pid : 0;
+    NSMutableArray<NSNumber *> *own = [NSMutableArray array];
+    for (NSNumber *n in order) if (((GuestView *)windows[n].contentView).pid == pid) [own addObject:n];
+    return own.count < 2 ? nil : e.modifierFlags & NSEventModifierFlagShift ? own[1] : own.lastObject;
+}
+static void next_window(NSEvent *e) {
+    NSNumber *n = behind(e);
+    if (n) say([NSString stringWithFormat:@"raise %@\n", n]);
 }
 
 /* Puts the windows into the guest's order. A click goes to whatever the guest has at that place, so both sides need the same one. */
@@ -584,20 +719,24 @@ static void arrange(void) {
         if (!((GuestView *)w.contentView).presented) continue;
         if (w.isMiniaturized) continue;
         if (above) [w orderWindow:NSWindowBelow relativeTo:above.windowNumber];
-        else if (NSApp.isActive) [w makeKeyAndOrderFront:nil];
+        else if (NSApp.isActive && id.intValue == front_window) [w makeKeyAndOrderFront:nil];
         above = w;
     }
 }
 
 /* A new window comes up at once, empty in the Mac's own color until its picture comes, and with a spinner if that takes longer than one notices. A menu waits for its picture for half a second. */
+static bool presented_any;
+/* An app without a Dock icon has none here either. */
+static bool no_place(void) { return !mine && own_app < 0; }
 static void present(GuestView *v) {
-    static bool any;
     NSWindow *w = v.window;
     if (whole_on || v.presented || !w || ![windows.allValues containsObject:w]) return;
     v.presented = true;
-    if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon(), show_switch();
+    if (!presented_any && !no_place()) presented_any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES], wear_icon();
+    if (!mine) show_switch();
     [w orderFrontRegardless];
     if (w.level != NSNormalWindowLevel) return;
+    said_at(wall_ms(), false, [NSString stringWithFormat:@"window %d shows on this Mac, still empty", v.number]);
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250000000), dispatch_get_main_queue(), ^{ place_spinner(v.spinner, v.bounds); if (!v.spinner) return; v.spinner.hidden = NO; note([NSString stringWithFormat:@"window %d shows the spinner", v.number]); });
     [w makeKeyWindow];
     arrange();
@@ -631,25 +770,108 @@ static void forget_closed(void) {
     }
 }
 
+/* Each tab is a window of its own in the guest, and only the one that shows is on the screen. So when one goes and another of the same program comes in its place, within a moment
+ * and in either order, the Mac's window stays and shows the other one from then on. */
+#define TOGETHER 0.15
+static NSMutableDictionary<NSNumber *, NSWindow *> *leaving;
+
+static bool in_place_of(NSWindow *old, int pid, CGRect r) {
+    GuestView *v = (GuestView *)old.contentView;
+    CGRect both = CGRectIntersection(v.guest, r);
+    return v.pid == pid && !v.asleep && v.presented && old.level == NSNormalWindowLevel && both.size.width > 0.7 * fmax(v.guest.size.width, r.size.width) &&
+           both.size.height > 0.7 * fmax(v.guest.size.height, r.size.height);
+}
+
+static void hand_over(NSWindow *w, NSNumber *to) {
+    GuestView *v = (GuestView *)w.contentView;
+    note([NSString stringWithFormat:@"window %d goes on as %@", v.number, to]);
+    bool full = ((GuestWindow *)w).full;
+    if (full) say([NSString stringWithFormat:@"heir %@ %d\n", to, v.number]);
+    v.number = to.intValue;
+    if (full && one_full) [(GuestWindow *)w fill:w.frame.size];
+    v.moved = CFAbsoluteTimeGetCurrent();
+    windows[to] = w;
+}
+
+static NSWindow *window_left_by_another(NSNumber *new, int pid, CGRect r, NSMutableSet<NSNumber *> *there) {
+    for (NSMutableDictionary<NSNumber *, NSWindow *> *all in leaving ? @[leaving, windows] : @[windows])
+        for (NSNumber *id in all.allKeys) {
+            NSWindow *w = all[id];
+            if ([there containsObject:id] || !in_place_of(w, pid, r)) continue;
+            [all removeObjectForKey:id];
+            hand_over(w, new);
+            return w;
+        }
+    return nil;
+}
+
+static void window_gone(NSNumber *id) {
+    NSWindow *w = windows[id];
+    GuestView *v = (GuestView *)w.contentView;
+    double now = CFAbsoluteTimeGetCurrent();
+    for (NSNumber *other in windows.allKeys) {
+        GuestView *n = (GuestView *)windows[other].contentView;
+        if (n == v || n.presented || now - n.opened > 2 * TOGETHER || !in_place_of(w, n.pid, n.guest)) continue;
+        NSWindow *spare = windows[other];
+        [windows removeObjectForKey:id];
+        v.guest = n.guest;
+        w.title = spare.title;
+        hand_over(w, other);
+        [spare close];
+        return [v show];
+    }
+    [windows removeObjectForKey:id];
+    if (!v.presented || w.level != NSNormalWindowLevel) return [w close];
+    leaving = leaving ?: [NSMutableDictionary dictionary];
+    leaving[id] = w;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(TOGETHER * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (leaving[id] != w) return;
+        note([NSString stringWithFormat:@"window %@ is gone", id]);
+        [leaving removeObjectForKey:id];
+        [w close];
+    });
+}
+
+static NSMutableDictionary<NSNumber *, Beside *> *besides;
+static NSArray<NSString *> *last_list;
+static void tell_all(NSString *line), follow_front(pid_t app);
+static bool shown_elsewhere(pid_t app);
+
 static void take_list(NSArray<NSString *> *lines, CGSize size) {
     NSMutableArray<NSNumber *> *normal = [NSMutableArray array]; /* front to back */
     points = size;
-    NSMutableSet *left = [NSMutableSet setWithArray:windows.allKeys];
+    if (!mine) last_list = lines, tell_all([NSString stringWithFormat:@"windows %lu %.0f %.0f\n%@%s", (unsigned long)lines.count, size.width, size.height, [lines componentsJoinedByString:@"\n"], lines.count ? "\n" : ""]);
+    int front_was = front_window;
+    front_window = 0;
+    for (NSString *l in lines) {
+        int id, pid, layer;
+        if (sscanf(l.UTF8String, "%d %d %d ", &id, &pid, &layer) != 3 || on_top(layer)) continue;
+        front_window = id;
+        if (!mine) follow_front(pid);
+        break;
+    }
+    NSMutableSet *left = [NSMutableSet setWithArray:windows.allKeys], *there = [NSMutableSet set];
+    for (NSString *l in lines) [there addObject:@(l.intValue)];
     for (NSString *l in lines.reverseObjectEnumerator) {
         int id, pid, layer, used = 0;
         double x, y, w, h;
-        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf %n", &id, &pid, &layer, &x, &y, &w, &h, &used) < 7 || w < 2 || h < 2) continue;
+        if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf %n", &id, &pid, &layer, &x, &y, &w, &h, &used) < 7 || w < 2 || h < 2 || (mine ? pid != mine : shown_elsewhere(pid))) continue;
         CGRect r = CGRectMake(x, y, w, h);
         NSWindow *win = windows[@(id)];
         [left removeObject:@(id)];
         if (!on_top(layer)) [normal insertObject:@(id) atIndex:0];
+        if (!win && !on_top(layer)) win = window_left_by_another(@(id), pid, r, there);
         if (!win) {
+            bool beside = false;
+            for (NSWindow *other in windows.allValues) beside |= in_place_of(other, pid, r);
             win = windows[@(id)] = new_window(r, layer);
             GuestView *new = (GuestView *)win.contentView;
             new.number = id;
+            new.pid = pid;
+            new.guest = r;
             note([NSString stringWithFormat:@"window %d is new, layer %d, %.0f x %.0f", id, layer, w, h]);
             if (on_top(layer)) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ present(new); });
-            else dispatch_async(dispatch_get_main_queue(), ^{ present(new); });
+            else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, beside ? (int64_t)(TOGETHER * NSEC_PER_SEC) : 0), dispatch_get_main_queue(), ^{ present(new); });
             printf("window %d of the guest, layer %d, %.0f x %.0f at %.0f %.0f\n", id, layer, w, h, x, y);
         }
         if (!((GuestWindow *)win).full && !NSEqualRects(win.frame, here(r))) {
@@ -672,7 +894,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
             int id2, layer2, pid2;
             CGRect o;
             if (other == l) break;
-            if (sscanf(other.UTF8String, "%d %d %d %lf %lf %lf %lf", &id2, &pid2, &layer2, &o.origin.x, &o.origin.y, &o.size.width, &o.size.height) == 7 && CGRectIntersectsRect(o, r))
+            if (sscanf(other.UTF8String, "%d %d %d %lf %lf %lf %lf", &id2, &pid2, &layer2, &o.origin.x, &o.origin.y, &o.size.width, &o.size.height) == 7 && CGRectIntersectsRect(with_shadow(o), r))
                 [fronts appendBytes:&o length:sizeof o];
         }
         if (![fronts isEqual:v.fronts ?: [NSData data]]) v.moved = CFAbsoluteTimeGetCurrent();
@@ -682,15 +904,11 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
     }
     for (NSNumber *id in left) {
         GuestView *v = (GuestView *)windows[id].contentView;
-        if (v.asleep) {
-            v.asleep = 2;
-            continue;
-        }
-        note([NSString stringWithFormat:@"window %d is gone", v.number]);
-        [windows[id] close];
-        [windows removeObjectForKey:id];
+        if (!v) continue;
+        if (v.asleep) v.asleep = 2;
+        else window_gone(id);
     }
-    if ([normal isEqual:order]) return;
+    if ([normal isEqual:order] && front_was == front_window) return;
     order = normal;
     arrange();
 }
@@ -702,7 +920,7 @@ static NSString *app_name;
 static bool no_app; /* every program of the guest has ended */
 static void wear_icon(void) {
     bool ours = whole_on || no_app;
-    NSImage *now = ours ? whole_icon() : icon;
+    NSImage *now = ours ? nil : icon;
     NSString *name = ours ? @"macOS VM" : app_name;
     note([NSString stringWithFormat:@"icon: %s, in the Dock: %s", ours ? "ours" : icon ? "the app's" : "none", NSApp.activationPolicy == NSApplicationActivationPolicyRegular ? "yes" : "no"]);
     /* A program without a bundle gets its name in the Dock only this way. Not in the headers. */
@@ -710,6 +928,7 @@ static void wear_icon(void) {
     int (*set)(int, CFTypeRef, CFStringRef, CFStringRef, CFDictionaryRef *) = dlsym(RTLD_DEFAULT, "_LSSetApplicationInformationItem");
     CFStringRef *key = dlsym(RTLD_DEFAULT, "_kLSDisplayNameKey");
     static NSString *given;
+    given = given ?: NSBundle.mainBundle.infoDictionary[@"CFBundleName"];
     if (me && set && key && name.length && ![name isEqual:given]) {
         bool listed = given && NSApp.activationPolicy == NSApplicationActivationPolicyRegular, active = NSApp.isActive;
         given = name;
@@ -722,10 +941,10 @@ static void wear_icon(void) {
             if (active) [NSApp activateIgnoringOtherApps:YES];
         }
     }
-    if (!now || NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
+    if (NSApp.activationPolicy != NSApplicationActivationPolicyRegular) return;
     for (int i = 0; i < 4; i++)
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * i * 300000000ll), dispatch_get_main_queue(), ^{
-            if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular && now == (whole_on || no_app ? whole_icon() : icon)) NSApp.applicationIconImage = now;
+            if (NSApp.activationPolicy == NSApplicationActivationPolicyRegular && now == (whole_on || no_app ? nil : icon)) NSApp.applicationIconImage = now;
         });
 }
 
@@ -748,6 +967,26 @@ static void take_mask(NSString *line) {
     [w invalidateShadow];
 }
 
+/* "pane WINDOW WIDTH HEIGHT ROW ROWS LAST DATA": a part of a covered window's picture. */
+static void take_pane(NSString *line) {
+    int id, last, used = 0;
+    unsigned x, y, from, rows;
+    if (sscanf(line.UTF8String, "pane %d %u %u %u %u %d %n", &id, &x, &y, &from, &rows, &last, &used) < 6 || !used) return;
+    NSData *d = [[NSData alloc] initWithBase64EncodedString:[line substringFromIndex:(NSUInteger)used] options:0];
+    if (d) [(GuestView *)windows[@(id)].contentView strip:d of:x by:y at:from rows:rows last:last];
+}
+
+/* A copy of the icon that this program's app folder has. */
+static NSString *kept_icon(void) { return [NSBundle.mainBundle.bundlePath.stringByDeletingPathExtension stringByAppendingPathExtension:@"tiff"]; }
+
+/* The app folder gets the icon, so that the Dock has it from the start the next time. */
+static void keep_icon(NSImage *i) {
+    if (![NSBundle.mainBundle.bundlePath.pathExtension isEqual:@"app"]) return;
+    NSData *d = i.TIFFRepresentation;
+    if (!d || [d isEqual:[NSData dataWithContentsOfFile:kept_icon()]]) return;
+    if ([NSWorkspace.sharedWorkspace setIcon:i forFile:NSBundle.mainBundle.bundlePath options:0]) [d writeToFile:kept_icon() atomically:YES];
+}
+
 static void take_icon(NSString *line) {
     NSArray<NSString *> *part = [line componentsSeparatedByString:@" "];
     if (part.count < 3) return;
@@ -765,10 +1004,12 @@ static void take_icon(NSString *line) {
     if (back) NSApp.mainMenu = menu_now();
     NSString *name = part[1].stringByRemovingPercentEncoding;
     NSImage *i = [[NSImage alloc] initWithData:[[NSData alloc] initWithBase64EncodedString:part[2] options:0] ?: [NSData data]];
+    said_at(wall_ms(), false, [NSString stringWithFormat:@"the VM tells of the app %@", name]);
     printf("the program is %s, %s\n", name.UTF8String, i ? "its icon came too" : "without an icon");
     if (name.length) app_name = name;
     icon = i;
     wear_icon();
+    if (i && [name isEqual:NSBundle.mainBundle.infoDictionary[@"CFBundleName"]]) keep_icon(i);
 }
 
 static void use_pointer(NSImage *i, NSPoint hot) {
@@ -789,14 +1030,71 @@ static void take_pointer(NSString *line) {
     use_pointer(i, NSMakePoint(part[3].doubleValue, part[4].doubleValue));
 }
 
+static bool nobody_looks; /* windows can't be opened here */
+static bool is_for_another(NSString *line, pid_t owner, bool shown);
+static void from_first(NSString *line);
+
+/* A line from the guest that isn't part of the list of windows. On the main thread. */
+static void take_line(NSString *line, pid_t owner, bool shown) {
+    if (is_for_another(line, owner, shown)) return;
+    if ([line hasPrefix:@"icon "]) take_icon(line);
+    else if ([line hasPrefix:@"clip "]) clip_from_guest(line);
+    else if ([line hasPrefix:@"bar "]) take_bar([line substringFromIndex:4]);
+    else if ([line hasPrefix:@"full "]) turn_full(@([line substringFromIndex:5].intValue));
+    else if ([line hasPrefix:@"mask "]) take_mask(line);
+    else if ([line hasPrefix:@"pane "]) take_pane(line);
+    else if ([line hasPrefix:@"pointer "]) take_pointer(line);
+    else if ([line hasPrefix:@"menus "]) take_menus([line substringFromIndex:6]);
+    else if ([line hasPrefix:@"mac "]) from_first(line);
+    else put_away(@([line substringFromIndex:5].intValue), [line hasPrefix:@"away"]);
+}
+
+/* Takes what is complete out of TEXT. */
+static void take_text(NSMutableString *text) {
+    static const char *const single[] = {"icon ", "menus ", "pointer ", "mask ", "bar ", "clip ", "full ", "away ", "back ", "mac ", "of ", "pane "};
+    static pid_t owner;
+    static bool shown;
+    double w, h;
+    for (int count = 0, used = 0;;) {
+        bool one = false;
+        for (int i = 0; i < 12; i++) one |= [text hasPrefix:@(single[i])];
+        if (one) {
+            NSRange end = [text rangeOfString:@"\n"];
+            if (!end.length) return;
+            NSString *line = [text substringToIndex:end.location];
+            [text setString:[text substringFromIndex:end.location + 1]];
+            /* "of APP SHOWN": whom the next line is about. */
+            if ([line hasPrefix:@"of "]) {
+                int app = 0, icon = 0;
+                sscanf(line.UTF8String, "of %d %d", &app, &icon);
+                owner = app, shown = icon;
+                continue;
+            }
+            pid_t whose = owner;
+            bool has_icon = shown;
+            owner = 0;
+            dispatch_async(dispatch_get_main_queue(), ^{ take_line(line, whose, has_icon); });
+            continue;
+        }
+        if (sscanf(text.UTF8String, "windows %d %lf %lf\n%n", &count, &w, &h, &used) != 3 || !used) return;
+        NSArray *lines = [text componentsSeparatedByString:@"\n"];
+        if ((int)lines.count < count + 2) return;
+        NSArray *list = [lines subarrayWithRange:NSMakeRange(1, (NSUInteger)count)];
+        dispatch_async(dispatch_get_main_queue(), ^{ take_list(list, CGSizeMake(w, h)); });
+        [text setString:[[lines subarrayWithRange:NSMakeRange((NSUInteger)count + 1, lines.count - (NSUInteger)count - 1)] componentsJoinedByString:@"\n"]];
+        used = 0;
+    }
+}
+
 static void *talk(void *arg) {
     char **a = arg, kind;
+    quick_thread();
     static char data[1 << 20];
-    NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%s\"]}", a[1]];
+    NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%@\"]}", [[@(a[1]) componentsSeparatedByString:@" "] componentsJoinedByString:@"\",\""]];
     NSMutableString *text = [NSMutableString string];
     for (int n;;) {
         int fd;
-        while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(100000);
+        while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(10000);
         dispatch_sync(sender, ^{ channel = fd; });
         dispatch_async(dispatch_get_main_queue(), ^{ tell_dock(); });
         while ((n = ask_next(fd, &kind, data, sizeof data)) >= 0) {
@@ -807,45 +1105,27 @@ static void *talk(void *arg) {
                     continue;
                 }
                 [text appendString:@(data) ?: @""];
-                double w, h;
-                for (int count = 0, used = 0;;) {
-                    NSRange end;
-                    if ([text hasPrefix:@"icon "] || [text hasPrefix:@"menus "] || [text hasPrefix:@"pointer "] || [text hasPrefix:@"mask "] || [text hasPrefix:@"bar "] || [text hasPrefix:@"clip "] || [text hasPrefix:@"full "] || [text hasPrefix:@"away "] || [text hasPrefix:@"back "]) {
-                        if (!(end = [text rangeOfString:@"\n"]).length) break;
-                        NSString *line = [text substringToIndex:end.location];
-                        if ([line hasPrefix:@"icon "]) dispatch_async(dispatch_get_main_queue(), ^{ take_icon(line); });
-                        else if ([line hasPrefix:@"clip "]) dispatch_async(dispatch_get_main_queue(), ^{ clip_from_guest(line); });
-                        else if ([line hasPrefix:@"bar "]) dispatch_async(dispatch_get_main_queue(), ^{ take_bar([line substringFromIndex:4]); });
-                        else if ([line hasPrefix:@"full "]) dispatch_async(dispatch_get_main_queue(), ^{ turn_full(@([line substringFromIndex:5].intValue)); });
-                        else if ([line hasPrefix:@"mask "]) dispatch_async(dispatch_get_main_queue(), ^{ take_mask(line); });
-                        else if ([line hasPrefix:@"pointer "]) dispatch_async(dispatch_get_main_queue(), ^{ take_pointer(line); });
-                        else if (![line hasPrefix:@"menus "]) dispatch_async(dispatch_get_main_queue(), ^{ put_away(@([line substringFromIndex:5].intValue), [line hasPrefix:@"away"]); });
-                        else dispatch_async(dispatch_get_main_queue(), ^{ take_menus([line substringFromIndex:6]); });
-                        [text setString:[text substringFromIndex:end.location + 1]];
-                        continue;
-                    }
-                    if (sscanf(text.UTF8String, "windows %d %lf %lf\n%n", &count, &w, &h, &used) != 3 || !used) break;
-                    NSArray *lines = [text componentsSeparatedByString:@"\n"];
-                    if ((int)lines.count < count + 2) break;
-                    NSArray *list = [lines subarrayWithRange:NSMakeRange(1, (NSUInteger)count)];
-                    dispatch_async(dispatch_get_main_queue(), ^{ take_list(list, CGSizeMake(w, h)); });
-                    [text setString:[[lines subarrayWithRange:NSMakeRange((NSUInteger)count + 1, lines.count - (NSUInteger)count - 1)] componentsJoinedByString:@"\n"]];
-                    used = 0;
-                }
+                take_text(text);
             }
         }
         printf("uvm-window went away%s\n", n < 0 ? ", or said more at once than fits" : "");
         dispatch_sync(sender, ^{ channel = -1; });
         close(fd);
         [text setString:@""];
-        usleep(100000);
+        usleep(10000);
     }
     return NULL;
 }
 
+static void frame_to_all(void);
 /* Only the newest frame matters, so a busy main thread gets one block and not one for each. */
 void windows_frame(void *surface) {
     static _Atomic(void *) next;
+    static atomic_flag begun = ATOMIC_FLAG_INIT;
+    if (!mine && !atomic_flag_test_and_set(&begun)) {
+        double at = wall_ms();
+        dispatch_async(dispatch_get_main_queue(), ^{ said_at(at, false, @"the VM's screen sends its first picture"); });
+    }
     void *older = atomic_exchange(&next, (void *)CFRetain(surface));
     if (older) {
         CFRelease(older);
@@ -857,6 +1137,7 @@ void windows_frame(void *surface) {
             if (!s) return;
             if (screen) CFRelease(screen);
             screen = s;
+            frame_to_all();
             if (whole_on) [(GuestView *)whole.contentView show];
             else for (NSWindow *w in windows.allValues) [(GuestView *)w.contentView show];
         }
@@ -864,6 +1145,7 @@ void windows_frame(void *surface) {
 }
 
 void windows_pointer(void *image, int hot_x, int hot_y) {
+    if (nobody_looks) return;
     CGImageRef i = image ? CGImageRetain((CGImageRef)image) : NULL;
     dispatch_async(dispatch_get_main_queue(), ^{
         double dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
@@ -905,6 +1187,8 @@ static void add_own(NSMenu *m, NSArray<NSDictionary *> *entries) {
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a {
     static double asked;
     double now = CFAbsoluteTimeGetCurrent();
+    if (mine && !(first_of_all && asked && now - asked > 3)) return say(@"quit\n"), asked = asked ?: now, NSTerminateCancel;
+    if (mine) return say(@"mac kill\n"), NSTerminateCancel;
     if (channel < 0 || (asked && now - asked > 3)) kill(getpid(), SIGTERM);
     else say(@"quit\n");
     if (!asked) asked = now;
@@ -970,41 +1254,53 @@ static NSData *shown_by(GuestView *v) {
     return png;
 }
 
+/* Up to a quarter of the pictures, from number FROM on; the text goes to the end of shown.txt. */
+static void shown_from(int from, NSString *folder) {
+    NSMutableString *t = [NSMutableString stringWithFormat:@"app %d: %s, %s, pointer %.0f x %.0f\n", mine, whole_on ? "whole screen" : "windows", NSApp.isActive ? "active" : "in the background",
+                                                           pointer.image.size.width, pointer.image.size.height];
+    int n = from;
+    for (NSWindow *w in NSApp.orderedWindows) {
+        GuestView *v = (GuestView *)w.contentView;
+        if (![v isKindOfClass:GuestView.class] || !w.visible || n >= from + SHOWN_MOST / 4 || n >= SHOWN_MOST) continue;
+        [shown_by(v) writeToFile:[folder stringByAppendingFormat:@"/shown-%d.png", n] atomically:YES];
+        [t appendFormat:@"%d: window %d, %.0f x %.0f, corners %.0f, %s, spinner %s, %s, \"%@\"\n", n++, v.number, v.bounds.size.width, v.bounds.size.height, v.layer.cornerRadius,
+                        v.front.hidden ? "empty" : "with its picture", !v.spinner ? "gone" : v.spinner.hidden ? "waits" : "shows", w.isKeyWindow ? "has the keys" : "behind", w.title];
+    }
+    [t appendString:[events componentsJoinedByString:@"\n"] ?: @""];
+    [t appendString:@"\n"];
+    int fd = open([folder stringByAppendingString:@"/shown.txt"].fileSystemRepresentation, O_WRONLY | O_CREAT | O_APPEND, 0600);
+    if (fd < 0) return;
+    (void)!write(fd, t.UTF8String, strlen(t.UTF8String));
+    close(fd);
+}
+
+static int ask_shown(int from, NSString *folder);
+
 void windows_shown(void (^done)(void)) {
     dispatch_async(dispatch_get_main_queue(), ^{
-        NSMutableString *t = [NSMutableString stringWithFormat:@"%s, %s, pointer %.0f x %.0f\n", whole_on ? "whole screen" : "windows", NSApp.isActive ? "active" : "in the background",
-                                                               pointer.image.size.width, pointer.image.size.height];
-        int n = 0;
-        for (NSWindow *w in NSApp.orderedWindows) {
-            GuestView *v = (GuestView *)w.contentView;
-            if (![v isKindOfClass:GuestView.class] || !w.visible || n == SHOWN_MOST) continue;
-            [shown_by(v) writeToFile:[NSString stringWithFormat:@"shown-%d.png", n] atomically:YES];
-            [t appendFormat:@"%d: window %d, %.0f x %.0f, corners %.0f, %s, spinner %s, %s, \"%@\"\n", n++, v.number, v.bounds.size.width, v.bounds.size.height, v.layer.cornerRadius,
-                            v.front.hidden ? "empty" : "with its picture", !v.spinner ? "gone" : v.spinner.hidden ? "waits" : "shows", w.isKeyWindow ? "has the keys" : "behind", w.title];
-        }
-        [t appendString:[events componentsJoinedByString:@"\n"] ?: @""];
-        [[t stringByAppendingString:@"\n"] writeToFile:@"shown.txt" atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        done();
+        NSString *here = NSFileManager.defaultManager.currentDirectoryPath;
+        unlink("shown.txt");
+        shown_from(0, here);
+        int others = ask_shown(SHOWN_MOST / 4, here);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, others ? 2 * NSEC_PER_SEC : 0), dispatch_get_main_queue(), done);
     });
 }
 
 /* The Dock shows a program's own icon only while it runs, and a plain one for the moment that its entry stays after that. So the entry goes first. */
 void windows_end(void) {
+    if (pthread_main_np()) return (void)(NSApp.activationPolicy = NSApplicationActivationPolicyAccessory);
     dispatch_async(dispatch_get_main_queue(), ^{ NSApp.activationPolicy = NSApplicationActivationPolicyAccessory; });
     usleep(200000);
 }
 
-void windows_run(const char *vsock_dir, const char *helper) {
-    static char *args[2];
+static void set_up(bool place) {
     static Quit *quit;
-    args[0] = strdup(vsock_dir);
-    args[1] = strdup(helper);
     windows = [NSMutableDictionary dictionary];
     menus = [GuestMenus new];
     sender = dispatch_queue_create("uvm.input", DISPATCH_QUEUE_SERIAL);
     home = NSScreen.mainScreen ? NSScreen.mainScreen.frame : NSMakeRect(0, 0, 1440, 900);
     NSApplication *app = NSApplication.sharedApplication;
-    app.activationPolicy = NSApplicationActivationPolicyAccessory;
+    if (!place) app.activationPolicy = NSApplicationActivationPolicyAccessory;
     app.delegate = quit = [Quit new];
     /* An app without a window still has its shortcuts, such as Cmd+N. */
     [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskKeyUp handler:^NSEvent *(NSEvent *e) {
@@ -1021,9 +1317,36 @@ void windows_run(const char *vsock_dir, const char *helper) {
     /* macOS slows programs down whose windows nobody sees. The VM would stand still. */
     static id awake __attribute__((unused));
     awake = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiatedAllowingIdleSystemSleep reason:@"a virtual machine runs"];
+}
+
+/* AppKit ends a program with a crash report if it can't reach the window server. */
+bool windows_possible(void) {
+    mach_port_t p = 0;
+    if (bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &p)) return false;
+    mach_port_deallocate(mach_task_self(), p);
+    return true;
+}
+
+#include "apps.h"
+
+void windows_run(const char *vsock_dir, const char *helper) {
+    static char *args[2];
+    pthread_t t;
+    args[0] = strdup(vsock_dir);
+    args[1] = strdup(helper);
+    if (!windows_possible()) {
+        printf("this program may not open windows on this Mac, so the VM runs without them\n");
+        nobody_looks = true;
+        own_app = -1;
+        sender = dispatch_queue_create("uvm.input", DISPATCH_QUEUE_SERIAL);
+        pthread_create(&t, NULL, talk, args);
+        dispatch_main();
+    }
+    set_up(false);
+    if (windows_apart) own_app = -1;
+    if (windows_apart && windows_first) first_beside(@(windows_first));
     /* For a try with nobody at the Mac: the whole screen for half a minute, then the windows again. */
     if (getenv("UVM_WHOLE")) for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (i ? 60 : 30) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ set_whole(!i); });
-    pthread_t t;
     pthread_create(&t, NULL, talk, args);
-    [app run];
+    [NSApp run];
 }

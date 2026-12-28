@@ -59,7 +59,8 @@ public enum Executable {
 /// /tmp/uvm-UID: the VMs' run folders and sockets that need a short path. Others can make things in /tmp, so the folder is
 /// used only when it is a real folder of this user's that nobody else can open.
 public enum RunFolder {
-    public static var path: String { "/tmp/uvm-\(getuid())" }
+    /// UVM_RUN_DIR moves it, for a sandbox that can't write /tmp; keep it short, since socket paths are limited to 104 bytes.
+    public static var path: String { ProcessInfo.processInfo.environment["UVM_RUN_DIR"].flatMap { $0.isEmpty ? nil : $0 } ?? "/tmp/uvm-\(getuid())" }
 
     @discardableResult
     public static func ensure(_ path: String = RunFolder.path, uid: uid_t = getuid()) throws -> URL {

@@ -1,0 +1,34 @@
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -349,14 +349,30 @@
+ 	return mount("hfs", "/", MNT_UPDATE | MNT_NOATIME | flags, &args) == 0;
+ }
+ 
++/*
++ * Recovery's /private is a link into the data volume. Where that is only a
++ * folder, paths come out with it in front, and the sandbox of the program that
++ * keeps apps' containers knows /private/var alone.
++ */
++static void private_folder(void)
++{
++	if (unlink("/private"))
++		return;
++	if (rename(DATA "/private", "/private"))
++		mkdir("/private", 0755);
++	symlink("/private", DATA "/private");
++}
++
+ static void mount_data(void)
+ {
+ 	char v[16];
+ 	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
+ 	if (mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000))
+ 		mount_tmpfs("/Volumes", 32 << 20, 1000);
+-	else if (remount_root(0)) /* recovery's kernel of macOS 11 has no volumes in memory */
++	else if (remount_root(0)) { /* recovery's kernel of macOS 11 has no volumes in memory */
+ 		say("UVM-PID1 the system disk takes what the VM writes\n");
++		private_folder();
++	}
+ 	mount_preboot();
+ 	mark("mounted");
+ }

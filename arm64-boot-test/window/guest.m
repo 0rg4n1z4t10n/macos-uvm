@@ -1,6 +1,7 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
- * and a line "icon NAME DATA" when another program comes to the front: its name and its .icns file in base64. "icon - -" once none is left.
+ * and a line "icon NAME DATA" when another program comes to the front: its name and its .icns file in base64. "icon - -" once it has ended.
+ * "of PID SHOWN" before a line "icon" or "menus": the program that it's about, and 1 if that one has an icon in the Dock of a Mac.
  * "pointer WIDTH HEIGHT X Y DATA" after each change of the pointer's look: its size and hot spot in points and a PNG of twice that size in base64. The Mac's own pointer
  * takes that look, and the guest's isn't drawn.
  * "bar HEIGHT" once: how much of the screen's top programs keep free for a menu bar.
@@ -8,7 +9,7 @@
  * "mask WINDOW DATA" after the list: the shape of a menu, a popover or a dialog, as the alpha of a PNG in base64.
  * And "away WINDOW" just before a window goes into the Dock, "back WINDOW" if it didn't after all.
  * It stands in for the Dock (dock.h), which recovery doesn't have.
- * Its input is what the host's windows get, one line each:
+ * Its input is what the host's windows get, one line each. "for PID " before menus, choose, dockdo, reopen or quit names a program that needn't be the front one.
  *   size WIDTH HEIGHT DOTS   the screen shall have that many points, each of DOTS x DOTS pixels
  *   whole 1|0                the Mac shows the whole screen, or the windows
  *   menus                    answered by a line "menus JSON", the front program's menu bar and its windows in the Dock
@@ -18,6 +19,7 @@
  *   dock X Y WIDTH HEIGHT SIDE   where the Mac's Dock is, so that zoomed windows stop there; SIDE is 2 for the bottom, 3 left, 4 right
  *   fill WINDOW WIDTH HEIGHT   that window takes this much of the screen, from below the menu bar, or its old place again with 0 0
  *   clip ...                 see clip.h
+ *   heir WINDOW OLD          a tab in front of another, whose window filled the screen: it gets that one's old place in the end
  *   leave                    the Mac shows another program now: an open menu closes
  *   reopen     quit     (what the Dock sends to a program: open a window if there is none, and end)
  *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY PHASE MOMENTUM (as in NSEvent)     key CODE DOWN FLAGS (DOWN is 2 for a repeat)     (types, codes and flags as in CGEventTypes.h)
@@ -29,6 +31,7 @@
  * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
 #include <errno.h>
+#include <execinfo.h>
 #include <signal.h>
 #include <spawn.h>
 #include <sys/wait.h>
@@ -36,8 +39,11 @@
 #include <libproc.h>
 #include <servers/bootstrap.h>
 #include <pthread.h>
+#include "hand.h"
 #include "dock.h"
+#include "place.h"
 #include "clip.h"
+#include "mirror.h"
 
 /* The windows that hang on another one, such as a sheet with a question, each with that one's number. Not in the headers. */
 static NSDictionary *parents(NSArray *numbers) {
@@ -139,6 +145,7 @@ static Shape *shape_of(NSNumber *window, CGRect r) {
     return s;
 }
 
+static NSMutableDictionary<NSNumber *, NSMutableArray<NSNumber *> *> *sheets; /* by the window that they hang on */
 static bool bar_shows; /* the guest's own menu bar was there at some time */
 
 /* Windows of programs, without the menu bar's strips, the pointer and the desktop. Ends when the window server can't be reached. */
@@ -154,6 +161,7 @@ static NSString *listing(void) {
     for (NSDictionary *w in all)
         if (![w[(id)kCGWindowLayer] intValue] && [w[(id)kCGWindowAlpha] doubleValue]) [numbers addObject:w[(id)kCGWindowNumber]], places[w[(id)kCGWindowNumber]] = w[(id)kCGWindowBounds];
     NSDictionary *hangs = parents(numbers);
+    sheets = [NSMutableDictionary dictionary];
     for (NSDictionary *w in all) {
         CGRect r;
         if ([w[(id)kCGWindowAlpha] doubleValue] == 0 || !CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)w[(id)kCGWindowBounds], &r)) continue;
@@ -167,7 +175,10 @@ static NSString *listing(void) {
         for (int up = 0; up < 3 && parent && !places[parent]; up++) parent = hangs[parent];
         if (!layer && parent && places[parent] && CGRectMakeWithDictionaryRepresentation((CFDictionaryRef)places[parent], &on)) {
             CGRect both = CGRectIntersection(on, r);
-            if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) continue;
+            if (both.size.width * both.size.height >= r.size.width * r.size.height * 0.8) {
+                [sheets[parent] ?: (sheets[parent] = [NSMutableArray array]) addObject:w[(id)kCGWindowNumber]];
+                continue;
+            }
         }
         if (layer || hangs[w[(id)kCGWindowNumber]]) {
             Shape *shape = shape_of(w[(id)kCGWindowNumber], r);
@@ -226,7 +237,7 @@ static void tell(NSString *line) {
 static pid_t program; /* the one whose window was in front last, 0 once it has ended with no other one there */
 
 /* As the Dock does it. Where such events don't arrive, the program's usual shortcut has to do. */
-static void ask_program(AEEventID what, CGKeyCode key) {
+static void ask_program(pid_t program, AEEventID what, CGKeyCode key) {
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         NSAppleEventDescriptor *to = [NSAppleEventDescriptor descriptorWithProcessIdentifier:program];
         NSAppleEventDescriptor *e = [NSAppleEventDescriptor appleEventWithEventClass:kCoreEventClass eventID:what targetDescriptor:to returnID:kAutoGenerateReturnID
@@ -246,11 +257,12 @@ static id ax(id of, NSString *what) {
     return AXUIElementCopyAttributeValue((__bridge AXUIElementRef)of, (__bridge CFStringRef)what, &v) ? nil : CFBridgingRelease(v);
 }
 
-static id application(void) {
-    id a = CFBridgingRelease(AXUIElementCreateApplication(program));
+static id application_of(pid_t pid) {
+    id a = CFBridgingRelease(AXUIElementCreateApplication(pid));
     AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)a, 2);
     return a;
 }
+static id application(void) { return application_of(program); }
 
 /* An entry as {t: title, i: its action, d: disabled, k g m: its shortcut, s: its mark, a: shown with Option in place of the one before, c: its own entries}. */
 static NSArray *entries(id menu, int depth) {
@@ -389,17 +401,17 @@ static NSArray *dock_entries_of(pid_t pid) {
 }
 
 /* A program that still starts doesn't answer yet, so it's asked again for a while. */
-static void tell_menus(int tries) {
+static void tell_menus(pid_t program, int tries) {
     dispatch_async(menus, ^{
-        id a = application(), bar = ax(a, @"AXMenuBar");
-        if (!bar && tries > 1) return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), menus, ^{ tell_menus(tries - 1); });
+        id a = application_of(program), bar = ax(a, @"AXMenuBar");
+        if (!bar && tries > 1) return dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), menus, ^{ tell_menus(program, tries - 1); });
         if (!bar) return (void)fputs("the program's menus can't be read\n", stderr);
         NSMutableArray *list = [NSMutableArray array];
         for (id w in ax(a, @"AXWindows")) if ([ax(w, @"AXMinimized") boolValue]) [list addObject:@{@"t": ax(w, @"AXTitle") ?: @"", @"n": @(number_of(w))}];
         NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"bar": entries(bar, 0), @"away": list, @"dock": dock_entries_of(program) ?: @[]} options:0 error:nil];
         NSString *all = [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding];
         /* Only ASCII, since the host may get it in pieces. */
-        NSMutableString *line = [NSMutableString stringWithString:@"menus "];
+        NSMutableString *line = [NSMutableString stringWithFormat:@"of %d 1\nmenus ", program];
         for (NSUInteger i = 0; i < all.length; i++) {
             unichar c = [all characterAtIndex:i];
             [line appendFormat:c < 128 ? @"%c" : @"\\u%04x", c];
@@ -424,8 +436,8 @@ static id at_place(id from, NSString *line) {
 
 /* A program sends a window into the Dock by way of a service of macOS that recovery doesn't have, WindowManager, and so nothing would come of it.
  * This does the rest of the way as the Dock does. OPTION: all of its windows, as on any Mac. Runs on the queue of the menus. */
-static void minimize(id window, bool option) {
-    for (id w in option ? ax(application(), @"AXWindows") : window ? @[window] : @[]) {
+static void minimize(pid_t program, id window, bool option) {
+    for (id w in option ? ax(application_of(program), @"AXWindows") : window ? @[window] : @[]) {
         id button = ax(w, @"AXMinimizeButton");
         if (!button || ![ax(button, @"AXEnabled") boolValue] || [ax(w, @"AXMinimized") boolValue]) continue;
         CGWindowID n = number_of(w);
@@ -435,14 +447,14 @@ static void minimize(id window, bool option) {
         fprintf(stderr, "window %u didn't go into the Dock: %#x\n", n, bad);
         tell([NSString stringWithFormat:@"back %u\n", n]);
     }
-    tell_menus(1);
+    tell_menus(program, 1);
 }
 
-static void bring_back(CGWindowID window) {
+static void bring_back(pid_t program, CGWindowID window) {
     dock_message m;
     kern_return_t bad = to_program(port_of(program), PROGRAM_SELECT, &window, 1, &m, 2000);
     if (bad && bad != MACH_RCV_TIMED_OUT) fprintf(stderr, "window %u didn't come out of the Dock: %#x\n", window, bad);
-    tell_menus(1);
+    tell_menus(program, 1);
 }
 
 static bool near_buttons(CGPoint p);
@@ -472,8 +484,8 @@ static double bar_height(void) {
     return s ? NSMaxY(s.frame) - NSMaxY(s.visibleFrame) : 0;
 }
 
+static NSMutableDictionary<NSNumber *, NSData *> *before; /* where the windows were that fill the screen */
 static void fill(CGWindowID number, CGSize size) {
-    static NSMutableDictionary<NSNumber *, NSData *> *before;
     if (!before) before = [NSMutableDictionary dictionary];
     id w = window_with(number);
     NSData *old = before[@(number)];
@@ -526,10 +538,25 @@ static bool near_buttons(CGPoint p) {
     return false;
 }
 
+static pid_t owner_of(int window) {
+    pthread_mutex_lock(&newest_lock);
+    NSString *list = newest;
+    pthread_mutex_unlock(&newest_lock);
+    int id = 0, pid = 0;
+    for (NSString *l in [list componentsSeparatedByString:@"\n"]) if (sscanf(l.UTF8String, "%d %d ", &id, &pid) == 2 && id == window) return pid;
+    return 0;
+}
+
+static _Atomic bool whole;
+static void choose(pid_t of, NSString *line, bool window);
+#include "bar_menu.h"
+#include "panes.h"
+
 static void after_click(CGPoint down, CGPoint up, bool option) {
     if (!near_buttons(down) || !near_buttons(up)) return;
     dispatch_async(menus, ^{
-        id a = application(), found[2] = {nil, nil};
+        pid_t front = program;
+        id a = application_of(front), found[2] = {nil, nil};
         for (int i = 0; i < 2; i++) {
             AXUIElementRef e = NULL;
             CGPoint p = i ? up : down;
@@ -537,7 +564,7 @@ static void after_click(CGPoint down, CGPoint up, bool option) {
             found[i] = CFBridgingRelease(e);
             if (![ax(found[i], @"AXSubrole") isEqual:@"AXMinimizeButton"]) return;
         }
-        if (CFEqual((__bridge CFTypeRef)found[0], (__bridge CFTypeRef)found[1])) minimize(ax(found[0], @"AXWindow") ?: ax(found[0], @"AXParent"), option);
+        if (CFEqual((__bridge CFTypeRef)found[0], (__bridge CFTypeRef)found[1])) minimize(front, ax(found[0], @"AXWindow") ?: ax(found[0], @"AXParent"), option);
     });
 }
 
@@ -545,23 +572,26 @@ static bool is_minimize(id item) {
     return [ax(item, @"AXMenuItemCmdChar") isEqual:@"M"] && ([ax(item, @"AXMenuItemCmdModifiers") intValue] & ~2) == 0;
 }
 
-static void choose(NSString *line, bool window) {
+static void choose(pid_t of, NSString *line, bool window) {
     dispatch_async(menus, ^{
-        id a = application(), item = nil;
+        pid_t owner = (window ? owner_of(line.intValue) : 0) ?: of;
+        bool other = owner != program;
+        id a = application_of(owner), item = nil;
         if (!window) item = at_place(ax(a, @"AXMenuBar"), line);
         else for (id w in ax(a, @"AXWindows")) if ((int)number_of(w) == line.intValue) item = w;
         if (!item) return (void)fprintf(stderr, "no longer there: %s\n", line.UTF8String);
-        if (window && [ax(item, @"AXMinimized") boolValue]) return bring_back((CGWindowID)line.intValue);
+        if (window && [ax(item, @"AXMinimized") boolValue]) return bring_back(owner, (CGWindowID)line.intValue);
         if (!window && [ax(item, @"AXMenuItemMarkChar") isEqual:@"\u25c6"])
             for (id w in ax(a, @"AXWindows"))
-                if ([ax(w, @"AXMinimized") boolValue] && [ax(w, @"AXTitle") ?: @"" isEqual:ax(item, @"AXTitle")]) return bring_back(number_of(w));
+                if ([ax(w, @"AXMinimized") boolValue] && [ax(w, @"AXTitle") ?: @"" isEqual:ax(item, @"AXTitle")]) return bring_back(owner, number_of(w));
         bool away = !window && is_minimize(item), all = away && [ax(item, @"AXMenuItemCmdModifiers") intValue];
         if (window) {
+            if (other) AXUIElementSetAttributeValue((__bridge AXUIElementRef)a, (__bridge CFStringRef)@"AXFrontmost", kCFBooleanTrue);
             AXUIElementSetAttributeValue((__bridge AXUIElementRef)item, (__bridge CFStringRef)@"AXMain", kCFBooleanTrue);
         }
         AXError bad = AXUIElementPerformAction((__bridge AXUIElementRef)item, window ? (__bridge CFStringRef)@"AXRaise" : (__bridge CFStringRef)@"AXPress");
         if (bad) fprintf(stderr, "%s: accessibility's error %d\n", line.UTF8String, bad);
-        else if (away) minimize(ax(a, @"AXFocusedWindow"), all);
+        else if (away) minimize(owner, ax(a, @"AXFocusedWindow"), all);
     });
 }
 
@@ -607,25 +637,37 @@ static void take_size(int width, int height, int dots) {
     });
 }
 
+/* From the first click, key or choice on, what the apps write may be a person's. Then nothing of it is kept for later VMs. */
+static void touched(const char *line) {
+    static bool told;
+    if (!told && by_hand(line)) told = true, close(open("/private/tmp/uvm-touched", O_WRONLY | O_CREAT, 0644));
+}
+
 static void input(const char *line) {
+    int of = 0, past = 0;
+    if (sscanf(line, "for %d %n", &of, &past) == 1 && past) line += past;
+    touched(line);
+    pid_t to = of ?: program;
     int width, height, dots;
     if (sscanf(line, "size %d %d %d", &width, &height, &dots) == 3) return take_size(width, height, dots);
-    if (!strncmp(line, "whole", 5)) return;
-    if (!strncmp(line, "menus", 5)) return tell_menus(1);
+    if (!strncmp(line, "whole", 5)) return (void)(whole = line[6] == '1', whole && start_menus());
+    if (!strncmp(line, "menus", 5)) return tell_menus(to, 1);
     if (!strncmp(line, "dock ", 5)) return put_dock(line + 5);
     uint32_t command, tag;
     if (sscanf(line, "dockdo %u %u", &command, &tag) == 2)
         return dispatch_async(menus, ^{
             dock_message m;
-            kern_return_t bad = to_program(port_of(program), PROGRAM_CHOOSE, (uint32_t[]){command, tag, 0, 0, 0, 0}, 6, &m, 3000);
+            kern_return_t bad = to_program(port_of(to), PROGRAM_CHOOSE, (uint32_t[]){command, tag, 0, 0, 0, 0}, 6, &m, 3000);
             if (bad) fprintf(stderr, "the Dock's entry %u %u: %#x\n", command, tag, bad);
         });
     if (!strncmp(line, "choose ", 7) || !strncmp(line, "raise ", 6)) {
         bool window = *line == 'r';
-        return choose([@(line + (window ? 6 : 7)) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet], window);
+        return choose(to, [@(line + (window ? 6 : 7)) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet], window);
     }
     unsigned number;
     double wide, high;
+    unsigned older;
+    if (sscanf(line, "heir %u %u", &number, &older) == 2) return dispatch_async(menus, ^{ if (before[@(older)]) before[@(number)] = before[@(older)]; });
     if (sscanf(line, "fill %u %lf %lf", &number, &wide, &high) == 3) return dispatch_async(menus, ^{ fill(number, CGSizeMake(wide, high)); });
     if (!strncmp(line, "clip ", 5)) return clip_line(line + 5);
     if (!strncmp(line, "leave", 5)) {
@@ -636,8 +678,8 @@ static void input(const char *line) {
         }
         return;
     }
-    if (!strncmp(line, "reopen", 6)) return ask_program(kAEReopenApplication, 45);
-    if (!strncmp(line, "quit", 4)) return ask_program(kAEQuitApplication, 12);
+    if (!strncmp(line, "reopen", 6)) return ask_program(to, kAEReopenApplication, 45);
+    if (!strncmp(line, "quit", 4)) return ask_program(to, kAEQuitApplication, 12);
     static CGEventSourceRef source;
     if (!source) source = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
     int type, button, clicks, code, down;
@@ -645,7 +687,7 @@ static void input(const char *line) {
     double x, y, dx, dy;
     unsigned long long flags;
     if (sscanf(line, "mouse %d %d %d %lf %lf %llu", &type, &button, &clicks, &x, &y, &flags) == 6) {
-        if (full_screen_click(type, CGPointMake(x, y))) return;
+        if (full_screen_click(type, CGPointMake(x, y)) || bar_click(type, CGPointMake(x, y))) return;
         CGEventRef e = CGEventCreateMouseEvent(source, (CGEventType)type, CGPointMake(x, y), (CGMouseButton)button);
         if (e) CGEventSetIntegerValueField(e, kCGMouseEventClickState, clicks);
         post(e, flags);
@@ -674,19 +716,19 @@ static void input(const char *line) {
         post(e, flags);
         const uint64_t held = flags & (kCGEventFlagMaskCommand | kCGEventFlagMaskShift | kCGEventFlagMaskAlternate | kCGEventFlagMaskControl);
         if (code == 46 && down == 1 && (held & ~(uint64_t)kCGEventFlagMaskAlternate) == kCGEventFlagMaskCommand)
-            dispatch_async(menus, ^{ minimize(ax(application(), @"AXFocusedWindow"), held & kCGEventFlagMaskAlternate); });
+            dispatch_async(menus, ^{ minimize(program, ax(application(), @"AXFocusedWindow"), held & kCGEventFlagMaskAlternate); });
     }
 }
 
 /* Some programs have only a description of their icon, such as a symbol on gray. macOS draws those, and may need a moment for it. */
-static void draw_icon(NSString *bundle, NSString *name) {
+static void draw_icon(pid_t of, bool shown, NSString *bundle, NSString *name) {
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         NSImage *i = [NSWorkspace.sharedWorkspace iconForFile:bundle];
         NSRect r = NSMakeRect(0, 0, 512, 512);
         CGImageRef c = [i CGImageForProposedRect:&r context:nil hints:nil];
         NSData *png = c ? [[[NSBitmapImageRep alloc] initWithCGImage:c] representationUsingType:NSBitmapImageFileTypePNG properties:@{}] : nil;
         if (!png) return (void)fputs("macOS drew no icon\n", stderr);
-        tell([NSString stringWithFormat:@"icon %@ %@\n", name, [png base64EncodedStringWithOptions:0]]);
+        tell([NSString stringWithFormat:@"of %d %d\nicon %@ %@\n", of, shown, name, [png base64EncodedStringWithOptions:0]]);
     });
 }
 
@@ -697,7 +739,10 @@ static pid_t front_of(NSString *list) {
     return 0;
 }
 
-/* "icon NAME DATA" for the first program with a window: its name and its .icns file in base64, read from its own folder. */
+static pid_t told[64]; /* whose icons the host has got */
+static int told_count;
+
+/* "icon NAME DATA", once, for the first program with a window: its name and its .icns file in base64, read from its own folder. */
 static NSString *icon(NSString *list) {
     int id, pid, layer;
     double x, y, w, h;
@@ -705,14 +750,17 @@ static NSString *icon(NSString *list) {
     for (NSString *l in [list componentsSeparatedByString:@"\n"]) {
         if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf", &id, &pid, &layer, &x, &y, &w, &h) != 7 || layer || proc_pidpath(pid, file, sizeof file) <= 0) continue;
         program = pid;
+        for (int i = 0; i < told_count; i++) if (told[i] == pid) return nil;
+        if (told_count < 64) told[told_count++] = pid;
         NSString *contents = [[@(file) stringByDeletingLastPathComponent] stringByDeletingLastPathComponent];
         NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[contents stringByAppendingPathComponent:@"Info.plist"]];
         NSString *name = info[@"CFBundleDisplayName"] ?: info[@"CFBundleName"] ?: [@(file) lastPathComponent], *from = info[@"CFBundleIconFile"] ?: @"AppIcon";
         if (!from.pathExtension.length) from = [from stringByAppendingPathExtension:@"icns"];
         NSData *data = [NSData dataWithContentsOfFile:[[contents stringByAppendingPathComponent:@"Resources"] stringByAppendingPathComponent:from]];
         name = [name stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet];
-        if (!data) draw_icon([contents stringByDeletingLastPathComponent], name);
-        return [NSString stringWithFormat:@"icon %@ %@\n", name, [data base64EncodedStringWithOptions:0] ?: @"-"];
+        bool shown = ![info[@"LSUIElement"] boolValue] && ![info[@"LSBackgroundOnly"] boolValue];
+        if (!data) draw_icon(pid, shown, [contents stringByDeletingLastPathComponent], name);
+        return [NSString stringWithFormat:@"of %d %d\nicon %@ %@\n", pid, shown, name, [data base64EncodedStringWithOptions:0] ?: @"-"];
     }
     return nil;
 }
@@ -805,17 +853,29 @@ static void tell_pointer(void) {
     tell([NSString stringWithFormat:@"pointer %.1f %.1f %.1f %.1f %@\n", size.width, size.height, c.hotSpot.x, c.hotSpot.y, [png base64EncodedStringWithOptions:0]]);
 }
 
+static void where_it_ends(int sig) {
+    void *at[32];
+    signal(sig, SIG_DFL);
+    dprintf(2, "ended by signal %d, from:\n", sig);
+    backtrace_symbols_fd(at, backtrace(at, 32), 2);
+    raise(sig);
+}
+
 int main(int argc, char **argv) {
+    for (const int *s = (const int[]){SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, 0}; *s; s++) signal(*s, where_it_ends);
     @autoreleasepool {
         /* A child of the agent that ran before launchd can't reach the window server. The host asks again. */
         mach_port_t server;
         kern_return_t bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
+        /* A program that ran before launchd took over never sees the server. Otherwise the libraries of this one are in memory by the time that the server is there. */
+        for (double end = CFAbsoluteTimeGetCurrent() + 60; bad == 1102 && CFAbsoluteTimeGetCurrent() < end; usleep(2000)) bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
         if (bad) return fprintf(stderr, "the window server isn't there: %d\n", bad), 75;
         if (argc == 2 && !strcmp(argv[1], "--ready")) return listing() ? begin(), 0 : 75;
         if (argc == 2 && !strcmp(argv[1], "--dock")) {
             for (int i = 0; (bad = bootstrap_look_up(bootstrap_port, "com.apple.dock.server", &server)) && i < 200; i++) usleep(10000);
             return bad ? fprintf(stderr, "nothing stands in for the Dock: %d\n", bad), 75 : 0;
         }
+        if (argc == 2 && !strcmp(argv[1], "--menus")) return serve_menus();
         if (argc == 2 && !strcmp(argv[1], "--parents")) {
             NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
             NSMutableArray *numbers = [NSMutableArray array];
@@ -840,6 +900,13 @@ int main(int argc, char **argv) {
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
+    /* Programs may start as soon as the window server is there, so the Dock's stand-in comes first. */
+    become_dock();
+    if (!getenv("UVM_OLD_HOST")) @autoreleasepool {
+        for (int i = 0; !listing() && i < 5000; i++) usleep(2000);
+        begin();
+    }
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ @autoreleasepool { mirror_begin(); } });
     /* The guest's display would go to sleep after some minutes without input, and with it all windows on the Mac. Not on the main thread, since powerd may be late. */
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         int (*hold)(CFStringRef, uint32_t, CFStringRef, uint32_t *) = dlsym(dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), "IOPMAssertionCreateWithName");
@@ -847,9 +914,10 @@ int main(int argc, char **argv) {
         int refused = hold ? hold((__bridge CFStringRef)@"PreventUserIdleDisplaySleep", 255, (__bridge CFStringRef)@"uvm-window", &held) : -1;
         if (refused) fprintf(stderr, "the display may go to sleep: %#x\n", refused);
     });
+    own_path = getenv("UVM_ME") ?: argv[0];
+    signal(SIGPIPE, SIG_IGN);
     menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
-    @autoreleasepool { offer_menu_bar(argv[0]); }
-    become_dock();
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{ @autoreleasepool { offer_menu_bar(argv[0]); } });
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         char *line = NULL;
         size_t room = 0;
@@ -863,18 +931,26 @@ int main(int argc, char **argv) {
     fputs("it watches the guest's windows\n", stderr);
     if (!getenv("UVM_OLD_HOST")) tell([NSString stringWithFormat:@"bar %.0f\n", bar_height()]);
     clip_came = dispatch_semaphore_create(0);
+    bool panes_wanted = !getenv("UVM_OLD_HOST");
+    pthread_t painter;
+    if (panes_wanted) pthread_create(&painter, NULL, draw_panes, NULL);
     for (;;) {
         @autoreleasepool {
             /* A program that pastes asks for the promise on this thread's run loop. */
-            if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.016, false) == kCFRunLoopRunFinished) usleep(16000);
-            if (!getenv("UVM_OLD_HOST")) clip_look();
-            hide_pointer();
-            tell_pointer();
+            bool waits = !front && turns < 2500;
+            if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, waits ? 0.004 : 0.016, false) == kCFRunLoopRunFinished) usleep(waits ? 4000 : 16000);
+            if (!waits || !(turns % 4)) {
+                if (!getenv("UVM_OLD_HOST")) clip_look();
+                hide_pointer();
+                tell_pointer();
+            }
             NSString *now = listing();
             if (bar_shows && !told_bar) tell(@"bar shows\n"), told_bar = true;
-            if (!(++turns % 32) && program && !front && kill(program, 0) && errno == ESRCH) {
-                program = 0;
-                tell(@"icon - -\n");
+            for (int i = ++turns % 32 ? told_count : 0; i < told_count; i++) {
+                if (!kill(told[i], 0) || errno != ESRCH) continue;
+                tell([NSString stringWithFormat:@"of %d 1\nicon - -\n", told[i]]);
+                if (told[i] == program) program = 0;
+                told[i--] = told[--told_count];
             }
             NSString *cut = masks;
             masks = nil;
@@ -884,14 +960,17 @@ int main(int argc, char **argv) {
                 continue;
             }
             last = now;
+            if (panes_wanted) look_for_covered(now, sheets);
             pthread_mutex_lock(&newest_lock);
             newest = now;
             pthread_mutex_unlock(&newest_lock);
             front = front_of(now);
-            NSString *other = front && front != program ? icon(now) : nil;
+            bool changed = front && front != program;
+            NSString *other = changed ? icon(now) : nil;
             now = cut ? [now stringByAppendingString:cut] : now;
-            tell(other ? [now stringByAppendingString:other] : now);
-            if (other) tell_menus(60);
+            /* First whose windows they are, so that a new program has them from the start. */
+            tell(other ? [other stringByAppendingString:now] : now);
+            if (changed) tell_menus(program, 60);
         }
     }
 }

@@ -33,8 +33,8 @@ final class DirectBootSession: @unchecked Sendable {
         self.bundle = bundle
         self.control = control
         config = try bundle.config()
-        guard Arch.normalize(config.arch) == Arch.amd64 else {
-            throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
+        guard Arch.normalize(config.arch) == VMM.guestArch else {
+            throw UVMError("the vmm backend runs \(VMM.guestArch) guests here; this image is \(config.arch)")
         }
         self.shares = try shares.map { spec in
             guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
@@ -62,10 +62,11 @@ final class DirectBootSession: @unchecked Sendable {
         let fm = FileManager.default
         var candidates: [URL] = []
         if let env = ProcessInfo.processInfo.environment["UVM_START"] { candidates.append(URL(fileURLWithPath: env)) }
-        if let core = VMM.locateCore() { candidates.append(core.deletingLastPathComponent().appendingPathComponent("uvm-start")) }
-        let dir = Executable.url.deletingLastPathComponent()
-        candidates += [dir.appendingPathComponent("../libexec/macos-uvm/uvm-start").standardizedFileURL,
-                       URL(fileURLWithPath: "/usr/local/libexec/macos-uvm/uvm-start")]
+        let arm64 = Arch.host == Arch.arm64
+        if !arm64, let core = VMM.locateCore() { candidates.append(core.deletingLastPathComponent().appendingPathComponent("uvm-start")) }
+        let dir = Executable.url.deletingLastPathComponent(), sub = arm64 ? "arm64/" : ""
+        candidates += [dir.appendingPathComponent("../libexec/macos-uvm/\(sub)uvm-start").standardizedFileURL,
+                       URL(fileURLWithPath: "/usr/local/libexec/macos-uvm/\(sub)uvm-start")]
         return candidates.first { fm.isExecutableFile(atPath: $0.path) }
     }
 
@@ -167,7 +168,8 @@ final class DirectBootSession: @unchecked Sendable {
         if let base = config.base { try HostBase.checkUnchanged(base) }
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        for name in ["boot.kc", "boot-uuid", "secure-base", "image.json"] {
+        let arm64 = config.base?.layout == BaseImage.arm64Direct
+        for name in arm64 ? [] : ["boot.kc", "boot-uuid", "secure-base", "image.json"] {
             let dst = vmDirectory.appendingPathComponent(name)
             if !name.hasPrefix("boot"), !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
@@ -203,9 +205,42 @@ final class DirectBootSession: @unchecked Sendable {
         let cache = DirectBoot.cacheEnvironment(hostFiles: config.base?.kind == BaseImage.hostFiles)
         for (k, v) in cache where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         more.merge(pause.environment) { _, ours in ours }
-        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
+        return DirectBoot.Spec(uvmStart: uvmStart, base: arm64 ? try arm64Base() : bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more, writes: writes)
+    }
+
+    /// The arm64 uvm-start reads the files that belong to base.img beside it: VMDIR/base/base.img, the instance's disk.img linked, and boot/'s files.
+    func arm64Base() throws -> URL {
+        let fm = FileManager.default, dir = vmDirectory.appendingPathComponent("base", isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let image = dir.appendingPathComponent(RecoveryBase.arm64Image)
+        do { try fm.linkItem(at: bundle.diskURL, to: image) } catch {
+            try fm.copyItem(at: bundle.diskURL, to: image)
+            try DiskWrites.keepTimes(of: bundle.diskURL, on: image)
+        }
+        for name in RecoveryBase.arm64Files {
+            let from = bundle.bootDirectory.appendingPathComponent(name)
+            guard fm.fileExists(atPath: from.path) else {
+                if RecoveryBase.arm64Optional.contains(name) { continue }
+                throw UVMError("\(from.path) is missing: the base for Apple silicon is incomplete; `uvm rmi` the image and build it again")
+            }
+            try fm.createSymbolicLink(at: dir.appendingPathComponent(name), withDestinationURL: from)
+        }
+        return image
+    }
+
+    /// A start that failed keeps its logs in uvm's cache (cache/run-logs/last), since `--rm` deletes the instance, and says where.
+    private func keptLogs(_ error: Error) -> Error {
+        let fm = FileManager.default
+        let kept = bundle.url.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("cache/run-logs/last", isDirectory: true)
+        try? fm.removeItem(at: kept)
+        guard (try? fm.createDirectory(at: kept, withIntermediateDirectories: true)) != nil else { return error }
+        for name in ["vmm.err", "uvm-start.log", "serial.log", "events.jsonl"] {
+            try? fm.copyItem(at: vmDirectory.appendingPathComponent(name), to: kept.appendingPathComponent(name))
+        }
+        let text = (error as? UVMError)?.message ?? "\(error)"
+        return UVMError("\(text) (the VM's logs are in \(kept.path))", code: (error as? UVMError)?.code ?? .failure, tag: (error as? UVMError)?.tag)
     }
 
     /// VMs whose backend was killed: their run folder's backend.pid names a process that is gone.
@@ -241,7 +276,8 @@ final class DirectBootSession: @unchecked Sendable {
         signal(SIGPIPE, SIG_IGN)
         let prepared = Date().timeIntervalSince(t0)
         try DiskWrites.markRunning(in: bundle.url)
-        let started = try supervisor.start()
+        let started: DirectBootSupervisor.Started
+        do { started = try supervisor.start() } catch { throw keptLogs(error) }
         let process = started.process
         lock.lock()
         self.process = process

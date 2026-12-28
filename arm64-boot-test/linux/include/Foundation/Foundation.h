@@ -31,8 +31,11 @@ static inline NSUInteger NSMaxRange(NSRange r) { return r.location + r.length; }
 static inline NSPoint NSMakePoint(CGFloat x, CGFloat y) { return CGPointMake(x, y); }
 static inline NSSize NSMakeSize(CGFloat w, CGFloat h) { return CGSizeMake(w, h); }
 static inline NSRect NSMakeRect(CGFloat x, CGFloat y, CGFloat w, CGFloat h) { return CGRectMake(x, y, w, h); }
-static inline CGFloat NSMidX(NSRect r) { return r.origin.x + r.size.width / 2; }
-static inline CGFloat NSMidY(NSRect r) { return r.origin.y + r.size.height / 2; }
+#ifndef MIN
+#define MIN(a, b) ({ __typeof__(a) min_a = (a); __typeof__(b) min_b = (b); min_a < min_b ? min_a : min_b; })
+#endif
+static inline CGFloat NSMidX(NSRect r) { return r.origin.x + r.size.width * 0.5; }
+static inline CGFloat NSMidY(NSRect r) { return r.origin.y + r.size.height * 0.5; }
 static inline CGFloat NSMinX(NSRect r) { return r.origin.x; }
 static inline CGFloat NSMinY(NSRect r) { return r.origin.y; }
 static inline CGFloat NSMaxX(NSRect r) { return r.origin.x + r.size.width; }
@@ -109,6 +112,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 
 @interface NSMutableString : NSString
+- (void)deleteCharactersInRange:(NSRange)r;
 + (instancetype)string;
 - (void)appendString:(NSString *)s;
 - (void)appendFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
@@ -121,12 +125,14 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @interface NSNumber : NSObject <NSCopying>
 @property (readonly) BOOL boolValue;
 @property (readonly) int intValue;
+@property (readonly) NSInteger integerValue;
 @property (readonly) NSUInteger unsignedIntegerValue;
 @property (readonly) double doubleValue;
 @property (readonly) long long longLongValue;
 @property (readonly) unsigned long long unsignedLongLongValue;
 @property (readonly, copy) NSString *stringValue;
 + (NSNumber *)numberWithBool:(BOOL)v;
++ (NSNumber *)numberWithInteger:(NSInteger)v;
 + (NSNumber *)numberWithChar:(char)v;
 + (NSNumber *)numberWithUnsignedChar:(unsigned char)v;
 + (NSNumber *)numberWithShort:(short)v;
@@ -154,6 +160,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 + (instancetype)arrayWithObjects:(const T __unsafe_unretained [])o count:(NSUInteger)n;
 - (T)objectAtIndexedSubscript:(NSUInteger)i;
 - (BOOL)containsObject:(id)o;
+- (NSArray<T> *)arrayByAddingObject:(T)o;
 - (NSArray<T> *)subarrayWithRange:(NSRange)r;
 - (NSArray<T> *)arrayByAddingObjectsFromArray:(NSArray<T> *)a;
 - (NSArray<T> *)sortedArrayUsingSelector:(SEL)s;
@@ -246,12 +253,16 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @interface NSBundle : NSObject
 @property (class, readonly, strong) NSBundle *mainBundle;
 @property (readonly, copy) NSString *bundlePath;
+@property (readonly, copy) NSDictionary *infoDictionary;
 @end
+@class NSTimer;
 @interface NSRunLoop : NSObject
 @property (class, readonly, strong) NSRunLoop *currentRunLoop;
 - (void)runUntilDate:(NSDate *)d;
+- (void)addTimer:(NSTimer *)t forMode:(NSString *)m;
 @end
 @interface NSURL : NSObject
+@property (readonly, strong) NSNumber *port;
 @property (readonly, copy) NSString *scheme, *host, *path;
 + (NSURL *)URLWithString:(NSString *)s;
 + (NSURL *)fileURLWithPath:(NSString *)p;
@@ -263,6 +274,7 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @property (readonly, copy) NSDictionary<NSString *, id> *fileAttributes;
 @end
 @interface NSFileManager : NSObject
+@property (readonly, copy) NSString *currentDirectoryPath;
 @property (class, readonly, strong) NSFileManager *defaultManager;
 - (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)p error:(NSError **)e;
 - (NSDirectoryEnumerator<NSString *> *)enumeratorAtPath:(NSString *)p;
@@ -339,7 +351,12 @@ enum { NSActivityUserInitiatedAllowingIdleSystemSleep = 0x00EFFFFF };
 @interface NSURLSessionDataTask : NSObject
 - (void)resume;
 @end
+@interface NSURLSessionConfiguration : NSObject
+@property (class, readonly, strong) NSURLSessionConfiguration *ephemeralSessionConfiguration;
+@property (copy) NSDictionary *connectionProxyDictionary;
+@end
 @interface NSURLSession : NSObject
++ (NSURLSession *)sessionWithConfiguration:(NSURLSessionConfiguration *)c;
 @property (class, readonly, strong) NSURLSession *sharedSession;
 - (NSURLSessionDataTask *)dataTaskWithRequest:(NSMutableURLRequest *)r completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))h;
 @end
@@ -361,11 +378,16 @@ enum { NSAppleEventSendWaitForReply = 3 };
 - (id)addObserverForName:(NSString *)n object:(id)o queue:(id)q usingBlock:(void (^)(NSNotification *n))b;
 @end
 @interface NSUserDefaults : NSObject
+@property (class, readonly, strong) NSUserDefaults *standardUserDefaults;
 - (instancetype)initWithSuiteName:(NSString *)n;
 - (BOOL)boolForKey:(NSString *)k;
 - (void)setBool:(BOOL)b forKey:(NSString *)k;
+- (NSInteger)integerForKey:(NSString *)k;
+- (void)setInteger:(NSInteger)v forKey:(NSString *)k;
 @end
 typedef NSString *NSNotificationName;
 @interface NSTimer : NSObject
 + (NSTimer *)scheduledTimerWithTimeInterval:(double)s repeats:(BOOL)r block:(void (^)(NSTimer *))b;
++ (NSTimer *)timerWithTimeInterval:(double)s repeats:(BOOL)r block:(void (^)(NSTimer *))b;
+- (void)invalidate;
 @end

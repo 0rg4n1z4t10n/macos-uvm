@@ -22,11 +22,11 @@ layer() {
   clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/$2/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit -framework QuartzCore
   cp build/helpers/uvm-{window,where,draw,remote} "$at/bin/"
-  hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
+  printf 'volume\tlayer-%s\nowner\troot\ntree\t%s\t/\tall\n' "$1" "$at" > "$at.txt"; build/helpers/hostfs image "$at.txt" "$at.cdr"
   echo "disk $at.cdr" >> "$WORK/$2/layout.txt"
 }
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
-  { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; [[ "$3" == *+safari* ]] && n=$((n - 3)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
+  { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; n=${n:-0}; n=${n%% *}; [[ "$3" == *+safari* ]] && n=$((n - 3)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
   UVM_GFX=$(grep -o 'gfx:[^ ]*' <<< "$3" | cut -d: -f2) OS_ACTIVITY_DT_MODE=enable python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 
@@ -36,7 +36,7 @@ grep -q "+own" rig/runs && "$T" prepare "$PWD/build/helpers/uvm-init"
 grep -q "+base" rig/runs && { time "$T" prepare-base "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; }
 grep -q "+safari" rig/runs && { df -h /; time "$T" prepare-safari "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; df -h /; }
 [ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; cp build/helpers/uvm-draw "$WORK/draw"; codesign -s - -f "$WORK/draw" 2> /dev/null; "$WORK/draw" metal shader; }
-[ "$(uname -m)" = arm64 ] && { echo "== the host's side of windows"; clang -fobjc-arc -Wall -o "$WORK/host" test/test_host.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface && "$WORK/host"; }
+[ "$(uname -m)" = arm64 ] && { echo "== the host's side of windows"; clang -fobjc-arc -Wall -o "$WORK/host" test/test_host.m window/host.m src/stamp.c -framework AppKit -framework QuartzCore -framework IOSurface -lcompression && "$WORK/host"; }
 [ -s rig/look ] && { echo "== look"; bash rig/look; }
 grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net build/net/licences; export PATH=$PATH:$PWD/build/net; }
 [ -s rig/probe ] && [ "$(uname -m)" = arm64 ] && { echo "== graphics framework"

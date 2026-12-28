@@ -36,13 +36,14 @@ extern unsigned vm_slot, vm_device;
 /* Offsets of a guest address from RAM_BASE index this. */
 extern uint8_t *vm_ram;
 
-enum irq_mode { IRQ_MSI, IRQ_MSIX };
+enum irq_mode { IRQ_MSI, IRQ_MSIX, IRQ_LINE };
+#define LINE_BASE 64
 
 struct vm_dev {
 	enum irq_mode irq_mode;
 	pthread_mutex_t irq_mtx;
 	pthread_cond_t irq_cond;
-	bool irq_edge, irq_stop;
+	bool irq_edge, irq_stop, lines[16];
 	unsigned long irqs, notifies;
 	unsigned long by_intid[1024];
 	uint8_t cap_msi, cap_msix, cap_window;

@@ -8,7 +8,7 @@
 
 #define MAX_DISKS 12
 
-static struct { char path[PATH_MAX]; bool read_only; } disks[MAX_DISKS];
+static struct { char path[PATH_MAX]; bool read_only; const char *writes; } disks[MAX_DISKS];
 static int ndisks;
 static char net[2][PATH_MAX];
 static uint8_t mac[6];
@@ -16,6 +16,12 @@ static uint8_t mac[6];
 int device_disk(const char *path, bool read_only) {
     if (ndisks == MAX_DISKS || !realpath(path, disks[ndisks].path)) return -1;
     disks[ndisks++].read_only = read_only;
+    return 0;
+}
+
+int device_kept_disk(const char *path, const char *writes) {
+    if (device_disk(path, false)) return -1;
+    disks[ndisks - 1].writes = writes;
     return 0;
 }
 
@@ -55,6 +61,6 @@ int device_network(const char *dir, uint64_t machine_id) {
 
 int devices_add(void) {
     for (int i = 0; i < ndisks; i++)
-        if (pci_add_disk(disks[i].path, disks[i].read_only)) return -1;
+        if (disks[i].writes ? pci_add_kept_disk(disks[i].path, disks[i].writes) : pci_add_disk(disks[i].path, disks[i].read_only)) return -1;
     return net[0][0] ? pci_add_net_at(net[0], net[1], mac) : 0;
 }

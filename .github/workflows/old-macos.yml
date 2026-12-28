@@ -1,0 +1,22 @@
+name: Parts of macOS 11
+
+# Raising the number in arm64-boot-test/test/old-check runs it: one Mac fetches what the app needs for macOS 11 from Apple, joins the kernels and makes the disks. Nothing of Apple's leaves that Mac.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/test/old-check]
+
+permissions:
+  contents: read
+
+jobs:
+  parts:
+    name: Fetch, join and make the disks
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: arm64-boot-test/guest/remote/go.mod
+      - run: arm64-boot-test/test/old.sh "$RUNNER_TEMP/out" 11.3 11.0.1 11.7.11

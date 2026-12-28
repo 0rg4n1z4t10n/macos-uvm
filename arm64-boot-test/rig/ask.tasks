@@ -1,0 +1,6 @@
+until uvm-where --later /Volumes/layer-1/bin/uvm-window --ready
+export HOME=/var/root; cd /; (uvm-where --run /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/tmp/s 2>&1 &); sleep 1; uvm-window --wait 60
+uvm-window --wait 60
+uvm-window --wait 60
+grep "Doing boot task\|bootstrap mode" /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c12-160 | grep -A1 "mount\|feature\|auearly\|user/"
+uvm-where --when | sort -n | tail -40; ls -la /Volumes/layer-1/bin

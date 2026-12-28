@@ -2,8 +2,13 @@
 #import "base.h"
 #import "fetch.h"
 #include "bridge.h"
+#ifdef LAB
+#include "awake.h"
+#include "lab.h"
+#endif
 #include <CommonCrypto/CommonDigest.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <spawn.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -137,16 +142,28 @@ int remote_remove(void) {
 static int listener = -1, held = -1;
 static pid_t tunnel_pid;
 
-int remote_open(const char *dir, NSString *key) {
-    extern char **environ;
+static bool good_key(NSString *key) {
     NSCharacterSet *wrong = [NSCharacterSet characterSetWithCharactersInString:@"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=-_.@ "].invertedSet;
-    NSString *name = remote_name();
-    if (!name) return printf("error: set the tunnel up first\n"), -1;
-    if (![key hasPrefix:@"ssh-ed25519 "] || [key rangeOfCharacterFromSet:wrong].location != NSNotFound) return printf("error: the key has to be a public one that starts with ssh-ed25519\n"), -1;
+    if ([key hasPrefix:@"ssh-ed25519 "] && [key rangeOfCharacterFromSet:wrong].location == NSNotFound) return true;
+    printf("error: the key has to be a public one that starts with ssh-ed25519\n");
+    return false;
+}
+
+int remote_open(const char *dir, NSString *key) {
+    if (!good_key(key)) return -1;
     const char *request = strdup([NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"/Volumes/layer-1/bin/uvm-remote\",\"%@\"]}", key].UTF8String);
     bridge_vm(dir);
     int port = 0;
     if ((listener = bridge_open(request, &port)) < 0) return printf("error: no port for the tunnel\n"), -1;
+    if (remote_to_port(port)) return -1;
+    printf("REMOTE SESSION OPEN: whoever has the private key of\n  %s\ncan run commands inside the VM. Stop ends it.\n", key.UTF8String);
+    return 0;
+}
+
+int remote_to_port(int port) {
+    extern char **environ;
+    NSString *name = remote_name();
+    if (!name) return printf("error: set the tunnel up first\n"), -1;
     NSString *rules = [NSString stringWithFormat:@"tunnel: %@\ncredentials-file: \"%@\"\ningress:\n  - hostname: %@\n    service: ssh://127.0.0.1:%d\n  - service: http_status:404\n",
                                                  text_of(@"tunnel"), mine(@"tunnel.json"), name, port];
     if (!keep(@"tunnel.yml", rules)) return -1;
@@ -163,18 +180,48 @@ int remote_open(const char *dir, NSString *key) {
     posix_spawn_file_actions_destroy(&fa);
     close(hold[0]);
     held = hold[1];
-    if (failed) return printf("error: cloudflared didn't start\n"), -1;
-    printf("REMOTE SESSION OPEN: whoever has the private key of\n  %s\ncan run commands inside the VM. Stop ends it.\n", key.UTF8String);
-    return 0;
+    return failed ? printf("error: cloudflared didn't start\n"), -1 : 0;
 }
 
 void remote_close(void) {
     static dispatch_once_t once;
     if (tunnel_pid <= 0) return;
     dispatch_once(&once, ^{
-        close(listener);
+        if (listener >= 0) close(listener);
         close(held);
         waitpid(tunnel_pid, NULL, 0);
         printf("the remote session is closed\n");
     });
 }
+
+#ifdef LAB
+static volatile sig_atomic_t lab_stops;
+static void stop_lab(int s) { (void)s, lab_stops = 1; }
+static void lab_over(const char *why) { (void)why, lab_stops = 2; }
+
+int lab_session(NSString *key, int hours, bool windows, const char *known) {
+    time_t end = time(NULL) + MIN(MAX(hours, 1), 12) * 3600;
+    if (!good_key(key) || !remote_name()) return printf("error: set the tunnel up first\n"), -1;
+    NSString *log = in_cache(@"lab-log.txt"), *app = [beside(@"x").stringByDeletingLastPathComponent.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"Helpers"];
+    lab l = {.folder = strdup(in_cache(@"lab").fileSystemRepresentation), .ours = strdup(cache_dir().fileSystemRepresentation), .app = strdup(app.fileSystemRepresentation),
+             .home = strdup(getenv("HOME") ?: "/var/empty"), .server = strdup(beside(@"uvm-remote").fileSystemRepresentation), .key = strdup(key.UTF8String),
+             .log = fopen(log.fileSystemRepresentation, "a"), .most_bytes = 128ll << 30, .keep_free = 16ll << 30, .most_memory = (long long)NSProcessInfo.processInfo.physicalMemory / 2, .windows = windows, .known = known, .over = lab_over};
+    signal(SIGTERM, stop_lab), signal(SIGINT, stop_lab), signal(SIGHUP, stop_lab), signal(SIGPIPE, SIG_IGN);
+    printf("the limits are tried first. If one doesn't hold, nothing is opened\n");
+    int bad = lab_limits(&l), port;
+    if (bad || lab_stops || lab_open(&l, &port) < 0 || remote_to_port(port)) {
+        printf(bad ? "%d of the limits don't hold on this Mac, so the session isn't opened\n" : "the session isn't opened\n", bad);
+        lab_close(), remote_close();
+        const char *names = lab_stops ? NULL : lab_only_names(bad);
+        if (names) printf(LAB_ASKS "%s\n", names);
+        return names ? LAB_ASKED : 1;
+    }
+    printf("EXPERIMENTS ON THIS MAC: whoever has the private key of\n  %s\ncan run commands in the sandbox%s. Stop ends it and all that it started. Each command shows here and in %s, but not what is sent to it to read\n", key.UTF8String, windows ? " and show windows" : "", log.UTF8String);
+    for (unsigned i = 0; !lab_stops && time(NULL) < end && getppid() != 1; i++, usleep(200000)) if (i % 50 == 0) keep_awake(true, windows);
+    keep_awake(false, false);
+    if (time(NULL) >= end) printf("the session's time is up\n");
+    remote_close();
+    lab_close();
+    return 0;
+}
+#endif

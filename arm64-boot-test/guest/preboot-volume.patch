@@ -1,0 +1,33 @@
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -311,12 +311,30 @@
+ 	return false;
+ }
+ 
++/* macOS 14.6.1 (not 14.0) notes the start disk and Preboot in every program that may not
++ * ask coreservicesd, and ends the program if both are one disk. On a Mac Preboot is a
++ * volume of its own. macOS 15 leaves this out in recovery. */
++static void mount_preboot(void)
++{
++	static const char path[] = "/System/Volumes/Preboot";
++	char release[16] = "";
++	size_t n = sizeof release - 1;
++	uint64_t args[8] = {16, 16};
++	struct stat root, st;
++
++	sysctlbyname("kern.osrelease", release, &n, NULL, 0);
++	if (atoi(release) == 23 && !stat("/", &root) && !stat(path, &st) && root.st_dev == st.st_dev
++	    && mount("tmpfs", path, MNT_DONTBROWSE, args))
++		say("UVM-PID1 Preboot isn't a volume of its own: %s\n", strerror(errno));
++}
++
+ static void mount_data(void)
+ {
+ 	char v[16];
+ 	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
+ 	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
+ 	mount_tmpfs("/Volumes", 32 << 20, 1000);
++	mount_preboot();
+ 	mark("mounted");
+ }
+ 

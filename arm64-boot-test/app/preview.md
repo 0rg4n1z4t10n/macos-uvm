@@ -13,7 +13,7 @@ Drag the app to Applications. It's signed ad hoc and not notarized, so macOS blo
 `xattr -cr "/Applications/uvm Preview.app"`, or sign it with your own certificate:
 
 ```sh
-bash "/Volumes/uvm Preview/sign.sh" "Developer ID Application: …"
+bash "/Volumes/uvm Preview VERSION/sign.sh" "Developer ID Application: …"
 ```
 
 ## Use

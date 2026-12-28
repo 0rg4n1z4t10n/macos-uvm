@@ -1,10 +1,12 @@
 #include "gfx.h"
+#include "inside.h"
 #import <AppKit/AppKit.h>
 #import <IOSurface/IOSurfaceRef.h>
 #import <Metal/Metal.h>
 #import <ParavirtualizedGraphics/ParavirtualizedGraphics.h>
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <objc/runtime.h>
 #include <signal.h>
 #include <stdatomic.h>
 
@@ -42,6 +44,8 @@ static PGDisplayCoord_t hot_spot;
 static dispatch_queue_t frames;
 /* "frames" in UVM_GFX: 0 fetches a picture only when the framework tells of one, 1 looks 60 times a second too, 2 also repeats the interrupts then. */
 static int way = 1;
+static bool newest; /* "last" in UVM_GFX: the kept picture is the last one that isn't black, not the fullest */
+static double between = 0.5; /* seconds from one measured picture to the next, "measure" in UVM_GFX */
 static bool waiting;
 static unsigned long told, fetched, refused, ticks;
 static double began;
@@ -53,15 +57,17 @@ static void measure(id<MTLTexture> t) {
     size_t w = t.width, h = t.height, lit = 0;
     uint32_t *p = malloc(w * h * 4);
     [t getBytes:p bytesPerRow:w * 4 fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
-    for (size_t i = 0; i < w * h; i++) lit += (p[i] & 0xffffff) != 0;
+    size_t box[4] = {w, h, 0, 0};
+    for (size_t i = 0; i < w * h; i++)
+        if (p[i] & 0xffffff) lit++, box[0] = MIN(box[0], i % w), box[1] = MIN(box[1], i / w), box[2] = MAX(box[2], i % w + 1), box[3] = i / w + 1;
     measured++;
     static size_t before = ~0ul;
     static int lines;
-    if (lit != before && lines++ < 25)
-        printf("gfx: picture %lu at %.0f ms, %zu pixels aren't black; told %lu, fetched %lu, refused %lu, presents %lu\n", measured, (CFAbsoluteTimeGetCurrent() - began) * 1000, lit, told,
-               fetched, refused, (unsigned long)display.guestPresentCount);
+    if (lit != before && lines++ < 60)
+        printf("gfx: picture %lu at %.0f ms, %zu pixels aren't black, from %zu %zu to %zu %zu; told %lu, fetched %lu, refused %lu, presents %lu\n", measured,
+               (CFAbsoluteTimeGetCurrent() - began) * 1000, lit, lit ? box[0] : 0, lit ? box[1] : 0, box[2], box[3], told, fetched, refused, (unsigned long)display.guestPresentCount);
     before = lit;
-    if (fullest.pixels && lit <= fullest.lit) return free(p);
+    if (fullest.pixels && (newest ? !lit : lit <= fullest.lit)) return free(p);
     free(fullest.pixels);
     fullest = (typeof(fullest)){(uint8_t *)p, w, h, lit, measured};
 }
@@ -119,7 +125,7 @@ static bool fetch(void) {
         if (C.frame) C.frame(to.iosurface);
         static _Atomic(double) next;
         double now = CFAbsoluteTimeGetCurrent();
-        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? 0.5 : 0.1)), dispatch_async(frames, ^{ measure(to); });
+        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? between : 0.1)), dispatch_async(frames, ^{ measure(to); });
     }];
     [b commit];
     return true;
@@ -202,6 +208,25 @@ static id memory_map(void) {
     return m;
 }
 
+/* At its newest levels the framework tells the guest that a program may have more than 32 GB of graphics memory, and then refuses it to a card in our own
+ * process ("Task size too large"). Its task for such a card also lacks a function whose base class ends the program. It has one that does the same with one
+ * argument more, "needs to write". So the promise is taken back and the function is lent: only then do blurred materials and WebGL draw here. */
+__asm__(".text\n.p2align 2\n_writable_cursor:\n    mov w4, #1\n    adrp x1, _needs_write@PAGE\n    ldr x1, [x1, _needs_write@PAGEOFF]\n    b _objc_msgSend\n");
+extern void writable_cursor(void);
+SEL needs_write;
+static const char promise[] = "_supportsLargeUserTasks";
+
+static bool mend_framework(void) {
+    Class task = NSClassFromString(@"PGLocalTask"), device = NSClassFromString(@"_PGDevice");
+    SEL lacking = NSSelectorFromString(@"writableCursorFromVirtualOffset:length:");
+    needs_write = NSSelectorFromString(@"cursorFromVirtualOffsetInternal:length:needWritable:");
+    if (!task || !device || !class_getInstanceVariable(device, promise)) return false;
+    Method has = class_getInstanceMethod(task, needs_write), base = class_getInstanceMethod(task, lacking);
+    if (!has || !base || strcmp(method_getTypeEncoding(has), "{shared_ptr<PGVirtualMemoryCursor>=^{PGVirtualMemoryCursor}^{__shared_weak_count}}36@0:8Q16Q24B32")) return false;
+    class_addMethod(task, lacking, writable_cursor, method_getTypeEncoding(base));
+    return true;
+}
+
 static int start_devices(void) {
     id d = [NSClassFromString(@"PGIOSurfaceHostDeviceDescriptor") new];
     [d setMmioLength:C.mapper.len];
@@ -215,16 +240,21 @@ static int start_devices(void) {
     c.raiseInterrupt = ^(uint32_t v) { C.interrupt(C.ctx, C.card.irq); };
     [(id)c setMemoryMapDescriptor:memory_map()];
     [(id)c setUsingIOSurfaceMapper:YES];
-    /* From level 3 on, and at 0, its newest, macOS 27's driver asks for a memory space that the framework refuses us ("Task size too large"), and
-     * then each drawing command. At level 2 the framework ends our program (abort in newWritableMemoryCursorForBuffer). */
-    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@1 forKey:@"deviceFeatureLevel"];
+    if ([(id)c respondsToSelector:NSSelectorFromString(@"setDeviceFeatureLevel:")]) [(id)c setValue:@0 forKey:@"deviceFeatureLevel"];
     for (NSString *one in [@(getenv("UVM_GFX") ?: "") componentsSeparatedByString:@","]) {
         NSArray<NSString *> *part = [one componentsSeparatedByString:@"="];
         if (part.count == 2 && [part[0] isEqual:@"frames"]) way = atoi(part[1].UTF8String), printf("gfx: %s\n", one.UTF8String);
+        else if (part.count == 2 && [part[0] isEqual:@"measure"]) between = part[1].doubleValue;
+        else if (part.count == 2 && [part[0] isEqual:@"last"]) newest = part[1].intValue;
         else if (part.count == 2) [(id)c setValue:@(part[1].longLongValue) forKey:part[0]], printf("gfx: %s\n", one.UTF8String);
     }
+    bool levels = [(id)c respondsToSelector:NSSelectorFromString(@"deviceFeatureLevel")];
+    bool apart = [(id)c respondsToSelector:NSSelectorFromString(@"enableProcessIsolation")] && [[(id)c valueForKey:@"enableProcessIsolation"] boolValue];
+    bool newest = levels && !apart && [[(id)c valueForKey:@"deviceFeatureLevel"] intValue] != 1;
+    if (newest && !mend_framework()) printf("gfx: this macOS's framework isn't as we know it, so level 1\n"), [(id)c setValue:@1 forKey:@"deviceFeatureLevel"], newest = false;
     id<PGDevice> (*make)(PGDeviceDescriptor *) = dlsym(RTLD_DEFAULT, "PGCreateDeviceWithDescriptor");
     card = make ? make(c) : nil;
+    if (card && newest) [(id)card setValue:@NO forKey:@(promise)];
     return mapper && card ? 0 : -1;
 }
 
@@ -232,13 +262,16 @@ int gfx_start(const gfx_config *c) {
     @autoreleasepool {
         C = *c;
         began = CFAbsoluteTimeGetCurrent();
+        inside_start();
         atexit(on_exit);
         for (const int *s = (const int[]){SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, 0}; *s; s++) signal(*s, on_crash);
         if (!NSClassFromString(@"PGMemoryMapDescriptor") || !NSClassFromString(@"PGIOSurfaceHostDevice"))
             return fprintf(stderr, "gfx: this macOS lacks the parts, 15.4 or later has them\n"), -1;
+        void (*keep_at)(NSString *) = dlsym(RTLD_DEFAULT, "MTLSetShaderCachePath");
+        if (getenv("UVM_SHADERS") && keep_at) keep_at(@(getenv("UVM_SHADERS")));
         gpu = MTLCreateSystemDefaultDevice();
         commands = [gpu newCommandQueue];
-        frames = dispatch_queue_create("uvm.frames", DISPATCH_QUEUE_SERIAL);
+        frames = dispatch_queue_create("uvm.frames", getenv("UVM_THREADS") ? DISPATCH_QUEUE_SERIAL : dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0));
         @try {
             if (!gpu || start_devices() || (C.width && add_display())) return fprintf(stderr, "gfx: the card can't be made\n"), -1;
         } @catch (NSException *e) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>application-identifier</key><string>io.github.0rg4n1z4t10n.macos-uvm.hello</string>
+<key>com.apple.private.security.no-sandbox</key><true/>
+</dict></plist>

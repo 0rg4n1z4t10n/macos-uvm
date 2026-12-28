@@ -4,7 +4,21 @@ part: vsock/connect, the published ports (to this machine's own ports, as guest 
 writes= file as block_cow.c opens it (kept when it belongs to the base disk, emptied otherwise; its path in writes-path)."""
 import json, os, re, signal, socket, struct, subprocess, sys, threading, time
 
+ARM64 = ["kernel.raw", "kernel-placed.raw", "kernel-places.raw", "devicetree.raw", "base-trust.raw", "base-volume.txt"]
+if sys.argv[1] == "--make-base":
+    os.makedirs(sys.argv[2], exist_ok=True)
+    for name in ["base.img"] + ARM64:
+        with open(os.path.join(sys.argv[2], name), "ab") as f:
+            f.truncate(1 << 20 if name == "base.img" else 64)
+    if os.environ.get("ROOM"):
+        open(os.path.join(sys.argv[2], "base-volume.txt"), "w").write("room %s\n" % os.environ["ROOM"])
+    sys.exit(0)
 base, vm = sys.argv[1:3]
+if os.path.basename(base) == "base.img":
+    missing = [n for n in ARM64 if not os.path.exists(os.path.join(os.path.dirname(base), n))]
+    if missing:
+        sys.stderr.write("uvm-start: missing beside the image: %s\n" % missing)
+        sys.exit(2)
 os.chdir(vm)
 os.makedirs("vsock", exist_ok=True)
 events = os.fdopen(int(os.environ["EVENTS_FD"]), "w", buffering=1)

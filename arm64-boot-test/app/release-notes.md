@@ -3,36 +3,61 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
-- **New since 0.0.25:** a session for the night also copies Rosetta from this Mac, if it's installed: Apple's own files of it, the library cache for Intel programs and the Intel part of a few of
-  macOS's own tools, up to a few GB in the same folder, if 15 GB are free. The virtual machine gets them read-only.
-- **New since 0.0.24:** the whole screen has the virtual machine's own menu bar, with the Apple menu and the menus of the app in front. The Mac's menu bar then has only "VM" and "Window".
-- **New since 0.0.23:** Safari shows pages. Menus, popovers and dialogs have their own shape, a menu closes when another app or Space comes to the front, and dialogs no longer lie over other apps.
-  Copy and paste between the Mac and the virtual machine: the Mac's clipboard is read only when something is pasted in one of the virtual machine's windows, never what a password manager marks
-  as secret, never in a remote session, and "Share Clipboard" in the VM menu switches it off. The green button gives a window a full screen. App windows go up to the Mac's menu bar. The whole
-  screen has the VM's own name, Dock menu and macOS's blank icon, and no empty strip. Calculator's symbols come from this Mac. A session for the
-  night also copies what this Mac's own system has and recovery lacks, such as the parts for iOS apps and the App Store, up to about 8 GB in the same folder, if 25 GB are free.
-- **New since 0.0.22:** an item in the Mac's menu bar switches between the app windows and the whole screen, in place of the shortcut, and the whole screen has a Dock icon of its own. Calculator
-  and Safari open. A session for the night puts this Mac's folders of the frameworks that recovery lacks on one more disk, up to a few GB in the same folder.
-- **New since 0.0.21:** a remote session for the night, with a button of its own. It ends after twelve hours or with Stop, starts the VM again when it ends by itself, and keeps the Mac awake while it
-  has power. From inside, pictures of the VM's own windows can be asked for, which the app draws itself.
-- **New since 0.0.20:** Calculator and Safari get past the crash at their start. The virtual machine no longer draws a pointer of its own, and the Mac's takes the shape that the app wants. A
-  new window stays in the Mac's own color, with a spinner if it takes long, until the app has really drawn. A swipe with two fingers goes to the page before. The whole screen of the virtual
-  machine in one window or in full screen, in place of the app windows, and back while everything runs: Show Whole Screen in the VM menu and in the menu of the Dock icon.
-  The screen takes the size of that window.
-- **New since 0.0.19:** only the Mac's pointer shows, with the shape that the app wants. Web Browser
-  should keep its address bar over white pages and open new tabs. Calculator should have its letters, and Safari its window. The app's icon stays in the Dock.
-- **New since 0.0.17:** Calculator's window comes up. Its letters may show as question marks, because it needs other libraries than the rest. Web Browser is online. A question of an app, such as "Are you sure you want to
-  exit", stays in the window it belongs to. An app's own entries in the menu of its Dock icon, such as Terminal's New Window with Profile. The yellow button sends a window into the Mac's Dock, and a click there
-  brings it back. The virtual machine reaches the internet, but no longer this Mac or its network. Startup Disk has its icon.
-- **New since 0.0.16:** RepairAssistant no longer hangs. A window comes up with its first picture, not black. Disk Utility shows the system's disk as mounted.
-- **New since 0.0.15:** the app's own menus in the Mac's menu bar, its windows in the menu of its Dock icon, and windows that overlap each keep their own picture. Startup Disk and
-  RepairAssistant can be opened too.
-- **New since 0.0.14:** the first picture comes as soon as an app draws, not 30 s after the start. Disk Utility lists the virtual machine's disks. A click on the Dock icon and
-  Quit reach the app the way macOS sends them.
+- **New since 0.0.39:**
+  - **Open in the VM > In Another macOS** opens Terminal, Disk Utility and the browser of recovery in eleven more versions, from macOS 12.0.1 to 27.0, each with its own kernel, libraries and apps. The browser is Web Browser from macOS 26 on and Safari before.
+  - **Web Browser opens about 2 s sooner**, and so does every app that macOS runs in a sandbox.
+  - An app that never ran in the VM before starts with what another app left for it, so its first start is faster too.
+  - With every protection on (`UVM_VMM_SECURE=1`) every version from macOS 12 on opens apps, those in a sandbox included.
+  - A VM ends with the program that started it, also when that one is ended by force.
+  - **Every app opens sooner once more**, in every version from macOS 12 on: macOS translated the sandbox rules of each app and of about twenty services anew at every start. The translations are kept now. On a real Mac with 27.3.1, Web Browser's first picture came after 0.70 s instead of 0.81, Startup Disk's after 0.67 instead of 0.77.
+  - Safari opens again. In 0.0.42 it ended in its first seconds in about half of the starts, on a Mac whose macOS is older than the VM's.
+  - Those translations are kept also when you use the app right away. In 0.0.42 they were kept only if nobody clicked or typed in the first four seconds of an app's first start.
+  - The browser of macOS 14.6.1 shows pages. Until 0.0.43 the program that draws them ended itself again and again.
+  - macOS's files are read ahead without a copy, so apps open a little sooner still, in every version.
+- **New since 0.0.31:**
+  - **Every start is faster.** The kernel no longer makes calls out of the VM that nobody can answer, two for each signed pointer in macOS's libraries. In the experiments on a real Mac, Terminal's first picture came 1.7 s after the click instead of 2.3 s, and the first command was answered after 0.10 s instead of 0.13 s.
+  - Each program in the VM has its own keys for return addresses again, as on a real Mac. It costs no time any more.
+  - **Compare Ways to Start Terminal** has the start with those calls as one of its four ways.
+- **New since 0.0.30:**
+  - **Apps open much faster from their second start on.** In the experiments on a real Mac, Terminal's first picture came 2.3 to 2.4 s after the click, instead of 4.2 to 4.3 s. The first start of each app after this update is still slow, since it makes what the later ones use.
+  - Three things are kept on this Mac for that: the graphics programs compiled for the VM, those compiled for this Mac's own card, and a list of what a start reads from macOS's disk (about 10 MB for each app). Nothing of what you do in the VM is in them. Remove Files deletes them too.
+  - The graphics card runs in our own process again. Title bars and menus have their colors, but what lies behind a window doesn't shine through any more.
+  - The kernel reads a shorter list of drivers, and three of macOS's small tasks at its start are left out or run beside the others.
+  - The program behind an app's window can no longer run a VM, and sessions of experiments have no limit on the number of VMs. Memory, disk, programs and time still have theirs.
+  - From the next update on, the VM's system disk stays as it is unless it really changed. This update makes it anew once more, about 20 s.
+- **New since 0.0.29:**
+  - Experiments on This Mac: programs in the sandbox can ask the Mac's devices only for what the graphics card needs, by name. Before, the serial numbers of the disk and the battery and the Bluetooth address could be read on a real Mac, so the app rightly opened nothing.
+  - If only such a number can still be read, the app says which kind and asks before it opens a session.
+  - A session of experiments keeps the Mac awake while it has power, and with windows its display too.
+  - The version is in the name of the download, of the disk image and in the window's title.
+- **New since 0.0.28:**
+  - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 30 times in five ways, in turns, and gives the median, lowest and highest time from the click to the picture for each. Two more starts are watched closely, to see what Terminal waits for.
+  - An app starts as soon as the VM's window server is there. Two helpers that asked for it before are gone.
+  - The first start after an update no longer makes the VM's system disk anew, unless that disk itself changed. This update still does, once.
+  - The report has all that the app in the VM printed.
+  - **Remote > Experiments on This Mac…**: with your start, programs of ours can run on this Mac in a sandbox, to time new versions. README.md says what they can and can't do. Off until you start it.
+- **New since 0.0.27:**
+  - Every line of the log has the time to the millisecond and the milliseconds since your click. At the first real picture the log lists each step from the click on and the total, and also counts from the start of macOS Boot Test itself.
+  - What was made anew at every start is made once, until something that it depends on changes: the disk with our programs and Calculator, the kernel's file and the app folders. The first start after an update still makes them.
+  - The VM's own menu bar in the whole screen opens its menus.
+  - A covered window has its own picture, from the VM, without the window in front of it or its shadow.
+  - New tabs, and changing tabs, keep the window and its full screen, also when their sizes differ a little.
+  - Each app of the VM has an icon of its own in the Mac's Dock, with its name, menu and windows, also one that is opened from Terminal.
+  - macOS itself starts the small program behind each of these icons, so the icon bounces as for any app that starts, until the first window is there. The first one comes before the VM.
+  - The whole screen has an icon of its own, "macOS VM". The apps' icons go while it shows.
+- **New since 0.0.26:**
+  - Every key goes to the VM's window first, so no menu entry can take an arrow key from it.
+  - Cmd+`, and a window picked in Mission Control, bring that window to the front in the VM too.
+  - The VM's own menu bar in the whole screen should open its menus.
+  - Changing tabs keeps the window, also in full screen. In full screen a window that the app makes smaller keeps its real size, in the middle, and other windows keep their own picture.
+  - The Dock shows an icon from the first moment, which bounces until the first window is there. The whole screen has macOS's own blank icon.
+  - Calculator's symbols are in the right place.
+  - A remote session no longer copies this Mac's parts for the App Store and iOS apps and deletes that copy, about 7 GB. A VM that ended by itself brings its last words into the next one.
+- **Older changes** are in the history of this file.
 - **Downloads:** nothing for the report and recovery's apps if the files of 0.0.7 or later are still there, else about 1.7 GB. Safari and Calculator download 2.5 GB more,
-  once.
+  once, and each version under In Another macOS about 1 to 1.6 GB, once.
 - **Disk:** about 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, and 7.9 GB more with Safari or Calculator, which need 20 GB free while their disks are
-  made. Remove Files deletes all of it.
+  made. Each other version of macOS takes about 4 to 6 GB. Remove Files deletes all of it.
 - **Network:** the virtual machine goes online through this Mac's connection, but can't reach this Mac or other devices in its network. The report opens captive.apple.com and www.apple.com, Safari
   www.apple.com.
 - **Time:** Test Drawing takes about 2 minutes, Time Starts at most 12, after the download. An app ends when you quit it, or after 20 minutes.

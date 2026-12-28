@@ -7,6 +7,7 @@
 # push or pull.
 # PART=1, 2 or 3 runs a third, each on a Mac of its own (GitHub's Macs stop answering after about a dozen VM starts): 1 the build,
 # push, pull, runs and from: host; 2 shared folders and what a VM keeps; 3 ports and --code-signing-checks.
+# PART=writes builds and then only looks at what a VM keeps over stop, start and kill, from both sides (4 starts).
 # Env: PUSH=1 to push to REF (a registry reference) and pull it back, with registry credentials (GITHUB_TOKEN
 # for ghcr.io); otherwise push --dry-run lists the layers' files and the local image is run.
 set -uo pipefail
@@ -132,6 +133,7 @@ echo "$out"
 check ":ro refuses a write in the guest (exit $st)" '[ $st != 0 ] && [ ! -e "$sh/guest.txt" ] && [ "$(uvm exec vt -- cat /tmp/uvm-ro/file 2>&1)" = changed-on-host ]'
 uvm exec vt -- /bin/sh -c "echo from-guest > $g/guest.txt && mkdir $g/d && echo deep > $g/d/f"; st=$?
 check "a write in the guest is seen on the host" '[ $st = 0 ] && [ "$(cat "$sh/guest.txt" "$sh/d/f" 2>&1 | tr "\n" " ")" = "from-guest deep " ]'
+uvm stop vt; uvm rm vt
 out=$(uvm run --rm -v "$sh:/src" "$IMG" -- /bin/sh -c "cat /src/file && echo from-guest-src > /src/written.txt" 2>&1); st=$?
 echo "$out"
 check "-v HOSTDIR:/src works on the read-only / and a file the guest writes there is on the Mac (exit $st)" '[ $st = 0 ] && grep -q changed-on-host <<< "$out" && [ "$(cat "$sh/written.txt" 2>&1)" = from-guest-src ]'
@@ -140,7 +142,6 @@ echo "$out"
 mount_s=$(sed -n 's/^timing: .*, mount \([0-9.]*\)s.*/\1/p' <<< "$out" | head -1)
 echo "INFO: two -v folders at new paths made and mounted by one uvm-init share in ${mount_s:-?} s"
 check "two -v folders at new paths are mounted by one uvm-init share (exit $st, mount ${mount_s:-?} s)" '[ $st = 0 ] && [ "$(grep -c changed-on-host <<< "$out")" = 2 ] && [ -n "$mount_s" ]'
-uvm stop vt; uvm rm vt
 store_img=$(uvm inspect "$IMG" | python3 -c 'import json, sys; print(json.load(sys.stdin)["path"])')
 if [ -f "$store_img/boot/agent-features" ]; then
   rm "$store_img/boot/agent-features"
@@ -254,6 +255,59 @@ uvm stop kt > /dev/null
 echo "INFO: after the kill, the guest says about uvmwork: $(echo $out)"
 echo "INFO: its serial line: $(grep -h 'disks:' "$kinst/logs/last-serial.log" 2> /dev/null | grep -i 'uvmwork\|unmounted' | tr '\n' ' ')"
 check "after deleting disk.writes as the message says, uvm start works and /Volumes/uvmwork mounts (start $st)" '[ $st = 0 ] && grep -q "/Volumes/uvmwork" <<< "$out" && [ ! -e "$kinst/running" ]'
+uvm rm -f kt
+fi
+
+if [ "${PART:-}" = writes ]; then
+# What a VM writes, looked at from both sides: the guest's mounts, the files the VMM has open, and disk.writes' written pages.
+pages() { python3 - "$1" <<'PY'
+import os, struct, sys
+p = sys.argv[1]
+if not os.path.exists(p): print("no file"); sys.exit()
+n = os.path.getsize(p)
+if n < 32: print("size %d, no trailer" % n); sys.exit()
+with open(p, "rb") as f:
+    f.seek(n - 32); t = f.read(32)
+    if t[:8] != b"UVMCOW1\0": print("size %d, no trailer" % n); sys.exit()
+    size, bsize, bmtime = struct.unpack("<QQQ", t[8:])
+    pg = (size + 4095) // 4096
+    f.seek(pg * 4096); bm = f.read((pg + 7) // 8)
+print("size %d, disk %d, base %d/%d, written pages %d" % (n, size, bsize, bmtime, sum(bin(b).count("1") for b in bm)))
+PY
+}
+host() {
+  local i="$store/instances/$1"
+  echo "INFO: [$2] instance folder: $(ls -l "$i" 2>&1 | tail -n +2 | awk '{print $5, $6, $7, $8, $9}' | tr '\n' ';')"
+  echo "INFO: [$2] disk.writes: $(pages "$i/disk.writes")"
+  echo "INFO: [$2] uvmwork.img: $(stat -f '%z bytes, %b blocks, modified %Sm' "$i/uvmwork.img" 2>&1)"
+  local v; v=$(pgrep -f uvm-vmm-core | head -1)
+  [ -n "$v" ] && echo "INFO: [$2] VMM $v has open: $(lsof -p "$v" 2>/dev/null | awk '$NF ~ /\.img|writes|\.map/ {print $4, $NF}' | tr '\n' ';')"
+  [ -n "$v" ] && echo "INFO: [$2] VMM's arguments: $(ps -o args= -p "$v" | tr ' ' '\n' | grep -E '^[0-9]+,' | tr '\n' ' ')"
+}
+guest() { uvm exec "$1" -- /bin/sh -c 'mount; df -k / /opt /Volumes/uvmwork 2> /dev/null; ls -la /opt /Volumes/uvmwork 2>&1 | head -20' 2>&1 | sed "s/^/INFO: [$2] guest: /"; }
+
+uvm run -d --name rt "$IMG"; st=$?
+uvm exec rt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo kept-$$ > /opt/uvm-kept.txt && echo work-$$ > /Volumes/uvmwork/uvm-kept.txt && sync"; kst=$?
+guest rt written; host rt written
+sleep 10; host rt "10 s later"
+uvm stop rt; sst=$?
+host rt stopped
+echo "INFO: serial after the stop: $(tail -c 1500 "$store/instances/rt/logs/last-serial.log" 2>/dev/null | tr '\n' '|')"
+uvm start rt; st2=$?
+host rt started; guest rt started
+out=$(uvm exec rt -- /bin/cat /opt/uvm-kept.txt /Volumes/uvmwork/uvm-kept.txt 2>&1); echo "INFO: read back: $(echo $out)"
+echo "INFO: serial's disk lines: $(grep -h 'disks:\|uvmwork\|unmounted\|writable' "$store/instances/rt/logs/last-serial.log" 2>/dev/null | tr '\n' '|')"
+check "files written outside -v folders survive uvm stop and uvm start (run $st, write $kst, stop $sst, start $st2)" '[ $st = 0 ] && [ $kst = 0 ] && [ $sst = 0 ] && [ $st2 = 0 ] && [ "$(echo $out)" = "kept-$$ work-$$" ]'
+uvm stop rt > /dev/null; uvm rm -f rt
+
+uvm run -d --name kt "$IMG"; st=$?
+uvm exec kt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo first > /opt/uvm-kill-first.txt && sync"; wst=$?
+sleep 3; host kt "written, before the kill"
+uvm kill kt; kst=$?
+host kt killed
+out=$(uvm start kt 2>&1); sst=$?
+echo "$out" | tail -3
+check "a VM killed after writing to its system disk isn't started again with those writes (run $st, writable $wst, kill $kst, start $sst)" '[ $st = 0 ] && [ $wst = 0 ] && [ $kst = 0 ] && [ $sst != 0 ] && grep -q "writes-unclean" <<< "$out"'
 uvm rm -f kt
 fi
 

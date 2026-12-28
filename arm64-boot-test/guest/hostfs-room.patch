@@ -1,0 +1,148 @@
+--- a/vmm/hostbase/hostfs.c
++++ b/vmm/hostbase/hostfs.c
+@@ -17,6 +17,7 @@
+  *   dir GUEST_FOLDER [MODE]
+  *   link GUEST_FILE TARGET
+  *   drop GUEST_PATH
++ *   room MEGABYTES                    free space, for a guest that writes to the volume; takes none in the file
+  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
+  *
+  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
+@@ -68,6 +69,7 @@
+ static struct item *root;
+ static bool all_root;
+ static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
++static uint32_t room;           /* in blocks */
+ static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
+ 
+ static void die(const char *fmt, ...)
+@@ -601,6 +603,8 @@
+ 			at_path(a, S_IFDIR | 0755)->mode = S_IFDIR | (mode ? mode : 0755);
+ 		else if (!strcmp(what, "link"))
+ 			at_path(a, S_IFLNK | 0755)->target = need(strdup(b));
++		else if (!strcmp(what, "room"))
++			room = (uint32_t)strtoul(a, NULL, 10) * ((1u << 20) / BLOCK);
+ 		else if (!strcmp(what, "owner"))
+ 			all_root = !strcmp(a, "root");
+ 		else if (!strcmp(what, "drop")) {
+@@ -798,10 +802,10 @@
+ 	return S_ISLNK(i->mode) ? strlen(i->target) : i->size;
+ }
+ 
+-static void fork_data(struct buf *b, uint64_t size, uint32_t start, uint32_t blocks)
++static void fork_data(struct buf *b, uint64_t size, uint32_t clump, uint32_t start, uint32_t blocks)
+ {
+ 	be64(b, size);
+-	be32(b, 0);
++	be32(b, clump);
+ 	be32(b, blocks);
+ 	be32(b, blocks ? start : 0);
+ 	be32(b, blocks);
+@@ -880,7 +884,7 @@
+ 	be32(b, sym ? 0x72686170 : 0);
+ 	zeros(b, 8 + 16 + 4 + 4);
+ 	if (!dir) {
+-		fork_data(b, content_size(i), i->block, blocks_of(content_size(i)));
++		fork_data(b, content_size(i), 0, i->block, blocks_of(content_size(i)));
+ 		zeros(b, 80);
+ 	}
+ }
+@@ -930,8 +934,12 @@
+ 	return true;
+ }
+ 
++/* A new folder needs no more than a few of these, and the first change of the volume then doesn't have to make the catalog longer. */
++enum { SPARE = 512 };
++
+ static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32_t attributes)
+ {
++	enum { GROW = 4 << 20 };
+ 	uint8_t *n = t->nodes;
+ 	struct buf b = {0}, map = {0};
+ 	size_t at = 14;
+@@ -945,7 +953,7 @@
+ 	be32(&b, total);
+ 	be32(&b, total - t->used);
+ 	be16(&b, 0);
+-	be32(&b, total * t->node_size);
++	be32(&b, room && total > GROW / t->node_size ? GROW : total * t->node_size);
+ 	be16(&b, 0);
+ 	be32(&b, attributes);
+ 	zeros(&b, 64);
+@@ -1010,7 +1018,7 @@
+ 		below = start;
+ 	}
+ 	t.top = t.used - 1;
+-	header_node(&t, t.used, 516, 6);
++	header_node(&t, t.used + (room ? SPARE : 0), 516, 6);
+ 	free(first);
+ 	free(above);
+ 	free(b.p);
+@@ -1201,15 +1209,24 @@
+ 	struct tree cat = catalog(), ext = {.node_size = BLOCK};
+ 	new_node(&ext, 1, 0, 0);
+ 	header_node(&ext, 1, 10, 2);
+-	uint32_t cat_at = used, cat_blocks = cat.used * (NODE / BLOCK);
+-	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
++	/* A tree of extended attributes, empty. macOS makes one, of up to 500 MB of zeros, when the volume becomes writable without it. */
++	struct tree attr = {.node_size = NODE};
++	uint32_t attr_nodes = room ? 16 : 0;
++	if (attr_nodes) {
++		new_node(&attr, 1, 0, 0);
++		header_node(&attr, attr_nodes, 266, 6);
++	}
++	uint32_t cat_at = used, cat_blocks = (cat.used + (room ? SPARE : 0)) * (NODE / BLOCK);
++	uint32_t attr_at = cat_at + cat_blocks, attr_blocks = attr_nodes * (NODE / BLOCK);
++	uint32_t ext_at = attr_at + attr_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
+ 	do
+ 		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);
+-	while (total != map_at + map_blocks + 1 && (total = map_at + map_blocks + 1));
++	while (total != map_at + map_blocks + room + 1 && (total = map_at + map_blocks + room + 1));
+ 
+ 	be16(&vh, 0x482b);
+ 	be16(&vh, 4);
+-	be32(&vh, 1u << 8);
++	/* Unmounted as it should be. Bit 31: the catalog's unused nodes are zeros, or macOS writes each when the volume becomes writable. */
++	be32(&vh, 1u << 8 | (room ? 1u << 31 : 0));
+ 	be32(&vh, 0x31302e30);
+ 	be32(&vh, 0);
+ 	for (int i = 0; i < 4; i++)
+@@ -1218,8 +1235,8 @@
+ 	be32(&vh, nfolders);
+ 	be32(&vh, BLOCK);
+ 	be32(&vh, total);
+-	be32(&vh, 0);
+-	be32(&vh, 0);
++	be32(&vh, room);
++	be32(&vh, room ? map_at + map_blocks : 0);
+ 	be32(&vh, BLOCK);
+ 	be32(&vh, BLOCK);
+ 	be32(&vh, id);
+@@ -1227,18 +1244,23 @@
+ 	be64(&vh, 1);
+ 	zeros(&vh, 24);
+ 	be64(&vh, hash);
+-	fork_data(&vh, (uint64_t)map_blocks * BLOCK, map_at, map_blocks);
+-	fork_data(&vh, BLOCK, ext_at, 1);
+-	fork_data(&vh, (uint64_t)cat_blocks * BLOCK, cat_at, cat_blocks);
+-	zeros(&vh, 160);
++	fork_data(&vh, (uint64_t)map_blocks * BLOCK, 0, map_at, map_blocks);
++	fork_data(&vh, BLOCK, 0, ext_at, 1);
++	fork_data(&vh, (uint64_t)cat_blocks * BLOCK, 0, cat_at, cat_blocks);
++	fork_data(&vh, (uint64_t)attr_blocks * BLOCK, attr_blocks * BLOCK, attr_at, attr_blocks);
++	zeros(&vh, 80);
+ 
+ 	put_contents(root, volume_at);
+ 	put(volume_at + (uint64_t)cat_at * BLOCK, cat.nodes, (size_t)cat.used * NODE);
++	if (attr_nodes)
++		put(volume_at + (uint64_t)attr_at * BLOCK, attr.nodes, NODE);
+ 	put(volume_at + (uint64_t)ext_at * BLOCK, ext.nodes, BLOCK);
+ 	bits = need(calloc(map_blocks, BLOCK));
+ 	memset(bits, 0xff, total / 8);
+ 	if (total % 8)
+ 		bits[total / 8] = (uint8_t)(0xff00 >> total % 8);
++	for (uint32_t i = map_at + map_blocks; room && i < total - 1; i++)
++		bits[i / 8] &= (uint8_t)~(0x80 >> i % 8);
+ 	put(volume_at + (uint64_t)map_at * BLOCK, bits, (size_t)map_blocks * BLOCK);
+ 	put(volume_at + 1024, vh.p, vh.len);
+ 	put(volume_at + (uint64_t)total * BLOCK - 1024, vh.p, vh.len);
