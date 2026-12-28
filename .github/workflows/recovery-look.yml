@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 21
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 22
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -27,9 +27,7 @@ jobs:
               if at > 0:
                   b, t, f = struct.unpack('>3I', d[at + 40:at + 52]); print('volume at', at - 1024, 'MB', b * t >> 20, 'free MB', b * f >> 20, 'disk MB', len(d) >> 20); break
           " | sed 's/^/  /'
-            7z x -y -oparts out/disk.img > /dev/null 2>&1 || true; f=$(find parts -path '*Bom.framework/Versions/A/Bom' | head -1); ls -l "$f"
-            llvm-nm --arch=x86_64 --extern-only --defined-only "$f" 2>/dev/null | awk '{ print $3 }' | grep -E 'BOMBom|BOMFSObject(New|Is|Free|Set|Path|BinaryT)|BOMFSObjectFrom' | paste -sd' ' | cut -c1-9000
-            f=$(find parts -name update_dyld_shared_cache | head -1); strings -n 6 "$f" | grep -E '^-|BOM|\.bom|\.paths|shared_region_roots|Receipts|search_disk' | paste -sd' ' | cut -c1-1500
-            find parts -name '*.bom' -o -name mkbom -o -name lsbom | head
+            ./recovery programs out/disk.img > list; wc -l < list; grep -cE '^/(bin|sbin|usr|System)/' list; grep -c '/usr/lib/.*dylib$' list; grep -E '(AppKit|Foundation|libSystem.B.dylib|/dyld)$' list | head -8
+            sed 's,^/,,; s,/[^/]*$,,' list | sort | uniq -c | sort -rn | head -12
             rm -rf base.dmg out parts
           done

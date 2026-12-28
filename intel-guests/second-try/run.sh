@@ -69,11 +69,11 @@ ProductVersion=/sbin/mount; /bin/ls /; echo UVM-LAST; /sbin/reboot -q' \
 # A disk with programs of ours that the recovery installs itself, once, from a shell: SCRIPT is what it runs there.
 made_base() { # NAME SCRIPT PROGRAM...
   local name=$1 part n=0 made; shift
-  made=$(cd guest && cat "$@" | cksum)
+  made=$(cd guest && cat "${@%files.bom}" 2> /dev/null | cksum)
   [ -s "apple/$version/$name.img" ] && [ "$(cat "apple/$version/$name.sum" 2> /dev/null)" = "$made" ] && return
   cp "guest/$1" results/parts.img
   for part in "${@:2}"; do n=$((n + 1)); dd if="guest/$part" of=results/parts.img bs=1048576 seek=$n conv=notrunc 2> /dev/null; done
-  dd if=/dev/zero of=results/parts.img bs=1 count=1 seek=4194303 conv=notrunc 2> /dev/null
+  dd if=/dev/zero of=results/parts.img bs=1 count=1 seek=$(((n + 3) * 1048576 - 1)) conv=notrunc 2> /dev/null
   copy "apple/$version/disk.img" results/made.img
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 SAY="(sh|bash|root)[^\n]*# \$=d=1;[ -e /dev/disk1s1 ]&&d=0;/sbin/mount -uw /;/bin/cat /dev/disk\$d>/s;exec /bin/sh /s" \
     vm "$name-base" "${MAKING:-240}" '^UVM-BASE made' "${MAKERS:-1}" "${MAKING_MB:-2048}" -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
@@ -84,9 +84,20 @@ made_base() { # NAME SCRIPT PROGRAM...
 # What vmm/hostbase/base-spec.sh does to a base of macOS 10.x: our first program is the disk's launchd.
 agent_base() { made_base agent install.sh uvm-init lookup uvm-pid1; }
 # Apple's recovery with our agent as one more job of its launchd: with what guest/changes-NAME changes besides.
+# Apple's cache tool takes its libraries from the lists that packages leave on a full macOS (.bom), and recoveries have none. This is one with the names of the
+# disk's programs and libraries, made by the Mac's own mkbom from a small program of ours under each of those names.
+files_list() {
+  rm -rf results/tree
+  ./recovery programs "apple/$version/disk.img" > "apple/$version/programs.txt" && /usr/bin/perl -MFile::Path=make_path -MFile::Copy -MFile::Basename -e '
+    my $program = shift; while (<>) { chomp; next unless m{^/(bin|sbin|usr|System)/}; make_path("results/tree" . dirname($_)); copy($program, "results/tree$_"); chmod 0755, "results/tree$_" }' \
+    guest/uvm-pid1 "apple/$version/programs.txt" && /usr/bin/mkbom results/tree guest/files.bom
+  echo "files.bom: $(wc -l < "apple/$version/programs.txt") names, $(/usr/bin/lsbom -f guest/files.bom | wc -l) files, $(/usr/bin/lsbom --arch x86_64 -f guest/files.bom | wc -l) of them programs, $(wc -c < guest/files.bom) bytes"
+  rm -rf results/tree
+}
 window_base() {
   [ "$1" != cached ] || { sed '$d' guest/changes-small; cat guest/changes-cache; echo return; } > guest/changes-cached
-  UVM_VMM_CPU_MODEL=906ea made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1"
+  [ "$1" != cached ] || [ -s "apple/$version/cached.img" ] || files_list
+  UVM_VMM_CPU_MODEL=906ea made_base "$1" install-window.sh uvm-init uvm-hand "changes-$1" $([ "$1" != cached ] || echo files.bom)
 }
 
 # A disk that takes a kernel into the VM and two kernels with drivers out of it: a first block with the size, the kernel at 1 MB, the others at 32 and 96 MB.

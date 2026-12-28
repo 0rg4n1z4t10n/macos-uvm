@@ -3,6 +3,7 @@
  * disk.img (the whole disk, as it is), boot.kc (its kernel with drivers, unpacked), kernel (the same without them, as Apple's kextcache wants one) and
  * boot-uuid (its volume's UUID, as boot.efi hands it over).
  * recovery kernel FILE OUT: only unpacks a kernel, such as one that kextcache made; recovery plain FILE OUT: also takes the drivers off.
+ * recovery programs DISK: the paths of all files in it that may be run or are named .dylib.
  */
 #include <bzlib.h>
 #include <errno.h>
@@ -297,6 +298,53 @@ read_file(const struct volume *v, const char *path, uint64_t *size)
 	}
 }
 
+/* Every folder's name, or, once they are known, the path of every file that is a program or a library by its rights or its name */
+struct paths { char **names; uint32_t *parent, most; bool files; };
+
+static bool
+each_path(const u8 *key, const u8 *data, void *arg)
+{
+	struct paths *p = arg;
+	uint32_t folder = (uint32_t)be(key + 2, 4), id = (uint32_t)be(data + 8, 4);
+	size_t length = be(key + 6, 2);
+	char name[256] = "", *parts[64];
+	int n = 0;
+
+	if (data[1] != (p->files ? 2 : 1) || length > 255 || 6 + 2 * length > be(key, 2))
+		return false;
+	for (size_t i = 0; i < length; i++) {
+		if (key[8 + 2 * i] != 0 || key[9 + 2 * i] < ' ' || key[9 + 2 * i] > '~')
+			return false;
+		name[i] = (char)key[9 + 2 * i];
+	}
+	if (!p->files) {
+		if (id < p->most && p->names[id] == NULL && (p->names[id] = strdup(name)) != NULL)
+			p->parent[id] = folder;
+		return false;
+	}
+	if ((be(data + 42, 2) & 0111) == 0 && memcmp(data + 48, "hlnk", 4) != 0 && (length < 6 || strcmp(name + length - 6, ".dylib") != 0))
+		return false;
+	for (; folder != 2; folder = p->parent[folder]) {
+		if (folder >= p->most || p->names[folder] == NULL || n == 64)
+			return false;
+		parts[n++] = p->names[folder];
+	}
+	while (n-- > 0)
+		printf("/%s", parts[n]);
+	printf("/%s\n", name);
+	return false;
+}
+
+static void
+print_programs(const struct volume *v, uint32_t most)
+{
+	struct paths p = { get(most * sizeof(*p.names)), get(most * sizeof(*p.parent)), most, false };
+
+	records(v->catalog, v->catalog_size, each_path, &p);
+	p.files = true;
+	records(v->catalog, v->catalog_size, each_path, &p);
+}
+
 static bool
 is_volume(const u8 *disk, uint64_t size, uint64_t at)
 {
@@ -526,6 +574,19 @@ md5_24(const u8 in[24], u8 out[16])
 	memcpy(out, s, 16);
 }
 
+/* Returns its header. */
+static const u8 *
+open_volume(struct volume *v, const u8 *disk, uint64_t size)
+{
+	uint64_t start = find_volume(disk, size), length;
+	const u8 *header = disk + start + 1024;
+
+	v->at = disk + start, v->size = size - start, v->block = (uint32_t)be(header + 40, 4);
+	v->extents = read_fork(v, header + 192, 3, &length), v->extents_size = length;
+	v->catalog = read_fork(v, header + 272, 4, &length), v->catalog_size = length;
+	return header;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -540,12 +601,17 @@ main(int argc, char **argv)
 	int in, out;
 
 	const bool plain = argc == 4 && strcmp(argv[1], "plain") == 0, only = plain || (argc == 4 && strcmp(argv[1], "kernel") == 0);
+	const bool programs = argc == 3 && strcmp(argv[1], "programs") == 0;
 	if (argc != 3 && !only)
-		end("recovery DMG FOLDER, or recovery kernel or plain FILE OUT");
-	argv += only;
+		end("recovery DMG FOLDER, recovery kernel or plain FILE OUT, or recovery programs DISK");
+	argv += only || programs;
 	if ((in = open(argv[1], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
 		end("%s: %s", argv[1], strerror(errno));
 	u8 *dmg = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, in, 0);
+	if (dmg != MAP_FAILED && programs) {
+		print_programs(&v, (uint32_t)be(open_volume(&v, dmg, (size_t)st.st_size) + 64, 4));
+		return 0;
+	}
 	if (dmg != MAP_FAILED && only) {
 		n = (uint64_t)st.st_size;
 		kernel = unpack_kernel(dmg, &n);
@@ -563,12 +629,8 @@ main(int argc, char **argv)
 	if (disk == MAP_FAILED)
 		end("disk.img: %s", strerror(errno));
 
-	uint64_t start = find_volume(disk, size);
-	const u8 *header = disk + start + 1024;
-	v.at = disk + start, v.size = size - start, v.block = (uint32_t)be(header + 40, 4);
+	const u8 *header = open_volume(&v, disk, size);
 	uint64_t length;
-	v.extents = read_fork(&v, header + 192, 3, &length), v.extents_size = length;
-	v.catalog = read_fork(&v, header + 272, 4, &length), v.catalog_size = length;
 	for (size_t i = 0; (kernel == NULL || n == 0) && i < sizeof(kernels) / sizeof(*kernels); i++)
 		kernel = read_file(&v, kernels[i], &n);
 	if (kernel == NULL)
@@ -585,7 +647,7 @@ main(int argc, char **argv)
 		o += snprintf(id + o, sizeof(id) - (size_t)o, "%s%02X", i == 4 || i == 6 || i == 8 || i == 10 ? "-" : "", uuid[i]);
 	keep("boot-uuid", id, strlen(id));
 
-	printf("disk %llu MB, volume at %llu, kernel %llu MB\n", (unsigned long long)size >> 20, (unsigned long long)start, (unsigned long long)n >> 20);
+	printf("disk %llu MB, volume at %llu, kernel %llu MB\n", (unsigned long long)size >> 20, (unsigned long long)(v.at - disk), (unsigned long long)n >> 20);
 	if ((text = read_file(&v, "System/Library/CoreServices/SystemVersion.plist", &length)) != NULL && length != 0 &&
 	    (at = memmem(text, length, "<key>ProductBuildVersion</key>", 30)) != NULL && (at = memmem(at, (size_t)((char *)text + length - at), "<string>", 8)) != NULL)
 		printf("build %.*s\n", (int)strcspn(at + 8, "<"), at + 8);

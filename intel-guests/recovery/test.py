@@ -84,7 +84,8 @@ def volume(folder, path, content):
     with open(f"{folder}/content", "wb") as f:
         f.write(content)
     with open(f"{folder}/spec", "w") as f:
-        f.write(f"volume\tTest\ntree\t/usr/share/zoneinfo\t/usr/share/zoneinfo\nfile\t{folder}/content\t/{path}\n")
+        f.write(f"volume\tTest\ntree\t/usr/share/zoneinfo\t/usr/share/zoneinfo\nfile\t{folder}/content\t/{path}\n"
+                f"file\t{folder}/spec\t/usr/lib/program\t0755\nfile\t{folder}/spec\t/usr/lib/libtest.dylib\t0644\nfile\t{folder}/spec\t/usr/lib/data\t0644\n")
     subprocess.run([hostfs, "image", f"{folder}/spec", f"{folder}/disk"], check=True, stdout=subprocess.DEVNULL)
     disk = open(f"{folder}/disk", "rb").read()
     first, last = struct.unpack_from("<2Q", disk, struct.unpack_from("<Q", disk, 512 + 72)[0] * 512 + 32)
@@ -125,6 +126,8 @@ for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz
             subprocess.run([program, "plain", f"{folder}/again", f"{folder}/plain"], check=True)
             assert open(f"{folder}/plain", "rb").read() == plain, "another kernel without drivers"
         assert open(f"{folder}/out/boot-uuid").read() == wanted, "another UUID"
+        listed = subprocess.run([program, "programs", f"{folder}/out/disk.img"], check=True, stdout=subprocess.PIPE, text=True).stdout.splitlines()
+        assert "/usr/lib/program" in listed and "/usr/lib/libtest.dylib" in listed and not any("zoneinfo" in line for line in listed), "other programs"
         with open(f"{folder}/x.dmg", "r+b") as f:
             f.truncate(1 << 20)
         assert subprocess.run([program, f"{folder}/x.dmg", f"{folder}/out"], capture_output=True).returncode == 1, "half a file"
