@@ -1,0 +1,72 @@
+# The apps that macOS brings: does each one work?
+
+Pedro, 28 December 2026: "We should test each and every application that comes pre-bundled in Recovery and Full and make sure all of them run in both Recovery and Full environments as expected." And: "Move fast and break things, but then make sure to fix everything before comiting to master."
+So tests go on beside the other work, and **this table is the gate for a merge to master**. Nothing counts as passed that wasn't checked.
+
+State: no app has been tested with this yet. The lists below are read from Apple's own images; the programs are built on Linux and wait for their first run.
+
+## What there is
+
+From Apple's restore images and whole updates, by names only ([bundled.json](bundled.json), made by `compat/arm64/catalogue.py` and `compat/apps/merge.py`):
+
+| macOS | Apps with a window of their own | Agents, background | Apps in its recovery | Lack at most two libraries in recovery | Main job needs something a test VM lacks |
+|---|---|---|---|---|---|
+| 26.6.2 | 93 | 99 | 18 | 42 | 25 |
+| 15.6.1 | 87 | 95 | 16 | 40 | 22 |
+| 14.6.1 | 81 | 95 | 16 | 39 | 20 |
+| 13.6 | 76 | 90 | 16 | 35 | 19 |
+| 12.6.1 | 73 | 88 | 17 | 38 | 17 |
+| 11.7.11 | 72 | 80 | 0 | open | 16 |
+
+- **27.3.1** isn't in it: its images are encrypted, so its list comes from the running system (`uvm-apps list`).
+- **Safari** from 13 on is in a part of its own and is missing from the lists above, though not from the test.
+- **11.7.11's recovery** couldn't be read: its update holds no plain recovery disk.
+- **Agents and background programs** have no window that a person opens. They are listed, and tested only through the apps that use them.
+- **"Lacks at most two libraries"** counts what a program names directly. What those libraries need in turn comes on top, and so do services.
+
+## The test, the same for each app and version
+
+`uvm-apps` ([bundled.m](../../arm64-boot-test/guest/bundled.m)) runs inside the VM, in the session of its user. It reads windows by the names that apps give to screen readers, and pictures only to count colors. It changes nothing in an app.
+
+| Pass | What it does | What it notes |
+|---|---|---|
+| **1. `test`** | Opens the app, waits for a window, looks at its picture, asks whether it answers, opens one menu, asks it to quit | Times to process, window and first real picture; crash reports; windows of other programs, such as questions for a permission; whether it quits within 6 s |
+| **2. `do`** | One small real job per app, with clicks and keys as from a person ([bundled.txt](../../arm64-boot-test/guest/bundled.txt)) | Whether the result is there: 42 in Calculator, a typed line in TextEdit's saved file, a sum made by a page in Safari |
+
+- **Verdicts of pass 1:** runs, crashes, hangs, doesn't start, ended by itself, no window, draws nothing, doesn't quit, no menu, left out.
+- **Verdicts of pass 2:** does its job, doesn't do its job (with the step that failed), not checked, not testable (with the reason).
+- **"Runs" isn't "works".** An app has passed only with both.
+- **Weak checks** are marked in bundled.txt: they only see that the first view has its contents. They count as "opens with contents", not as a pass of the job.
+- **Left out at first:** apps that can end the session, such as Migration Assistant. They come last, one by one.
+- **Each app once with the fast start and once with the unchanged one.** An app that fails only with the fast start shows which of our cuts was too much.
+- **Pictures** stay on the Mac, one per app and pass. A verdict that isn't "runs" is looked at before it's called a fault.
+
+A run goes on where it stopped. It takes 5 to 25 s per app, about 20 minutes for a whole system, by the time limits in the program.
+
+## What a test VM can't give
+
+| Missing | Apps whose main job needs it |
+|---|---|
+| Apple Account (none of Pedro's is used) | App Store's downloads, FaceTime, Find My, Messages, Home, Phone |
+| Camera, microphone | Photo Booth, FaceTime, Desk View, Voice Memos |
+| An iPhone nearby | iPhone Mirroring, Phone, Desk View |
+| Bluetooth, Wi-Fi card, DVD drive | Bluetooth File Exchange, Wireless Diagnostics, AirPort Utility, DVD Player |
+| An Intel Mac | Boot Camp Assistant, Expansion Slot Utility |
+| Apple's own displays | Pro Display Calibrator, Medical Imaging Calibrator |
+
+For these, pass 1 still counts, and pass 2 says "not testable" with the reason.
+
+## The second half: the full system's apps in recovery
+
+Files of the same release only, as a layer on recovery, noted per app. By the libraries that a program names itself, the order suggests itself:
+
+1. **Nothing missing:** in 26.6.2 for example Stickies, Font Book and Archive Utility.
+2. **One or two:** TextEdit, Dictionary, Console, Script Editor, Digital Color Meter, Keychain Access.
+3. **Six to twenty:** Calculator, Chess, Audio MIDI Setup, Preview, System Settings.
+4. **Thirty and more:** Mail, Photos, Maps, News. Here the full library cache is likely the shorter way.
+
+Calculator and Safari of the full 27.3.1 already open in recovery this way, in the boot test app. Whether they do all of their work is for pass 2 to say.
+
+## Sources
+
+Apple's images only. Nothing was copied from other projects.
