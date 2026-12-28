@@ -25,6 +25,22 @@ IOConnectCallStructMethod(mach_port_t c, uint32_t selector, const void *in, size
 	if (c != 5 || selector != 2 || in_size != 80 || *out_size != 80)
 		abort();
 	memset(a, 0, sizeof(*a));
+	if (q->key == 0x234b4559) {
+		if (q->command == 9)
+			a->size = 4;
+		else
+			a->bytes[2] = 1, a->bytes[3] = 2;
+		return (0);
+	}
+	if (q->command == 8) {
+		a->key = q->index == 7 && !strcmp(mac, "both") ? 0x4f534b30 : q->index == 9 ? 0x4f534c30 : 0x41424344;
+		a->result = q->index > 200 ? 0x84 : 0;
+		return (0);
+	}
+	if (q->key == 0x5a51395a) {
+		a->result = 0x84;
+		return (0);
+	}
 	int hidden = !strcmp(mac, "hidden"), half = !strcmp(mac, "half"), empty = !strcmp(mac, "empty");
 	if (hidden || half || empty) {
 		if (q->command != 5 || (hidden && q->size != 16))

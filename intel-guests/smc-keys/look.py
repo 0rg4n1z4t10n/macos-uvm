@@ -221,13 +221,13 @@ def look(im, chip, identity):
                 print("  %s is made in %s at %#x" % (name, p.name, a))
         smc = "SMC" in p.name
         for a, s in p.strings():
-            if "OSK" in s and smc or "DSMOS" in s or (smc and re.search(r"entitle|com\.apple\.|privil|root|allow|deny|denied|filter|restrict|blocked|hidden|protect", s, re.I) and len(s) < 160):
+            if re.search(r"\bOSK[01]?\b|DSMOS|Dont.?Steal", s) or (smc and re.search(r"entitle|com\.apple\.|privil|root|allow|deny|denied|filter|restrict|blocked|hidden|protect", s, re.I) and len(s) < 160):
                 print("  text in %s: %s" % (p.name, s))
     if chip == 0x6050:
         names = symbols(k)
         print("names of functions known: %d" % len(names))
         smc = next(p for p in parts if p.name == "com.apple.driver.AppleSMC")
-        for span in ((0x9684000, 0x96844DC), (0x9690400, 0x9691D80), (0x9691F00, 0x9692100), (0x96A2208, 0x96A2C00)):
+        for span in ((0x968FEF8, 0x9690478), (0x9692164, 0x9692410)):
             outline(k, smc, names, [], [], tuple(0xFFFFFE0000000000 + x for x in span))
         print("SMC in the image's file names: " + (", ".join(n for n in im.files if "smc" in n.lower()) or "none"))
 

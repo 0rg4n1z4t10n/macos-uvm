@@ -1,6 +1,7 @@
 /*
  * smc-keys FILE: asks this Mac's own system controller (SMC) for OSK0 and OSK1, the two values that macOS up to 10.15 wants to hear from the Mac it runs on.
  * It asks for the key's description first, as the driver wants it, and if there is none it reads without: the controller itself can hold keys that it doesn't describe.
+ * A key that every Mac has and a made-up one, asked the same way, show what the answers mean; the SMC's list of its keys is searched for the two, but not shown.
  * If it gives both, they go to FILE, which only this user can read, for a VM on this Mac. A FILE that is there already is compared, not changed.
  * Shown are found or not, lengths and result codes, never the values.
  */
@@ -24,7 +25,7 @@ extern kern_return_t IOServiceOpen(io_object_t service, task_port_t task, uint32
 extern kern_return_t IOServiceClose(io_object_t connect);
 extern kern_return_t IOConnectCallStructMethod(mach_port_t connect, uint32_t selector, const void *in, size_t in_size, void *out, size_t *out_size);
 
-enum { SMC_CALL = 2, SMC_READ = 5, SMC_KEY_INFO = 9 };
+enum { SMC_CALL = 2, SMC_READ = 5, SMC_KEY_AT = 8, SMC_KEY_INFO = 9 };
 
 struct smc {
 	uint32_t key;
@@ -40,13 +41,48 @@ struct smc {
 _Static_assert(sizeof(struct smc) == 80, "the SMC driver takes 80 bytes");
 
 static kern_return_t
-ask(io_object_t connect, const char *name, uint8_t command, uint32_t size, uint32_t type, struct smc *out)
+send(io_object_t connect, const struct smc *in, struct smc *out)
 {
-	struct smc in = { .key = (uint32_t)name[0] << 24 | (uint32_t)name[1] << 16 | (uint32_t)name[2] << 8 | (uint32_t)name[3], .size = size, .type = type, .command = command };
 	size_t n = sizeof(*out);
 
 	memset(out, 0, sizeof(*out));
-	return (IOConnectCallStructMethod(connect, SMC_CALL, &in, sizeof(in), out, &n));
+	return (IOConnectCallStructMethod(connect, SMC_CALL, in, sizeof(*in), out, &n));
+}
+
+static kern_return_t
+ask(io_object_t connect, const char *name, uint8_t command, uint32_t size, uint32_t type, struct smc *out)
+{
+	struct smc in = { .key = (uint32_t)name[0] << 24 | (uint32_t)name[1] << 16 | (uint32_t)name[2] << 8 | (uint32_t)name[3], .size = size, .type = type, .command = command };
+
+	return (send(connect, &in, out));
+}
+
+/* The same two questions for a key that every SMC has, one that none has, and the two; then whether the SMC's own list of its keys names them. */
+static void
+compare(io_object_t connect)
+{
+	static const struct { const char *name, *said; uint32_t size; } keys[] = { { "#KEY", "is on every Mac", 4 }, { "ZQ9Z", "made up", 32 }, { "OSK0", "", 32 }, { "OSK1", "", 32 } };
+	struct smc out;
+	uint32_t count = 0, answered = 0, wanted = 0;
+
+	for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+		kern_return_t ret = ask(connect, keys[i].name, SMC_KEY_INFO, 0, 0, &out);
+		printf("  %s %-15s described: call 0x%x, SMC result 0x%02x, size %u; ", keys[i].name, keys[i].said, ret, out.result, out.size);
+		ret = ask(connect, keys[i].name, SMC_READ, keys[i].size, 0, &out);
+		printf("read without that: call 0x%x, SMC result 0x%02x\n", ret, out.result);
+		if (i == 0 && ret == KERN_SUCCESS && out.result == 0)
+			count = (uint32_t)out.bytes[0] << 24 | (uint32_t)out.bytes[1] << 16 | (uint32_t)out.bytes[2] << 8 | out.bytes[3];
+	}
+	if (count > 100000)
+		count = __builtin_bswap32(count);
+	for (uint32_t i = 0; i < count && count <= 100000; i++) {
+		struct smc in = { .command = SMC_KEY_AT, .index = i };
+		if (send(connect, &in, &out) == KERN_SUCCESS && out.result == 0) {
+			answered++;
+			wanted += out.key >> 8 == ('O' << 16 | 'S' << 8 | 'K');
+		}
+	}
+	printf("  The SMC says it has %u keys and names %u of them; %u begin with OSK\n", count, answered, wanted);
 }
 
 static int
@@ -148,6 +184,7 @@ main(int argc, char **argv)
 		printf("service %s: %s (0x%x)\n", name, ret == KERN_SUCCESS ? "opened" : "not opened", ret);
 		if (ret == KERN_SUCCESS) {
 			uint8_t got[64];
+			compare(connect);
 			if (look(connect, "OSK0", got) & look(connect, "OSK1", got + 32)) {
 				memcpy(values, got, 64);
 				both = 1;
@@ -162,6 +199,6 @@ main(int argc, char **argv)
 		return (smc_classes());
 	if (both)
 		return (save(argv[1], values));
-	printf("This Mac doesn't give both. Nothing was written.\n");
+	printf("This Mac doesn't give both. Nothing was written. (%s)\n", geteuid() == 0 ? "asked as root" : "asked as a user");
 	return (1);
 }
