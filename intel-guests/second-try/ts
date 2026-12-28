@@ -18,7 +18,7 @@ while ((my $left = $end - time) > 0) {
 	next unless $select->can_read($left);
 	last unless sysread($from, my $bytes, 65536);
 	$line .= $bytes;
-	$show->($1) while $line =~ s/^([^\n]*?)\r*\n//;
+	$show->($1) while $line =~ s/^\r*([^\n]*?)\r*\n//;
 	if (@say && ($all .= $bytes) =~ /$say[0][0]/) { syswrite $to, (shift @say)->[1] . "\n"; $all = ''; printf "%7.0f (typed a line)\n", (time - $began) * 1000 }
 }
 my $how;
@@ -31,7 +31,7 @@ if (time >= $end) {
 		next unless $select->can_read($left);
 		last unless sysread($from, my $bytes, 65536);
 		$line .= $bytes;
-		$show->($1) while $line =~ s/^([^\n]*?)\r*\n//;
+		$show->($1) while $line =~ s/^\r*([^\n]*?)\r*\n//;
 	}
 	for (1 .. 50) { if (waitpid($pid, 1) == $pid) { $how = $?; last } select undef, undef, undef, 0.1 }
 	kill 'KILL', $pid unless defined $how;
