@@ -31,3 +31,9 @@ static inline int room_check(lab_room *r, long long size, long long most, double
     if (r->until && size + ROOM_LOGS < r->allowed) r->allowed = size + ROOM_LOGS;
     return ROOM_FINE;
 }
+
+/* Whether to count the folder again: the disk's free space has changed by a hundredth of the limit since the last count, or a minute has passed. */
+static inline int room_count_due(long long free_now, long long free_then, long long most, double since) {
+    long long by = free_now > free_then ? free_now - free_then : free_then - free_now;
+    return since < 0 || since >= 60 || by > most / 100;
+}

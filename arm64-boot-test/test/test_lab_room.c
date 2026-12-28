@@ -37,6 +37,11 @@ int main(void) {
     is(room_ends_programs(238 * GB, 256 * GB, &next), 1, "but not go on growing");
     is(room_ends_programs(200 * GB, 256 * GB, &next), 0, "room again");
     is(room_ends_programs(231 * GB, 256 * GB, &next), 1, "and full again");
+    is(room_count_due(500 * GB, 0, 256 * GB, -1), 1, "the first count");
+    is(room_count_due(500 * GB, 502 * GB, 256 * GB, 5), 0, "little has changed since");
+    is(room_count_due(500 * GB, 503 * GB, 256 * GB, 5), 1, "3 GB were written");
+    is(room_count_due(503 * GB, 500 * GB, 256 * GB, 5), 1, "3 GB were deleted");
+    is(room_count_due(500 * GB, 500 * GB, 256 * GB, 60), 1, "a minute later");
     printf("the folder of an experiment session: %d wrong\n", bad);
     return bad != 0;
 }

@@ -162,7 +162,8 @@ static atomic_bool short_of_room;
 
 static void *watch(void *arg) {
     lab_room room = {0};
-    long long next = 0;
+    long long next = 0, free_then = 0;
+    double counted = -1;
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
         pid_t p[1024];
         int n = all_within(mark, not_ours, p, COUNT(p));
@@ -177,9 +178,12 @@ static void *watch(void *arg) {
         struct statfs s;
         if (!statfs(now.folder, &s) && (long long)s.f_bavail * s.f_bsize < now.keep_free) passed("the Mac's disk is nearly full");
         else {
-            long long size = count_folder(now.folder);
             struct timespec t;
             clock_gettime(CLOCK_MONOTONIC, &t);
+            long long free_now = (long long)s.f_bavail * s.f_bsize;
+            if (!room_count_due(free_now, free_then, now.most_bytes, counted < 0 ? -1 : (double)t.tv_sec - counted)) continue;
+            long long size = count_folder(now.folder);
+            free_then = free_now, counted = (double)t.tv_sec;
             int is = room_check(&room, size, now.most_bytes, (double)t.tv_sec);
             if (!turn || is != ROOM_FINE) say("its folder holds %.1f GB of %.0f", (double)size / (1 << 30), (double)now.most_bytes / (1 << 30));
             bool less = room_is_short(size, now.most_bytes);
