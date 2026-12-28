@@ -1,9 +1,9 @@
 #!/bin/bash
 # run.sh [STEP...]: our Intel VM on this Apple silicon Mac. Changes nothing on the Mac; what it writes goes to results/ and apple/ beside it. Each start is
-# ended after its time. Steps: devices mavericks sequoia where several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
+# ended after its time. Steps: devices mavericks sequoia where kept several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
 # Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/.
 cd "$(dirname "$0")" || exit 1
-steps=${*:-devices mavericks sequoia where several apple}
+steps=${*:-devices mavericks sequoia where kept several apple}
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 chmod +x ts uvm-vmm-core recovery fetch.sh
@@ -44,6 +44,10 @@ for step in $steps; do
     mavericks) for ((n = 1; n <= starts; n++)); do xnu mavericks 1 $n; done ;;
     sequoia) for ((n = 1; n <= starts; n++)); do xnu sequoia 1 $n; done ;;
     where) for k in mavericks sequoia; do UVM_VMM_ENGINE_TALLY=results/where-$k-tally.txt xnu $k 1 where; done ;;
+    kept) for k in mavericks sequoia; do
+        rm -f results/$k.kept
+        for ((n = 0; n <= starts; n++)); do UVM_VMM_ENGINE_KEPT=results/$k.kept xnu $k 1 kept-$n; done
+      done ;;
     several) for ((n = 1; n <= starts; n++)); do xnu mavericks 4 $n; xnu sequoia 4 $n; done ;;
     apple)
       version=${VERSION:-10.15.7}
@@ -52,7 +56,8 @@ for step in $steps; do
         ./fetch.sh "$version" "apple/$version/base.dmg" && ./recovery "apple/$version/base.dmg" "apple/$version" || { rm -rf "apple/$version"; echo "apple: no $version"; continue; }
         rm -f "apple/$version/base.dmg"
       fi
-      apple "apple-$version-verbose" 1 '-v -s'
+      rm -f "results/apple-$version.kept"
+      for n in first again; do UVM_VMM_ENGINE_KEPT=results/apple-$version.kept apple "apple-$version-$n" 1 '-v -s'; done
       UVM_VMM_ENGINE_TALLY=results/where-apple-tally.txt apple "apple-$version-where" 1 '-v -s'
       apple "apple-$version-several" 4 '-v -s' ;;
     *) echo "no such step: $step" ;;

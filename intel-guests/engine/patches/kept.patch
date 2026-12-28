@@ -1,0 +1,74 @@
+Translations kept between starts: kept.h is ours, this is where the translator calls it.
+diff --git a/Sources/CEngine/include/translator.h b/Sources/CEngine/include/translator.h
+index 81b75b1..d221288 100644
+--- a/Sources/CEngine/include/translator.h
++++ b/Sources/CEngine/include/translator.h
+@@ -87,6 +87,7 @@ typedef struct {
+     // Cold blocks at a rip and frame some earlier block already covers, live in another view or dead with the frame unchanged:
+     // what translations keyed by frame would have saved. Looks at only the first few blocks on the frame, so these are lower bounds.
+     uint64_t again_live, again_dead, reused, call_tails, jump_tails;
++    uint64_t kept_asked, kept_neighbours; // blocks of an earlier start: come back when one was wanted, and those of its page with it
+     uint64_t hash_refills, hash_forgets, cache_resets, cache_private_resets;
+     uint64_t op_insns[128], op_words[128], exit_words; // cold code by x86 operation, the OP_ numbers in tr_internal.h; exit_words is what follows the last instruction
+     uint64_t i386_blocks, i386_again; // cold 32-bit user blocks, and those again_live or again_dead counted
+@@ -119,5 +120,9 @@ typedef struct {
+     uint64_t page_rep_enabled; // configuration state, global and repeated; not a counter or per-vCPU value
+ } TrStats;
+ TrStats tr_stats(void);
++
++// Translations of an earlier start, from a file (kept.h). tr_kept before the first translation, tr_kept_save once no vCPU runs any more.
++void tr_kept(const char *path);
++bool tr_kept_save(const char *path);
+ void tr_set_timing(bool on);
+ 
+diff --git a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
+index 06bde70..4e6407d 100644
+--- a/Sources/CEngine/translate.c
++++ b/Sources/CEngine/translate.c
+@@ -1082,6 +1082,7 @@ static u32 *emit_stack_run(const Insn *list, int len) {
+     return done;
+ }
+ 
++static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res);
+ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool single) {
+     (void)view;
+     u64 t0 = tr_timing ? mach_absolute_time() : 0;
+@@ -1108,7 +1109,7 @@ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool
+             res.unprotected = frame + 1;
+             return res;
+         }
+-        if (reuse_dead_block((u32)key, cpl, rip, &res)) {
++        if (reuse_dead_block((u32)key, cpl, rip, &res) || kept_reuse((u32)key, cpl, rip, &res)) {
+             if (tr_timing)
+                 stats.translate_ns += mach_absolute_time() - t0;
+             return res;
+@@ -2094,7 +2095,12 @@ static void shared_hash_insert(u32 key, u64 rip, u64 arm) {
+     }
+ }
+ 
++static char *kept_path;
++static bool kept_asked, kept_load(void);
+ TrResult tr_translate(int view, uint64_t cr3, int cpl, bool compat, bool has_avx, uint64_t rip, bool single) {
++    if (!kept_asked && kept_path)
++        kept_load();
++    kept_asked = true;
+     tr_compat = compat; // the asking vCPU's: ctx_ptr is the first vCPU's, whatever it is running
+     tr_has_avx = has_avx;
+     tr_fpcr_merges_scalar = ctx_ptr->fpcr_merges_scalar != 0;
+@@ -2680,8 +2686,11 @@ static void ensure_code_cleared(int part, u32 *cursor) {
+     cc_zeroed_to[part] = target;
+ }
+ 
++static void kept_forget(void);
+ void tr_flush_parked(bool everything) {
+     everything = everything || part_full(0);
++    if (everything)
++        kept_forget();
+     ctx_ptr->tr_flushed = 1;
+     memset(frame_head[1], 0, (cfg.ram_size >> 12) * sizeof(u32));
+     memset(page_head[1], 0, PAGE_HEADS * sizeof(u32));
+@@ -2754,3 +2763,4 @@ void tr_flush_parked(bool everything) {
+ 
+ TrStats tr_stats(void) { return stats; }
+ 
++#include "kept.h"

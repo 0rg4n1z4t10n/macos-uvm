@@ -203,6 +203,7 @@ SPDX-FileComment = "msr(), rdmsr() and wrmsr() follow vmm/hv/src/lib/vmm/intel/v
 
 [[annotations]]
 path = [
+  "intel-guests/engine/patches/kept.patch",
   "intel-guests/engine/patches/linux.patch",
 ]
 SPDX-FileCopyrightText = "2026 nfzerox, 2026 the macos-uvm authors"

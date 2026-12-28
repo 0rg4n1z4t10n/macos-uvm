@@ -7,6 +7,7 @@
  *
  *   UVM_VMM_ENGINE_TALLY=FILE  the engine's own statistics
  *   UVM_VMM_ENGINE_TRACE=1     each instruction that the engine hands back
+ *   UVM_VMM_ENGINE_KEPT=FILE   translations of an earlier start; made at this one's end if it isn't there
  */
 #include <errno.h>
 #include <pthread.h>
@@ -15,7 +16,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <engine_api.h>
+#include <translator.h>
 #include <compat_segments.h>
 #include <Hypervisor/hv.h>
 #include <mach/mach_time.h>
@@ -542,6 +545,19 @@ engine_vcpu_init(void *arg, int vcpuid)
 
 static void engine_vcpu_cleanup(void *arg, int vcpuid) { (void)arg, (void)vcpuid; }
 
+static const char *kept;
+static bool keep;
+
+static void
+at_exit(void)
+{
+	TrStats t = tr_stats();
+
+	fprintf(stderr, "engine: %llu blocks translated, %llu came back at %llu places%s\n", (unsigned long long)t.blocks,
+	    (unsigned long long)(t.kept_asked + t.kept_neighbours), (unsigned long long)t.kept_asked,
+	    !keep ? "" : tr_kept_save(kept) ? "; kept" : "; not kept");
+}
+
 /* The engine's processor, on the thread that runs it. */
 static void
 create(int vcpuid)
@@ -567,6 +583,11 @@ create(int vcpuid)
 		handle = engine_create(&config, &ops);
 		if (handle != NULL)
 			engine_prepare_count(handle, (uint32_t)guest_ncpus);
+		if ((kept = getenv("UVM_VMM_ENGINE_KEPT")) != NULL) {
+			keep = access(kept, F_OK) != 0;
+			tr_kept(kept);
+			atexit(at_exit);
+		}
 		for (size_t i = 0; handle != NULL && i < nitems(early); i++)
 			if (early[i].size != 0 && !engine_map_direct(handle, early[i].gpa, early[i].at, early[i].size))
 				fprintf(stderr, "engine: no direct access to %#llx\n", (unsigned long long)early[i].gpa);

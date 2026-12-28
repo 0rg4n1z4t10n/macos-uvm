@@ -1,9 +1,13 @@
-# The engine: Hybrid Hypervisor (MIT, Sam Henri Gold), as it is, at one commit. source.sh is read by the build scripts.
+# The engine: Hybrid Hypervisor (MIT, Sam Henri Gold) at one commit, with our translations kept between starts (kept.h, patches/kept.patch).
+# source.sh is read by the build scripts.
 engine_source() { # FOLDER: puts it there and says where the engine is in it
 	local url=https://github.com/nfzerox/virtualintelmaconapplesilicon commit=08136f6fe7d3d8c0398f8b13db7c0b5f13bfa4e9
 	if [ "$(git -C "$1" rev-parse HEAD 2> /dev/null)" != $commit ]; then
 		git init -q "$1" && git -C "$1" fetch -q --depth 1 "$url" $commit && git -C "$1" checkout -q FETCH_HEAD
 	fi
 	git -C "$1" checkout -q -f HEAD
-	echo "$1/Source/HybridHypervisor"
+	local hh=$1/Source/HybridHypervisor ours; ours=$(dirname "${BASH_SOURCE[0]}")
+	patch -s -d "$hh" -p1 < "$ours/patches/kept.patch"
+	{ echo "#define TR_BUILD \"$commit $(cat "$ours/kept.h" "$ours/patches/kept.patch" | cksum)\""; cat "$ours/kept.h"; } > "$hh/Sources/CEngine/kept.h"
+	echo "$hh"
 }

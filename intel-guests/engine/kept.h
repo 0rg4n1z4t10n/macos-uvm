@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Translations kept between starts, a part of the engine's translate.c (kept.patch includes it there).
+//
+// tr_kept_save writes the first part of the code cache to a file: the kernel's and the system libraries' blocks, with
+// what the translator knows of each. The next start reads the file and takes every block in it for one that has died.
+// The translator brings a dead block back when the guest's bytes are what they were, and that check is all that a kept
+// block has to pass: a file from another kernel costs its reading and nothing else. When one block comes back, the
+// others of its page do too, so that a page costs one stop of the guest.
+//
+// The code is as it was made, at its old place in the cache, and branches from block to block stay: into a block that
+// hasn't come back they end in the trap of a dead block.
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#define KEPT_MAGIC 0x31647065736d7675ULL
+#define KEPT_HEADS (1u << 18)
+#define KEPT_DOMAINS 4096u
+#define KEPT_ALIGN 16384ULL
+
+typedef struct {
+    u64 magic, settings;
+    u64 blocks, code_words, maps, copies, islands[2], reasons, reason_bytes;
+    u32 block_size, unused;
+} KeptHeader;
+
+static u32 kept_count; // blocks that came from the file: the first ones of the first part
+static u32 *kept_head, *kept_next; // by x86 page: block index + 1
+static u32 *kept_domain; // of each block, an index into these
+static u32 kept_was[KEPT_DOMAINS], kept_is[KEPT_DOMAINS]; // the key that a domain had, and the one it was found under
+static u32 kept_domains;
+
+static inline u32 kept_slot(u64 rip) { return (u32)((rip >> 12) * 0x9E3779B97F4A7C15ULL >> 46) & (KEPT_HEADS - 1); }
+
+static u64 kept_sum(u64 h, const void *data, size_t n) {
+    for (const u8 *p = data; n--; p++)
+        h = (h ^ *p) * 0x100000001b3ULL;
+    return h;
+}
+
+// Whatever decides, beside the guest's bytes, how a block is written.
+static u64 kept_settings(void) {
+    const u8 set[] = {
+        cfg.precise_flags, cfg.has_tzcnt_lzcnt, cfg.hybrid, cfg.keep_kernel_tables, cfg.no_bulk_rep, cfg.no_return_prediction, cfg.all_flags_live,
+        cfg.profile_shift_helpers, cfg.inline_shr8, cfg.page_rep, cfg.recip_tables, ctx_ptr->vcpu_count > 1, ctx_ptr->clts_on_host != 0,
+        ctx_ptr->fpcr_merges_scalar != 0,
+    };
+    u64 h = kept_sum(0xcbf29ce484222325ULL, TR_BUILD, sizeof TR_BUILD);
+    h = kept_sum(h, set, sizeof set);
+    return kept_sum(h, cfg.priv + OFF_STUBS, 4096);
+}
+
+static void kept_forget(void) { kept_count = 0; }
+
+// The file's parts, in their order. Each begins at a multiple of KEPT_ALIGN.
+typedef struct {
+    void *at;
+    u64 bytes;
+} KeptPart;
+
+static int kept_parts(const KeptHeader *h, KeptPart *part) {
+    u32 *stubs[2] = {cc_base + (OFF_STUBS - OFF_CC) / 4, cc_base + (OFF_STUBS_0B - OFF_CC) / 4};
+    u32 *from = cc_base, *end = cc_base + h->code_words;
+    int n = 0;
+    for (int i = 0; i < 2 && from < end; i++) {
+        u32 *to = end < stubs[i] ? end : stubs[i];
+        part[n++] = (KeptPart){from, (u64)(to - from) * 4};
+        part[n++] = (KeptPart){stubs[i] + 1024, h->islands[i] * 4};
+        from = stubs[i] + STUBS_BYTES / 4;
+    }
+    if (from < end)
+        part[n++] = (KeptPart){from, (u64)(end - from) * 4};
+    part[n++] = (KeptPart){hblocks, h->blocks * sizeof(HostBlock)};
+    part[n++] = (KeptPart){block_table, h->blocks * sizeof(BlockEntry)};
+    part[n++] = (KeptPart){pc_map, h->maps * sizeof(PcMap)};
+    part[n++] = (KeptPart){read_copies, h->copies};
+    return n;
+}
+
+static bool kept_io(int fd, bool out, void *at, u64 bytes, u64 *offset) {
+    for (u64 done = 0; done < bytes;) {
+        ssize_t n = out ? pwrite(fd, (u8 *)at + done, bytes - done, (off_t)(*offset + done)) : pread(fd, (u8 *)at + done, bytes - done, (off_t)(*offset + done));
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+            return false;
+        done += (u64)n;
+    }
+    *offset = (*offset + bytes + KEPT_ALIGN - 1) & ~(KEPT_ALIGN - 1);
+    return true;
+}
+
+// Before the first translation. True if there is something to come back.
+static bool kept_load(void) {
+    KeptHeader h;
+    KeptPart part[12];
+    struct stat st;
+    u64 offset = 0;
+    int fd = open(kept_path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0)
+        return false;
+    bool good = kept_io(fd, false, &h, sizeof h, &offset) && h.magic == KEPT_MAGIC && h.settings == kept_settings() && h.block_size == sizeof(HostBlock) &&
+                h.blocks <= BLOCKS_MAX / 2 && h.code_words * 4 <= cc_limit[0] / 2 && h.maps <= PCMAP_ENTRIES / 2 && h.copies <= READ_COPY_BYTES / 4 &&
+                h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.reason_bytes <= 1 << 20 &&
+                !hblock_count[0] && !fstat(fd, &st) && !cfg.no_reuse;
+    char *reasons = good ? malloc(h.reason_bytes + 1) : NULL;
+    int parts = good ? kept_parts(&h, part) : 0;
+    good = reasons && kept_io(fd, false, reasons, h.reason_bytes, &offset);
+    for (int i = 0; good && i < parts; i++)
+        good = kept_io(fd, false, part[i].at, part[i].bytes, &offset);
+    close(fd);
+    if (!good) {
+        free(reasons);
+        return false;
+    }
+    reasons[h.reason_bytes] = 0;
+    for (char *r = reasons; stop_reason_count < h.reasons; r += strlen(r) + 1)
+        stop_reasons[stop_reason_count++] = r;
+
+    kept_head = calloc(KEPT_HEADS, sizeof(u32));
+    kept_next = malloc((h.blocks + 1) * sizeof(u32));
+    kept_domain = malloc((h.blocks + 1) * sizeof(u32));
+    kept_domains = 0;
+    memset(kept_is, 0, sizeof kept_is);
+    u32 last = 0;
+    for (u32 i = 0; i < h.blocks; i++) {
+        HostBlock *hb = &hblocks[i];
+        hblock_entry_words[i] = hb->entry_word;
+        kept_domain[i] = ~0u;
+        if (!hb->read_bytes)
+            continue;
+        if (last >= kept_domains || kept_was[last] != hb->view)
+            for (last = 0; last < kept_domains && kept_was[last] != hb->view;)
+                last++;
+        if (last == KEPT_DOMAINS) {
+            last = 0;
+            continue;
+        }
+        if (last == kept_domains)
+            kept_was[kept_domains++] = hb->view;
+        kept_domain[i] = last;
+        u32 *head = &kept_head[kept_slot(hb->rip)];
+        kept_next[i] = *head;
+        *head = i + 1;
+    }
+    hblock_count[0] = kept_count = (u32)h.blocks;
+    ctx_ptr->block_count = h.blocks;
+    pc_map_used[0] = (u32)h.maps;
+    read_copied[0] = (u32)h.copies;
+    cc_cursor[0] = cc_zeroed_to[0] = cc_dirty_end[0] = cc_base + h.code_words;
+    island_cursor[0] += h.islands[0];
+    island_cursor[1] += h.islands[1];
+    sys_icache_invalidate(cc_base, h.code_words * 4);
+    for (int i = 0; i < 2; i++)
+        sys_icache_invalidate(cc_base + ((i ? OFF_STUBS_0B : OFF_STUBS) - OFF_CC + 4096) / 4, h.islands[i] * 4);
+    return true;
+}
+
+// A block of the file for this address, and with it the others of its page that still hold.
+static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
+    if (!kept_count || !(key & KEY_DOMAIN))
+        return false;
+    u32 found = 0, page = kept_head[kept_slot(rip)];
+    for (int same = 1; same >= 0 && !found; same--) { // first a domain known to be this one, or which has its old key
+        for (u32 it = page; it && !found; it = kept_next[it - 1]) {
+            HostBlock *hb = &hblocks[it - 1];
+            u32 d = kept_domain[it - 1];
+            if (hb->rip != rip || !hb->dead || (kept_is[d] ? kept_is[d] : same ? kept_was[d] : key) != key)
+                continue;
+            hb->view = block_table[it - 1].key = key;
+            dead_slots[dead_slot(key, rip)] = it;
+            if (reuse_dead_block(key, cpl, rip, res)) {
+                kept_is[d] = key;
+                found = it;
+            }
+        }
+        if (cpl == 0) // the kernel's tables are at the same place in each start
+            break;
+    }
+    if (!found)
+        return false;
+    HostBlock *asked = &hblocks[found - 1];
+    for (u32 it = page; it; it = kept_next[it - 1]) {
+        HostBlock *hb = &hblocks[it - 1];
+        TrResult other = {0};
+        if (!hb->dead || (hb->rip ^ rip) >> 12 || kept_domain[it - 1] != kept_domain[found - 1] || map_find((int)key, hb->rip))
+            continue;
+        hb->view = block_table[it - 1].key = key;
+        dead_slots[dead_slot(key, hb->rip)] = it;
+        if (reuse_dead_block(key, cpl, hb->rip, &other)) {
+            shared_hash_insert(key, hb->rip, other.arm);
+            stats.kept_neighbours++;
+        }
+    }
+    stats.kept_asked++;
+    last_tr_block = asked;
+    return true;
+}
+
+void tr_kept(const char *path) {
+    free(kept_path);
+    kept_path = path ? strdup(path) : NULL;
+    kept_asked = false;
+}
+
+bool tr_kept_save(const char *path) {
+    KeptHeader h = {
+        .magic = KEPT_MAGIC, .settings = kept_settings(), .block_size = sizeof(HostBlock), .blocks = hblock_count[0], .code_words = (u64)(cc_cursor[0] - cc_base),
+        .maps = pc_map_used[0], .copies = read_copied[0], .reasons = stop_reason_count,
+        .islands = {(u64)(island_cursor[0] - cc_base) - (OFF_STUBS - OFF_CC + 4096) / 4, (u64)(island_cursor[1] - cc_base) - (OFF_STUBS_0B - OFF_CC + 4096) / 4},
+    };
+    KeptPart part[12];
+    for (u32 i = 0; i < hblock_count[0]; i++) {
+        HostBlock *hb = &hblocks[i];
+        u32 *entry = cc_base + hb->entry_word;
+        if (!hb->dead)
+            *entry = WORD_DEAD;
+        else if (*entry != WORD_DEAD)
+            hb->read_bytes = 0;
+        hb->dead = true;
+        hb->on_frame = hb->on_page = hb->on_view = false;
+    }
+    char *reasons = NULL;
+    size_t reason_bytes = 0;
+    FILE *text = open_memstream(&reasons, &reason_bytes);
+    if (!text)
+        return false;
+    for (u32 i = 0; i < stop_reason_count; i++)
+        fwrite(stop_reasons[i], 1, strlen(stop_reasons[i]) + 1, text);
+    fclose(text);
+    h.reason_bytes = reason_bytes;
+
+    char made[1024];
+    u64 offset = 0;
+    snprintf(made, sizeof made, "%s.%d", path, (int)getpid());
+    int fd = open(made, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    bool good = fd >= 0 && kept_io(fd, true, &h, sizeof h, &offset) && kept_io(fd, true, reasons, reason_bytes, &offset);
+    for (int i = 0, n = kept_parts(&h, part); good && i < n; i++)
+        good = kept_io(fd, true, part[i].at, part[i].bytes, &offset);
+    good = fd >= 0 && close(fd) == 0 && good && rename(made, path) == 0;
+    if (!good)
+        unlink(made);
+    free(reasons);
+    return good;
+}

@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-mac.sh OUT: the engine for a Mac, on a Mac with Xcode, as it is. OUT gets include/, engine.a, cc and link, as with build-linux.sh.
+# build-mac.sh OUT: the engine for a Mac, on a Mac with Xcode. OUT gets include/, engine.a, cc and link, as with build-linux.sh.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/source.sh"

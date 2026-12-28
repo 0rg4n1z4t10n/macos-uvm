@@ -14,6 +14,15 @@ start() { # NAME PROCESSORS KERNEL
   if grep -q '^UVM-INIT done' "$folder/log/$1.txt" && grep -q 'ended with a reset' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
 }
 
+again() { # NAME KERNEL: the second start begins with the first one's translations
+  local work; work=$(mktemp -d)
+  ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/init")" "$(realpath "$folder/$2")" "$work"
+  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=init UVM_VMM_ENGINE_KEPT=/tmp/kept LC_HVDBT_TIGHT=0; for i in 1 2; do $vmm -c 1 -m 1024M -f 'kcboot,$2,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat; done" > "$folder/log/$1.txt" 2>&1
+  rm -rf "$work"
+  grep -a '^engine: ' "$folder/log/$1.txt" | sed "s/^/$1: /"
+  if [ "$(grep -c '^UVM-INIT done' "$folder/log/$1.txt")" = 2 ] && awk '/^engine: / { n = $2; back = $5 } END { exit !(n < 1000 && back > 5000) }' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
+}
+
 checks() { # NAME PROCESSORS KNOWN_FAILURES OPTIONS
   local work failed; work=$(mktemp -d)
   ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/test-kernel.kc")" "$work"
@@ -29,6 +38,7 @@ start sequoia 1 sequoia.kernel & pids+=($!)
 for p in "${pids[@]}"; do wait "$p" || bad=1; done
 pids=()
 start several 4 sequoia.kernel & pids+=($!)
+again kept mavericks.kernel & pids+=($!)
 checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' & pids+=($!)
 for p in "${pids[@]}"; do wait "$p" || bad=1; done
 exit $bad
