@@ -139,9 +139,10 @@ def symbols(k):
     return out
 
 
-def outline(k, part, names, wanted, numbers):
+def outline(k, part, names, wanted, numbers, span=(0, 0)):
     """What the functions of PART do that use one of the WANTED texts or NUMBERS: which texts, numbers and calls, in order. Not their code."""
     texts = {a: s for a, s in part.strings()}
+    data = [(a, a + z, off - a) for n, a, z, off in part.sections if "const" in n or "data" in n]
     funcs, calls = [], {}
     for _, a, z, off in part.text():
         words = struct.unpack_from("<%dI" % (z // 4), k, off)
@@ -157,23 +158,35 @@ def outline(k, part, names, wanted, numbers):
                     t = page[w >> 5 & 31] + (w >> 10 & 0xFFF)
                     if t in texts:
                         seen.append((pc, "text", texts[t]))
+                    elif table := next((o for x, y, o in data if x <= t < y), None):
+                        raw = k[t + table:t + table + 1024]
+                        said = [raw[i:i + 4][::-1].decode() if re.fullmatch(rb"[A-Za-z0-9#$ *_-]{4}", raw[i:i + 4]) else "." for i in range(0, 1024, 4)]
+                        seen.append((pc, "table at %#x" % t, " ".join(said).strip(". ") if sum(x != "." for x in said) > 3 else ""))
                 elif w & 0xFC000000 == 0x94000000:
                     imm = w & 0x3FFFFFF
                     t = pc + 4 * (imm - (1 << 26) if imm >> 25 else imm)
                     seen.append((pc, "call", t))
                     calls.setdefault(t, set()).add(a + 4 * b)
-                elif w & 0x7F800000 == 0x52800000 and not w >> 21 & 3 and (w >> 5 & 0xFFFF) in numbers:
+                elif w & 0x7F800000 == 0x52800000 and not w >> 21 & 3 and ((w >> 5 & 0xFFFF) in numbers or span[0] <= a + 4 * b < span[1]):
                     seen.append((pc, "number", hex(w >> 5 & 0xFFFF)))
-                elif w & 0x7F80001F == 0x7100001F and (w >> 10 & 0xFFF) in numbers and not w >> 22 & 1:
+                elif w & 0x7F800000 == 0x72800000 and span[0] <= a + 4 * b < span[1]:
+                    seen.append((pc, "and its upper half", hex(w >> 5 & 0xFFFF)))
+                elif w & 0x7E000000 == 0x36000000 and span[0] <= a + 4 * b < span[1]:
+                    seen.append((pc, "asks for bit", (w >> 26 & 32) | (w >> 19 & 31)))
+                elif w == 0xD65F0FFF and span[0] <= a + 4 * b < span[1]:
+                    seen.append((pc, "returns", ""))
+                elif w & 0xFFFFFC00 in (0xD73F0800, 0xD73F0C00, 0xD71F0800) and span[0] <= a + 4 * b < span[1]:
+                    seen.append((pc, "calls a method", ""))
+                elif w & 0x7F80001F == 0x7100001F and ((w >> 10 & 0xFFF) in numbers or span[0] <= a + 4 * b < span[1]) and not w >> 22 & 1:
                     seen.append((pc, "compares with", hex(w >> 10 & 0xFFF)))
             funcs.append((a + 4 * b, a + 4 * e, seen))
     for b, e, seen in funcs:
-        if any(kind == "text" and x in wanted or kind != "call" and kind != "text" for _, kind, x in seen):
+        if span[0] <= b < span[1] or not span[1] and any(kind == "text" and x in wanted or kind in ("number", "compares with") for _, kind, x in seen):
             print("  function %#x, %d bytes, called directly from %s" % (b, e - b, ", ".join("%#x" % c for c in sorted(calls.get(b, []))) or "nowhere"))
             for pc, kind, x in seen:
                 if kind == "call":
                     x = names.get(x, "%#x" % x) if x not in [f[0] for f in funcs] else "%#x here" % x
-                print("    +%#x %s %s" % (pc - b, kind, str(x)[:100]))
+                print("    +%#x %s %s" % (pc - b, kind, str(x)[:900]))
 
 
 def look(im, chip, identity):
@@ -203,8 +216,8 @@ def look(im, chip, identity):
         names = symbols(k)
         print("names of functions known: %d" % len(names))
         smc = next(p for p in parts if p.name == "com.apple.driver.AppleSMC")
-        outline(k, smc, names, ["com.apple.smc.keys_entitlement", "com.apple.private.applesmc.user-access", "kIOReturnNotPrivileged"], [0x84, 0x85, 0x86])
-        print("other parts of the manifest: " + ", ".join(sorted(man)))
+        outline(k, smc, names, [], [], (0xFFFFFE0009684400, 0xFFFFFE0009686040))
+        print("SMC in the image's file names: " + (", ".join(n for n in im.files if "smc" in n.lower()) or "none"))
 
 
 if __name__ == "__main__":
