@@ -132,6 +132,21 @@ CHECK(117, fpu_functions, "fpu-functions")
 	return true;
 }
 
+CHECK(118, segment_questions, "segment-questions")
+{
+	uint32_t cs, ss, access = 0, limit = 0;
+	uint8_t code, stack, readable, writable, none;
+
+	__asm__ volatile("mov %%cs, %0; mov %%ss, %1" : "=r"(cs), "=r"(ss));
+	__asm__ volatile("lar %2, %0; setz %1" : "+r"(access), "=q"(code) : "r"(cs) : "cc");
+	__asm__ volatile("lsl %2, %0; setz %1" : "+r"(limit), "=q"(stack) : "r"(ss) : "cc");
+	__asm__ volatile("verw %w1; setz %0" : "=q"(writable) : "r"(cs) : "cc");
+	__asm__ volatile("verr %w1; setz %0" : "=q"(readable) : "r"(cs) : "cc");
+	__asm__ volatile("lar %1, %1; setz %0" : "=q"(none) : "r"(0xfff8) : "cc");
+	REQUIRE(code && (access & 0x209a00) == 0x209a00 && stack && readable && !writable && !none, "cs %x, ss limit %x, %u%u%u%u%u", access, limit, code, stack, readable, writable, none);
+	return true;
+}
+
 CHECK(116, fpu_state, "fpu-state")
 {
 	uint32_t r[4];

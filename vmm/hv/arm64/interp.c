@@ -1103,6 +1103,29 @@ group_ae(struct cpu *c)
 	}
 }
 
+/* lar, lsl, verr and verw: whether the program may see the segment of SEL, and what it is. */
+enum { LAR, LSL, VERR, VERW };
+
+static bool
+visible(struct cpu *c, u16 sel, int what, struct x86_seg *g)
+{
+	static const u16 systems[2][2] = { { 0x1a3e, 0x0a0e }, { 0x1a04, 0x0a04 } };	/* the types that LAR and LSL take, also in long mode */
+	const struct x86_table table = sel & 4 ? (struct x86_table){ c->s.ldt.base, c->s.ldt.limit } : c->s.gdt;
+	u32 type, dpl;
+
+	if ((sel & ~3) == 0 || (u32)(sel | 7) > table.limit)
+		return false;
+	*g = unpack(sel, load_system(c, table.base + (sel & ~7u), 8));
+	type = g->access & 0xf, dpl = g->access >> 5 & 3;
+	if (!(g->access & 0x10)) {
+		if (what > LSL || !(systems[long_mode(&c->s)][what] >> type & 1))
+			return false;
+	} else if ((what == VERR && (type & 0xa) == 8) || (what == VERW && (type & 0xa) != 2)) {
+		return false;
+	}
+	return (g->access & 0x1c) == 0x1c || (dpl >= c->s.cpl && dpl >= (sel & 3u));
+}
+
 static void
 group_00(struct cpu *c)
 {
@@ -1145,6 +1168,10 @@ group_00(struct cpu *c)
 		} else {
 			c->s.ldt = g;
 		}
+		break;
+	case 4: case 5:
+		sel = (u16)get_rm(c, 2, 0);
+		flag(c, ZF, visible(c, sel, op == 4 ? VERR : VERW, &g));
 		break;
 	default: unknown(c);
 	}
@@ -1440,6 +1467,17 @@ two_byte(struct cpu *c)
 	switch (op) {
 	case 0x00: group_00(c); break;
 	case 0x01: group_01(c); break;
+	case 0x02: case 0x03: {
+		struct x86_seg g;
+		if (!(s->cr0 & CR0_PE))
+			ud(c);
+		modrm(c);
+		bool seen = visible(c, (u16)get_rm(c, 2, 0), op == 2 ? LAR : LSL, &g);
+		if (seen)
+			set_reg(c, c->reg, op == 2 ? (g.access & 0xff) << 8 | (g.access & 0xf000) << 8 : g.limit, size);
+		flag(c, ZF, seen);
+		break;
+	}
 	case 0x05:
 		if (c->mode != 64 || !(s->efer & EFER_SCE))
 			ud(c);
@@ -1453,7 +1491,11 @@ two_byte(struct cpu *c)
 		break;
 	case 0x06: kernel_only(c); s->cr0 &= ~CR0_TS; break;
 	case 0x08: case 0x09: kernel_only(c); break;
-	case 0x0b: case 0xb9: case 0xff: ud(c);
+	case 0x0b: case 0x0e: case 0x0f: case 0xb9: case 0xff: ud(c);
+	case 0x38:
+		if (c->op16 && (fetch(c, 1) & 0xfc) == 0x80)	/* invept, invvpid, invpcid */
+			ud(c);
+		unknown(c);
 	case 0x0d: case 0x18 ... 0x1f: modrm(c); break;
 	case 0x20: case 0x22:
 		modrm(c);
@@ -1579,7 +1621,7 @@ two_byte(struct cpu *c)
 	case 0xc7: {
 		modrm(c);
 		if (!c->rm_mem || (c->reg & 7) != 1)
-			unknown(c);
+			ud(c);
 		int half = c->rex & 8 ? 8 : 4;
 		u64 m[2] = { 0 };
 		if (half == 8 && (ea(c, 0) & 15))
@@ -1623,6 +1665,12 @@ x87(struct cpu *c, u8 op)
 		store(c, ea(c, 0), (u16)(c->s.fsw | c->s.fp_top << 11), 2);
 	} else if (op == 0xdf && !c->rm_mem && c->reg == 4 && (c->rm & 7) == 0) {
 		c->s.gpr[X_RAX] = (c->s.gpr[X_RAX] & ~0xffffull) | (u16)(c->s.fsw | c->s.fp_top << 11);
+	} else if (op == 0xdb && !c->rm_mem && c->reg == 4 && ((c->rm & 7) < 2 || (c->rm & 7) == 4)) {
+		/* fneni, fndisi and fnsetpm do nothing since the 387 */
+	} else if (op == 0xdf && !c->rm_mem && c->reg == 0) {
+		c->s.fp_tags &= (u8)~(1 << ((c->s.fp_top + c->rm) & 7));
+		c->s.fp_tags &= (u8)~(1 << c->s.fp_top);
+		c->s.fp_top = (c->s.fp_top + 1) & 7;
 	} else if (op != 0xd9 || c->rm_mem || !x87_function(&c->s, (u8)(0xc0 | (c->reg & 7) << 3 | (c->rm & 7)))) {
 		unknown(c);
 	}
@@ -1691,6 +1739,10 @@ step(struct cpu *c)
 		s->irq_shadow = op == 0x17;
 		break;
 	case 0x0f: two_byte(c); break;
+	case 0x62: case 0xd5:	/* AVX-512 and what comes after it */
+		if (c->mode == 64)
+			ud(c);
+		unknown(c);
 	case 0x40 ... 0x4f: set_reg(c, op & 7, increment(c, get_reg(c, op & 7, size), op & 8, size), size); break;
 	case 0x50 ... 0x57: push(c, s->gpr[(op & 7) | (c->rex & 1) << 3], word(c)); break;
 	case 0x58 ... 0x5f: v = pop(c, word(c)); set_reg(c, (op & 7) | (c->rex & 1) << 3, v, word(c)); break;

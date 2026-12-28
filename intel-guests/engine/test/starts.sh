@@ -32,13 +32,14 @@ checks() { # NAME PROCESSORS KNOWN_FAILURES OPTIONS
   if grep -q '^DONE' "$folder/log/$1.txt" && [ -z "$failed" ]; then echo "$1: good, $(grep '^DONE' "$folder/log/$1.txt")"; else echo "$1: failed: ${failed:-no end}"; tail -25 "$folder/log/$1.txt"; return 1; fi
 }
 
-pids=()
-start mavericks 1 mavericks.kernel & pids+=($!)
-start sequoia 1 sequoia.kernel & pids+=($!)
-for p in "${pids[@]}"; do wait "$p" || bad=1; done
-pids=()
-start several 4 sequoia.kernel & pids+=($!)
-again kept mavericks.kernel & pids+=($!)
-checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' & pids+=($!)
-for p in "${pids[@]}"; do wait "$p" || bad=1; done
+both() { # two commands side by side
+  $1 & local first=$!
+  $2 || bad=1
+  wait $first || bad=1
+}
+
+both "start mavericks 1 mavericks.kernel" "start sequoia 1 sequoia.kernel"
+both "start several 4 sequoia.kernel" "again kept mavericks.kernel"
+# By itself, as some checks count what comes in a second.
+checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' || bad=1
 exit $bad
