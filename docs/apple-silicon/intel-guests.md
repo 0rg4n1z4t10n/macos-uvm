@@ -15,7 +15,10 @@ the open engine by Sam Henri Gold, unchanged and pinned, with few patches of our
 
 - An ordinary x86_64 Linux machine emulates an arm64 one that has its own hypervisor (QEMU, `virtualization=on`), with Linux and KVM inside it.
 - `intel-guests/engine/linux/hvf.c` answers Apple's hypervisor calls on that KVM. `intel-guests/engine/build-linux.sh` builds the engine for it, with four small changes for Swift on Linux.
-- `make -C vmm/hv ENGINE=...` builds the VMM: `vmm/hv/arm64/engine.c` in place of the Intel processor, `interp.c` for real and protected mode and for what the engine hands back.
+- `intel-guests/engine/test/covers.py` asks the engine and our interpreter about every instruction in a kernel or a system, without running it, and lists the ones that neither knows.
+- `intel-guests/recovery` takes the disk and the kernel out of Apple's recovery of 10.9 to 10.15, on Linux or a Mac, without mounting.
+- `make -C vmm/hv ENGINE=...` builds the VMM: `vmm/hv/arm64/engine.c` in place of the Intel processor, `interp.c` for real and protected mode and for what the engine hands back, `x87.c` for the old floating point unit's sines, tangents, logarithms and powers, which the engine lacks.
+  Both are checked against a real Intel processor with random instructions (`vmm/hv/tests/test_interp.c`, `test_x87.c`).
 
 | Kernel, built by us from Apple's public source | Processors | How far |
 |---|---|---|
@@ -113,7 +116,7 @@ Our Intel VMM starts 10.9.5's recovery up to the first command in about 5 s on G
 |---|---|---|
 | Direct kernel start | As today: no firmware, no boot loader | Exists |
 | Kernel prepared once per base | As today | Exists |
-| **Translations kept between starts** | The engine already revives a dead block after comparing the guest's bytes with those it was made from. We save shared blocks to a file per base and load them as dead ones. Its memory always has the same address, so the code fits the next start | New, a patch upstream may want too, though we don't send it |
+| **Translations kept between starts** | The engine already revives a dead block after comparing the guest's bytes with those it was made from. We save shared blocks to a file per base and load them as dead ones. Its memory always has the same address, so the code fits the next start | **Done on Linux:** a second start of our kernels translates 3 % of what the first did (`intel-guests/engine/kept.h`, [how](../journey/notes/2026-12-28-kept-translations.md)). Not yet: code that only one program uses |
 | Translated when the base is made | Start the new base once and keep what it used | New |
 | Same addresses each time | A kept block fits only the address it was made for. We choose the kernel's. The libraries' place is drawn by the kernel at each start, so the fast start would fix it in memory, with a switch to turn that off | New; weakens a protection, so it's documented and optional |
 | One page table for kernel and programs | The guards against Meltdown swap page tables at each call. We tell the kernel that its processor isn't affected, which an Intel processor may say itself | To check per release |
@@ -142,11 +145,12 @@ What we'd do instead: QEMU as a slow way for old releases, and an arm64 guest wi
 
 ## Order of work
 
-1. **Devices on arm64.** Build `vmm/hv` for arm64 Linux with its unit tests, on GitHub's machines. No Mac.
-2. **The interpreter,** checked through KVM. No Mac.
+1. **Devices on arm64:** done on Linux.
+2. **The interpreter:** done, checked against an Intel processor.
 3. **First look on Pedro's Mac:** done, below.
-4. **The backend:** our own small kernels, then 10.9.5's kernel from public source, then Apple's recovery of 10.9.5.
-5. **Kept translations,** then 10.14, 11, 13 and 26, then the window.
+4. **The backend:** our own small kernels and 10.9.5's and 15.6's from public source are done on Linux. Next is [`intel-guests/second-try`](../../intel-guests/second-try) on his Mac: the same, then Apple's recovery of 10.15.7.
+   It comes before 10.9.5 because its files come from a server that needs no question to Apple's recovery service, and before 11 because its kernel and drivers are still one file.
+5. **Kept translations:** done on Linux for the kernel and shared libraries. Then 10.9.5, 10.14, 11, 13 and 26, then the window.
 
 ## The first try on Pedro's Mac
 

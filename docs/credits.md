@@ -30,6 +30,7 @@ Their licence texts are installed in `/usr/local/share/macos-uvm/licenses`; [NOT
 |---|---|---|---|
 | [XNU](https://github.com/apple-oss-distributions/xnu), with `bootstrap_cmds`, `AvailabilityVersions` and `libdispatch` | Apple | APSL-2.0; libdispatch Apache-2.0 | **Code adapted** in `vmm/kernel`, for kernels of our own that we use to learn and test. Reading it told us what to change in Apple's shipped kernel while it loads. Its corecrypto headers have a licence that doesn't allow passing them on, so we wrote our own |
 | [PureDarwin](https://github.com/PureDarwin/PureDarwin) and its [iig-tools](https://github.com/PureDarwin/iig-tools) | the PureDarwin project | BSD-3-Clause, Apple's parts APSL-2.0 | **Used** in our test kernel's build: its DriverKit message code. We also read how it brings up launchd |
+| [Hybrid Hypervisor](https://github.com/nfzerox/virtualintelmaconapplesilicon) | nfzerox, Sam Henri Gold | MIT | **Used** for Intel guests on Apple silicon, not released yet: translates their code. Downloaded at one commit when it's built; we keep two patches and our own part for keeping translations |
 
 ## Tools that our builds and tests run
 
@@ -43,6 +44,7 @@ None of these is copied into our repository or shipped.
 | [Kernel Debug Kits](https://github.com/dortania/KdkSupportPkg), copies | Apple, copied by Dortania | Apple's own, no redistribution | Names of kernel functions, read on a Mac after checking Apple's signature. Nothing of it is kept |
 | [cctools and ld64](https://github.com/conda-forge/cctools-and-ld64-feedstock) | Apple, built by conda-forge | APSL-2.0; the recipe BSD-3-Clause | Links our test kernel on Linux |
 | LLVM and clang, GCC, [NASM](https://github.com/netwide-assembler/nasm), [ACPICA](https://github.com/acpica/acpica) | their projects | not checked one by one | Compile the firmware, the kernel and the tests |
+| [Swift](https://github.com/swiftlang/swift) and its [Docker images](https://github.com/swiftlang/swift-docker) | Apple and the Swift project | Apache-2.0 | Builds the engine for Intel guests on Linux |
 | [Zig](https://ziglang.org) | the Zig Software Foundation | MIT | Compiles programs for macOS on Linux |
 | [Capstone](https://github.com/capstone-engine/capstone) | Nguyen Anh Quynh | BSD-3-Clause | Disassembles kernels while we look for what to change |
 | [dmg2img](https://github.com/Lekensteyn/dmg2img), [The Sleuth Kit](https://github.com/sleuthkit/sleuthkit), [lzfse](https://github.com/lzfse/lzfse), 7-Zip, hfsprogs | their projects | GPL-2.0; several; BSD-3-Clause; not checked; not checked | Read Apple's disk images on Linux while we compare macOS versions; the images are deleted at once |
