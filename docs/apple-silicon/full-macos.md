@@ -104,7 +104,7 @@ Apple's restore images, by names and sizes (`compat/arm64/restore_facts.py`); ou
 
 28 December 2026, Pedro's Mac, one night after the plan. Way B works: the disk that we built starts Apple's kernel, Apple's launchd, all volumes and boot tasks, and answers commands (`sw_vers`: 27.3.1, 26C91), with 179 processes at that moment. With a test user it logs in by itself and shows the desktop: Dock, Finder, Terminal, wallpaper, blurred backgrounds, drawn by the virtual graphics card. The pictures were looked at **[M]**.
 
-First command, from our script's start, with a talkative console, so no proper measurement yet: 5.1 to 5.4 s on a fresh disk (7 starts), 1.6 to 2.3 s once the disk has kept what the first start wrote (about 25 starts). The desktop itself: one start so far.
+First command, from our script's start, with a talkative console, so no proper measurement yet: 5.1 to 5.4 s on a fresh disk (8 starts), 2.8 s on the second start of a disk that keeps its changes, 1.6 to 2.3 s after that (about 25 starts). The desktop itself: one start so far.
 
 The disk is made in one of our recovery VMs with Apple's own tools: `newfs_apfs`, `mtree` with the image's list, `apfs_sealvolume`. Neither `asr` nor an installer is needed. Apple's system image decrypts to a plain APFS disk of 14.4 GB, its volume without a seal. Sealing took 46.5 s, and the hash equals the one that Apple signs. With one byte added to one file the same step refuses.
 
