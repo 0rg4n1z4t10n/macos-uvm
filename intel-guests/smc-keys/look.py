@@ -183,7 +183,18 @@ def outline(k, part, names, wanted, numbers, span=(0, 0)):
     for b, e, seen in funcs:
         if span[0] <= b < span[1] or not span[1] and any(kind == "text" and x in wanted or kind in ("number", "compares with") for _, kind, x in seen):
             print("  function %#x, %d bytes, called directly from %s" % (b, e - b, ", ".join("%#x" % c for c in sorted(calls.get(b, []))) or "nowhere"))
-            for pc, kind, x in seen:
+            joined = []
+            for n, (pc, kind, x) in enumerate(seen):
+                if kind == "and its upper half":
+                    before = next((i for i in range(len(joined) - 1, -1, -1) if joined[i][1] == "number"), None)
+                    if before is None or pc - joined[before][0] > 8:
+                        continue
+                    v = int(x, 16) << 16 | int(joined[before][2], 16)
+                    name = v.to_bytes(4, "big")
+                    joined[before] = (joined[before][0], "number", hex(v) + (" = " + repr(name.decode()) if all(32 <= c < 127 for c in name) else ""))
+                elif not (kind == "call" and names.get(x) in ("_printf", "_ml_get_interrupts_enabled", "_IOLog", "_kprintf")):
+                    joined.append((pc, kind, x))
+            for pc, kind, x in joined:
                 if kind == "call":
                     x = names.get(x, "%#x" % x) if x not in [f[0] for f in funcs] else "%#x here" % x
                 print("    +%#x %s %s" % (pc - b, kind, str(x)[:900]))
@@ -216,7 +227,8 @@ def look(im, chip, identity):
         names = symbols(k)
         print("names of functions known: %d" % len(names))
         smc = next(p for p in parts if p.name == "com.apple.driver.AppleSMC")
-        outline(k, smc, names, [], [], (0xFFFFFE0009684400, 0xFFFFFE0009686040))
+        for span in ((0x9684000, 0x96844DC), (0x9690400, 0x9691D80), (0x9691F00, 0x9692100), (0x96A2208, 0x96A2C00)):
+            outline(k, smc, names, [], [], tuple(0xFFFFFE0000000000 + x for x in span))
         print("SMC in the image's file names: " + (", ".join(n for n in im.files if "smc" in n.lower()) or "none"))
 
 

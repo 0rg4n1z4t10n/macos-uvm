@@ -1,6 +1,6 @@
 name: What Apple's drivers say about the SMC's keys
 
-# Reads a restore image's SMC parts and kernel from Apple's server on Linux. Keeps nothing; the log holds names and numbers. look 3
+# Reads a restore image's SMC parts and kernel from Apple's server on Linux. Keeps nothing; the log holds names and numbers. look 4
 on:
   push:
     branches: [claude/project-thread-0yh58v]
