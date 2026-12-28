@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 18
+# Asks Apple's recovery service which releases it gives and reads one, on Linux. Runs and keeps nothing of it; the log holds names and single messages. look 19
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,11 +22,26 @@ jobs:
             intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; echo "== $v"; stat -c %s out/boot.kc
             python3 -c "
           import mmap, struct
-          d = mmap.mmap(open('out/disk.img', 'rb').fileno(), 0, access=1)
+          file = open('out/disk.img', 'rb'); d = mmap.mmap(file.fileno(), 0, access=1)
           for at in [d.find(b'H+\\0\\x04', i * 512 + 1024, i * 512 + 1028) for i in range(0, 1 << 17)]:
               if at > 0:
                   b, t, f = struct.unpack('>3I', d[at + 40:at + 52]); print('volume at', at - 1024, 'MB', b * t >> 20, 'free MB', b * f >> 20, 'disk MB', len(d) >> 20); break
           " | sed 's/^/  /'
-            od -A d -t x1z -j 512 -N 1536 out/disk.img | grep -v ' 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ' | cut -c1-90 | head -30
+            7z x -y -oparts out/disk.img > /dev/null 2>&1 || true; python3 -c "
+          import os, struct
+          total = files = 0
+          for top, _, names in os.walk('parts'):
+              for name in names:
+                  path = top + '/' + name
+                  if os.path.islink(path) or os.path.getsize(path) < 4096: continue
+                  d = open(path, 'rb').read()
+                  slices = [(0, len(d))]
+                  if d[:4] == bytes.fromhex('cafebabe') and struct.unpack('>I', d[4:8])[0] < 9:
+                      slices = [struct.unpack('>5I', d[8 + 20 * k:28 + 20 * k]) for k in range(struct.unpack('>I', d[4:8])[0])]
+                      slices = [(o, n) for c, s, o, n, a in slices if c == 0x1000007][-1:]
+                  for o, n in slices:
+                      if d[o:o + 4] == bytes.fromhex('cffaedfe') and struct.unpack('<I', d[o + 12:o + 16])[0] == 6 and ('.framework/' in path or '/usr/lib/' in path): total += n; files += 1
+          print('  libraries', files, 'MB', total >> 20)
+          "; rm -rf parts
             rm -rf base.dmg out
           done
