@@ -1,5 +1,5 @@
 #!/bin/bash
-# run.sh [STEP...]: our Intel VM on this Apple silicon Mac. Changes nothing on the Mac; what it writes goes to results/ and apple/ beside it. Each start is
+# run.sh [STEP...]: our Intel VM on this Apple silicon Mac, uvm-vmm-core or the one that VMM names. Changes nothing on the Mac; what it writes goes to results/ and apple/ beside it. Each start is
 # ended after its time. Steps: devices mavericks sequoia where kept several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
 # Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/; then
 # speed: the same small jobs in it, under Rosetta and on the Mac itself, 3 min, and a table in results/speed.txt; and
@@ -21,7 +21,7 @@ chmod +x ts uvm-vmm-core recovery fetch.sh speed.arm64 speed.x86_64 agent gvprox
 
 vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...
   local name=$1 seconds=$2 text=$3 cpus=$4 mb=$5; shift 5
-  ./ts "$seconds" "$text" ./uvm-vmm-core -A -H -P -u -w -U "$uuid" -c "$cpus" -m "${mb}M" -s 0:0,hostbridge "$@" > "results/$name.txt"
+  ./ts "$seconds" "$text" "${VMM:-./uvm-vmm-core}" -A -H -P -u -w -U "$uuid" -c "$cpus" -m "${mb}M" -s 0:0,hostbridge "$@" > "results/$name.txt"
   echo "$name: $(tail -1 "results/$name.txt")"
 }
 
