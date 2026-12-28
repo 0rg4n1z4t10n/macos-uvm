@@ -21,7 +21,7 @@ struct regs {
 };
 
 static struct regs *in, *out;
-static uint8_t *code, *memory, before[ROOM], native[ROOM];
+static uint8_t *code, *memory, before[2][ROOM], native[2][ROOM];
 static sigjmp_buf back;
 static volatile bool running;
 static uint64_t seed = 1;
@@ -231,7 +231,7 @@ main(int argc, char **argv)
 		memcpy(j + 6, &(void *){ over_native }, 8);
 		for (int i = 0; i < 512; i++)
 			((uint64_t *)memory)[i] = pick(4) ? any() : any() >> pick(64);
-		memcpy(before, memory, ROOM);
+		memcpy(before[0], memory, ROOM), memcpy(before[1], code, ROOM);
 		for (int i = 0; i < 16; i++)
 			in->gpr[i] = pick(2) ? (uint64_t)memory + 1024 + pick(2048) : pick(3) ? any() >> pick(64) : pick(5) - 2ull;
 		in->gpr[X_RCX] = pick(3) ? pick(300) : in->gpr[X_RCX];
@@ -244,8 +244,8 @@ main(int argc, char **argv)
 			run_native();
 		running = false;
 		__asm__ volatile("cld");
-		memcpy(native, memory, ROOM);
-		memcpy(memory, before, ROOM);
+		memcpy(native[0], memory, ROOM), memcpy(native[1], code, ROOM);
+		memcpy(memory, before[0], ROOM), memcpy(code, before[1], ROOM);
 
 		struct x86_state s = { .rip = (uint64_t)code, .rflags = in->flags, .cr0 = 0x33, .cr4 = 0x620, .efer = 0xd00, .cpl = 0, .mxcsr = 0x1f80 };
 		for (int i = 0; i < X_SEGS; i++)
@@ -278,7 +278,7 @@ main(int argc, char **argv)
 		ran++;
 		uint32_t look = FLAGS & ~undefined;
 		bool same = r == X86_OK && s.rip == (uint64_t)code + n && memcmp(s.gpr, out->gpr, sizeof(s.gpr)) == 0 && ((s.rflags ^ out->flags) & look) == 0 &&
-		    memcmp(s.xmm, out->xmm, sizeof(s.xmm)) == 0 && memcmp(memory, native, ROOM) == 0;
+		    memcmp(s.xmm, out->xmm, sizeof(s.xmm)) == 0 && memcmp(memory, native[0], ROOM) == 0 && memcmp(code, native[1], ROOM) == 0;
 		if (same)
 			continue;
 		bad++;
@@ -289,8 +289,8 @@ main(int argc, char **argv)
 			if (s.gpr[i] != out->gpr[i])
 				printf("  r%d %#llx: native %#llx, ours %#llx\n", i, (long long)in->gpr[i], (long long)out->gpr[i], (long long)s.gpr[i]);
 		for (int i = 0; i < ROOM; i++)
-			if (memory[i] != native[i]) {
-				printf("  memory +%d: native %02x, ours %02x\n", i, native[i], memory[i]);
+			if (memory[i] != native[0][i]) {
+				printf("  memory +%d: native %02x, ours %02x\n", i, native[0][i], memory[i]);
 				break;
 			}
 	}
