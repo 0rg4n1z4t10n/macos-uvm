@@ -1,5 +1,5 @@
 #!/bin/bash
-# starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init,
+# starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init, pages,
 # mavericks.kernel and sequoia.kernel. Prints a line for each start; exits 1 if one of them doesn't get to its end.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd) folder=$1 uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 bad=0
@@ -23,6 +23,15 @@ again() { # NAME KERNEL: the second start begins with the first one's translatio
   if [ "$(grep -c '^UVM-INIT done' "$folder/log/$1.txt")" = 2 ] && awk '/^engine: / { n = $2; back = $5 } END { exit !(n < 1000 && back > 5000) }' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
 }
 
+pages() { # NAME PROCESSORS: processes that share translated code and change it under their own feet (pages.c)
+  local work; work=$(mktemp -d)
+  ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/pages")" "$(realpath "$folder/mavericks.kernel")" "$work"
+  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=pages UVM_VMM_ENGINE_WHERE=1; $vmm -c $2 -m 1024M -f 'kcboot,mavericks.kernel,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat" > "$folder/log/$1.txt" 2>&1
+  rm -rf "$work"
+  if grep -q '^UVM-INIT wrong in the first process: 0' "$folder/log/$1.txt" && grep -q '^UVM-INIT wrong in all: 0' "$folder/log/$1.txt" &&
+    awk '/^engine: .* shared pages/ { shared = $(NF - 3) } END { exit !(shared > 1000) }' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
+}
+
 checks() { # NAME PROCESSORS KNOWN_FAILURES OPTIONS
   local work failed; work=$(mktemp -d)
   ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/test-kernel.kc")" "$work"
@@ -40,6 +49,7 @@ both() { # two commands side by side
 
 both "start mavericks 1 mavericks.kernel" "start sequoia 1 sequoia.kernel"
 both "start several 4 sequoia.kernel" "again kept mavericks.kernel"
+both "pages pages 1" "pages pages-several 4"
 # By itself, as some checks count what comes in a second.
 checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' || bad=1
 exit $bad

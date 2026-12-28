@@ -1,19 +1,28 @@
-Translations kept between starts and between processes: kept.h is ours, this is where the translator calls it. And dead_slot: the key was
-shifted out of the hash, so one address had one place for all processes.
+Our two parts of the translator, kept.h and shared.h, and where it calls them: translations kept between starts, and one translation of a program's
+code for all processes that run it. And dead_slot: the key was shifted out of the hash, so one address had one place for all processes.
 diff --git a/Sources/CEngine/include/translator.h b/Sources/CEngine/include/translator.h
-index 81b75b1e..9e8dc5ac 100644
+index 81b75b1e..bac74d88 100644
 --- a/Sources/CEngine/include/translator.h
 +++ b/Sources/CEngine/include/translator.h
-@@ -87,6 +87,8 @@ typedef struct {
+@@ -28,6 +28,7 @@ typedef struct {
+     bool keep_kernel_tables, no_bulk_rep, no_return_prediction, all_flags_live, no_reuse;
+     uint64_t ram_below_4g; // 0: RAM is one piece. Otherwise GPA 4 GB and up is host RAM at this offset
+     bool profile_invalidations; // opt-in: time and count hash probes for one of every 256 non-dead block kills
++    bool share_pages; // one translation of a page of code for all address spaces that have it at the same address (shared.h)
+     bool invalidation_membership; // opt-in prototype: conservative view-membership bits for shared-block hash invalidation
+     bool profile_shift_helpers; // opt-in: descriptor metadata for the per-vCPU monitor helper census
+     bool inline_shr8; // experimental/default off: register-immediate byte SHR without the helper
+@@ -87,6 +88,9 @@ typedef struct {
      // Cold blocks at a rip and frame some earlier block already covers, live in another view or dead with the frame unchanged:
      // what translations keyed by frame would have saved. Looks at only the first few blocks on the frame, so these are lower bounds.
      uint64_t again_live, again_dead, reused, call_tails, jump_tails;
 +    uint64_t kept_asked, kept_neighbours; // blocks of an earlier start: come back when one was wanted, and those of its page with it
++    uint64_t pages_found, pages_filled; // blocks of a shared page: made for another address space and asked for, and those that came with them
 +    uint64_t again_neighbours; // blocks of a process that has ended: come back with another one of their page
      uint64_t hash_refills, hash_forgets, cache_resets, cache_private_resets;
      uint64_t op_insns[128], op_words[128], exit_words; // cold code by x86 operation, the OP_ numbers in tr_internal.h; exit_words is what follows the last instruction
      uint64_t i386_blocks, i386_again; // cold 32-bit user blocks, and those again_live or again_dead counted
-@@ -119,5 +121,9 @@ typedef struct {
+@@ -119,5 +123,9 @@ typedef struct {
      uint64_t page_rep_enabled; // configuration state, global and repeated; not a counter or per-vCPU value
  } TrStats;
  TrStats tr_stats(void);
@@ -24,10 +33,39 @@ index 81b75b1e..9e8dc5ac 100644
  void tr_set_timing(bool on);
  
 diff --git a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
-index 06bde707..fa4a2c41 100644
+index 06bde707..59a8f8b7 100644
 --- a/Sources/CEngine/translate.c
 +++ b/Sources/CEngine/translate.c
-@@ -852,7 +852,7 @@ static u32 *dead_slots; // by key and rip: a block index + 1, the last to die th
+@@ -103,7 +103,8 @@ static u32 hblock_count[2];
+ static u64 (*shared_hash_views)[MAX_VIEWS / 64];
+ #define BLOCK_BASE(part) ((part) ? BLOCKS_MAX : 0)
+ #define BLOCK_TABLE_PART2 ((OFF_BLOCKS2 - OFF_BLOCKS) / sizeof(BlockEntry))
+-#define KEY_PART(key) (((key) & KEY_DOMAIN) ? 0 : 1)
++#define KEY_IS_PAGE(key) ((u32)(key) >> 29 == 1) // shared.h
++#define KEY_PART(key) (((key) & KEY_DOMAIN || KEY_IS_PAGE(key)) ? 0 : 1)
+ static u32 *frame_head[2]; // per GPA frame, split by part (0 = shared, 1 = private): block index + 1
+ #define PAGE_HEADS (1u << 18)
+ static u32 *page_head[2]; // by x86 page number, modulo PAGE_HEADS, split by part: block index + 1
+@@ -257,7 +258,8 @@ static int shared_user_key(u64 cr3, int cpl, u64 rip) {
+     return 0;
+ }
+ 
+-static int block_key(int view, u64 cr3, int cpl, u64 rip) {
++static int shared_page_key(u64 cr3, int cpl, u64 rip);
++static int block_key(int view, u64 cr3, int cpl, u64 rip, bool single) {
+     if (cpl == 0 && (rip >> 47)) {
+         u64 table = cr3 & 0x000FFFFFFFFFF000ULL;
+         if (is_ram(table)) {
+@@ -266,6 +268,8 @@ static int block_key(int view, u64 cr3, int cpl, u64 rip) {
+         }
+     }
+     int shared = shared_user_key(cr3, cpl, rip);
++    if (!shared && !single)
++        shared = shared_page_key(cr3, cpl, rip);
+     return shared ? shared : view;
+ }
+ 
+@@ -852,7 +856,7 @@ static u32 *dead_slots; // by key and rip: a block index + 1, the last to die th
  static u8 *read_copies;
  static u32 read_copied[2] = {1, READ_COPY_BYTES / 2};
  
@@ -36,7 +74,16 @@ index 06bde707..fa4a2c41 100644
  
  static void flush_dead_slots(bool everything) {
      if (!cfg.retain_shared_dead) {
-@@ -966,6 +966,7 @@ static bool reuse_dead_block(u32 key, int cpl, u64 rip, TrResult *res) {
+@@ -953,7 +957,7 @@ static bool reuse_dead_block(u32 key, int cpl, u64 rip, TrResult *res) {
+         *head = idx + 1;
+         hb->on_page = true;
+     }
+-    if (!(key & KEY_DOMAIN) && !hb->on_view) {
++    if (KEY_PART(key) && !hb->on_view) {
+         hb->next_in_view = view_head[key];
+         view_head[key] = idx + 1;
+         hb->on_view = true;
+@@ -966,6 +970,7 @@ static bool reuse_dead_block(u32 key, int cpl, u64 rip, TrResult *res) {
      return true;
  }
  
@@ -44,16 +91,34 @@ index 06bde707..fa4a2c41 100644
  // A block joins the chains that find it to kill it.
  static void link_block(u32 idx) {
      HostBlock *hb = &hblocks[idx];
-@@ -1082,6 +1083,8 @@ static u32 *emit_stack_run(const Insn *list, int len) {
+@@ -985,7 +990,7 @@ static void link_block(u32 idx) {
+         hb->next_on_page[1] = *head;
+         *head = idx + 1;
+     }
+-    if (!(hb->view & KEY_DOMAIN)) {
++    if (KEY_PART(hb->view)) {
+         hb->next_in_view = view_head[hb->view];
+         view_head[hb->view] = idx + 1;
+     }
+@@ -1082,6 +1087,9 @@ static u32 *emit_stack_run(const Insn *list, int len) {
      return done;
  }
  
 +static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res);
++static void shared_page_begin(u32 key, u64 rip);
 +static void again_neighbours(u32 key, int cpl, u64 rip);
  static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool single) {
      (void)view;
      u64 t0 = tr_timing ? mach_absolute_time() : 0;
-@@ -1108,7 +1111,8 @@ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool
+@@ -1092,6 +1100,7 @@ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool
+     walk_cpl = cpl;
+     fetch_cache_valid = 0;
+     fetch_cache_next = 0;
++    shared_page_begin((u32)key, rip);
+     tr_cpl = cpl;
+     if (tr_needs_flush()) {
+         flush_everything();
+@@ -1108,7 +1117,8 @@ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool
              res.unprotected = frame + 1;
              return res;
          }
@@ -63,7 +128,16 @@ index 06bde707..fa4a2c41 100644
              if (tr_timing)
                  stats.translate_ns += mach_absolute_time() - t0;
              return res;
-@@ -1576,6 +1580,7 @@ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool
+@@ -1124,6 +1134,8 @@ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool
+     int jmps_followed = 0;
+     do {
+         if ((pc & 0xfff) > 4096 - 15) {
++            if (KEY_IS_PAGE(key))
++                break;
+             if (!fetch_walk((pc | 0xfff) + 1, &gpa1))
+                 gpa1 = ~0ULL;
+             if (!single && frame_unprotected((pc | 0xfff) + 1, &frame)) {
+@@ -1576,6 +1588,7 @@ static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool
      if (!single)
          remember_reads(hb, rip);
      link_block(idx);
@@ -71,12 +145,29 @@ index 06bde707..fa4a2c41 100644
      BlockEntry *be = &block_table[cur_part ? BLOCK_TABLE_PART2 + (idx - BLOCK_BASE(1)) : idx];
      be->rip = rip;
      be->key = hb->view;
-@@ -2094,7 +2099,12 @@ static void shared_hash_insert(u32 key, u64 rip, u64 arm) {
+@@ -1999,6 +2012,7 @@ static void emit_monitor_op(const Insn *in) {
+     }
+ }
+ 
++static void shared_init(void);
+ void tr_init(const TrConfig *config) {
+     cfg = *config;
+     if (cfg.profile_invalidations && (mach_timebase_info(&invalidation_timebase) != KERN_SUCCESS || !invalidation_timebase.denom))
+@@ -2059,6 +2073,7 @@ void tr_init(const TrConfig *config) {
+     read_copies = mmap(NULL, READ_COPY_BYTES, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+     page_head[0] = calloc(PAGE_HEADS, sizeof(u32));
+     page_head[1] = calloc(PAGE_HEADS, sizeof(u32));
++    shared_init();
+ }
+ 
+ static inline u32 crc32c64(u64 v);
+@@ -2094,13 +2109,19 @@ static void shared_hash_insert(u32 key, u64 rip, u64 arm) {
      }
  }
  
 +static char *kept_path;
 +static bool kept_asked, kept_load(void);
++static void shared_fill(int view, u32 key, u64 rip);
  TrResult tr_translate(int view, uint64_t cr3, int cpl, bool compat, bool has_avx, uint64_t rip, bool single) {
 +    if (!kept_asked && kept_path)
 +        kept_load();
@@ -84,7 +175,108 @@ index 06bde707..fa4a2c41 100644
      tr_compat = compat; // the asking vCPU's: ctx_ptr is the first vCPU's, whatever it is running
      tr_has_avx = has_avx;
      tr_fpcr_merges_scalar = ctx_ptr->fpcr_merges_scalar != 0;
-@@ -2680,8 +2690,12 @@ static void ensure_code_cleared(int part, u32 *cursor) {
+     if (view > view_high)
+         view_high = view;
+-    int key = block_key(view, cr3, cpl, rip);
++    int key = block_key(view, cr3, cpl, rip, single);
+     if (!single) {
+         u32 hit = map_find(key, rip);
+         if (hit) {
+@@ -2114,12 +2135,18 @@ TrResult tr_translate(int view, uint64_t cr3, int cpl, bool compat, bool has_avx
+             r.key = key;
+             if (key & KEY_DOMAIN)
+                 shared_hash_insert((u32)key, rip, r.arm);
++            if (KEY_IS_PAGE(key)) {
++                stats.pages_found++;
++                shared_fill(view, (u32)key, rip);
++            }
+             return r;
+         }
+     }
+     TrResult r = do_translate(key, view, cr3, cpl, rip, single);
+     if ((key & KEY_DOMAIN) && cpl == 3 && !r.unprotected)
+         stats.shared_blocks++;
++    if (KEY_IS_PAGE(key) && r.arm && !r.unprotected)
++        shared_fill(view, (u32)key, rip);
+     if (!single && (key & KEY_DOMAIN) && !r.unprotected && !r.fetch_fault_va && r.arm)
+         shared_hash_insert((u32)key, rip, r.arm);
+     r.key = key;
+@@ -2256,6 +2283,7 @@ static inline u32 crc32c64(u64 v) {
+ // A lookup ends at an empty slot, in the stub and in the monitor, so a table must always have some. It is only a cache of the block map: when it fills, start again.
+ static u32 hash_slots_used[MAX_VIEWS];
+ static bool hash_has_part1[MAX_VIEWS];
++static u8 *page_entered;
+ 
+ // Keys only: another vCPU may be reading a slot, and a key it has seen stays good with the address beside it, if only for a block that may be dead by now, which is safe to enter.
+ static void hash_empty(int view) {
+@@ -2277,11 +2305,13 @@ static void membership_track(int view, u64 rip, u64 arm) {
+     HostBlock *hb = block_at(word);
+     if (!hb || hb->entry_word != word || hb->rip != rip || hb->dead || !hb->registered)
+         goto uncertain;
+-    if (hb->view & KEY_DOMAIN) {
++    if (!KEY_PART(hb->view)) {
+         u64 idx = (u64)(hb - hblocks);
+         if (idx >= BLOCKS_MAX)
+             goto uncertain;
+         shared_hash_views[idx][view / 64] |= 1ULL << (view % 64);
++        if (page_entered)
++            page_entered[idx] = 1;
+         stats.invalidation_membership_inserts++;
+     }
+     return;
+@@ -2450,14 +2480,14 @@ static void kill_block(u32 idx) {
+             map_remove((int)hb->view, hb->rip);
+             stats.invalidation_map_unlink_ns += invalidation_ns(mach_absolute_time() - began);
+             began = mach_absolute_time();
+-            if (hb->view & KEY_DOMAIN)
++            if (!KEY_PART(hb->view))
+                 invalidate_shared_hashes(idx, true);
+             else
+                 hash_remove_profiled((int)hb->view, hb->rip);
+             stats.invalidation_hash_fanout_ns += invalidation_ns(mach_absolute_time() - began);
+         } else {
+             map_remove((int)hb->view, hb->rip);
+-            if (hb->view & KEY_DOMAIN)
++            if (!KEY_PART(hb->view))
+                 invalidate_shared_hashes(idx, false);
+             else
+                 hash_remove((int)hb->view, hb->rip);
+@@ -2480,6 +2510,7 @@ static void kill_block(u32 idx) {
+         dead_slots[dead_slot(hb->view, hb->rip)] = idx + 1;
+ }
+ 
++static void shared_frame_gone(u64 gpa);
+ int tr_invalidate_frame(uint64_t gpa, uint32_t why) {
+     int n = 0;
+     stats.kill_calls[why]++;
+@@ -2487,6 +2518,7 @@ int tr_invalidate_frame(uint64_t gpa, uint32_t why) {
+         return 0;
+     u32 fr = (u32)(gpa >> 12);
+     u64 frame = gpa & ~0xfffULL;
++    shared_frame_gone(gpa);
+     for (int part = 0; part < 2; part++) {
+         u32 it = frame_head[part][fr];
+         frame_head[part][fr] = 0;
+@@ -2511,6 +2543,7 @@ void tr_view_forget(int view) {
+     stats.hash_forgets++;
+ }
+ 
++static void shared_unmap(u32 idx, int view);
+ int tr_invalidate_view_va(int view, uint64_t va, uint32_t why, bool unmoved, bool keeper) {
+     int n = 0;
+     u64 page = va & ~0xfffULL;
+@@ -2527,7 +2560,9 @@ int tr_invalidate_view_va(int view, uint64_t va, uint32_t why, bool unmoved, boo
+             }
+             u64 first = hb->rip & ~0xfffULL;
+             bool here = first == page || (hb->frame[1] != ~0ULL && first + 4096 == page);
+-            if (here && (hb->view & KEY_DOMAIN) && !keeper) { // only this view's sight of it changed: the block stands for the others
++            if (here && KEY_IS_PAGE(hb->view)) {
++                shared_unmap(*link - 1, view);
++            } else if (here && (hb->view & KEY_DOMAIN) && !keeper) { // only this view's sight of it changed: the block stands for the others
+                 hash_remove(view, hb->rip);
+             } else if (here && (view == MAX_VIEWS - 1 || (int)hb->view == view || (hb->view & KEY_DOMAIN))) { // MAX_VIEWS - 1: the kernel views' shared tables, any view's block
+                 if (hb->rip >> 47)
+@@ -2680,8 +2715,12 @@ static void ensure_code_cleared(int part, u32 *cursor) {
      cc_zeroed_to[part] = target;
  }
  
@@ -97,8 +289,34 @@ index 06bde707..fa4a2c41 100644
      ctx_ptr->tr_flushed = 1;
      memset(frame_head[1], 0, (cfg.ram_size >> 12) * sizeof(u32));
      memset(page_head[1], 0, PAGE_HEADS * sizeof(u32));
-@@ -2754,3 +2768,4 @@ void tr_flush_parked(bool everything) {
+@@ -2754,3 +2793,5 @@ void tr_flush_parked(bool everything) {
  
  TrStats tr_stats(void) { return stats; }
  
 +#include "kept.h"
++#include "shared.h"
+diff --git a/Sources/Engine/Engine.swift b/Sources/Engine/Engine.swift
+index 2c3fcef4..7955edee 100644
+--- a/Sources/Engine/Engine.swift
++++ b/Sources/Engine/Engine.swift
+@@ -245,6 +245,7 @@ public final class Engine {
+         // Track which views actually contain a shared block's lookup. The
+         // translator retains its full scan if allocation/tracking is uncertain.
+         config.invalidation_membership = true
++        config.share_pages = environment["UVM_VMM_ENGINE_SHARE"] != "0"
+         config.profile_shift_helpers = environment["LC_HVDBT_PROFILE_SHIFT_HELPERS"] == "1"
+         if environment["VIM_HYBRID_HELPER_CENSUS"] == "1" { config.profile_shift_helpers = true }
+         config.inline_shr8 = options.hybrid ? (environment["LC_HVDBT_INLINE_SHR8"] != "0") : (environment["LC_HVDBT_INLINE_SHR8"] == "1")
+diff --git a/Sources/Engine/Tally.swift b/Sources/Engine/Tally.swift
+index 30e0fb50..ff564a2b 100644
+--- a/Sources/Engine/Tally.swift
++++ b/Sources/Engine/Tally.swift
+@@ -561,7 +561,7 @@ public final class Tally: @unchecked Sendable {
+         o +=
+             "cold 32-bit user blocks: \(t.i386_blocks), of which a cache keyed by frame had \(t.i386_again)\n"
+         o +=
+-            "shared user blocks: \(t.shared_blocks) translated, \(t.shared_found) found by another view, under \(c.shared_dir_count) directories\n"
++            "shared user blocks: \(t.shared_blocks) translated, \(t.shared_found) found by another view, under \(c.shared_dir_count) directories; of shared pages \(t.pages_found) found, \(t.pages_filled) more with them\n"
+         o +=
+             "view lookup tables emptied: \(t.hash_refills) as full, \(t.hash_forgets) forgetting a shared directory. Code cache resets: \(t.cache_resets), and of its private part \(t.cache_private_resets). Block map rebuilds: \(t.map_rebuilds)\n"
+         o += "stopped for another vCPU's exclusive section: \(exclusiveStops.pointee)\n"

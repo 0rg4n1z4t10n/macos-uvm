@@ -206,10 +206,21 @@ The VM had random addresses in this run. Its engine translated 7.07 million piec
 
 **Why four processors hardly help:** one lock guards the translator, so only one processor translates at a time. About 5.9 s of the 9.8 are inside it and don't shrink, the other 4 s do: 5.9 + 1.0 = 6.9 s, and 7.0 were measured. No second cause is needed to explain it, which doesn't prove that there is none.
 
-So both have the same cure: don't translate clang 24 times. The engine keeps the pieces of a program that has ended and compares them with the memory before it uses them again, but each address space has pieces of its own and random addresses make them worthless. On Linux, a program of 1,100 pieces started 24 times by three needed about 28,000 new ones with that reuse off and 6,600 to 8,900 with it on; what's left are the first rounds [M, emulated].
-Estimate for the M5 with fixed addresses: 4 to 5 s one at a time, about 2 s with four [E]. `run.sh build` now makes both.
+So both have the same cure: don't translate clang 24 times. **First step, fixed addresses** ([the option](#fixed-addresses-an-option)): the engine keeps the pieces of a program that has ended and compares them with the memory before it uses them again, which random addresses make worthless. A second run on the M5 [M], one start each way:
 
-We also tried to hand the pieces of an ended process to whichever process starts next, wherever the engine puts it. That saved 13 % of all pieces when many idle processes came and went in between, and nothing when only the build's own processes took turns (25,348 against 25,212). It touches the engine's bookkeeping in ten places, so it stays out until a real build shows a need.
+| | Random addresses | Fixed | Rosetta |
+|---|---|---|---|
+| One at a time | 10.2 s | 5.7 s | 2.5 s |
+| Four at a time | 8.2 s and 8.3 s | 6.6 s and 6.8 s | 0.70 s |
+
+The estimate was 4 to 5 s and about 2 s, so for four processors it was wrong. The counts say why. Fixed addresses still left 3.8 million pieces to translate, and 4.0 million more were brought back one by one. Each address space had its own copy of them: clang's driver, the clang that it starts, and that four times over. At least 1.1 million were made while the same piece was in use in another process, 0.6 million while an ended process still had it, and the store of pieces ran full four times, which throws all of them away. All of that went through the one lock.
+
+**Second step, one translation for all processes** (`intel-guests/engine/shared.h`, 28 December 2026): when a second address space reaches a page of code in the same memory at the same address, the page gets pieces of its own that belong to no process. They stand until somebody writes to that memory. A process that starts takes over what others have used of a page at the first touch of it, and one that ends has nothing to throw away.
+What makes it safe: such a piece never leaves its page by a direct jump. Every way to another page goes through the table of the process that runs, and an entry gets in there only after that process's own page tables have led to the same memory. The price is a few instructions for each jump between pages.
+
+On Linux, in emulation, a program of 1,100 pieces started 24 times needed 2,000 new pieces in place of 7,600, and what died with its process went from 27,400 to 2,000 [M]. `intel-guests/engine/test/pages.c` lets 25 processes, four at a time, put other code at each other's addresses, write to shared code and change a page that a call is about to return to: each always ran its own. With the rule for page tables taken out on purpose, the same test finds 2,300 wrong results. `UVM_VMM_ENGINE_SHARE=0` turns the sharing off. On the M5 it's still to be measured.
+
+Tried and left out: handing the pieces of an ended process to whichever process starts next. It saved 13 % when many idle processes came and went in between, and nothing when only the build's own processes took turns.
 
 ### Fixed addresses, an option
 
@@ -217,7 +228,7 @@ We also tried to hand the pieces of an ended process to whichever process starts
 
 - **What it costs:** random addresses make it harder to turn a fault in a program into an attack. Without them, an attacker who finds such a fault in a program in the VM knows where its code is. For a VM that builds one job and is thrown away that may be fine; for one that opens strangers' files it isn't.
 - **When it helps:** Intel guests on Apple silicon, for programs that start again and again. On Intel Macs nothing is translated, so there is nothing to gain.
-- **On a Mac with little memory** (less than twice the VM's and 4 GB more) the engine keeps no pieces of ended programs, and the option brings nothing.
+- **On a Mac with little memory** (less than twice the VM's and 4 GB more) the engine keeps no pieces of ended programs. The shared ones stay, so the option helps there too.
 
 ## How we win start time
 

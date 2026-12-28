@@ -266,6 +266,8 @@ bool tr_kept_save(const char *path) {
             *entry = WORD_DEAD;
         else if (*entry != WORD_DEAD)
             hb->read_bytes = 0;
+        if (KEY_IS_PAGE(hb->view))
+            hb->read_bytes = 0;
         hb->dead = true;
         hb->on_frame = hb->on_page = hb->on_view = false;
     }
