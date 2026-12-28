@@ -205,7 +205,7 @@ Both libraries are only in the full cache, in the form that the cache gives them
   | 11.0.1 | 2.10 s | 1.60 to 1.63 s | 4 of 4 | 2.09 GB |
 
   With the full cache 11.3 took 1.52 to 1.53 s in earlier starts, not in turns, so the files cost at most about 0.05 s.
-- **What the check on Linux had missed:** the first files loaded, but 11.4's Metal file then crashed. A library's list of its own names counts places from its head, and we had moved the data without moving those. Our check had compared the list with the cache's and found it "the same", which was the fault. The Mac showed it, and the check looks at the moved places now.
+- **What the check on Linux had missed:** the first files loaded, but 11.4's Metal file then crashed. A library's list of its own names counts places from its head, and we had moved the data without moving those. Our check had compared the list with the cache's and found it "the same", which was the fault. The Mac showed it, and the check looks at the moved places now. With that, both libraries of 11.0.1, 11.1, 11.2, 11.2.3, 11.3 and 11.3.1 pass on Linux (run 52220936688).
 - **Is it Apple's code, unharmed?** Three checks, each proving something else:
   1. *What we read is what Apple signed.* Every 16 KB page that the program reads (307 to 313 for both libraries) matches the cache's own list of checksums. That list's checksum is in the trust list of Apple's restore image. 0 wrong on 11.0.1, 11.2.3 and 11.3. [Linux]
   2. *What we write means the same.* `compat/arm64/lifted.py` reads the finished file and the cache by itself, without the program's own reading, and compares them word by word: 32 and 213 names, 1633 to 1646 loads of a method's name, 634 methods. All agree. [Linux]
