@@ -113,7 +113,8 @@ def cached(vol):
 
 def from_update(url, folder):
     here = os.path.dirname(os.path.abspath(__file__))
-    from update11 import whole
+    import multiprocessing, update11
+    whole = update11.whole
     whole.SMALL = WANTED
     remote = whole.cache.Remote(url); z = zipfile.ZipFile(remote)
     names = [n for n in z.namelist() if re.search(r"payloadv2/payload\.\d+$", n)]
@@ -126,8 +127,8 @@ def from_update(url, folder):
         if PLAIN.match(a) or PLAIN.match(b) or any(a <= w <= b for w in ("Applications/", "System/Applications/", "System/Library/CoreServices/", "System/Library/LaunchAgents/", "System/Library/LaunchDaemons/", "System/Installation/CDIS/")): keep.append(n)
     print("  update: %d of %d parts, %.1f GB" % (len(keep), len(names), sum(z.getinfo(n).file_size for n in keep) / 1e9), flush=True)
     os.makedirs(folder); got = collections.Counter()
-    with concurrent.futures.ProcessPoolExecutor(os.cpu_count()) as pool:
-        for r in pool.map(whole.unpack, [(url, n, os.path.abspath(folder), True, True, False) for n in keep]): got[len(r[1]) > 0] += 1
+    with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), multiprocessing.get_context("fork")) as pool:
+        for r in pool.map(update11.one, [(url, n, os.path.abspath(folder), True, True, False) for n in keep]): got[len(r[0]) > 0] += 1
     print("  parts with something:", got[True], flush=True)
     return Folder(folder)
 
@@ -139,14 +140,8 @@ def main():
     updates = {x["version"]: x["update"] for x in json.load(open(os.path.join(here, "..", "recoveries.json")))["recoveries"] if x.get("update")}
     d, extra = tempfile.mkdtemp(), []
     major = int(version.split(".")[0])
-    if e and 12 <= major <= 14:
+    if e and major == 12:
         _, im, v = volume(e["build"]); full = Apfs(v); full_apps = apps(full); full_jobs, count = jobs(full)
-        if major > 12:
-            for i in plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"]:
-                p = i["Manifest"].get("Cryptex1,AppOS", {}).get("Info", {}).get("Path")
-                if p:
-                    raw = os.path.join(d, "app.dmg"); open(raw, "wb").write(im.file(p)); b = open(raw, "rb").read()
-                    extra = apps(Apfs(Volume(Disk(lambda at, n: b[at:at + n], 0, len(b))))); break
     else:
         full = from_update(updates[version], os.path.join(d, "full")); full_apps = apps(full); full_jobs, count = jobs(full)
     for a in extra: a["path"] = "/System/Cryptexes/App" + a["path"]
