@@ -284,6 +284,25 @@ What it takes until 10.15.7's own recovery shows its Utilities window, and Termi
 
 A real graphics card for the guest comes later and is a subject of its own.
 
+### The first start with a window, and where its time goes
+
+28 December 2026, 10.15.7's own recovery with all its drivers on Pedro's M5 Max, one start, the two keys from his file. The language window came after 125 s.
+
+| Seconds | What | Cure |
+|---|---|---|
+| 0 to 12.7 | The kernel, launchd, Apple's start script up to the language program's start | The kernel alone needs 0.5 s without the scripts and most drivers |
+| 12.7 to 17.7 | Not explained yet | The next run records which program starts when |
+| 18.1 to 23.4 | `ACPI_SMC_PlatformPlugin` waits for `AppleIntelCPUPowerManagement` until its time is up | `UVM_VMM_ACPI_PLUGIN=1`, written, not tried |
+| 23.7 | Dont Steal Mac OS X is content | |
+| 23.7 to 30.7 | Up to the window server, not explained yet | As above |
+| 30.7 to 34.8 | Up to the language program's own window code | |
+| 34.8 to 124.9 | The language program waits for a Bluetooth keyboard and mouse, three times 30 s | Apple's own kernel arguments `lca_has_keyboard=1 lca_has_mouse=1` |
+
+So 90 of the 125 s are no work at all, and the engine has no part in them. We know the two arguments from the text inside Apple's program; that they do it is still to be seen.
+There is no yardstick on an Intel Mac: on GitHub's we have only macOS 15's recovery with windows, whose language window took 140 to 160 s there and which doesn't look for Bluetooth.
+
+What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` runs `/etc/rc.install`, which starts the language program. The window server has no "start at once", launchd brings it up when the first program asks for it. So an own fast start needs neither the installer's scripts nor the language program, only the jobs that a window asks for.
+
 ## Shared with the Apple silicon monitor
 
 `arm64-boot-test/src` starts arm64 guests and has its own devices. Worth sharing: signing and entitlement, the app and window side, vsock to the agent, the experiment helper on Pedro's Mac, and the knowledge about `EnTSO`.

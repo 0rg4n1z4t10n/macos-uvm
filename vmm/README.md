@@ -298,6 +298,10 @@ default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; 
 `UVM_VMM_NVRAM=NAME=VALUE` shows macOS one variable of Apple's in its otherwise empty NVRAM, for example
 `prev-lang:kbd=en-US:0`, the language that recovery then doesn't ask for (that it doesn't is still to be seen).
 
+`UVM_VMM_ACPI_PLUGIN=1` gives the first processor's ACPI object the property `plugin-type` = 1. Then `X86PlatformPlugin` should take the
+processors and not `ACPI_SMC_PlatformPlugin`, which waits 5 s for a driver that a VM never gets (10.15.7 with all its drivers). The table is
+checked with ACPICA's tools; no macOS has started with it yet, so it's off by default.
+
 What the loader hands over: the collection's segments at `vmaddr - 0xffffff8000000000` (no slide), with
 the kexts' chained fixups left to the kernel (`KC_hdrs_vaddr`); boot_args; a device tree like boot.efi's
 (/chosen, /efi, /efi/platform with `system-id`); an EFI memory map; a GDT; an EFI system table whose

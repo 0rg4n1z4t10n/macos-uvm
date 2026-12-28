@@ -1181,6 +1181,24 @@ acpitbl_routes(uint8_t *t)
 	return (k + n);
 }
 
+/*
+ * UVM_VMM_ACPI_PLUGIN=1: Scope (\_SB.CP00) { Method (_DSM, 4) { If (LEqual (Arg2, Zero)) { Return (Buffer () { 3 }) }
+ * Return (Package () { "plugin-type", One }) } }, which has macOS drive the processors' power through X86PlatformPlugin.
+ * Without it ACPI_SMC_PlatformPlugin takes them and waits 5 s for AppleIntelCPUPowerManagement, which a VM doesn't get.
+ */
+static size_t
+acpitbl_plugin(uint8_t *t)
+{
+	static const uint8_t code[] = "\x10\x2f\\\x2e_SB_CP00" "\x14\x23_DSM\x04" "\xa0\x0a\x93\x6a\x00\xa4\x11\x04\x0a\x01\x03"
+	    "\xa4\x12\x10\x02\x0dplugin-type\0\x01";
+	const char *e = getenv("UVM_VMM_ACPI_PLUGIN");
+
+	if (e == NULL || strcmp(e, "1") != 0)
+		return (0);
+	memcpy(t, code, sizeof(code) - 1);
+	return (sizeof(code) - 1);
+}
+
 static void
 acpitbl_build_ssdt(void)
 {
@@ -1220,6 +1238,7 @@ acpitbl_build_ssdt(void)
 	memcpy(scope + 8 + 13 * acpi_ncpu, smc_dev, smc_len);
 	len = 36 + 3 + body;
 	len += acpitbl_routes(t + len);
+	len += acpitbl_plugin(t + len);
 	acpitbl_write32(t, 4, (uint32_t)len);
 	acpitbl_write8(t, 9, acpitbl_checksum(t, len));
 }
