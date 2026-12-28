@@ -133,6 +133,20 @@ def from_update(url, folder, everything):
     return Folder(folder)
 
 
+def sealed_disk(im, name):
+    """The disk image inside an encrypted archive. How long it is shows where reading ends."""
+    from aea import Covered
+    h = im.part(im.files[name][3], 30); c = Covered(im.part, im.files[name][3] + 30 + sum(struct.unpack_from("<2H", h, 26)))
+    if c.read(0, 4096)[32:36] == b"NXSB": return c
+    lo, hi = 0, 16 << 30
+    while hi - lo > 1:
+        m = (lo + hi) // 2
+        try: c.read(m, 1); lo = m
+        except ValueError: hi = m
+    print("  a disk image of %d bytes, end %r" % (hi, c.read(hi - 512, 4)), flush=True)
+    return Disk(c.read, 0, hi)
+
+
 def main():
     version, out = sys.argv[1:3]; t = time.time()
     e = next((e for e in json.load(open("images.json")) if e["version"] == version), None)
@@ -157,7 +171,7 @@ def main():
         if version not in updates:
             im = Image(e["url"]); ids = plistlib.loads(im.file("BuildManifest.plist"))["BuildIdentities"]
             name = next(i["Manifest"]["BaseSystem"]["Info"]["Path"] for i in ids if i["Info"]["DeviceClass"].lower() == "vma2macosap" and "BaseSystem" in i["Manifest"])
-            v = open_disk(im, im.under + name)
+            v = Volume(sealed_disk(im, im.under + name))
         else:
             lst = os.path.join(d, "l.json"); json.dump([x for x in [e] if x and major <= 14] + [{"version": version, "build": "", "url": updates[version]}], open(lst, "w"))
             r = subprocess.run([sys.executable, os.path.join(here, "..", "arm64", "recovery.py"), lst, version, os.path.join(d, "r.dmg")], capture_output=True, text=True, cwd=here)
