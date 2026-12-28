@@ -92,7 +92,7 @@ static BOOL is_here(NSString *v) { return has(v, @"base.img") && has(v, @"base-r
 static NSString *full_name(NSString *v) { return [@"full " stringByAppendingString:v]; }
 static NSString *full_folder(NSString *v) { return [in_caches(@"full-macos") stringByAppendingPathComponent:v]; }
 /* Those that went from the download to the desktop with this app's own steps on a real Mac. */
-static BOOL full_was_tried(NSString *v) { return [@[@"26.6.2", @"14.6.1", @"13.6"] containsObject:v]; }
+static BOOL full_was_tried(NSString *v) { return [@[@"26.6.2", @"14.6.1", @"13.6", @"12.6.1"] containsObject:v]; }
 static BOOL full_is_here(NSString *v) { return !access([full_folder(v) stringByAppendingPathComponent:@"user.img"].fileSystemRepresentation, R_OK); }
 
 static double free_gb(void) {
@@ -192,7 +192,7 @@ static size_t row_of(NSString *v) {
     else if (full) says = [NSString stringWithFormat:@"The full macOS %@ downloads %@ from Apple, once, and takes about %@ then, 11 GB more while it is made. An app opens on its desktop.", version, gb(versions[i].full), gb(versions[i].full_disk)];
     else if (is_here(version)) says = [NSString stringWithFormat:@"macOS %@'s recovery is on this Mac and takes %@.", version, gb(here)];
     else says = [NSString stringWithFormat:@"macOS %@'s recovery downloads %@ from Apple, once, and takes up to %@ then.", version, recovery ? gb(recovery) : @"about 1 to 1.6 GB", gb((recovery ?: 1.6) + DISK)];
-    if (full && versions[i].full && !full_was_tried(version)) says = [says stringByAppendingString:@" It hasn't been tried with this app yet. 26.6.2, 14.6.1 and 13.6 have."];
+    if (full && versions[i].full && !full_was_tried(version)) says = [says stringByAppendingString:@" It hasn't been tried with this app yet. 26.6.2, 14.6.1, 13.6 and 12.6.1 have."];
     says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     NSInteger row = app_table.selectedRow;
     if (!full && row == 0 && choices.count && !choices[0].what.length && !search.stringValue.length)
