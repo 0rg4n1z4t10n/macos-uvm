@@ -357,7 +357,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - `small` leaves out eleven services; which programs miss them isn't tested.
 - One first start on a new disk took 36 s and not 10; not explained.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
-- 10.9.5 stands still for 5 s in launchd.
+- 10.9.5 needs 5 s more to its shell. Read in Apple's `launchctl.c`: before a single-user shell it waits until no driver is busy, 5 s at most, and some driver stays busy here. Which one isn't known; a usual start doesn't have this wait.
 - Windows are tried in 10.15.7 only.
 
 ## Shared with the Apple silicon monitor
