@@ -260,9 +260,10 @@ void base_clean(void) {
         if (is_mounted(at)) close_image(at);
         if (!is_mounted(at)) [files removeItemAtPath:at error:nil];
     }
-    for (NSString *n in [files contentsOfDirectoryAtPath:@FOLDERS error:nil])
-        if (left_over(n, @"", false)) [files removeItemAtPath:[@FOLDERS stringByAppendingPathComponent:n] error:nil];
-    rmdir(FOLDERS);
+    NSString *all = @(getenv("UVM_FOLDERS") ?: FOLDERS);
+    for (NSString *n in [files contentsOfDirectoryAtPath:all error:nil])
+        if (left_over(n, @"", false)) [files removeItemAtPath:[all stringByAppendingPathComponent:n] error:nil];
+    rmdir(all.fileSystemRepresentation);
 }
 
 bool new_folder(char *path) {

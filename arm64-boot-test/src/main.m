@@ -955,10 +955,8 @@ static int guest_line(const char *dir, const char *line) {
 }
 
 #define AS_RECOVERY "export __OSINSTALL_ENVIRONMENT=1 HOME=/var/root OS_ACTIVITY_DT_MODE=enable UVM_LOOK=1; cd /; "
-#define SCREENS "/Volumes/recovery-screens/"
-/* What recovery itself shows first: its list of utilities, under the names that Apple gave it. Terminal comes after it, so that there is always a way in. */
-#define WHOLE SHELL(TO_FILE("( " AS_RECOVERY "for a in " SCREENS "*Springboard.app " SCREENS "*Utilities.app /System/Applications/Utilities/Terminal.app; do " \
-                            "[ -d \\\"$a\\\" ] && echo opens $a && " BIN "uvm-where --run \\\"$(ls -d \\\"$a\\\"/Contents/MacOS/* | head -1)\\\"; done )", "/private/tmp/s") "true")
+/* Recovery's whole screen, with two of its programs. Apple's own start page (Recovery Springboard) asks Apple first whether the Mac is activated, which a VM can't answer, and we leave that check alone. */
+#define WHOLE SHELL(TO_FILE("( " AS_RECOVERY "cd /System/Applications/Utilities; for a in \\\"Disk Utility\\\" Terminal; do [ -d \\\"$a.app\\\" ] && { " BIN "uvm-where --run \\\"$PWD/$a.app/Contents/MacOS/$a\\\" & sleep 1; }; done; wait )", "/private/tmp/s") "true")
 
 static int start_app(const char *name, const char *title, const char *start, bool full, bool screens, bool whole);
 
@@ -966,7 +964,7 @@ static int open_app(const char *name) {
     for (int i = 0; i < COUNT(apps); i++)
         /* Calculator needs libraries that recovery lacks and Safari's disks bring. */
         if (!strcmp(apps[i].name, name)) return start_app(name, apps[i].title, apps[i].json, !strcmp(name, "safari") || !strcmp(name, "calculator"), false, false);
-    if (!strcmp(name, "whole")) return start_app(name, "macOS Recovery", WHOLE, false, true, true);
+    if (!strcmp(name, "whole")) return start_app(name, "macOS Recovery", WHOLE, false, false, true);
     if (strncmp(name, "app:/", 5)) return usage();
     /* The path of any app of this recovery. What is kept of its starts goes by its name, as for those above. */
     NSString *path = @(name + 4), *is = path.lastPathComponent.stringByDeletingPathExtension, *place = screens_place(path);
@@ -1008,7 +1006,10 @@ static int get_version(void) {
 static int delete_version(void) {
     NSFileManager *files = NSFileManager.defaultManager;
     NSString *at = in_cache(@"");
-    NSArray *stay = getenv("UVM_MACOS") ? @[] : @[@"lab", @"other-macos", @"lab-log.txt", @"vm-running", @"disk-short", @"full-macos"];
+    NSArray *others = @[@"lab", @"other-macos", @"full-macos"], *stay = @[];
+    if (!getenv("UVM_MACOS")) stay = [others arrayByAddingObjectsFromArray:@[@"lab-log.txt", @"vm-running", @"disk-short"]];
+    if (access(at.fileSystemRepresentation, F_OK)) return printf("deleted\n"), 0;
+    for (NSString *f in others) if (![stay containsObject:f] && [files fileExistsAtPath:[at stringByAppendingPathComponent:f]]) return printf("error: this folder also holds other versions, so nothing was deleted\n"), 1;
     if (!use_none(at.fileSystemRepresentation)) return printf("error: a VM uses this version's files, so they stay\n"), 1;
     NSArray *all = [files contentsOfDirectoryAtPath:at error:nil];
     const char *big[256];

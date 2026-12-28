@@ -15,7 +15,7 @@ static NSString *const facts[][2] = {
     {@"Permissions", @"None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."},
     {@"Load", @"Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 2 for Test Drawing. Each further VM takes as much again. What you start with Start runs until you quit the app or press Stop; what you open from the menu Open in the VM also ends by itself after 20 minutes."},
     {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
-static NSString *const about = @"Starts macOS in small virtual machines. Pick a version, then its whole recovery or one of its apps, and press Start. Several can run at once.";
+static NSString *const about = @"Starts macOS in small virtual machines. Pick a version, then one of its apps or its whole desktop, and press Start. Several can run at once.";
 static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Startup Disk", @"startup-disk"}, {@"RepairAssistant", @"repair-assistant"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
 #ifndef PREVIEW
 static NSString *const remote_key = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6/YFC10rb+chUPq0CfEEqzHklSRnNPiMUGryLED uvm-remote"; /* its private half is only on the machine that Claude works on */
@@ -192,6 +192,8 @@ static size_t row_of(NSString *v) {
     else says = [NSString stringWithFormat:@"macOS %@'s recovery downloads %@ from Apple, once, and takes up to %@ then.", version, recovery ? gb(recovery) : @"about 1 to 1.6 GB", gb((recovery ?: 1.6) + DISK)];
     says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     NSInteger row = app_table.selectedRow;
+    if (!full && row == 0 && choices.count && !choices[0].what.length && !search.stringValue.length)
+        says_line.stringValue = @"The whole Recovery can't be started: its first page asks Apple whether the Mac is activated, which a VM can't answer. Its apps and screens open one by one.";
     go.enabled = row >= 0 && row < (NSInteger)choices.count && choices[(NSUInteger)row].what.length;
     delete.enabled = !busy && here > 0.05;
     delete.title = [NSString stringWithFormat:@"Delete %@…", self.picked];
@@ -277,7 +279,7 @@ static NSArray<Choice *> *choices_for(NSString *v, BOOL *rest) {
         [all insertObject:choice(@"safari", @"Safari of the full system", @"app, 2.5 GB more", tested(v, @"Safari")) atIndex:0];
         [all insertObject:choice(@"calculator", @"Calculator of this Mac", @"app, 2.5 GB more", tested(v, @"Calculator")) atIndex:0];
     }
-    [all insertObject:choice(@"whole", @"The whole recovery", @"its screen in one window", @"not tested") atIndex:0];
+    [all insertObject:choice(@"", @"The whole Recovery isn't available", @"Apple's activation check stops it", @"") atIndex:0];
     return all;
 }
 
@@ -302,6 +304,7 @@ static NSArray<Choice *> *choices_of_full(NSString *v) {
     choices = kept;
     [app_table reloadData];
     NSUInteger row = 0;
+    while (row + 1 < choices.count && !choices[row].what.length) row++;
     for (NSUInteger i = 0; i < choices.count; i++) if (was.length && [choices[i].what isEqual:was]) row = i;
     if (choices.count) [app_table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
     [self describe];
