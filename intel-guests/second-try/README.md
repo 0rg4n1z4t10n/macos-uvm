@@ -18,4 +18,4 @@ The [first try](../first-try/README.md) ran the engine's own tests. This one run
 - **Where to stop:** if `devices` or `mavericks` never gets to its end, the later steps have nothing to say.
 - **Which macOS first, and why:** 10.15.7. Its recovery comes from a server that needs no question to Apple's recovery service, its kernel needs no AVX, and it is the last release whose kernel and drivers are one file. 10.9.5 is next.
 
-Made by `.github/workflows/intel-second-try.yml` (the VMM and `recovery`) and `intel-guests.yml` (the kernels). `LICENSE.engine` is the engine's licence (MIT, nfzerox); the kernels are Apple's public source under the APSL 2.0 with our replacements for what isn't public.
+Made by `.github/workflows/intel-second-try.yml` (the VMM and `recovery`) and `intel-guests.yml` (the kernels). `licences` has the engine's licence (MIT, nfzerox) and the kernels'; the kernels are Apple's public source under the APSL 2.0 with our replacements for what isn't public.

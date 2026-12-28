@@ -116,6 +116,7 @@ jobs:
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           chmod +x covers
           intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg && ./recovery base.dmg out && rm base.dmg
+          intel-guests/recovery/names.py out/boot.kc < /dev/null
           echo "== the kernel and its drivers"
           intel-guests/engine/test/covers.py 'qemu-aarch64-static ./covers' out/boot.kc
           echo "== one program or library in ten of the system"
