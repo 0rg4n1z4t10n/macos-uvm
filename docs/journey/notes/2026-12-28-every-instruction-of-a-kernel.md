@@ -15,7 +15,7 @@ Apple's own kernels may run only on Macs, and the Mac that we test on is busy. S
 - **AVX-512** is there in thousands, in graphics drivers, but only for processors that say they have it. Ours doesn't.
 - **Most of the rest** is asked for only on processors that announce it (`rdseed`, `invpcid`, `verw`), or is data that looks like code.
 - **What was really missing:** the old floating point unit's functions. The engine hands `fpatan`, `fyl2xp1`, `f2xm1`, `fptan` and `fsincos` back, and our interpreter didn't have them either. Kernel drivers and one library in ten of the system use them, so sooner or later a program would have stopped the VM.
-  We wrote them (`vmm/hv/arm64/x87.c`): 126 bits inside, rounded once, compared with an Intel processor on 16 million random numbers. About 4 % differ in the last bit, which Intel leaves open.
+  We wrote them (`vmm/hv/arm64/x87.c`): 126 bits inside, rounded once, compared with an Intel processor on 9 million random cases. About 4 % differ in the last bit, which Intel leaves open.
 - **`lar`, `lsl`, `verr`, `verw`, `ffreep`** were missing too, and an instruction that the guest's processor doesn't have now raises its fault instead of stopping the VM.
 
-**A trap on the way:** libraries in Apple's shared cache carry file positions that count from the cache's start, not from their own. Counted from their own, the first list was full of nonsense. The address of a section, less that of its segment, is right in both.
+Libraries in Apple's shared cache carry file positions that count from the cache's start, not from their own, so the script finds code by addresses instead.
