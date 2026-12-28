@@ -20,6 +20,7 @@ check "uvm backends lists its own VMM as usable for arm64 images" 'grep -E "^vmm
 t0=$(date +%s)
 uvm recovery base 2>&1 | tee base.txt; st=${PIPESTATUS[0]}
 check "uvm recovery base makes the base from Apple's files ($(( $(date +%s) - t0 )) s)" '[ $st = 0 ] && grep -q "^ready: uvm run" base.txt && uvm inspect recovery:arm64 | grep -q arm64-direct'
+check "the base has room for what a VM writes (ROOM in its recipe)" 'grep -q "room 51200" "$HOME/Library/Application Support/macos-uvm/cache/bases/arm64-direct/base-recipe.txt"'
 check "it said what it downloads before it did" 'grep -q "about 1.7 GB" base.txt || grep -q "took .* files" base.txt'
 du -sh "$HOME/Library/Application Support/macos-uvm" 2> /dev/null | sed 's/^/INFO: uvm keeps /'
 uvm run --rm recovery:arm64 -- /usr/bin/true > run.txt 2>&1; st=$?
