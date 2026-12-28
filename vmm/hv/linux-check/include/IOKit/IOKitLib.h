@@ -16,6 +16,7 @@ typedef struct __CFDictionary *CFMutableDictionaryRef;
 extern const mach_port_t kIOMainPortDefault;
 
 CFMutableDictionaryRef IOServiceMatching(const char *name);
+io_service_t IOServiceGetMatchingService(mach_port_t port, CFDictionaryRef matching);
 kern_return_t IOServiceGetMatchingServices(mach_port_t port, CFDictionaryRef matching,
     io_iterator_t *existing);
 io_object_t IOIteratorNext(io_iterator_t iterator);
