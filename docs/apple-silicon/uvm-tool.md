@@ -59,7 +59,8 @@ programs again after a base was made; the next `--make-base` would make it anew.
 - `WRITES=/dev/null` gives the VM a disk that it can write to, and nothing is kept.
 - Without `WRITES` nothing changes. `ROOT=memory`, and so `UVM_VMM_SECURE=1` by default, is refused together with it.
 - First trial on the owner's M5 Max on 27 December 2026, macOS 12.6.1, 512 MB of room: files of one start were there in the second and, after a hard power-off, in the third; what hadn't been synced was gone. First command after 219 ms with a
-  new file, then 106 and 104. Open: one stop with TERM took the full 10 s and ended with 14, cause unknown. Since then the guest closes its disk itself and halts at once ([decisions.md](decisions.md), "A stop that doesn't wait"), not run yet; until it has, treat 14 after TERM as a stop that needs the check at the next start. Whether an app opens more slowly with it hasn't been measured.
+  new file, then 106 and 104. One stop with TERM took the full 10 s and ended with 14. Since then the guest closes its disk itself and halts at once ([decisions.md](decisions.md), "A stop that doesn't wait").
+- With uvm 0.0.13 on the same Mac, 28 December 2026, macOS 27.3.1, 2 GB of room, all 11 checks passed: `run -d` 0.32 s, `stop` 0.21, `start` 0.22, `kill` 0.21, `run --rm` 0.26 to 0.28 s; what was written to `/opt` and to the work disk is there after stop and start, a start after `kill` is refused, `base.img` unchanged. `/opt` was lost in the first try, because it is a folder in memory for a VM without `WRITES`; with it, it's now a folder of the disk. Whether an app opens more slowly with it hasn't been measured.
 
 ## What the tool has to change
 
@@ -75,3 +76,11 @@ programs again after a base was made; the next `--make-base` would make it anew.
 - TERM ended nothing in 0.0.7. The repair is in the code and waits for its first run on a Mac.
 - Writable layers have only run in tests on Linux, and more than two layers only under emulation.
 - `UVM_VMM_SECURE=1` works under emulation; 0.0.7 on the Mac still failed with it.
+
+## When the tool opens windows
+
+The app keeps three things between starts of the same base, and the tool should too, each in a folder that belongs to one base on one Mac:
+
+- `UVM_SHADERS=FOLDER` for `uvm-start`: the shaders that this Mac's Metal compiles for the VM's window server and the framework, about 0.45 MB for each release of macOS. Without it every start with the graphics card pays for them again, 0.44 s on macOS 11.3 on an M5 Max.
+- The list of files that a start reads from the system disk (`kept/ahead-*`, 0.17 MB for each app), 0.03 s.
+- What the guest compiled for itself (`kept/warm-*`), which only the app writes and gives back today (`src/main.m`).

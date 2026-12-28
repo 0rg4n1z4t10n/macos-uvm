@@ -292,3 +292,22 @@ By scripts on an Apple M5 Max on 27 December 2026, in 26.6.2, 15.6.1, 14.6.1, 13
 | V9 | Every protection on (`UVM_VMM_SECURE=1`) | 15.6.1, 26 and 27 open. 12.6.1 stops at launchd. 13.6 and 14.6.1 not known: our test disks held 27.3.1's list of trusted programs |
 | V7 | Full Safari and Calculator in 27.3.1 | By hand in 0.0.42: Calculator works, Safari ends in its first seconds. 0.0.43: Safari opens in 3 of 3 starts by script, the start page is whole |
 | C2 | Calculator's button at the top right | Empty, open |
+
+## 0.0.45, 28 December 2026, by script on the owner's M5 Max (macOS 26.7.2)
+
+Each version's system disk made anew with 0.0.45's own programs, then Terminal twice, Disk Utility and the browser, one start each unless it says so. From the click to the first real picture, ms. Pictures looked at.
+
+| macOS | Terminal, first start | Terminal, second | Disk Utility | Browser | Picture |
+|---|---|---|---|---|---|
+| 27.3.1 | 3734 | 1087 | 928 | 884 | right |
+| 27.0 | 2726 | 1131 | 993 | 931 | right |
+| 26.0 | 2770 | 1541 | 827 | 943 | right |
+| 15.0 | 1440 | 791 | 666 | 1083 | right; Safari says once "This webpage was reloaded because a problem occurred" |
+| 14.0 | 1310 | 799 | 655 | 1053 | right |
+| 13.0 | 1196 | 673 | 576 | 806 | right |
+| 12.0.1 | 1144 | 734 | 639 | 970 | right, Safari's page stays empty |
+| 11.7.11 | | 1090 | 647 | 1566 | right, Safari's page stays empty |
+| 11.3 | | 1031 | 625 | 1516 | right |
+| 11.0.1 | | 1106 | 689 | 1594 | right |
+
+12.6.1, 13.6, 14.6.1, 15.6.1 and 26.6.2 were last started with 0.0.44. The session has no network for the VM, so Safari shows its own page or none.

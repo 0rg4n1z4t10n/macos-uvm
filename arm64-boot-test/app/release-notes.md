@@ -3,6 +3,14 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.44:**
+  - **macOS 11 is in the list:** Open in the VM > In Another macOS has 11.7.11, 11.3 and 11.0.1 now, with Terminal, Disk Utility and Safari from recovery. They draw with the processor, on a screen of 1920 by 1080 points, because macOS 11 has no complete driver for the VM's graphics card. Each needs about 1 to 1.6 GB from Apple's servers, once, and its kernel is put together on your Mac from Apple's own parts of the same version.
+  - In the experiments on a real Mac, Terminal's first picture came after 1.0 to 1.1 s on all three from the second start on, Safari's window after 1.6 s.
+  - **A VM ends at once** when it's stopped, about 0.2 s, on every version.
+  - The first window of an app is prepared while the VM still starts.
+  - Scrolling no longer freezes macOS 11 and 12: a fault in Apple's library that hands out work, which Apple itself fixed in macOS 13, is fixed in the VM's copy.
+  - A session of experiments keeps the Mac awake on battery too, down to 20 %, opens in a folder that is already full, and says afterwards if the Mac slept.
+  - What doesn't work yet: Safari on 11.7.11 and 12.0.1 opens its window but shows no page.
 - **New since 0.0.39:**
   - **Open in the VM > In Another macOS** opens Terminal, Disk Utility and the browser of recovery in eleven more versions, from macOS 12.0.1 to 27.0, each with its own kernel, libraries and apps. The browser is Web Browser from macOS 26 on and Safari before.
   - **Web Browser opens about 2 s sooner**, and so does every app that macOS runs in a sandbox.

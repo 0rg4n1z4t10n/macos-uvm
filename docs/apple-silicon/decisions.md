@@ -484,11 +484,13 @@ Timed on 27 December 2026 on the owner's M5 Max with 27.3.1, 10 starts of each a
 - **One window that nobody sees, while the VM still starts.** In 0.0.45. Without it Disk Utility came 14 ms later and Web Browser 7 ms later in one round, which is less than what single starts differ. The setting that took it back is gone.
 - **The start disk in the guest's memory (`ROOT=memory`)** opened Disk Utility 39 and 42 ms sooner in two rounds, Web Browser no sooner and Terminal 14 ms later. So it stays off, except for macOS 11.
 
-## A stop that doesn't wait (kept writes, after 0.0.44, not run yet)
+## A stop that doesn't wait (kept writes, after 0.0.44)
 
 The first VM that kept its writes was asked to stop on the owner's Mac and was still there after 10 s, so it was turned off by force. The kernel's own way to halt first asks every program to end, waits up to 3 s for those that want to be asked and up to 10 s for those that are ended by force, then unmounts each disk. Which of them held it up wasn't seen before the session ended.
 
 With such a disk our first program now does it in another order: it ends all other programs, puts the system disk back to read-only, by force if a file is still open, and halts with `RB_QUICK`, which skips the kernel's rounds. HFS+ marks a volume as properly closed when it goes back to read-only, so the next start needs no check. If the disk doesn't go back, the kernel's own way follows, as before. A VM without kept writes, or one that launchd runs, stops as before.
+
+On the owner's Mac, 28 December 2026: `uvm stop` takes 0.21 s, exit 0, and the next start needs no check (two whole runs of the uvm tool's own try).
 
 ## macOS 11.3 without volumes in memory (not run yet)
 
@@ -501,6 +503,9 @@ From macOS 12 on `/System/Volumes/Data` and `/Volumes` are volumes in memory (tm
 - **The time comes with the start line** (`uvm.clock`, `guest/clock.patch`). This kernel reads only the clock chips of real Macs and said 1970, with which no certificate is valid.
 - **WebKit's switch between writing and running a page** is a register of Apple's processors that a guest hasn't got. The kernel is changed to answer for it (`old/place.c`), else Safari ends as soon as its JavaScript starts. No program is changed.
 - **11.0.1 to 11.3 draw with the processor** (`SCREEN=plain`): they have no driver for a VM's graphics card. Their window server draws only for displays of Apple's chips, or for a made-up one when there is none. `window/mirror.h` copies that one to the screen that the Mac shows. A stopgap, until macOS can be given a display that it takes for one of Apple's.
+- **The A12Z's own registers are answered inside the VM** (`answer_inside` in `old/place.c`). Newer processors don't have them, so each use left the VM, 3.2 million times in 6 s with Terminal, and every program took two to three times its processor time. The kernel only reads back what it wrote. `S3_4_c15_c0_4` (keys for signed pointers), `S3_4_c15_c2_1`, `_c2_0` and `_c2_6` (rights of pages) become `SCXTNUM_EL1`, `TPIDR2_EL0` and the addresses of the last two hardware breakpoints, which the processor keeps for each VM and this kernel doesn't need. Four counters of what programs do read 0. The kernel's own copies of those instructions, which it compares with its code, are changed along, and its wait for the A12Z's word that its key is in place is cut.
+  Cost: two hardware breakpoints fewer for debuggers in such a VM. Terminal with the plain screen: 11.0.1 1.02 s against 2.41, 11.7.11 1.04 against 2.34. `UVM_SPARE=0` leaves the kernel as it is. 11.3's kernel for VMs doesn't use these registers.
+- **These kernels get no serial port that they know** when `serial=0`: they write each message there whatever the start line says, two exits for each letter, 51,000 in all. Leaving out "boot-console" in the device tree didn't stop them, another name for the port does.
 - **Two notes of the kernel about its text screen are left out with `SCREEN=plain`**: it writes them into memory that it has made read-only itself, and panics when a program opens the screen.
 - **fontd runs in macOS 11** (`com.apple.xtyped` in recovery). Safari's program for pages can't open fonts itself there and showed question marks. 12 and later draw letters without it.
 - **The VM's processors are made one after the other.** Made all at once, the numbers of their interrupt parts went to them in any order, and 11.3's kernel, which sends itself an interrupt early and waits for it, stopped in about 1 of 45 starts. 200 of 200 afterwards.

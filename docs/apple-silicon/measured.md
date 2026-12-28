@@ -49,7 +49,14 @@ As above, pictures looked at. 11.0.1 to 11.6 draw with the processor. 11.3's tim
 | 11.0.1 | Disk Utility | 4 | 1 | 2270 |
 | 11.7.11 | Safari | 4 | 15, some with other work in the VM | 3940 to 5090, most about 4000 |
 
-11.7.11's Terminal has no figure: its window is missing in every second picture.
+11.7.11's Terminal has no figure here: with the graphics card its window is missing in every second picture.
+
+With the A12Z's registers answered inside the VM, 28 December 2026, 4 processors, each version in turns with a build without that change, the first start of each left out:
+
+| macOS | App | Starts | With, middle (range), ms | Without |
+|---|---|---|---|---|
+| 11.0.1 | Terminal, plain screen | 4 each | 1019 (945 to 1022) | 2405 (2386 to 2446) |
+| 11.7.11 | Terminal, plain screen | 6 each | 1036 (1024 to 1115) | 2344 (2330 to 2358) |
 
 What the copying helper of 11.0.1 to 11.3 costs is in [note 55](../journey/notes/apple-silicon-55-what-the-helper-costs.md).
 
