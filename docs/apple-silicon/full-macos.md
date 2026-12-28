@@ -139,3 +139,24 @@ So four of Apple's rules are bent: 3, 4, 6 and 7. A ticket from Apple would sett
 
 - **`iconservicesagent`, which draws icons, crashed** once at nearly every login on one of our disks: damaged memory, or a pointer whose signature is wrong. It starts again and draws the icons. It isn't the card's newest level (it crashed at level 1 too), nor our changes for speed (it crashed with `MEMORY_AHEAD=0`, `PAGE_CHECKS=on`, `KEYS=process` and `KEY_CALLS=all` together), nor a race between processors (it crashed with one). On a disk that had only been shut down properly it didn't crash in 8 starts, and three deliberate power cuts in the first login didn't bring it back. **[G]** Our earlier tests had cut the power while it wrote its stored icons, and it trusts what it finds there.
 - **A window came out scrambled** in 2 of about 45 starts, both times Setup Assistant's at a user's first login, once with a part of the menu bar. Counted afterwards: 0 of 12 first logins, 6 at each level of the card. Cause unknown. Recovery hasn't shown it in any picture.
+
+## How long 27.3.1 takes to start
+
+Measured on an M5 Max on 28 December 2026, from a disk where the test user had logged in once, with other programs open on the Mac (load 2 to 6). Median of the starts, counted from the VM's start.
+
+| To | Time | Starts |
+|---|---|---|
+| our agent's first command, kernel messages on the serial line | 2.15 s | 10 |
+| the same with a quiet line | 2.0 s | 10 |
+| the Dock runs | 5.4 s | 8 |
+| the desktop's picture | about 7.4 s | 8 |
+| the desktop's picture with the graphics card's compiled programs kept from the start before | 6.6 s | 8 |
+
+**An open fault: the logo that stays.** In about a quarter of the starts the Apple logo stays for more than 14 s, up to 22. The login window then waits for the window server, and that for a job on the graphics card (`desktop_window_effects_update`, 150 to 430 ms each). It isn't the kept programs (2 of 8 with them, 2 of 8 without), nor a VM that has been idle, and the Mac's own graphics card was quick at the same time.
+
+## 26.6.2: what differs from 27
+
+- **The seal.** The restore disk of 26.6.2 is a small one without the tools. 27.3.1's restore disk does the work, and the volume gets exactly the hash that Apple signs for 26.6.2.
+- **The ticket.** 26.6.2's kernel starts and mounts the volume, then launchd finds no system libraries. In 27 they're found as plain files in the Preboot volume. In 26 the part of launchd that prepares the system, `libignition`, first wants the ticket that Apple's installer gets for a machine, `cryptex1/current/apticket.vma2macosap.NUMBER.im4m`, and looks nowhere else without it. The boot argument `ignition_level` below 3 skips the ticket, but then only the system volume itself is searched.
+- **A link in the system volume** to the libraries isn't a way: it breaks the seal, and the kernel stops ("volume seal is broken").
+- **What a ticket names** ([ticket-facts.py](../../arm64-boot-test/rig/ticket-facts.py) prints it from Apple's manifests): the board `vma2macosap` (0x20), the chip 0xFE00, one number of the machine, and the hash of each part. There is a second kind for the images with the libraries (`Cryptex1`, chip 0xFF10), which names a kind of machine and no number. 27.3.1 adds `Ap,VM`.
