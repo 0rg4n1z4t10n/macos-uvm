@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 55
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 56
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,14 +15,12 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { version: [10.13.6, 10.14.6] }
+      matrix: { version: [10.13.6] }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm > /dev/null
       - run: |
           set +e; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg; ./recovery base.dmg out | tee look.txt; rm base.dmg
-          ./recovery programs out/disk.img > programs.txt; f=$(grep '/fontd$' programs.txt); echo "$f"; ./recovery file out/disk.img "${f#/}" fontd
-          llvm-objdump --macho --dylibs-used fontd | cut -d'(' -f1; strings -n 5 fontd | grep -v '^_\|^/System/Library/Frame' | head -120
-          llvm-objdump --macho -d fontd > d; wc -l d; grep -n 'callq.*stub' d | cut -f3- | cut -c1-120 | sed 's/.*stub for: //' | tr '\n' ' ' | fold -w 900
-          echo; grep -B12 'stub for: _exit$' d | cut -f1,3- | cut -c1-140
+          ./recovery programs out/disk.img > programs.txt; f=$(grep '/libATSServer.dylib$' programs.txt); ./recovery file out/disk.img "${f#/}" ats
+          llvm-objdump --macho -d ats > d; wc -l d; grep -B14 'stub for: _exit$\|stub for: __exit$\|stub for: _statfs' d | cut -f1,3- | cut -c1-140 | grep -E 'call|lea|:$|cmp|test|--' | head -150
