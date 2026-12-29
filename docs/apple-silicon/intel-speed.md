@@ -87,6 +87,26 @@ So 1.4 s were the engine's own work, and 0.93 s were missing to Rosetta: the tar
 
 The last one and the first are the only ones that a program could see, and none that a compiler made looks there; `UVM_VMM_ENGINE_DENSE=0` gives the exact form back. 2,500 functions of random instructions give what an Intel processor gives, in both forms.
 
+## What is left to native's time
+
+Native compiles the 24 files one at a time in 1.14 s, our VM in 2.5 [M]. Where those 2.5 s go, from samples of 29 December, 10:23 UTC:
+
+| Part | ms | What could be had |
+|---|---|---|
+| The compiler's translated code | 1,165 | As much as native takes for all of it, with a compiler made for this processor. 23 % of these samples stand on the first word of a block, so the processor waits for code to come from memory; that is some 270 ms, and the code's order in memory is being tried |
+| The guest's kernel | 275 | Native has its own kernel's work too |
+| Translating in the host | 185 | Nearly all: with a home for each program kept between starts, a second start translates next to nothing on Linux |
+| Nobody at work | 150 | Unknown; part of it is `make` and the disk |
+| Ways between blocks (searching, first calls) | 111 | Half |
+| The rest of the monitor: page faults, page tables, interrupts, clock | 480 | A third to a half |
+
+So native's time plus 125 ms can't be reached for a build: the compiler's own instructions, translated, already take as long as native's whole build, and Rosetta, which does nothing but translate, needs 2.5 s. What can be reached is to be some 0.4 s faster than Rosetta [E]. For everything that doesn't start programs or take new memory the gap to native is under 1 ms already.
+
+**Counted in three builds** [one processor]: 264,639 page faults, 1,019,316 stores to page tables that stop the program for 0.18 µs each, 275,667 returns from events at 0.76, 288,895 entries filled in our own tables at 0.19, 110,930 searches at 0.49. Two ideas were weighed and left:
+
+- **Letting the guest write its page tables freely**, and looking at them when it says that they changed. An x86 processor may take a new entry without being told, so an entry that was empty needs no word from the guest. We'd have to look at a whole table at each fault. Three quarters of the stores fill empty entries, 0.18 µs each; gain 60 ms a build at most, for a new way to be wrong.
+- **Bringing the neighbours of a page with it**, by a change in the guest's kernel. It saves the way in and out, not the work on each page, and pages that nobody wanted cost as much as the others. Under 100 ms [E].
+
 ## Causes, and what can be reached
 
 | Gap | Cause, and how we know | Side | What we do | Goal [E] | Can Rosetta do it, or its technique | Leaves the VM |
