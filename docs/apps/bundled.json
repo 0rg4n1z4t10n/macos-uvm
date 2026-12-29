@@ -1,16 +1,752 @@
 [
 {
-"name": "RepairAssistant",
-"path": "/System/Applications/RepairAssistant.app",
-"id": "com.apple.RepairAssistant",
+"name": "App Store",
+"path": "/System/Applications/App Store.app",
+"id": "com.apple.AppStore",
+"version": "3.0",
+"build": "1027.2.21",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account"
+]
+},
+{
+"name": "Apps",
+"path": "/System/Applications/Apps.app",
+"id": "com.apple.apps.launcher",
+"version": "1.0",
+"build": "102.1.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Automator",
+"path": "/System/Applications/Automator.app",
+"id": "com.apple.Automator",
+"version": "2.10",
+"build": "541",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Books",
+"path": "/System/Applications/Books.app",
+"id": "com.apple.iBooksX",
+"version": "9.0",
+"build": "6763",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Calculator",
+"path": "/System/Applications/Calculator.app",
+"id": "com.apple.calculator",
+"version": "12.0",
+"build": "225",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Calendar",
+"path": "/System/Applications/Calendar.app",
+"id": "com.apple.iCal",
+"version": "27.0",
+"build": "3073.3.4",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Chess",
+"path": "/System/Applications/Chess.app",
+"id": "com.apple.Chess",
+"version": "3.18",
+"build": "3.18",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Clock",
+"path": "/System/Applications/Clock.app",
+"id": "com.apple.clock",
+"version": "1.1",
+"build": "62",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Contacts",
+"path": "/System/Applications/Contacts.app",
+"id": "com.apple.AddressBook",
+"version": "14.0",
+"build": "2768.300.51",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Dictionary",
+"path": "/System/Applications/Dictionary.app",
+"id": "com.apple.Dictionary",
+"version": "2.3.0",
+"build": "294",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "FaceTime",
+"path": "/System/Applications/FaceTime.app",
+"id": "com.apple.FaceTime",
+"version": "36",
+"build": "36",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account",
+"camera",
+"microphone"
+]
+},
+{
+"name": "FindMy",
+"path": "/System/Applications/FindMy.app",
+"id": "com.apple.findmy",
+"version": "5.0",
+"build": "470.22.9.13.14",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account"
+]
+},
+{
+"name": "Font Book",
+"path": "/System/Applications/Font Book.app",
+"id": "com.apple.FontBook",
+"version": "11.0",
+"build": "542",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Freeform",
+"path": "/System/Applications/Freeform.app",
+"id": "com.apple.freeform",
+"version": "5.2",
+"build": "656.60.8",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Games",
+"path": "/System/Applications/Games.app",
+"id": "com.apple.games",
 "version": "1.0",
 "build": "1",
 "kind": "app",
 "macos": "27.3.1",
-"system": "recovery",
+"system": "full",
 "state": {
-"full": "not there",
-"recovery": "not tested"
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Home",
+"path": "/System/Applications/Home.app",
+"id": "com.apple.Home",
+"version": "11.0",
+"build": "1284.3.8.4.105",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account"
+]
+},
+{
+"name": "Image Capture",
+"path": "/System/Applications/Image Capture.app",
+"id": "com.apple.Image_Capture",
+"version": "8.0",
+"build": "1106",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Image Playground",
+"path": "/System/Applications/Image Playground.app",
+"id": "com.apple.GenerativePlaygroundApp",
+"version": "1.0",
+"build": "198.3.7.102",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Intelligence"
+]
+},
+{
+"name": "Journal",
+"path": "/System/Applications/Journal.app",
+"id": "com.apple.journal",
+"version": "3.0",
+"build": "142",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Mail",
+"path": "/System/Applications/Mail.app",
+"id": "com.apple.mail",
+"version": "16.0",
+"build": "3901.300.60.1.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"an account with a mail service"
+]
+},
+{
+"name": "Maps",
+"path": "/System/Applications/Maps.app",
+"id": "com.apple.Maps",
+"version": "3.0",
+"build": "2972.22.9.10.11",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Messages",
+"path": "/System/Applications/Messages.app",
+"id": "com.apple.MobileSMS",
+"version": "26.0",
+"build": "1491.300.74.1.3",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no window",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account"
+]
+},
+{
+"name": "Mission Control",
+"path": "/System/Applications/Mission Control.app",
+"id": "com.apple.exposelauncher",
+"version": "1.2",
+"build": "102.1.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Music",
+"path": "/System/Applications/Music.app",
+"id": "com.apple.Music",
+"version": "1.7.3",
+"build": "1.7.3",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "News",
+"path": "/System/Applications/News.app",
+"id": "com.apple.news",
+"version": "12.2",
+"build": "6011",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Notes",
+"path": "/System/Applications/Notes.app",
+"id": "com.apple.Notes",
+"version": "4.13",
+"build": "3195.61.11",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Passwords",
+"path": "/System/Applications/Passwords.app",
+"id": "com.apple.Passwords",
+"version": "3.3.1",
+"build": "22626.1.17.11.7",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Phone",
+"path": "/System/Applications/Phone.app",
+"id": "com.apple.mobilephone",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account",
+"iPhone"
+]
+},
+{
+"name": "Photo Booth",
+"path": "/System/Applications/Photo Booth.app",
+"id": "com.apple.PhotoBooth",
+"version": "13.1",
+"build": "1182.40.3",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"camera"
+]
+},
+{
+"name": "Photos",
+"path": "/System/Applications/Photos.app",
+"id": "com.apple.Photos",
+"version": "12.0",
+"build": "921.0.104",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Podcasts",
+"path": "/System/Applications/Podcasts.app",
+"id": "com.apple.podcasts",
+"version": "1.1.0",
+"build": "4027.300.28",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Preview",
+"path": "/System/Applications/Preview.app",
+"id": "com.apple.Preview",
+"version": "11.0",
+"build": "1147.3.4",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "QuickTime Player",
+"path": "/System/Applications/QuickTime Player.app",
+"id": "com.apple.QuickTimePlayerX",
+"version": "10.5",
+"build": "1280.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Reminders",
+"path": "/System/Applications/Reminders.app",
+"id": "com.apple.reminders",
+"version": "7.0",
+"build": "4112",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Shortcuts",
+"path": "/System/Applications/Shortcuts.app",
+"id": "com.apple.shortcuts",
+"version": "10.0",
+"build": "5206.0.6.501",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Siri AI",
+"path": "/System/Applications/Siri AI.app",
+"id": "com.apple.campo",
+"version": "1.0",
+"build": "3610.19.2.14.4",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Siri",
+"path": "/System/Applications/Siri.app",
+"id": "com.apple.siri.launcher",
+"version": "1.0",
+"build": "102.1.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Stickies",
+"path": "/System/Applications/Stickies.app",
+"id": "com.apple.Stickies",
+"version": "10.3",
+"build": "10.3",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Stocks",
+"path": "/System/Applications/Stocks.app",
+"id": "com.apple.stocks",
+"version": "8.0",
+"build": "2111",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "System Settings",
+"path": "/System/Applications/System Settings.app",
+"id": "com.apple.systempreferences",
+"version": "1.0",
+"build": "2027.2.5",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "TV",
+"path": "/System/Applications/TV.app",
+"id": "com.apple.TV",
+"version": "1.7.3",
+"build": "1.7.3",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "TextEdit",
+"path": "/System/Applications/TextEdit.app",
+"id": "com.apple.TextEdit",
+"version": "1.21",
+"build": "419",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Time Machine",
+"path": "/System/Applications/Time Machine.app",
+"id": "com.apple.backup.launcher",
+"version": "1.3",
+"build": "102.1.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't start",
+"recovery": "not there"
+}
+},
+{
+"name": "Tips",
+"path": "/System/Applications/Tips.app",
+"id": "com.apple.helpviewer",
+"version": "27.3",
+"build": "536.3.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Activity Monitor",
+"path": "/System/Applications/Utilities/Activity Monitor.app",
+"id": "com.apple.ActivityMonitor",
+"version": "10.14",
+"build": "1040",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "AirPort Utility",
+"path": "/System/Applications/Utilities/AirPort Utility.app",
+"id": "com.apple.airport.airportutility",
+"version": "6.3.9",
+"build": "639.29",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Wi-Fi card"
+]
+},
+{
+"name": "Audio MIDI Setup",
+"path": "/System/Applications/Utilities/Audio MIDI Setup.app",
+"id": "com.apple.audio.AudioMIDISetup",
+"version": "3.9",
+"build": "3.9",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Bluetooth File Exchange",
+"path": "/System/Applications/Utilities/Bluetooth File Exchange.app",
+"id": "com.apple.BluetoothFileExchange",
+"version": "9.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Bluetooth"
+]
+},
+{
+"name": "ColorSync Utility",
+"path": "/System/Applications/Utilities/ColorSync Utility.app",
+"id": "com.apple.ColorSyncUtility",
+"version": "12.2.0",
+"build": "447",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Console",
+"path": "/System/Applications/Utilities/Console.app",
+"id": "com.apple.Console",
+"version": "1.1",
+"build": "27",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Digital Color Meter",
+"path": "/System/Applications/Utilities/Digital Color Meter.app",
+"id": "com.apple.DigitalColorMeter",
+"version": "6.12",
+"build": "6.12",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
 }
 },
 {
@@ -19,6 +755,2188 @@
 "id": "com.apple.DiskUtility",
 "version": "22.7",
 "build": "2605",
+"kind": "app",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "works",
+"recovery": "not tested"
+}
+},
+{
+"name": "Grapher",
+"path": "/System/Applications/Utilities/Grapher.app",
+"id": "com.apple.grapher",
+"version": "2.8",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Magnifier",
+"path": "/System/Applications/Utilities/Magnifier.app",
+"id": "com.apple.Magnifier",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Migration Assistant",
+"path": "/System/Applications/Utilities/Migration Assistant.app",
+"id": "com.apple.MigrateAssistant",
+"version": "27.3",
+"build": "975.2.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "not tested",
+"recovery": "not there"
+}
+},
+{
+"name": "Print Center",
+"path": "/System/Applications/Utilities/Print Center.app",
+"id": "com.apple.printcenter",
+"version": "1.0",
+"build": "46.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Screen Sharing",
+"path": "/System/Applications/Utilities/Screen Sharing.app",
+"id": "com.apple.ScreenSharing",
+"version": "7.1",
+"build": "788.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Screenshot",
+"path": "/System/Applications/Utilities/Screenshot.app",
+"id": "com.apple.screenshot.launcher",
+"version": "1.0",
+"build": "102.1.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Script Editor",
+"path": "/System/Applications/Utilities/Script Editor.app",
+"id": "com.apple.ScriptEditor2",
+"version": "2.11",
+"build": "237",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "System Information",
+"path": "/System/Applications/Utilities/System Information.app",
+"id": "com.apple.SystemProfiler",
+"version": "11.0",
+"build": "915",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+}
+},
+{
+"name": "Terminal",
+"path": "/System/Applications/Utilities/Terminal.app",
+"id": "com.apple.Terminal",
+"version": "2.15",
+"build": "489.11",
+"kind": "app",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "works",
+"recovery": "not tested"
+}
+},
+{
+"name": "VoiceOver Utility",
+"path": "/System/Applications/Utilities/VoiceOver Utility.app",
+"id": "com.apple.VoiceOverUtility",
+"version": "10",
+"build": "993",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "VoiceMemos",
+"path": "/System/Applications/VoiceMemos.app",
+"id": "com.apple.VoiceMemos",
+"version": "4.0",
+"build": "1454.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"microphone"
+]
+},
+{
+"name": "Weather",
+"path": "/System/Applications/Weather.app",
+"id": "com.apple.weather",
+"version": "6.0",
+"build": "1516.0.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "iPhone Mirroring",
+"path": "/System/Applications/iPhone Mirroring.app",
+"id": "com.apple.ScreenContinuity",
+"version": "2.2",
+"build": "128.4",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"iPhone"
+]
+},
+{
+"name": "Safari",
+"path": "/System/Cryptexes/App/System/Applications/Safari.app",
+"id": "com.apple.Safari",
+"version": "27.3.1",
+"build": "22626.1.17.11.7",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "Safari",
+"path": "/Applications/Safari.app",
+"id": "com.apple.Safari",
+"version": "27.3.1",
+"build": "22626.1.17.11.7",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "works",
+"recovery": "not there"
+}
+},
+{
+"name": "About This Mac",
+"path": "/System/Library/CoreServices/Applications/About This Mac.app",
+"id": "com.apple.AboutThisMacLauncher",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Archive Utility",
+"path": "/System/Library/CoreServices/Applications/Archive Utility.app",
+"id": "com.apple.archiveutility",
+"version": "10.15",
+"build": "178",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "DVD Player",
+"path": "/System/Library/CoreServices/Applications/DVD Player.app",
+"id": "com.apple.DVDPlayer",
+"version": "6.0",
+"build": "5500.72",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: draws nothing",
+"recovery": "not there"
+},
+"test VM lacks": [
+"DVD drive"
+]
+},
+{
+"name": "Desk View",
+"path": "/System/Library/CoreServices/Applications/Desk View.app",
+"id": "com.apple.DeskCam",
+"version": "2.0",
+"build": "764.60.13.0.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: draws nothing",
+"recovery": "not there"
+},
+"test VM lacks": [
+"camera",
+"iPhone"
+]
+},
+{
+"name": "Directory Utility",
+"path": "/System/Library/CoreServices/Applications/Directory Utility.app",
+"id": "com.apple.DirectoryUtility",
+"version": "7.0",
+"build": "466",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Expansion Slot Utility",
+"path": "/System/Library/CoreServices/Applications/Expansion Slot Utility.app",
+"id": "com.apple.ExpansionSlotUtility",
+"version": "2.0",
+"build": "2.0",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+},
+"test VM lacks": [
+"an Intel Mac"
+]
+},
+{
+"name": "Feedback Assistant",
+"path": "/System/Library/CoreServices/Applications/Feedback Assistant.app",
+"id": "com.apple.appleseed.FeedbackAssistant",
+"version": "5.1",
+"build": "645.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Folder Actions Setup",
+"path": "/System/Library/CoreServices/Applications/Folder Actions Setup.app",
+"id": "com.apple.FolderActionsSetup",
+"version": "1.2",
+"build": "40",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Keychain Access",
+"path": "/System/Library/CoreServices/Applications/Keychain Access.app",
+"id": "com.apple.keychainaccess",
+"version": "11.0",
+"build": "55349.60.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+}
+},
+{
+"name": "Ticket Viewer",
+"path": "/System/Library/CoreServices/Applications/Ticket Viewer.app",
+"id": "com.apple.Ticket-Viewer",
+"version": "4.1",
+"build": "48.40.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Wireless Diagnostics",
+"path": "/System/Library/CoreServices/Applications/Wireless Diagnostics.app",
+"id": "com.apple.wifi.diagnostics",
+"version": "11.0",
+"build": "1163",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: ended by itself",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Wi-Fi card"
+]
+},
+{
+"name": "iOS App Installer",
+"path": "/System/Library/CoreServices/Applications/iOS App Installer.app",
+"id": "com.apple.IPAInstaller",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "AOSUIPrefPaneLauncher",
+"path": "/System/Library/CoreServices/AOSUIPrefPaneLauncher.app",
+"id": "com.apple.AOSUIPrefPaneLauncher",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "AVB Configuration",
+"path": "/System/Library/CoreServices/AVB Configuration.app",
+"id": "com.apple.AVB-Audio-Configuration",
+"version": "1520.3",
+"build": "1520.3",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no window",
+"recovery": "not there"
+},
+"test VM lacks": [
+"AVB network card"
+]
+},
+{
+"name": "Accessibility Reader",
+"path": "/System/Library/CoreServices/Accessibility Reader.app",
+"id": "com.apple.accessibility.AccessibilityReader",
+"version": "1.0",
+"build": "",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "AccessibilityUIServer",
+"path": "/System/Library/CoreServices/AccessibilityUIServer.app",
+"id": "com.apple.AccessibilityUIServer",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "AddPrinter",
+"path": "/System/Library/CoreServices/AddPrinter.app",
+"id": "com.apple.print.add",
+"version": "607",
+"build": "21.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no menu",
+"recovery": "not there"
+}
+},
+{
+"name": "AddressBookUrlForwarder",
+"path": "/System/Library/CoreServices/AddressBookUrlForwarder.app",
+"id": "com.apple.AddressBook.UrlForwarder",
+"version": "14.0",
+"build": "2768.300.51",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "AirDropUI",
+"path": "/System/Library/CoreServices/AirDropUI.app",
+"id": "com.apple.Sharing.AirDropUI",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "AirPlay Receiver",
+"path": "/System/Library/CoreServices/AirPlay Receiver.app",
+"id": "com.apple.airplay.receiver",
+"version": "1.0",
+"build": "1.0",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no menu",
+"recovery": "not there"
+}
+},
+{
+"name": "AirPlayUIAgent",
+"path": "/System/Library/CoreServices/AirPlayUIAgent.app",
+"id": "com.apple.AirPlayUIAgent",
+"version": "2.0",
+"build": "1015.8.1.5.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Apple Diagnostics",
+"path": "/System/Library/CoreServices/Apple Diagnostics.app",
+"id": "com.apple.DiagnosticsModeAssistant",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+}
+},
+{
+"name": "AppleScript Utility",
+"path": "/System/Library/CoreServices/AppleScript Utility.app",
+"id": "com.apple.AppleScriptUtility",
+"version": "1.1.2",
+"build": "44",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "AuthorizationPromptService",
+"path": "/System/Library/CoreServices/AuthorizationPromptService.app",
+"id": "com.apple.tcc.AuthorizationPromptService",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "fails: hangs",
+"recovery": "not tested"
+}
+},
+{
+"name": "Automator Application Stub",
+"path": "/System/Library/CoreServices/Automator Application Stub.app",
+"id": "com.apple.Automator.Automator-Application-Stub",
+"version": "1.3",
+"build": "541",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+}
+},
+{
+"name": "Automator Installer",
+"path": "/System/Library/CoreServices/Automator Installer.app",
+"id": "com.apple.AutomatorInstaller",
+"version": "2.10",
+"build": "541",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Batteries",
+"path": "/System/Library/CoreServices/Batteries.app",
+"id": "com.apple.Batteries",
+"version": "1.0",
+"build": "2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "BluetoothSetupAssistant",
+"path": "/System/Library/CoreServices/BluetoothSetupAssistant.app",
+"id": "com.apple.BluetoothSetupAssistant",
+"version": "9.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no window",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Bluetooth"
+]
+},
+{
+"name": "BluetoothUIServer",
+"path": "/System/Library/CoreServices/BluetoothUIServer.app",
+"id": "com.apple.BluetoothUIServer",
+"version": "9.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "BluetoothUIService",
+"path": "/System/Library/CoreServices/BluetoothUIService.app",
+"id": "com.apple.BluetoothUIService",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "CalendarFileHandler",
+"path": "/System/Library/CoreServices/CalendarFileHandler.app",
+"id": "com.apple.CalendarFileHandler",
+"version": "8.0",
+"build": "133",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Captive Network Assistant",
+"path": "/System/Library/CoreServices/Captive Network Assistant.app",
+"id": "com.apple.CaptiveNetworkAssistant",
+"version": "5.0",
+"build": "5.0",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not tested"
+}
+},
+{
+"name": "Certificate Assistant",
+"path": "/System/Library/CoreServices/Certificate Assistant.app",
+"id": "com.apple.CertificateAssistant",
+"version": "5.0",
+"build": "55203.40.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "ClockAngel",
+"path": "/System/Library/CoreServices/ClockAngel.app",
+"id": "com.apple.ClockAngel",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "ControlCenter",
+"path": "/System/Library/CoreServices/ControlCenter.app",
+"id": "com.apple.controlcenter",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "ControlStrip",
+"path": "/System/Library/CoreServices/ControlStrip.app",
+"id": "com.apple.controlstrip",
+"version": "1.0",
+"build": "238.400",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "CoreLocationAgent",
+"path": "/System/Library/CoreServices/CoreLocationAgent.app",
+"id": "com.apple.CoreLocationAgent",
+"version": "3188.0.11.3.1",
+"build": "3188.0.11.3.1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "CoreServicesUIAgent",
+"path": "/System/Library/CoreServices/CoreServicesUIAgent.app",
+"id": "com.apple.coreservices.uiagent",
+"version": "369",
+"build": "369",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Coverage Details",
+"path": "/System/Library/CoreServices/Coverage Details.app",
+"id": "com.apple.NewDeviceOutreachApp",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Database Events",
+"path": "/System/Library/CoreServices/Database Events.app",
+"id": "com.apple.databaseevents",
+"version": "1.0.6",
+"build": "1.0.6",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Diagnostics Reporter",
+"path": "/System/Library/CoreServices/Diagnostics Reporter.app",
+"id": "com.apple.DiagnosticsReporter",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "DiscHelper",
+"path": "/System/Library/CoreServices/DiscHelper.app",
+"id": "com.apple.DiscHelper",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "DiskImageMounter",
+"path": "/System/Library/CoreServices/DiskImageMounter.app",
+"id": "com.apple.DiskImageMounter",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: no window",
+"recovery": "not tested"
+}
+},
+{
+"name": "Dock",
+"path": "/System/Library/CoreServices/Dock.app",
+"id": "com.apple.dock",
+"version": "1.8",
+"build": "2571.2.6",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Dwell Control",
+"path": "/System/Library/CoreServices/Dwell Control.app",
+"id": "com.apple.DwellControl",
+"version": "1.0",
+"build": "383",
+"kind": "background",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not tested"
+}
+},
+{
+"name": "Enhanced Logging",
+"path": "/System/Library/CoreServices/Enhanced Logging.app",
+"id": "com.apple.EnhancedLogging",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Erase Assistant",
+"path": "/System/Library/CoreServices/Erase Assistant.app",
+"id": "com.apple.EraseAssistant",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "not tested",
+"recovery": "not there"
+}
+},
+{
+"name": "EscrowSecurityAlert",
+"path": "/System/Library/CoreServices/EscrowSecurityAlert.app",
+"id": "com.apple.EscrowSecurityAlert",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: hangs",
+"recovery": "not there"
+}
+},
+{
+"name": "Family",
+"path": "/System/Library/CoreServices/Family.app",
+"id": "com.apple.Family",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "FamilyExtensionHost",
+"path": "/System/Library/CoreServices/FamilyExtensionHost.app",
+"id": "com.apple.FamilyExtensionHost",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account"
+]
+},
+{
+"name": "FileProvider-Feedback",
+"path": "/System/Library/CoreServices/FileProvider-Feedback.app",
+"id": "com.apple.FileProvider-Feedback",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Finder",
+"path": "/System/Library/CoreServices/Finder.app",
+"id": "com.apple.finder",
+"version": "27.3",
+"build": "1865.2.8",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "FolderActionsDispatcher",
+"path": "/System/Library/CoreServices/FolderActionsDispatcher.app",
+"id": "com.apple.FolderActionsDispatcher",
+"version": "1.0",
+"build": "1",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "not tested",
+"recovery": "not there"
+}
+},
+{
+"name": "Game Center",
+"path": "/System/Library/CoreServices/Game Center.app",
+"id": "com.apple.gamecenter",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "GameOverlayUI",
+"path": "/System/Library/CoreServices/GameOverlayUI.app",
+"id": "com.apple.GameOverlayUI",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "GameTrampoline",
+"path": "/System/Library/CoreServices/GameTrampoline.app",
+"id": "com.apple.GameTrampoline",
+"version": "",
+"build": "821.2.11",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "IOUIAgent",
+"path": "/System/Library/CoreServices/IOUIAgent.app",
+"id": "com.apple.IOUIAgent",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Image Events",
+"path": "/System/Library/CoreServices/Image Events.app",
+"id": "com.apple.imageevents",
+"version": "1.1.6",
+"build": "1.1.6",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Install Command Line Developer Tools",
+"path": "/System/Library/CoreServices/Install Command Line Developer Tools.app",
+"id": "com.apple.dt.CommandLineTools.installondemand",
+"version": "",
+"build": "2418",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Install in Progress",
+"path": "/System/Library/CoreServices/Install in Progress.app",
+"id": "com.apple.PackageUIKit.Install-in-Progress",
+"version": "3.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Installer Progress",
+"path": "/System/Library/CoreServices/Installer Progress.app",
+"id": "com.apple.Installer-Progress",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "not tested",
+"recovery": "not tested"
+}
+},
+{
+"name": "Installer",
+"path": "/System/Library/CoreServices/Installer.app",
+"id": "com.apple.installer",
+"version": "6.2.0",
+"build": "1371",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "JavaLauncher",
+"path": "/System/Library/CoreServices/JavaLauncher.app",
+"id": "com.apple.JavaLauncher",
+"version": "326",
+"build": "326",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "KeyboardAccessAgent",
+"path": "/System/Library/CoreServices/KeyboardAccessAgent.app",
+"id": "com.apple.KeyboardAccessAgent",
+"version": "10",
+"build": "993",
+"kind": "background",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "fails: hangs",
+"recovery": "not tested"
+}
+},
+{
+"name": "KeyboardSetupAssistant",
+"path": "/System/Library/CoreServices/KeyboardSetupAssistant.app",
+"id": "com.apple.KeyboardSetupAssistant",
+"version": "1.0",
+"build": "2.0",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Keychain Circle Notification",
+"path": "/System/Library/CoreServices/Keychain Circle Notification.app",
+"id": "com.apple.security.Keychain-Circle-Notification",
+"version": "1.0",
+"build": "62460.61.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: no window",
+"recovery": "not tested"
+}
+},
+{
+"name": "Language Chooser",
+"path": "/System/Library/CoreServices/Language Chooser.app",
+"id": "com.apple.Language-Chooser",
+"version": "1.0",
+"build": "781",
+"kind": "app",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "opens",
+"recovery": "not tested"
+}
+},
+{
+"name": "MDMMigrationTrampoline",
+"path": "/System/Library/CoreServices/MDMMigrationTrampoline.app",
+"id": "com.apple.MDMMigrationTrampoline",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "MTLReplayer",
+"path": "/System/Library/CoreServices/MTLReplayer.app",
+"id": "com.apple.MTLReplayer",
+"version": "2027.2.5",
+"build": "2027.2.5",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "MacInCallService",
+"path": "/System/Library/CoreServices/MacInCallService.app",
+"id": "com.apple.InCallService",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "ManagedClient",
+"path": "/System/Library/CoreServices/ManagedClient.app",
+"id": "com.apple.ManagedClient",
+"version": "18.0",
+"build": "1800",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: hangs",
+"recovery": "not there"
+}
+},
+{
+"name": "MediaRemoteUI",
+"path": "/System/Library/CoreServices/MediaRemoteUI.app",
+"id": "com.apple.MediaRemoteUI",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no menu",
+"recovery": "not there"
+}
+},
+{
+"name": "MediaRemoteUIService",
+"path": "/System/Library/CoreServices/MediaRemoteUIService.app",
+"id": "com.apple.MediaRemoteUIService",
+"version": "1.0",
+"build": "1.0",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Medical Imaging Calibrator",
+"path": "/System/Library/CoreServices/Medical Imaging Calibrator.app",
+"id": "com.apple.MedicalImagingCalibrator",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple's own display"
+]
+},
+{
+"name": "Memory Slot Utility",
+"path": "/System/Library/CoreServices/Memory Slot Utility.app",
+"id": "com.apple.MemorySlotUtility",
+"version": "1.5.3",
+"build": "1.5.3b1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't quit",
+"recovery": "not there"
+}
+},
+{
+"name": "MenuBarAgent",
+"path": "/System/Library/CoreServices/MenuBarAgent.app",
+"id": "com.apple.MenuBarAgent",
+"version": "1.0",
+"build": "97.2.11",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: no window",
+"recovery": "not tested"
+}
+},
+{
+"name": "MusicRecognitionMac",
+"path": "/System/Library/CoreServices/MusicRecognitionMac.app",
+"id": "com.apple.musicrecognition.mac",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no menu",
+"recovery": "not there"
+}
+},
+{
+"name": "NetAuthAgent",
+"path": "/System/Library/CoreServices/NetAuthAgent.app",
+"id": "com.apple.NetAuthAgent",
+"version": "6.2",
+"build": "6.2",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not tested"
+}
+},
+{
+"name": "NotificationCenter",
+"path": "/System/Library/CoreServices/NotificationCenter.app",
+"id": "com.apple.notificationcenterui",
+"version": "1.0",
+"build": "1674.2.13",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "NowPlayingTouchUI",
+"path": "/System/Library/CoreServices/NowPlayingTouchUI.app",
+"id": "com.apple.NowPlayingTouchUI",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "OBEXAgent",
+"path": "/System/Library/CoreServices/OBEXAgent.app",
+"id": "com.apple.OBEXAgent",
+"version": "9.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "OSDUIHelper",
+"path": "/System/Library/CoreServices/OSDUIHelper.app",
+"id": "com.apple.OSDUIHelper",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "PIPAgent",
+"path": "/System/Library/CoreServices/PIPAgent.app",
+"id": "com.apple.PIPAgent",
+"version": "2.0",
+"build": "178.2.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Paired Devices",
+"path": "/System/Library/CoreServices/Paired Devices.app",
+"id": "com.apple.PairedDevices",
+"version": "7.1",
+"build": "715.2",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Bluetooth"
+]
+},
+{
+"name": "Pass Viewer",
+"path": "/System/Library/CoreServices/Pass Viewer.app",
+"id": "com.apple.Pass-Viewer",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "PeopleMessageService",
+"path": "/System/Library/CoreServices/PeopleMessageService.app",
+"id": "com.apple.PeopleMessageService",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no window",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple Account"
+]
+},
+{
+"name": "PeopleViewService",
+"path": "/System/Library/CoreServices/PeopleViewService.app",
+"id": "com.apple.PeopleViewService",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "PowerChime",
+"path": "/System/Library/CoreServices/PowerChime.app",
+"id": "com.apple.PowerChime",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not tested"
+}
+},
+{
+"name": "PreloginSystemBannerRenderer",
+"path": "/System/Library/CoreServices/PreloginSystemBannerRenderer.app",
+"id": "com.apple.controlcenter.PreloginSystemBannerRenderer",
+"version": "1.0",
+"build": "810.2.17",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: doesn't start",
+"recovery": "not there"
+}
+},
+{
+"name": "PreviewShell",
+"path": "/System/Library/CoreServices/PreviewShell.app",
+"id": "com.apple.PreviewShell",
+"version": "16.0",
+"build": "24.30.9",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "PreviewShellMac",
+"path": "/System/Library/CoreServices/PreviewShellMac.app",
+"id": "com.apple.PreviewShellMac",
+"version": "16.0",
+"build": "24.30.9",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Pro Display Calibrator",
+"path": "/System/Library/CoreServices/Pro Display Calibrator.app",
+"id": "com.apple.displaycalibrator",
+"version": "",
+"build": "214.3.5",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens, rest not testable",
+"recovery": "not there"
+},
+"test VM lacks": [
+"Apple's own display"
+]
+},
+{
+"name": "Problem Reporter",
+"path": "/System/Library/CoreServices/Problem Reporter.app",
+"id": "com.apple.ProblemReporter",
+"version": "10.13",
+"build": "15146",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "ProfileHelper",
+"path": "/System/Library/CoreServices/ProfileHelper.app",
+"id": "com.apple.mcx.ProfileHelper",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "RapportUIAgent",
+"path": "/System/Library/CoreServices/RapportUIAgent.app",
+"id": "com.apple.RapportUIAgent",
+"version": "7.1",
+"build": "715.2",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "RegisterPluginIMApp",
+"path": "/System/Library/CoreServices/RegisterPluginIMApp.app",
+"id": "com.apple.pluginIM.pluginIMRegistrator",
+"version": "26.200",
+"build": "25",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Rosetta 2 Updater",
+"path": "/System/Library/CoreServices/Rosetta 2 Updater.app",
+"id": "com.apple.OAHSoftwareUpdateApp",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "not tested",
+"recovery": "not there"
+}
+},
+{
+"name": "Screen Time",
+"path": "/System/Library/CoreServices/Screen Time.app",
+"id": "com.apple.ScreenTimeWidgetApplication",
+"version": "3.0",
+"build": "655.2.12.400",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "ScreenSaverEngine",
+"path": "/System/Library/CoreServices/ScreenSaverEngine.app",
+"id": "com.apple.ScreenSaver.Engine",
+"version": "5.0",
+"build": "2027.0.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "not tested",
+"recovery": "not there"
+}
+},
+{
+"name": "Script Menu",
+"path": "/System/Library/CoreServices/Script Menu.app",
+"id": "com.apple.ScriptMenuApp",
+"version": "1",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "ScriptMonitor",
+"path": "/System/Library/CoreServices/ScriptMonitor.app",
+"id": "com.apple.ScriptMonitor",
+"version": "1.0.1",
+"build": "10.1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "ServicesPaymentAngel",
+"path": "/System/Library/CoreServices/ServicesPaymentAngel.app",
+"id": "com.apple.ServicesPaymentAngel",
+"version": "1.2.17",
+"build": "1.2.17",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "SettingsPlaceholder",
+"path": "/System/Library/CoreServices/SettingsPlaceholder.app",
+"id": "com.apple.Settings",
+"version": "1.0",
+"build": "2027.2.5",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Setup Assistant",
+"path": "/System/Library/CoreServices/Setup Assistant.app",
+"id": "com.apple.SetupAssistant",
+"version": "10.10",
+"build": "7550.2.8.500",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "not tested",
+"recovery": "not there"
+}
+},
+{
+"name": "ShortcutDroplet",
+"path": "/System/Library/CoreServices/ShortcutDroplet.app",
+"id": "com.apple.shortcuts.droplet",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Shortcuts Events",
+"path": "/System/Library/CoreServices/Shortcuts Events.app",
+"id": "com.apple.shortcuts.events",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "ShortcutsActions",
+"path": "/System/Library/CoreServices/ShortcutsActions.app",
+"id": "com.apple.ShortcutsActions",
+"version": "",
+"build": "",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "Siri",
+"path": "/System/Library/CoreServices/Siri.app",
+"id": "com.apple.Siri",
+"version": "3610.8.2.14.1",
+"build": "3610.8.2.14.1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "Software Update",
+"path": "/System/Library/CoreServices/Software Update.app",
+"id": "com.apple.SoftwareUpdate",
+"version": "6",
+"build": "2412.40.12",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "SpacesTouchBarAgent",
+"path": "/System/Library/CoreServices/SpacesTouchBarAgent.app",
+"id": "com.apple.SpacesTouchBarAgent",
+"version": "1.0",
+"build": "2571.2.6",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "Spotlight",
+"path": "/System/Library/CoreServices/Spotlight.app",
+"id": "com.apple.Spotlight",
+"version": "1.0",
+"build": "250.3.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "StageManagerOnboarding",
+"path": "/System/Library/CoreServices/StageManagerOnboarding.app",
+"id": "com.apple.windowmanager.StageManagerOnboarding",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no menu",
+"recovery": "not there"
+}
+},
+{
+"name": "System Events",
+"path": "/System/Library/CoreServices/System Events.app",
+"id": "com.apple.systemevents",
+"version": "1.3.6",
+"build": "1.3.6",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "SystemIntents",
+"path": "/System/Library/CoreServices/SystemIntents.app",
+"id": "com.apple.SystemIntents",
+"version": "1.0",
+"build": "18.1.1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "SystemUIServer",
+"path": "/System/Library/CoreServices/SystemUIServer.app",
+"id": "com.apple.systemuiserver",
+"version": "1.7",
+"build": "555.2.1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "TextInputMenuAgent",
+"path": "/System/Library/CoreServices/TextInputMenuAgent.app",
+"id": "com.apple.TextInputMenuAgent",
+"version": "1.0",
+"build": "306",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "TextInputSwitcher",
+"path": "/System/Library/CoreServices/TextInputSwitcher.app",
+"id": "com.apple.TextInputSwitcher",
+"version": "1.1",
+"build": "306",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: no window",
+"recovery": "not tested"
+}
+},
+{
+"name": "ThermalTrap",
+"path": "/System/Library/CoreServices/ThermalTrap.app",
+"id": "com.apple.ThermalTrap",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "TipsSpotlightHandler",
+"path": "/System/Library/CoreServices/TipsSpotlightHandler.app",
+"id": "com.apple.tips",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "UIKitSystem",
+"path": "/System/Library/CoreServices/UIKitSystem.app",
+"id": "com.apple.UIKitSystemApp",
+"version": "1.0",
+"build": "621",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: hangs",
+"recovery": "not there"
+}
+},
+{
+"name": "UniversalAccessControl",
+"path": "/System/Library/CoreServices/UniversalAccessControl.app",
+"id": "com.apple.UniversalAccessControl",
+"version": "7.0",
+"build": "724",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "UniversalControl",
+"path": "/System/Library/CoreServices/UniversalControl.app",
+"id": "com.apple.universalcontrol",
+"version": "1.0",
+"build": "199.2.2",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: hangs",
+"recovery": "not there"
+}
+},
+{
+"name": "UnmountAssistantAgent",
+"path": "/System/Library/CoreServices/UnmountAssistantAgent.app",
+"id": "com.apple.UnmountAssistantAgent",
+"version": "5.0",
+"build": "5.0",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "UserNotificationCenter",
+"path": "/System/Library/CoreServices/UserNotificationCenter.app",
+"id": "com.apple.UserNotificationCenter",
+"version": "82",
+"build": "82",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: ended by itself",
+"recovery": "not there"
+}
+},
+{
+"name": "VoiceOver",
+"path": "/System/Library/CoreServices/VoiceOver.app",
+"id": "com.apple.VoiceOver",
+"version": "10",
+"build": "993",
+"kind": "background",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "fails: hangs",
+"recovery": "not tested"
+}
+},
+{
+"name": "WallpaperAgent",
+"path": "/System/Library/CoreServices/WallpaperAgent.app",
+"id": "com.apple.wallpaper.agent",
+"version": "1.0",
+"build": "313.2.6",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "WatchFaceAlert",
+"path": "/System/Library/CoreServices/WatchFaceAlert.app",
+"id": "com.apple.WatchFaceAlert",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "WiFiAgent",
+"path": "/System/Library/CoreServices/WiFiAgent.app",
+"id": "com.apple.wifi.WiFiAgent",
+"version": "1.0",
+"build": "19180.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "both",
+"state": {
+"full": "helper: no window",
+"recovery": "not tested"
+}
+},
+{
+"name": "WidgetKit Simulator",
+"path": "/System/Library/CoreServices/WidgetKit Simulator.app",
+"id": "com.apple.widgetkit.simulator",
+"version": "1.0",
+"build": "1",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "opens",
+"recovery": "not there"
+}
+},
+{
+"name": "WidgetRenderer_Activities",
+"path": "/System/Library/CoreServices/WidgetRenderer_Activities.app",
+"id": "com.apple.chrono.WidgetRenderer-Activities",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "WindowManager",
+"path": "/System/Library/CoreServices/WindowManager.app",
+"id": "com.apple.WindowManager",
+"version": "1.0",
+"build": "462.2.16",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "WorkoutAlert-Mac",
+"path": "/System/Library/CoreServices/WorkoutAlert-Mac.app",
+"id": "com.apple.WorkoutAlert-Mac",
+"version": "1.0",
+"build": "1",
+"kind": "background",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: no menu",
+"recovery": "not there"
+}
+},
+{
+"name": "iCloud+",
+"path": "/System/Library/CoreServices/iCloud+.app",
+"id": "com.apple.icq",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "iCloud",
+"path": "/System/Library/CoreServices/iCloud.app",
+"id": "com.apple.CloudKit.ShareBear",
+"version": "1.0",
+"build": "1",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "helper: no window",
+"recovery": "not there"
+}
+},
+{
+"name": "loginwindow",
+"path": "/System/Library/CoreServices/loginwindow.app",
+"id": "com.apple.loginwindow",
+"version": "9.0",
+"build": "3109.2.5",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "not tested",
+"recovery": "not there"
+}
+},
+{
+"name": "rcd",
+"path": "/System/Library/CoreServices/rcd.app",
+"id": "com.apple.rcd",
+"version": "364",
+"build": "364",
+"kind": "app",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: hangs",
+"recovery": "not there"
+}
+},
+{
+"name": "screencaptureui",
+"path": "/System/Library/CoreServices/screencaptureui.app",
+"id": "com.apple.screencaptureui",
+"version": "1.0",
+"build": "454.2.3",
+"kind": "agent",
+"macos": "27.3.1",
+"system": "full",
+"state": {
+"full": "fails: draws nothing",
+"recovery": "not there"
+}
+},
+{
+"name": "RepairAssistant",
+"path": "/System/Applications/RepairAssistant.app",
+"id": "com.apple.RepairAssistant",
+"version": "1.0",
+"build": "1",
 "kind": "app",
 "macos": "27.3.1",
 "system": "recovery",
@@ -42,20 +2960,6 @@
 }
 },
 {
-"name": "Terminal",
-"path": "/System/Applications/Utilities/Terminal.app",
-"id": "com.apple.Terminal",
-"version": "2.15",
-"build": "489.11",
-"kind": "app",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
 "name": "Web Browser",
 "path": "/System/Applications/Web Browser.app",
 "id": "com.apple.RecoveryBrowser",
@@ -70,210 +2974,11 @@
 }
 },
 {
-"name": "AuthorizationPromptService",
-"path": "/System/Library/CoreServices/AuthorizationPromptService.app",
-"id": "com.apple.tcc.AuthorizationPromptService",
-"version": "1.0",
-"build": "1",
-"kind": "app",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "Captive Network Assistant",
-"path": "/System/Library/CoreServices/Captive Network Assistant.app",
-"id": "com.apple.CaptiveNetworkAssistant",
-"version": "5.0",
-"build": "5.0",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "DiskImageMounter",
-"path": "/System/Library/CoreServices/DiskImageMounter.app",
-"id": "com.apple.DiskImageMounter",
-"version": "1.0",
-"build": "1",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "Dwell Control",
-"path": "/System/Library/CoreServices/Dwell Control.app",
-"id": "com.apple.DwellControl",
-"version": "1.0",
-"build": "383",
-"kind": "background",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "Installer Progress",
-"path": "/System/Library/CoreServices/Installer Progress.app",
-"id": "com.apple.Installer-Progress",
-"version": "1.0",
-"build": "1",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "KeyboardAccessAgent",
-"path": "/System/Library/CoreServices/KeyboardAccessAgent.app",
-"id": "com.apple.KeyboardAccessAgent",
-"version": "10",
-"build": "993",
-"kind": "background",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "Keychain Circle Notification",
-"path": "/System/Library/CoreServices/Keychain Circle Notification.app",
-"id": "com.apple.security.Keychain-Circle-Notification",
-"version": "1.0",
-"build": "62460.61.3",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "Language Chooser",
-"path": "/System/Library/CoreServices/Language Chooser.app",
-"id": "com.apple.Language-Chooser",
-"version": "1.0",
-"build": "781",
-"kind": "app",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-},
-"may use": [
-"bluetooth"
-]
-},
-{
-"name": "MenuBarAgent",
-"path": "/System/Library/CoreServices/MenuBarAgent.app",
-"id": "com.apple.MenuBarAgent",
-"version": "1.0",
-"build": "97.2.11",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "NetAuthAgent",
-"path": "/System/Library/CoreServices/NetAuthAgent.app",
-"id": "com.apple.NetAuthAgent",
-"version": "6.2",
-"build": "6.2",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "PowerChime",
-"path": "/System/Library/CoreServices/PowerChime.app",
-"id": "com.apple.PowerChime",
-"version": "1.0",
-"build": "1",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
 "name": "RecoveryOS Agent",
 "path": "/System/Library/CoreServices/RecoveryOS Agent.app",
 "id": "com.apple.RecoveryOS-Agent",
 "version": "",
 "build": "",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "TextInputSwitcher",
-"path": "/System/Library/CoreServices/TextInputSwitcher.app",
-"id": "com.apple.TextInputSwitcher",
-"version": "1.1",
-"build": "306",
-"kind": "agent",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "VoiceOver",
-"path": "/System/Library/CoreServices/VoiceOver.app",
-"id": "com.apple.VoiceOver",
-"version": "10",
-"build": "993",
-"kind": "background",
-"macos": "27.3.1",
-"system": "recovery",
-"state": {
-"full": "not there",
-"recovery": "not tested"
-}
-},
-{
-"name": "WiFiAgent",
-"path": "/System/Library/CoreServices/WiFiAgent.app",
-"id": "com.apple.wifi.WiFiAgent",
-"version": "1.0",
-"build": "19180.3",
 "kind": "agent",
 "macos": "27.3.1",
 "system": "recovery",
@@ -658,7 +3363,7 @@
 "macos": "26.6.2",
 "system": "full",
 "state": {
-"full": "not tested",
+"full": "works",
 "recovery": "not there"
 },
 "recovery lacks": [
@@ -761,7 +3466,7 @@
 "macos": "26.6.2",
 "system": "full",
 "state": {
-"full": "not tested",
+"full": "fails: crashes",
 "recovery": "not there"
 },
 "recovery lacks": [
@@ -908,7 +3613,7 @@
 "macos": "26.6.2",
 "system": "full",
 "state": {
-"full": "not tested",
+"full": "opens, rest not testable",
 "recovery": "not there"
 },
 "recovery lacks": [
