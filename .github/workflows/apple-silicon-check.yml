@@ -109,12 +109,12 @@ jobs:
           tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true
           "$h/uvm-boot-test" delete $v; test ! -e "$c/other-macos/$v"
           mkdir -p "$c/lab"; touch "$c/lab/keep"; "$h/uvm-boot-test" delete 27.3.1; test -e "$c/lab/keep"; test ! -e "$c/base.img"; ls -A "$c"
-      - name: Two releases that Apple only has as whole updates can be made, and the automatic tests know the list
+      - name: Releases of macOS 11 and two that Apple only has as whole updates can be made, and the automatic tests know the list
         if: ${{ !cancelled() }}
         run: |
           h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; c=~/Library/Caches/macos-uvm-boot-test
           "$h/uvm-boot-test" tests plan both newest | tee /tmp/check/plan.txt | tail -3; ! "$h/uvm-boot-test" tests plan recovery 15.99
-          for v in 12.7.6 26.7.5; do
+          for v in 11.2 11.5.2 11.6.1 11.7.10 12.7.6 26.7.5; do
             "$h/uvm-boot-test" get $v > /tmp/check/update-$v.txt 2>&1 || { tail -40 /tmp/check/update-$v.txt; exit 1; }
             hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/update "$c/other-macos/$v/base.img"
             plutil -extract ProductVersion raw /tmp/update/System/Library/CoreServices/SystemVersion.plist | grep -x $v; cmp /tmp/update/sbin/launchd "$h/uvm-init"

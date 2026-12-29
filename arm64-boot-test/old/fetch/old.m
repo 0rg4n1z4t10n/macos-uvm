@@ -227,7 +227,9 @@ static NSDictionary *manifest_of(const old_release *r, NSDictionary **about) {
     *about = d ? [NSPropertyListSerialization propertyListWithData:d options:0 format:NULL error:nil] : nil;
     for (NSDictionary *one in (*about)[@"BuildIdentities"])
         if ([one[@"Info"][@"DeviceClass"] isEqual:@"j274ap"] && (r->pieces || [one[@"Info"][@"RestoreBehavior"] isEqual:@"Erase"])) return one[@"Manifest"];
-    return fprintf(stderr, "Apple's image has no parts for the first Apple silicon Mac\n"), nil;
+    NSMutableArray *has = [NSMutableArray array];
+    for (NSDictionary *one in (*about)[@"BuildIdentities"]) [has addObject:[NSString stringWithFormat:@"%@ %@", one[@"Info"][@"DeviceClass"], one[@"Info"][@"RestoreBehavior"]]];
+    return fprintf(stderr, "Apple's image has no parts for the first Apple silicon Mac, %s\n", d ? [has componentsJoinedByString:@", "].UTF8String : "and no list of parts"), nil;
 }
 
 /* A file of the image by its path beside BuildManifest.plist, or by its name alone where that path leads elsewhere. */
