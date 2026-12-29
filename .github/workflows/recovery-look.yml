@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 106
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 107
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,24 +15,19 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, lion] }
+      matrix: { version: [10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6, 10.13.2-17C88, 10.13.6, 10.14.1-18B75, 10.15.1-19B88, 10.15.7, asks, rest, two, u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11] }
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip > /dev/null
-          mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH
-          if [ ${{ matrix.version }} = lion ]; then
-            curl -fsSL --compressed https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog | grep -o "http[^<]*041-85207[^<]*pkg" | sort -u | tee urls | sed 's/^/GOT|/'
-            u=$(head -1 urls); curl -fsS -o x.pkg "${u/http:/https:}" && bsdtar -tvf x.pkg | head -20 | sed 's/^/GOT|/'; mkdir w; bsdtar -xf x.pkg -C w; for f in $(find w -name Payload); do (mkdir -p p; cd p; bsdtar -xf "../$f"); done; find p w -type f -size +20k -printf "GOT|%p|%s\n" | head -20
-            d=$(find p w -name "RecoveryHDMeta.dmg" | head -1); 7z x -y -om "$d" > /dev/null; find m -type f -printf "GOT|%p|%s\n" | head; b=$(find m p w -name BaseSystem.dmg | head -1); k/recovery "$b" out 2>&1 | tail -3 | sed 's/^/GOT|/'; sha256sum "$b" | sed 's/^/GOT|/'
-            exit 0
-          fi
-          python3 - ${{ matrix.version }} > work.txt <<'P'
-          import json, sys
-          r = [x for x in json.load(open('intel-guests/releases-intel.json'))['releases'] if x['recovery']['from'] == 'update']
-          for i, x in enumerate(r):
-              if i % 12 == int(sys.argv[1]): y = x['recovery']; print(x['version'] + '-' + x['build'], y['address'], y.get('package', '-'), y['member'], sep='|')
+          mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
+          printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
+          v=${{ matrix.version }}
+          if [ $v = rest ]; then
+          python3 - > work.txt <<'P'
+          import json
+          for x in json.load(open('intel-guests/releases-intel.json'))['releases']:
+              if x['build'] in '17G14019 18G3020 19B88 19H1519 18G6032 19F101 19H1922 17C89 17G3025 17G14033 18G4032 19C58 19H1615'.split(): y = x['recovery']; print(x['version'] + '-' + x['build'], y['address'], y.get('package', '-'), y['member'], sep='|')
           P
           while IFS='|' read -r v url package member; do
             rm -rf w; mkdir w; at=
@@ -53,3 +48,57 @@ jobs:
               ;; esac
             s=$(date +%s); UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json bash k/fetch.sh "$v" w/base.dmg > w/said 2>&1; echo "GOT|$v|fetched $?|$(tail -1 w/said | cut -c1-150)|$(stat -c %s w/base.dmg)|$(($(date +%s) - s)) s"
           done < work.txt
+          exit 0
+          fi
+          if [ $v = two ]; then
+            for u in 2019/cert/041-91757-20191011-abdea9e8-77a1-49a5-abcf-694422262e77/macOSUpd10.13.6Supplemental.dmg 2019/cert/041-88766-20191011-cdba6b55-0244-4d87-8258-cf906d1249ef/macOSUpd10.14.1Supplemental.dmg; do
+              rm -rf t; mkdir t; curl -fsS -o t/x.dmg https://updates.cdn-apple.com/$u; 7z x -y -ot/a t/x.dmg > /dev/null 2>&1
+              find t/a -type f -size +1k -printf 'GOT|two|%P|%s\n' | head -20; find t/a -name '*.pkg' | while read -r p; do file "$p" | cut -c1-150 | sed 's/^/GOT|two|/'; bsdtar -tvf "$p" 2>&1 | awk '{print "GOT|two|   " $5, $NF}' | head -30; done
+            done
+            exit 0
+          fi
+          if [[ $v = u* ]]; then
+          cat > build.py <<'P'
+          import lzma, re, struct, subprocess, sys
+          p = subprocess.Popen(['bsdtar', '-xOf', sys.argv[1], sys.argv[2]], stdout=subprocess.PIPE); head = p.stdout.read(4)
+          def parts():
+              if head == b'pbzx':
+                  p.stdout.read(8)
+                  while len(h := p.stdout.read(16)) == 16:
+                      n, z = struct.unpack('>QQ', h); d = p.stdout.read(z); yield lzma.decompress(d) if d[:6] == b'\xfd7zXZ\0' else d
+              else:
+                  import zlib, bz2
+                  z = zlib.decompressobj(31) if head[:2] == b'\x1f\x8b' else bz2.BZ2Decompressor(); d = head
+                  while d: yield z.decompress(d); d = p.stdout.read(1 << 20)
+          keep = b''
+          for d in parts():
+              keep = keep[-8192:] + d; at = keep.find(b'ProductBuildVersion</key>')
+              if at >= 0:
+                  m = re.search(rb'ProductBuildVersion</key>\s*<string>([^<]*).*?ProductVersion</key>\s*<string>([^<]*)', keep[at:at + 2000], re.S)
+                  if m: print(m[2].decode(), m[1].decode()); break
+          p.kill()
+          P
+            awk -v n=${v#u} 'NR % 12 == n' intel-guests/updates-intel.txt | while read -r u; do
+              n=${u##*/}; rm -rf t; mkdir t; curl -fsS --retry 3 -o t/x.dmg "https://updates.cdn-apple.com/$u" < /dev/null; 7z x -y -ot/a t/x.dmg '*.pkg' -r > /dev/null 2>&1 < /dev/null; rm t/x.dmg
+              find t/a -name '*.pkg' -type f | while read -r p; do
+                bsdtar -xOf "$p" Distribution > t/d 2> /dev/null < /dev/null
+                inner=$(bsdtar -tf "$p" < /dev/null 2> /dev/null | grep 'Payload$' | grep -i 'Upd' | grep -v 'Recovery\|Patch' | head -1)
+                echo "UPD|$n|$(python3 build.py "$p" "$inner" < /dev/null 2>&1 | tail -1)|$inner|$(grep -oE "(compareVersions|== *'|allowedVersions|ProductBuildVersion|os-version|BUILD|VERSION)[^;>]{0,110}" t/d | tr -s ' \n' ' ' | cut -c1-900)"
+              done
+            done
+            exit 0
+          fi
+          if [ $v = asks ]; then
+            random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n' | tr a-f A-F; }
+            ask() { # PATH BOARD SERIAL
+              c=$(curl -sS -A InternetRecovery/1.0 -D - -o /dev/null https://osrecovery.apple.com/ | tr -d '\r' | sed -n 's/^[Ss]et-[Cc]ookie: \(session=[^;]*\).*/\1/p' | head -1)
+              printf 'cid=%s\nsn=%s\nbid=%s\nk=%s\nfg=%s\nos=default' "$(random 8)" "$3" "$2" "$(random 32)" "$(random 32)" | curl -sS -w 'HTTP %{http_code}\n' -A InternetRecovery/1.0 -b "$c" -H 'Content-Type: text/plain' --data-binary @- "https://osrecovery.apple.com$1" | cut -c1-200 | sed -E 's/^(AT|CT): .*/\1: (a token)/' | sed "s/^/GOT|$1|$2|/"
+            }
+            for p in OSInstaller InstallESD RecoveryImage; do for b in Mac-C3EC7CD22292981F:00000000000F0HM00 Mac-7DF2A3B5E5D671ED:00000000000F65100 Mac-F60DEB81FF30ACF6:00000000000FNN100 Mac-E43C1C25D4880AD6:00000000000GDVW00 Mac-FFE5EF870D7BA81A:00000000000GQRX00 Mac-77F17D7DA9285301:00000000000J0DX00; do ask /InstallationPayload/$p ${b%:*} ${b#*:}; [ $p != InstallESD ] || break; done; done
+            for c in index-lion-snowleopard-leopard index-mountainlion-lion-snowleopard-leopard index-10.9-mountainlion-lion-snowleopard-leopard; do curl -fsSL --compressed https://swscan.apple.com/content/catalogs/others/$c.merged-1.sucatalog | grep -o "http[^<]*RecoveryHDUpdate[^<]*pkg\|http[^<]*InstallESD[^<]*" | sort -u | sed "s/^/GOT|$c|/"; done
+            exit 0
+          fi
+          bash k/fetch.sh $v base.dmg 2>&1 | tail -3; k/recovery disk base.dmg raw; rm base.dmg; 7z x -y -oall raw > /dev/null 2>&1; cd all; [ -d */System ] && cd */
+          find . -maxdepth 2 -name "Install*" | sed "s/^/GOT|$v|/"; ls System/Installation System/Installation/CDIS 2> /dev/null | tr '\n' ' ' | sed "s/^/GOT|$v|/"; echo
+          grep -rlaE "InstallationPayload|osrecovery|sucatalog|swscan" . 2> /dev/null | head -40 | while read -r f; do echo "GOT|$v|FILE $f"; strings -a -n 6 "$f" | grep -aE "InstallationPayload|osrecovery|sucatalog|swscan|https?://[a-z.]*apple.com" | sort -u | cut -c1-200 | head -14 | sed "s/^/GOT|$v|   /"; done
+          find . -name "InstallInfo.plist" -o -name "MajorOSInfo*" -o -name "InstallableMachines*" -o -name "*.smd" -o -name "OSInstall.mpkg" | head | sed "s/^/GOT|$v|/"; for f in $(find . -name InstallInfo.plist | tr ' ' '?' | head -2); do tr -d '\n\t' < "$f" | cut -c1-1200 | sed "s/^/GOT|$v|/"; echo; done
