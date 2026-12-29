@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 110
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 111
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6, 10.15.7] }
+      matrix: { version: [SecUpd2022-005Catalina, SecUpd2021-004Mojave, macOSUpd10.15.5, macOSUpd10.14.5, SecUpd2020-006HighSierra] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -23,7 +23,6 @@ jobs:
           mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
           v=${{ matrix.version }}
-          bash k/fetch.sh $v base.dmg 2>&1 | tail -2; k/recovery disk base.dmg raw; rm base.dmg; 7z x -y -oall raw > /dev/null 2>&1; cd all; [ -d System ] || cd "$(dirname "$(find . -maxdepth 3 -name System | head -1)")"
-          for f in usr/bin/{perl,curl,openssl,shasum,nscurl,python,ruby,xxd,od,hdiutil,pkgutil,awk,sed,stat,tr,head,osascript,plutil,defaults,uuidgen} usr/sbin/{nvram,ioreg,sysctl,system_profiler,diskutil,networksetup,pkgutil} sbin/{mount_exfat,mount_msdos,mount_hfs,sha256sum} bin/{bash,sh,dd,cat} etc/ssl/cert.pem usr/share/curl/curl-ca-bundle.crt; do [ -e $f ] && printf '%s ' $f; done | sed "s/^/GOT|$v|has /"; echo
-          find . -path '*perl*' -name 'SHA.*' | head -4 | sed "s/^/GOT|$v|/"; find . -path '*System/Library/Perl*' -maxdepth 5 | wc -l | sed "s/^/GOT|$v|perl files /"
-          strings -a usr/lib/libcurl.4.dylib | grep -E '^libcurl/|SecureTransport|^OpenSSL [0-9]|LibreSSL [0-9]' | head -3 | sed "s/^/GOT|$v|/"
+          u=$(grep "/$v.dmg" intel-guests/updates-intel.txt | tail -1); curl -fsS --retry 3 -o x.dmg "https://updates.cdn-apple.com/$u"; 7z x -y -oa x.dmg '*.pkg' -r > /dev/null 2>&1; rm x.dmg; p=$(find a -name '*.pkg' -type f | head -1); mkdir e; bsdtar -xf "$p" -C e
+          tr '<' '\n' < e/Distribution | grep -E '^(pkg-ref|choice |line |options|volume-check|installation-check|allowed-os)' | tr -s ' \t' ' ' | cut -c1-260 | sed "s/^/GOT|$v|/"
+          for f in e/*/PackageInfo; do echo "GOT|$v|== $f"; tr '<' '\n' < $f | grep -E '^(pkg-info|payload|scripts|preinstall|postinstall|patch|must-close|strict|relocate)' | cut -c1-400 | sed "s/^/GOT|$v|   /"; ls -s "$(dirname $f)" | tr '\n' ' ' | sed "s/^/GOT|$v|   /"; echo; mkdir -p s; bsdtar -tf "$(dirname $f)/Scripts" 2> /dev/null | head -40 | tr '\n' ' ' | sed "s/^/GOT|$v|   scripts: /"; echo; done

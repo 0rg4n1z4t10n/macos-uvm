@@ -19,11 +19,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: intel-guests/pack.sh "$RUNNER_TEMP/intel-tests"
+      - run: TOOLS=$RUNNER_TEMP/tools intel-guests/pack.sh "$RUNNER_TEMP/intel-tests"
       - run: cd "$RUNNER_TEMP/intel-tests" && find . -type f -size +0 -exec ls -l {} + | awk '{ print $5, $9 }' && python3 -I "$GITHUB_WORKSPACE/intel-guests/sections.py" uvm-vmm-core
       - uses: actions/upload-artifact@v4
         with: {name: intel-tests, path: '${{ runner.temp }}/intel-tests', retention-days: 14}
-
-      - run: mkdir "$RUNNER_TEMP/ask-apple" && cp intel-guests/ask/ask-apple.pl LICENSE "$RUNNER_TEMP/ask-apple/" && perl -c intel-guests/ask/ask-apple.pl && sha256sum intel-guests/ask/ask-apple.pl
+      - run: |
+          mkdir "$RUNNER_TEMP/ask-apple" "$RUNNER_TEMP/ask" && [ "$(python3 -m ziglang version 2> /dev/null)" = 0.17.1 ] || export PYTHONPATH=$RUNNER_TEMP/tools/zig
+          LD64=$(ls "$RUNNER_TEMP"/tools/cctools/bin/x86_64-apple-darwin*-ld) NM=$(ls /usr/lib/llvm-*/bin/llvm-nm | sort -V | tail -1) intel-guests/ask/build.sh "$RUNNER_TEMP/ask-apple/ask-apple"
+          cp LICENSE "$RUNNER_TEMP/ask-apple/" && cd "$RUNNER_TEMP" && zip -qr ask/ask-apple.zip ask-apple && sha256sum ask-apple/ask-apple
       - uses: actions/upload-artifact@v4
-        with: {name: ask-apple, path: '${{ runner.temp }}/ask-apple', retention-days: 14}
+        with: {name: ask-apple, path: '${{ runner.temp }}/ask', retention-days: 14}

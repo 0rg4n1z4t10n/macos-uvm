@@ -7,13 +7,28 @@ full='/Volumes/Macintosh HD'
 i=0; until [ -d "$full/System/Library/CoreServices/Finder.app" ]; do i=$((i + 1)); [ $i -lt 90 ] || { mount; ls /Volumes; say failed: no system on a disk; exit 1; }; sleep 1; done
 sleep 3
 build() { sed -n '/ProductBuildVersion/{n;s/.*<string>\(.*\)<.*/\1/p;}' "$full/System/Library/CoreServices/SystemVersion.plist"; }
+said=/private/var/tmp/uvm-said
+put() { installer -verboseR -allowUntrusted -pkg "$1" -target "$full" 2>&1 | tee $said | awk '{ line = $0; sub(/[0-9.]+$/, "", line); if (line != last || ++n % 40 == 0) print "UVM-UPDATE " $0; last = line; fflush() }'; }
 was=$(build); say "from $was"; mount | grep Volumes; df -m "$full"
 for p in /Volumes/*/*.pkg; do
   [ -e "$p" ] || continue
   pkgutil --check-signature "$p" | head -20
   pkgutil --check-signature "$p" | grep -q 'Apple Root CA' || { say "failed: ${p##*/} is not signed by Apple"; exit 1; }
   say "package ${p##*/}"
-  installer -verboseR -allowUntrusted -pkg "$p" -target "$full" 2>&1 | awk '{ line = $0; sub(/[0-9.]+$/, "", line); if (line != last || ++n % 40 == 0) print "UVM-UPDATE " $0; last = line; fflush() }'
+  put "$p"
+  # From 10.14 on Apple's packages refuse a disk that isn't APFS, and ours isn't. What is in them doesn't mind: so its parts one by one, in Apple's order, but for firmware, recovery and Touch Bar.
+  grep -q APFS $said || continue
+  parts="$full/private/var/tmp/uvm-parts"
+  say "in parts"
+  pkgutil --expand "$p" "$parts" || { say "failed: the package can't be opened"; exit 1; }
+  for part in $(tr '<' '\n' < "$parts/Distribution" | sed -n 's/^pkg-ref [^>]*>#\(.*\.pkg\).*/\1/p' | sed 's/%20/ /g' | awk '!seen[$0]++'); do
+    case $part in EmbeddedOSFirmware* | FirmwareUpdate* | SecureBoot* | macOSBrain* | *RecoveryHDUpdate*) say "without $part"; continue ;; esac
+    [ -d "$parts/$part" ] || { say "no $part in it"; continue; }
+    say "part $part"
+    pkgutil --flatten "$parts/$part" "$parts/one.pkg" && put "$parts/one.pkg"
+    mv "$parts/one.pkg" "$parts/$part/"
+  done
+  rm -rf "/Volumes/Macintosh HD/private/var/tmp/uvm-parts"
 done
 tail -60 /var/log/install.log | cut -c1-300
 ls -l "$full" "$full/System/Library/PrelinkedKernels" "$full/private/var/db/dyld"; df -m "$full"; sync

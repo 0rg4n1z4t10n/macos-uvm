@@ -43,8 +43,9 @@ key r command
 file /private/var/tmp/uvm-script.txt 42-by-script
 
 app Safari
-wait 2
+wait 8
 key escape
+wait 1
 key escape
 key l command
 type data:text/html,<p id=a>none</p><script>document.getElementById("a").textContent="uvm page "+6*7</script>

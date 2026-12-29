@@ -4,7 +4,7 @@
 # Everything that it gets from Apple or makes lies under UVM_TESTS_CACHE (default tests-cache beside this file); what it made goes at the end, UVM_TESTS_KEEP=1 keeps it.
 # UVM_TESTS_KEEP_GB (16): what stays free on the disk; besides that a recovery takes 6 GB for a while, all of 10.7 to 10.12 25 GB, of 10.13 and later 36 GB.
 # UVM_TESTS_DEBUG: a folder that gets the whole log of each start and a picture of each app. UVM_TESTS_ONLY: names of apps, a | between them. KEYS (~/smc-keys): the file with the two values of an Intel Mac's SMC, without which these versions show no window.
-set -u
+set -u; unset BASH_ENV ENV
 here=$(cd "$(dirname "$0")" && pwd) name=${1:-} system=${2:-} to=${3:-}
 [[ $name =~ ^10\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z]+)?$ && ($system = recovery || $system = full) && -n $to ]] || { sed -n '2,8s/^# //p' "$0"; exit 2; }
 mkdir -p "$to/pictures" "$to/logs" && to=$(cd "$to" && pwd) || exit 2
@@ -159,9 +159,11 @@ tidy() {
   while [ "$(gb_free)" -lt $((${UVM_TESTS_KEEP_GB:-16} + 10)) ]; do f=$(ls -tu "$cache/downloads" | tail -1); [ -n "$f" ] && rm -f "$cache/downloads/$f" || break; done
 }
 
-set -m; main & child=$!; set +m
+lines() { cat "$to/results.jsonl" 2> /dev/null | wc -l; }
+before=$(lines); set -m; main & child=$!; set +m
 trap 'trap "" TERM INT; kill -TERM -$child 2> /dev/null; sleep 4; kill -KILL -$child 2> /dev/null; tidy; say "$name $system: stopped"; exit 2' TERM INT
 wait $child; code=$?
+[ "$(lines)" -gt "$before" ] || { collect start needs 'the test ended without a result'; code=2; }
 tidy
 say "$name $system: ends, $code"
 exit $code
