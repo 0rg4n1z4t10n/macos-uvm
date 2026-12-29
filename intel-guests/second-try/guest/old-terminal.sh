@@ -113,17 +113,20 @@ if [ -s $paths ]; then
   # The tool gives up at a library whose pointers are scrambled on purpose, as 10.11's and 10.12's CoreADI: such a one stays outside the cache. It finds libraries by the names in
   # them, so another name in the same folder doesn't hide one. In 10.12 Security needs CoreADI, and nearly everything Security, so there a copy that
   # the tool can take stands in while it works. The loader sees by the date that the library on the disk is another one and takes that.
-  aside=
-  for try in 1 2 3 4 5; do
+  # One that wants something out of an empty stand-in, or needs a library that was left out, stays outside altogether.
+  aside= try=0
+  while [ $try -lt 60 ]; do
+    try=$((try + 1)) copy=yes
     ! update_dyld_shared_cache -force -arch x86_64 > /var/root/cache.txt 2>&1 || break
     refused=$(sed -n 's|.* in \(/[^ ]*\)$|\1|p' /var/root/cache.txt | tail -1)
+    [ -n "$refused" ] || { copy=; refused=$(sed -n -e 's|.* used in: \(/[^ ]*\).*|\1|p' -e "s|.* needed by '\([^']*\)'.*|\1|p" /var/root/cache.txt | tail -1); }
     echo "update_dyld_shared_cache: stops at $refused"
     [ -n "$refused" ] && [ -f "$refused" ] || break
     link=$(ls -l "$refused" | sed -n 's|.* -> ||p')
     case $link in */*) refused=$(cd "${refused%/*}" && cd "${link%/*}" && pwd -P)/${link##*/} ;; ?*) refused=${refused%/*}/$link ;; esac
     mkdir -p "/private/var/root/aside${refused%/*}"
     mv "$refused" "/private/var/root/aside$refused"
-    [ ! -x /uvm-stubs ] || /uvm-stubs -still "/private/var/root/aside$refused" "$refused" || rm -f "$refused"
+    [ -z "$copy" ] || [ ! -x /uvm-stubs ] || /uvm-stubs -still "/private/var/root/aside$refused" "$refused" || rm -f "$refused"
     aside="$aside $refused"
   done
   for f in $aside; do mv -f "/private/var/root/aside$f" "$f"; done
