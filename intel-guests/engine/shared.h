@@ -12,8 +12,8 @@
 // - A table gets an entry only after its own page tables have led to the frame. When they change, the monitor says so, the entries go (shared_unmap) and the monitor
 //   empties the return stacks.
 // - A store to the frame kills the blocks for everybody, as before.
-#define KEY_PAGE 0x20000000 // then PAGE_WAYS and the frame
-#define PAGE_WAYS 4u // addresses at which one frame may be shared
+#include <sched.h>
+
 #define PAGE_LAST_START (4096 - 15) // an instruction from here on may run into the next page
 
 typedef struct {
@@ -23,9 +23,12 @@ typedef struct {
 static PageSeen (*page_seen)[PAGE_WAYS];
 static u8 *page_entered; // by block: looked up from elsewhere, so the next address space will want it in its table
 static u64 hash_big_lent; // a bit for each
+static bool enter_inside;
 static u64 page_frame; // of the key that shared_page_key gave last
 
 static void shared_init(void) {
+    const char *inside = getenv("UVM_VMM_ENGINE_INSIDE");
+    enter_inside = !inside || strcmp(inside, "0");
     hash_big_lent = 0;
     free(page_seen);
     free(page_entered);
@@ -105,14 +108,47 @@ static void shared_fill(int view, u32 key, u64 rip) {
 static void shared_unmap(u32 idx, int view) {
     if (stats.invalidation_membership_reliable && !shared_in_table(idx, view))
         return;
-    hash_remove(view, hblocks[idx].rip);
+    hash_lock(view);
+    hash_take_out(view, hblocks[idx].rip);
     if (stats.invalidation_membership_reliable)
-        shared_hash_views[idx][view / 64] &= ~(1ULL << (view % 64));
+        __atomic_and_fetch(&shared_hash_views[idx][view / 64], ~(1ULL << (view % 64)), __ATOMIC_RELEASE);
+    hash_unlock(view);
+}
+
+// A block of one address space goes while its page stays in its frame: the process has ended, or has let go of the page. Whoever comes next is a second one, also if its
+// tables begin at the same place, as they do when programs run one after the other.
+static void shared_left(const HostBlock *hb) {
+    if (!page_seen || hb->cpl != 3 || hb->compat || hb->frame[0] == ~0ULL || hb->frame[0] >= cfg.ram_size)
+        return;
+    PageSeen *seen = page_seen[hb->frame[0] >> 12];
+    for (u32 way = 0; way < PAGE_WAYS; way++)
+        if (seen[way].page == (hb->rip & ~0xfffULL))
+            seen[way].page |= 1;
 }
 
 static void shared_frame_gone(u64 gpa) {
     if (page_seen)
         memset(page_seen[gpa >> 12], 0, sizeof *page_seen);
+}
+
+// ---- Entries made in the monitor ----
+// A process that reaches a page others have run finds its blocks in the table of the shared domains, and the monitor puts them into the process's own table, with no way out
+// of the VM (page_enter there). So a table has two writers, and a lock. The monitor only tries it, and asks here if it's taken.
+static void hash_lock(int view) {
+    u32 *lock = &view_hashes()->lock[view];
+    for (u32 n = 1; __atomic_exchange_n(lock, 1, __ATOMIC_ACQUIRE); n++)
+        if (n % 64)
+            __asm__ volatile("yield");
+        else
+            sched_yield(); // its vCPU may have been put aside in between
+}
+
+static void hash_unlock(int view) { __atomic_store_n(&view_hashes()->lock[view], 0, __ATOMIC_RELEASE); }
+
+static void shared_inside(void) {
+    u32 may = page_seen && stats.invalidation_membership_reliable && enter_inside && !cfg.profile_invalidations;
+    if (view_hashes()->inside != may)
+        __atomic_store_n(&view_hashes()->inside, may, __ATOMIC_RELEASE);
 }
 
 // ---- Lookup tables that grow ----

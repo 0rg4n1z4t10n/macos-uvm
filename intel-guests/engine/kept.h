@@ -310,6 +310,8 @@ static void census(int back, const HostBlock *hb) {
 }
 
 void tr_census(void) {
+    fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
+            (unsigned long long)stats.pages_found);
     for (int s = 0; s < 60; s++) {
         const u32 *m = census_of[0][s], *b = census_of[1][s];
         if (m[0] | m[1] | m[2] | m[3] | b[0] | b[1])
