@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 97
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 99
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -20,16 +20,33 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools 7zip libplist-utils dmg2img > /dev/null
       - run: |
-          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
-          export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          v=10.15.7; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; k=out/kernel
-          7z x -y -oroot out/disk.img "*/System/Library/xpc/*" launchd.plist -r 2>&1 | grep -iE "error|cannot" | head -5; find root -type f | head -20
-          python3 - <<'P'
-          import plistlib, glob
-          for f in glob.glob('root/**/launchd.plist', recursive=True):
-              t = plistlib.load(open(f, 'rb')); print('==', f, list(t))
-              for key in t:
-                  if not isinstance(t[key], dict) or key in ('LaunchDaemons', 'LaunchAgents'): continue
-                  print('--', key, len(t[key]))
-                  for job, w in t[key].items(): print(job, '|', str(w)[:300])
+          cat > look.py <<'P'
+          import plistlib, urllib.request, re, collections, concurrent.futures as cf
+          def get(u):
+              for _ in range(3):
+                  try: return urllib.request.urlopen(urllib.request.Request(u.replace('http:', 'https:'), headers={'User-Agent': 'curl/8'}), timeout=60).read()
+                  except Exception as e: last = e
+              return b''
+          names = ['index-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1', 'index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1',
+                   'index-mountainlion-lion-snowleopard-leopard.merged-1', 'index-lion-snowleopard-leopard.merged-1', 'index-lion-snowleopard-leopard.merged-1.sucatalog.apple']
+          found = {}
+          for n in names:
+              d = get('https://swscan.apple.com/content/catalogs/others/' + n + '.sucatalog'.replace('.sucatalog', '' if n.endswith('apple') else '.sucatalog'))
+              if not d: print('no', n); continue
+              t = plistlib.loads(d); print('catalog', n, len(t['Products']), t.get('IndexDate'))
+              for k, v in t['Products'].items(): found.setdefault(k, v)
+          def one(kv):
+              k, v = kv; pk = [(p['URL'].rsplit('/', 1)[1], p.get('Size', 0)) for p in v.get('Packages', [])]
+              big = sum(z for _, z in pk); hit = re.search('BaseSystem|RecoveryHD|InstallESD|InstallAssistant|MacOSX?Upd|OSXUpd|macOSUpd|SecUpd|OSInstall', ' '.join(p for p, _ in pk))
+              if not hit: return None
+              title = ver = ''
+              u = v.get('Distributions', {}); u = u.get('English') or u.get('en') or next(iter(u.values()), None)
+              if u:
+                  x = get(u).decode('utf8', 'replace'); m = re.search('SU_TITLE"?\\s*=\\s*"([^"]*)', x); title = m[1] if m else ''; m = re.search('SU_VERS"?\\s*=\\s*"([^"]*)', x); ver = m[1] if m else ''
+                  b = sorted(set(re.findall('(?:BUILD|macOSProductBuildVersion|VERSION|macOSProductVersion)</key>\\s*<string>([^<]*)', x))); ver += ' ' + ' '.join(b)
+              return (v['PostDate'].strftime('%Y-%m-%d'), k, title[:60], ver.strip()[:60], big >> 20, ' '.join(sorted({p for p, z in pk if z > 1 << 20}))[:260])
+          with cf.ThreadPoolExecutor(16) as ex: rows = sorted(r for r in ex.map(one, found.items()) if r)
+          print(len(rows), 'products')
+          for r in rows: print('|'.join(map(str, r)))
           P
+          python3 look.py
