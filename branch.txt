@@ -1,0 +1,30 @@
+warning: refs/tags/v2.0.1 08104709bc85d43cde0fac414461c82bb2ab4ca6 is not a commit!
+warning: refs/tags/v1.9.9 70fed9f03e5952b902458c30c5bdfbad395e4e85 is not a commit!
+README.md
+v1.9.9/3rdparty_licenses/LICENSE.BSD-2.libfdt
+v1.9.9/3rdparty_licenses/LICENSE.BSD-3.arm
+v1.9.9/3rdparty_licenses/LICENSE.BSD-3.dwc3
+v1.9.9/3rdparty_licenses/LICENSE.CC0
+v1.9.9/3rdparty_licenses/LICENSE.GPL-2
+v1.9.9/3rdparty_licenses/LICENSE.OFL-1.1
+v1.9.9/3rdparty_licenses/LICENSE.minlzma
+v1.9.9/3rdparty_licenses/LICENSE.tinf
+v1.9.9/LICENSE
+v1.9.9/m1n1-v1.9.9-source.tar.xz
+v1.9.9/m1n1-v1.9.9.bin
+v2.0.1/3rdparty_licenses/LICENSE.BSD-2.libfdt
+v2.0.1/3rdparty_licenses/LICENSE.BSD-3.arm
+v2.0.1/3rdparty_licenses/LICENSE.BSD-3.dwc3
+v2.0.1/3rdparty_licenses/LICENSE.CC0
+v2.0.1/3rdparty_licenses/LICENSE.GPL-2
+v2.0.1/3rdparty_licenses/LICENSE.OFL-1.1
+v2.0.1/3rdparty_licenses/LICENSE.minlzma
+v2.0.1/3rdparty_licenses/LICENSE.tinf
+v2.0.1/LICENSE
+v2.0.1/LICENSE.MIT
+v2.0.1/m1n1-v2.0.1-source.tar.xz
+v2.0.1/m1n1-v2.0.1.bin
+13M	.
+31234732bec5371a3c56807c00e5e5915984dd6f
+To https://github.com/0rg4n1z4t10n/macos-uvm
+ * [new branch]      FETCH_HEAD -> m1n1-builds
