@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 99
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 100
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -21,32 +21,27 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools 7zip libplist-utils dmg2img > /dev/null
       - run: |
           cat > look.py <<'P'
-          import plistlib, urllib.request, re, collections, concurrent.futures as cf
-          def get(u):
+          import urllib.request, re, html, concurrent.futures as cf
+          def get(u, head=False):
               for _ in range(3):
-                  try: return urllib.request.urlopen(urllib.request.Request(u.replace('http:', 'https:'), headers={'User-Agent': 'curl/8'}), timeout=60).read()
-                  except Exception as e: last = e
-              return b''
-          names = ['index-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1', 'index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1',
-                   'index-mountainlion-lion-snowleopard-leopard.merged-1', 'index-lion-snowleopard-leopard.merged-1', 'index-lion-snowleopard-leopard.merged-1.sucatalog.apple']
-          found = {}
-          for n in names:
-              d = get('https://swscan.apple.com/content/catalogs/others/' + n + '.sucatalog'.replace('.sucatalog', '' if n.endswith('apple') else '.sucatalog'))
-              if not d: print('no', n); continue
-              t = plistlib.loads(d); print('catalog', n, len(t['Products']), t.get('IndexDate'))
-              for k, v in t['Products'].items(): found.setdefault(k, v)
-          def one(kv):
-              k, v = kv; pk = [(p['URL'].rsplit('/', 1)[1], p.get('Size', 0)) for p in v.get('Packages', [])]
-              big = sum(z for _, z in pk); hit = re.search('BaseSystem|RecoveryHD|InstallESD|InstallAssistant|MacOSX?Upd|OSXUpd|macOSUpd|SecUpd|OSInstall', ' '.join(p for p, _ in pk))
-              if not hit: return None
-              title = ver = ''
-              u = v.get('Distributions', {}); u = u.get('English') or u.get('en') or next(iter(u.values()), None)
-              if u:
-                  x = get(u).decode('utf8', 'replace'); m = re.search('SU_TITLE"?\\s*=\\s*"([^"]*)', x); title = m[1] if m else ''; m = re.search('SU_VERS"?\\s*=\\s*"([^"]*)', x); ver = m[1] if m else ''
-                  b = sorted(set(re.findall('(?:BUILD|macOSProductBuildVersion|VERSION|macOSProductVersion)</key>\\s*<string>([^<]*)', x))); ver += ' ' + ' '.join(b)
-              return (v['PostDate'].strftime('%Y-%m-%d'), k, title[:60], ver.strip()[:60], big >> 20, ' '.join(sorted({p for p, z in pk if z > 1 << 20}))[:260])
-          with cf.ThreadPoolExecutor(16) as ex: rows = sorted(r for r in ex.map(one, found.items()) if r)
-          print(len(rows), 'products')
-          for r in rows: print('|'.join(map(str, r)))
+                  try:
+                      r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}, method='HEAD' if head else 'GET'), timeout=40)
+                      return r.headers if head else r.read().decode('utf8', 'replace')
+                  except urllib.error.HTTPError as e:
+                      if e.code in (403, 404, 410): return None
+                  except Exception: pass
+              return None
+          def one(n):
+              t = get('https://support.apple.com/en-us/%d' % n)
+              if not t: return None
+              title = html.unescape((re.search('<title>([^<]*)', t) or [0, ''])[1]).replace(' - Apple Support', '').strip()
+              links = sorted(set(re.findall('https?://(?:updates[a-z-]*\\.cdn-apple\\.com|download\\.info\\.apple\\.com|support\\.apple\\.com/downloads|swcdn\\.apple\\.com)[^"\\\\ <>]*?\\.(?:dmg|pkg|zip)', t)))
+              return (n, title, links)
+          with cf.ThreadPoolExecutor(12) as ex: rows = [r for r in ex.map(one, range(106300, 107100)) if r]
+          print(len(rows), 'pages'); n = 0
+          for k, title, links in rows:
+              if re.search('OS ?X|macOS|Lion|Security Update|Recovery', title) and links:
+                  for l in links:
+                      h = get(l, True); print('GOT|%d|%s|%s|%s' % (k, title[:70], int(h['Content-Length']) >> 20 if h else 'gone', l))
           P
           python3 look.py
