@@ -36,4 +36,4 @@ Measured on an M5 Max, 28 December 2026.
 
 ## A single app
 
-`full open VERSION APP` opens the app alone, without the desktop, where the version's row in `full.m` says so (27.3.1), and on the desktop elsewhere. The first time makes `alone-2.img` out of the desktop's disk with [one-app](one-app/README.md); the desktop's own disk stays as it is.
+`full open VERSION APP` opens the app alone, without the desktop, where the version's row in `full.m` says so (27.3.1), and on the desktop elsewhere. The first time makes `alone-3.img` out of the desktop's disk with [one-app](one-app/README.md); the desktop's own disk stays as it is.

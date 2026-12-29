@@ -197,7 +197,7 @@ static size_t row_of(NSString *v) {
     if (full && versions[i].full && !full_was_tried(version)) says = [says stringByAppendingString:@" It hasn't been tried with this app yet. 26.6.2, 14.6.1, 13.6 and 12.6.1 have."];
     NSInteger row = app_table.selectedRow;
     if (full && versions[i].full && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
-        says = [says stringByAppendingString:full_alone(version) ? @" This app opens alone, without the desktop, and its window's buttons stay grey. Most of macOS's services are off then, so parts of an app may fail: location, calls, sharing, Siri." : @" This app opens on the full desktop. Without it, apps open in 27.3.1 only so far."];
+        says = [says stringByAppendingString:full_alone(version) ? @" This app opens alone, without the desktop. Most of macOS's services are off then, so parts of an app may fail: location, calls, sharing, Siri." : @" This app opens on the full desktop. Without it, apps open in 27.3.1 only so far."];
     says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     if (!full && row == 0 && choices.count && !choices[0].what.length && !search.stringValue.length)
         says_line.stringValue = @"The whole Recovery can't be started: its first page asks Apple whether the Mac is activated, which a VM can't answer. Its apps and screens open one by one.";

@@ -448,7 +448,7 @@ static bool copies_of(NSString *user, NSString *writes, NSString *helper) {
 }
 
 /* The desktop doesn't come back on a disk that is prepared for single apps, so it's one of its own. It shares its blocks with the first. The number goes up with what alone in inside.sh writes. */
-#define ALONE @"alone-2.img"
+#define ALONE @"alone-3.img"
 static bool alone_disk(NSString *writes, NSString *helper) {
     int making = use_making(folder.fileSystemRepresentation);
     bool good = there(ALONE);
