@@ -16,6 +16,11 @@
 
 static uint8_t *ram, *scratch;
 
+/* What where.h asks of the hypervisor. */
+int __real_hv_vcpu_run(uint64_t cpu) { (void)cpu; return (-1); }
+int hv_vcpu_get_reg(uint64_t cpu, uint32_t reg, uint64_t *value) { (void)cpu, (void)reg, (void)value; return (-1); }
+int hv_vcpus_exit(uint64_t *cpus, uint32_t count) { (void)cpus, (void)count; return (-1); }
+
 static void *
 memory(void *arg, uint64_t gpa, uint32_t len)
 {

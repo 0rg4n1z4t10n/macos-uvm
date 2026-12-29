@@ -39,24 +39,29 @@ Pedro's target of 29 December 2026, 07:07 UTC: "Your goal should with within 125
 
 | Job | Native [M] | Rosetta [M] | Our VM [M] | To Rosetta | To native |
 |---|---|---|---|---|---|
-| 24 C files and 3 links, one at a time | 1,195 ms | 2,682 | 3,765 to 4,150 | **1,083 to 1,470 ms** | 2,570 to 2,960 |
-| The same, four at a time | 333 ms | 738 | 1,270 to 1,390 | **530 to 650 ms** | 940 to 1,060 |
-| Starting a program | 1.2 ms | 7.5 | 7.8 to 8.3 | 1 ms | 7 ms |
+| 24 C files and 3 links, one at a time | 1,200 ms | 2,740 | 3,670 | **930 ms** | 2,470 |
+| The same, four at a time | 340 ms | 750 | 1,240 | **490 ms** | 900 |
+| Starting a program | 1.0 ms | 6.3 | 6.8 to 6.9 | 0.6 ms | 5.9 ms |
 | Every other job of the first table | | | | Under 1 ms | Under 1 ms |
 
 Programs lie at addresses drawn once for each start of the VM, or fixed. So the target is met everywhere but in the builds, and there it is a matter of what the engine does beside running code.
 
-**Where the time of the build with one file at a time goes** [M, a thousand samples a second, 29 December, before the cuts of that morning]:
+All three columns are from one round with the Mac to itself, 29 December, 07:45 UTC; our VM's from its second start, with what the first one kept.
 
-| Part | Share | Of 3.77 s | What it is | Can it go? |
-|---|---|---|---|---|
-| Programs' code | 43 % | 1.6 s | The compiler itself, translated. A third of it is waiting for code that isn't in the processor's cache | Hardly: Rosetta has it too |
-| The guest kernel's code | 9 % | 0.35 s | Page faults, processes made and ended | In part, by fewer faults |
-| Looking up where a jump leads | 9 % | 0.35 s | Calls from one page of code to another go through a table, as another address space may have another page there | By half, with a check by page in place of a table by block |
-| The monitor inside the VM | 26 % | 1.0 s | 1.2 million stores to page tables in three builds, 0.44 µs each; 600,000 questions for shared code, 0.63 µs; 290,000 returns from page faults, 0.75 µs | Most of it |
-| Outside the VM | 12 % | 0.45 s | 100,000 translations where a program had waited for memory, 3.3 µs each; 110,000 times code let go as a process ended, 2.6 µs | Most of it |
+**Where the 3.67 s of the build with one file at a time go** [M, a thousand samples a second; processors that wait for work are left out]:
 
-Written on 29 December against that, right on Linux, and next to be timed: a program goes on in the middle of its code after a page fault, the first question for a page brings all that is known of it, and a table that is being taken down is let go after eight entries.
+| Part | ms | What it is | Can it go? |
+|---|---|---|---|
+| Programs' code | 1,860 | The compiler itself, translated. A quarter of it is waiting for instructions that aren't in the processor's cache | Rosetta has this part too. Ours has 2.6 words for each of Intel's instructions; how many Rosetta has we haven't counted |
+| The guest kernel's code | 365 | Page faults, processes made and ended | In part, by fewer faults. Rosetta's programs have the Mac's own kernel for this |
+| Looking up where a jump leads | 405 | A call from one page of code to another goes through a table, as another address space may have another page there | **Most of it, next**: a tag by page is compared and the call goes straight on. Right on Linux |
+| The monitor inside the VM | 630 | For three builds: 190,000 questions for shared code at 1.5 µs, 290,000 returns from page faults at 0.9, a million stores to page tables at 0.3, 180,000 page faults, 130,000 calls of the interrupt controller | Half of it |
+| Outside the VM, new translations | 185 | 98,000 at 3.7 µs in three builds | Most of it: they are the ones that a start still makes anew |
+| Outside the VM, code let go | 185 | 158,000 pages, as processes end | Most of it: an address space that ends can be forgotten as a whole |
+
+So 1.4 s are the engine's own work, and 0.93 s are missing to Rosetta: the target needs six tenths of that work gone. The way to native's 1.2 s is another matter: there the compiler's own code would have to run as fast as code made for this processor, and Rosetta doesn't reach that either.
+
+**Done that morning, together 0.3 s:** a program goes on in the middle of its code after a page fault (400,000 times in three builds), the first question for a page brings all that is known of it (190,000 questions left of 600,000), and a page table that is being taken down is let go after eight entries.
 
 ## Causes, and what can be reached
 
