@@ -391,6 +391,13 @@ Next to be cut: Apple's `/etc/rc.cdrom` lays a small memory disk over each of 12
 
 The first try, to write to the system's own disk, was wrong for all but 10.15: **programs tell a recovery by a system disk that can't be written.** 10.14.6's CoreText then calls `OTSVG`, a library that its recovery lacks, and Terminal ends (`IsBaseSystem`). 10.13.6's font service puts itself into a sandbox whose rules its recovery lacks and ends every ten seconds, so Terminal waits for ever (`libATSServer`). Both read on Linux, both seen in every start on the M5 Max [M, 8 and 5 starts]. With the system's disk left read-only 10.13.6 shows Terminal after 34.3 to 36.5 s [M, three starts] and 10.14.6 after 11.4 s [M, one start]. 10.13.6's window server waits for the same two drivers as the older ones', until second 30.5; a start without them comes next. The larger part is the missing library cache: 1.5 million blocks translated in 10.8.5's start and 2.4 million in 10.12.6's, for a single window.
 
+**What the recoveries still waited for** (29 December, 10:00 to 11:15 UTC, with other VMs beside, so upper bounds [M]):
+
+- **Windows that nobody shows.** Each start had some 3 s in which Terminal ran, had drawn its window, and the screen stayed grey. The window server holds back all it has to show until a program of the login tells it to begin, or 3 s have gone. A recovery with Terminal alone has no such program. `tools/show.c` makes that one call (`CGSInitialEnableOfDisplayUpdates`, `SLS…` from 10.12 on; it's in every release from 10.7.5 to 10.15.7). The first picture then comes after 2.8 to 3.1 s in 10.8.5 and 10.9.5, 3.1 to 3.8 in 10.10.5, 4.4 in 10.7.5, where windows came after 4.4 to 5.4 s before.
+- **A list of all fonts, made anew at each start.** Apple's font service keeps none in a recovery: it asks whether the system's disk can be written, in 10.15.7 whether it's a recovery at all (`os_variant_is_recovery`), and then makes the list in memory, 1.4 s of 10.15.7's start and 2.2 s of 10.11.6's. But it takes one that lies ready in its own framework (`ReadOnlyDB/fontregistry.readonly`). So the base's first starts have Apple's service make the list once, by its own rules, and put it there. 10.15.7's window comes after 4.5 to 5.6 s in place of 6.3 to 6.7 and 10.10.5's shell after 2.8 to 3.2 in place of 4.5; 10.11.6 gains nothing, as it waits for something else.
+- **The loader of drivers.** `kextd` uses 2.9 s of processor time in 10.15.7's start and 1.4 in 10.13.6's, and 10.11.6's window server goes on only after its last driver, at 6.5 s. A kernel file with those drivers in it, made once by Apple's `kextcache`, takes that away [to be measured].
+- **10.12.6 has no cache of its libraries yet**, so it's the slowest. Apple's tool stopped, saying that it can't find Security. It knows a library by the id in it, and our 43 empty stand-ins all had the same one, so it kept one of them and dropped each library that names another. Each has its own now [to be measured].
+
 **All of 10.8.5 runs** on the M5 Max since 29 December [M]: Apple's installer puts it on a disk in the VM in 7 min 14 s. The third and fourth start have a shell in Terminal after 4.8 and 4.5 s, its prompt on the screen after 6.1 and all of the desktop after 6.9; the second still sets things up and needs 8.6. **All of 10.7.5 runs** the same way: 3 min 40 s for the installer, a shell in Terminal after 9.0 s at the second start and 4.6 and 5.1 at the next two. What the installers
 wanted beyond its own files:
 
@@ -403,6 +410,26 @@ wanted beyond its own files:
 
 **10.6.8, as far as Apple's own servers go** (read on Linux, 29 December; not run yet). Apple still offers the update from 10.6 to 10.6.8, 1.1 GB in 14 packages, each with a good signature. It holds 68,919 names and 2.9 GB: a 64-bit kernel, 148 drivers, `launchd`, `dyld`, `libSystem`, a shell, the window server. But an update leaves out what didn't change since 10.6.0, and among that are eight small libraries that everything rests on (`libmathCommon`, `libauditd`, `libbsm`, `libstdc++`, `libz` and others) and programs such as `ls` and `ps`. So a shell waits for a 10.6 disc; no other release's libraries go in. The kernel can be tried before, with a first program of ours (`./run.sh snow`). It takes its boot data in an older form, which the VMM writes for it. It's the oldest release with a 64-bit kernel: 10.4 and 10.5 have 32-bit ones only, which neither the VMM's way into the kernel nor the engine knows.
 
+## The engine's options
+
+All are environment variables of the VMM that begin with `UVM_VMM_ENGINE_`. A user needs only the first; the others are for tests, and each `=0` gives a way back should its part be at fault.
+
+| Option | What it does |
+|---|---|
+| `KEPT=FILE` | Translations of the last start, read at the start and written at the end. The file holds translated code of the guest's system, so it stays on the Mac that made it |
+| `ANYWHERE=0` | No common home for programs that lie elsewhere in each process: each address gets a copy |
+| `MODELS=0`, `=check` | Kept translations aren't used; or each is made anew all the same and compared |
+| `CODE=0` | The kept file brings models only, not the finished code of the last start |
+| `ORDER=0` | A page's pieces lie in the order in which they were first needed, not in the program's |
+| `JOINS=0`, `TAGS=0`, `INSIDE=0` | Calls into another page go through the table; so without comparing a tag; the monitor in the VM asks the host for each translation |
+| `RESUME=0` | After a page fault a program goes on at a piece of its own, not in the middle of the one it was in |
+| `DENSE=0` | Flags exact at each instruction that can fault, and no shorter forms |
+| `SHARE=0` | Each process has translations of its own |
+| `OWN_MB=N` | Little room for programs' own code, so that it's forgotten often |
+| `TALLY=FILE`, `CENSUS=1` | What was counted; whose code was translated in each second. The tally makes each way into the monitor a little slower |
+| `SAMPLES=FILE`, `PROFILE=FILE` | A thousand times a second where each processor is; 500 times with its callers |
+| `TRACE=1`, `WHERE=1` | Each instruction that the engine hands back; where each processor was at the end |
+
 ## What is broken, to fix before this goes to master
 
 Pedro's word of 28 December: move fast here, then fix everything before a merge.
@@ -410,6 +437,8 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - 10.14.6's recovery with its system's disk left read-only doesn't end: `shutdown` stops at taking that disk out. The test ends the VM with `reboot -q`.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
+- The list of fonts is made once for a base. Fonts that are added to the base later need a new one; nothing checks that yet.
+- `uvm-show` runs in the old recoveries only, by their hook; from 10.13 on the same wait may be there and isn't measured.
 - The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself now looks at `is_ram` there and goes again (`patches/kept.patch`), from the next build of it for the Mac on; our side's second try goes then.
 - One first start on a new disk took 36 s and not 10; not explained.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
