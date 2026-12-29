@@ -217,7 +217,9 @@ static int start_program(NSString *app, NSString *program, bool direct, NSString
     posix_spawn_file_actions_adddup2(&to, 1, 2);
     posix_spawnattr_setflags(&how, POSIX_SPAWN_SETSID);
     char *file = with ? (char *)with.fileSystemRepresentation : NULL;
-    char *by_name[] = {"/usr/bin/open", "-F", "-a", (char *)app.fileSystemRepresentation, file, NULL}, *itself[] = {(char *)program.fileSystemRepresentation, file, NULL};
+    char *by_name[] = {"/usr/bin/open", "-F", "-a", (char *)app.fileSystemRepresentation, file, NULL};
+    /* UVM_APPS_WATCH=/path/uvm-why: who starts the app instead and says where it falls. */
+    char *watch = getenv("UVM_APPS_WATCH"), *watched[] = {watch, "60", (char *)program.fileSystemRepresentation, file, NULL}, **itself = watched + (watch ? 0 : 2);
     int bad = posix_spawn(pid, direct ? itself[0] : by_name[0], &to, &how, direct ? itself : by_name, environ);
     posix_spawn_file_actions_destroy(&to), posix_spawnattr_destroy(&how);
     return bad;
@@ -351,6 +353,14 @@ static void test(Line *a, NSString *out, bool direct) {
         if (others.count) a[@"windows of others"] = others;
 
         bool ended = !alive(p);
+        if (ended) {
+            rest(0.3);
+            NSString *said = [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:[out stringByAppendingPathComponent:@"open.txt"]] ?: [NSData data] encoding:NSISOLatin1StringEncoding];
+            NSMutableString *kept = [NSMutableString string];
+            for (NSString *l in [said componentsSeparatedByString:@"\n"])
+                if (![l containsString:@"Keyboard Layouts"] && kept.length < 9000) [kept appendFormat:@"%@\n", l];
+            a[@"said"] = kept;
+        }
         if (!ended && !was) quit_app(a, p, 6);
         bool sheet = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil;
         a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? @"no menu" : @"runs";
