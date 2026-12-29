@@ -204,7 +204,7 @@ agent() { # NAME PROCESSORS MB SECONDS STEPS DISK OPTIONS..., with more for the 
   case $version in 10.13*) more=,com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
   [ ${#card[@]} -gt 0 ] || echo "$name: no network, results/$name-net.txt says why"
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall$more UVM_VMM_ENGINE_KEPT=results/$version-${SYSTEM:+full-}${KERNEL:-agent}.kept \
-    vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,ahci-hd,$disk" -s 5,ahci-hd,results/line/line.img ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
+    vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,${DISK:-ahci-hd},$disk" -s "5,${DISK:-ahci-hd},results/line/line.img" ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
     -f "kcboot,${SYSTEM:-apple/$version}/${KERNEL:-boot}.kc,$(cat "${SYSTEM:-apple/$version}/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk${ARGUMENTS:+ $ARGUMENTS}" > /dev/null & start=$!
   ./agent run results/line "$seconds" "guest/$steps" > "results/$name-steps.txt" 2>&1
   wait $start
@@ -425,16 +425,18 @@ for step in $steps; do
       kernels_disk
       # The first start makes the user, and a kernel file with the drivers that are loaded by then, for starts 2 to 4. Start 2 keeps its translations for
       # 3 and 4, and 4 has eight processors. Start 5 has Apple's kernel file again.
-      # STARTS="1 2 6": 6 is as 3, and says 500 times a second where each processor is.
+      # STARTS="1 2 6": 6 is as 3, and says 500 times a second where each processor is. 7 and 8 are 3 and 4 with
+      # the disks behind Apple's virtio driver, which stops the VM twice for a request where the AHCI driver does some 16 times.
       for n in ${STARTS:-1 2 3 4 5}; do
         name=full-$version-$n KERNEL= disks=() steps_file=full cpus=4
-        case $n in 1) steps_file=full-first disks=(-s 8,ahci-hd,results/kernels.img) ;; [2346]) [ ! -s "$SYSTEM/linked.kc" ] || KERNEL=linked ;; esac
-        [ $n != 4 ] || cpus=8
+        case $n in 1) steps_file=full-first disks=(-s 8,ahci-hd,results/kernels.img) ;; [2346789]) [ ! -s "$SYSTEM/linked.kc" ] || KERNEL=linked ;; esac
+        [[ $n != [48] ]] || cpus=8
+        [[ $n != [789] ]] || export DISK=virtio-blk
         [ $n != 6 ] || export UVM_VMM_ENGINE_PROFILE=results/$name-profile.txt
         with_screen "results/$name"
         export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
         ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent "$name" $cpus 4096 "${WINDOW:-400}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
-        unset UVM_VMM_ENGINE_PROFILE
+        unset UVM_VMM_ENGINE_PROFILE DISK
         [ $n != 1 ] || kernels_out
         what_came "results/$name.txt"
         echo "$name: kernel ${KERNEL:-of Apple}, $(grep -a -o 'engine: [0-9]* blocks.*' "results/$name.txt" | tail -1)"
