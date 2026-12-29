@@ -5,7 +5,7 @@ Recovery's kernel, our process 1 and the few jobs of Recovery that we keep, but 
 1. The full system's disk is plugged in beside the base disk (`UVM_LAB_DISKS=DISK:ro`), its lists of trusted programs are named (`UVM_TRUST`), and the base disk takes writes that are thrown away (`WRITES`).
 2. On the base disk lie `/usr/local/uvm/uvm-bind` (`guest/bind.c`) and, in `/usr/local/uvm/system`, `mount.sh`, `folders.sh`, `services-off.txt` (named `off.txt` in the lab), `launchd.plist` and the folder `LaunchDaemons`, both made once by `jobs.js`.
 3. `BOOT_ARGS="serial=0 uvm.system=1 launchd_unsecure_cache=1"` turns it on. Process 1 runs `mount.sh`, calls `pivot_root`, runs `folders.sh`, tells the kernel to take the new root's shared libraries, and becomes the full system's own `launchd`.
-4. `UVM_NOT_RECOVERY=1`: apps made with SwiftUI look for symbols by another name in Recovery and end.
+4. `UVM_NOT_RECOVERY=1`: apps made with SwiftUI look for symbols by another name in Recovery and end. With `UVM_SYSTEM=1` our program doesn't start the containers' keeper a second time, which cost a second.
 
 | Change | Why |
 |---|---|
@@ -15,4 +15,20 @@ Recovery's kernel, our process 1 and the few jobs of Recovery that we keep, but 
 | `/usr`, `/sbin` and `/System/Library` a second time, with the kernel's own `nullfs` | what lies under a memory disk stays within reach, so a folder can be replaced by links and a few files of ours |
 | `mount -P`, `fsck`, `tzinit`, `applekeystored`, `init_data_protection`, `BootCacheControl`, `cc_fips_test`, `aidearlyboot` do nothing | steps before launchd's services. The first is for volumes that aren't there. `fsck`, `tzinit` and `applekeystored` end with an error here, and then launchd stops the VM. The rest is left out in Recovery too |
 | about 700 jobs, without what starts them unasked | apps find their helpers, and none runs before it's asked for. A file for each has to be there: launchd goes by the folder and takes only the contents from its list |
-| `services-off.txt` | the 69 services that one app out of the full system does without, and what's for the login window or shows windows of its own. With a second `MenuBarAgent` beside ours no menu opens. With Notification Center 40 widgets start |
+| `init_exclavekit` and `auearlyboot` do nothing | steps before launchd's services that took 0.05 and 0.06 s: an exclave core and accessories' firmware, neither in a VM |
+| Recovery's `init_featureflags` | the full system's own step took 0.06 s |
+| `kept.tar`, if it's there | caches that macOS makes at a first start, for any app: which app opens what (Launch Services), compiled shaders, icons, fonts. Without them each start makes them anew: Terminal's picture after 6.8 s, with them 3.8. No file means none is used |
+| no `ReportCrash` | with it half of the VM's six processors wrote reports for the first seconds, about helpers that can't run in a VM. Calculator's window took 1.6 s with it and 0.9 to 1.1 s without. Take its two lines out of `services-off.txt` to have the reports again |
+| no `AppSSODaemon`, `bluetoothd`, `FileProvider`, `findmylocateagent` | they ended with an error at every start, and launchd tried again every 10 s |
+| `services-off.txt` | the first 69 services that one app out of the full system does without, and what's for the login window or shows windows of its own. With a second `MenuBarAgent` beside ours no menu opens. With Notification Center 40 widgets start |
+
+## What it takes
+
+27.3.1 on an M5 Max, load 3 to 5, single starts, from the VM's start: the first command after 0.45 s, about 700 jobs known.
+
+| | first answer | window server ready | window | picture |
+|---|---|---|---|---|
+| Terminal | 0.57 | 1.12 | 2.6 | 2.7 |
+| Calculator | 0.58 | 1.15 | 2.3 | 2.3 |
+
+How the crash reports were found: an app that starts 6 s later opens its window after 0.5 s instead of 1.6. `dtrace`, started by `folders.sh` before launchd, then showed what each processor did in every 0.2 s and what the app waited for, the pasteboard's service (0.6 s) and Apple events' (0.4 s). Both were only slow to start on busy processors.

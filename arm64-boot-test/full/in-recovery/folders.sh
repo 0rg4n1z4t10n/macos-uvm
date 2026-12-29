@@ -16,14 +16,18 @@ ln -s $V/FieldServiceRepair/d/sbin/mount /sbin/mount.apple
 printf '#!/bin/sh\n[ "$1" = -P ] && exit 0\nexec /sbin/mount.apple "$@"\n' > /sbin/mount; chmod 755 /sbin/mount
 for d in libexec sbin; do mount_tmpfs /usr/$d; ln -s $O/$d/* /usr/$d/; done
 for n in libexec/applekeystored libexec/init_data_protection sbin/BootCacheControl libexec/cc_fips_test libexec/aidearlyboot; do [ -e $O/$n ] && never /usr/$n; done
-never /sbin/fsck; never /usr/libexec/tzinit
+never /sbin/fsck; never /usr/libexec/tzinit; never /usr/libexec/init_exclavekit
+rm /usr/libexec/init_featureflags; cp $R/usr/libexec/init_featureflags /usr/libexec/; ln -s $O/libexec/init_featureflags /usr/libexec/init_featureflags.apple
+A=PrivateFrameworks/MobileAccessoryUpdater.framework/Versions/A/Support; [ -d /System/Library/$A ] || A=PrivateFrameworks/MobileAccessoryUpdater.framework/Support
+mount_tmpfs /System/Library/$A; ln -s $V/FieldServiceDiagnostic/d/Library/$A/* /System/Library/$A/; never /System/Library/$A/auearlyboot
 $R/usr/libexec/rc.temporaryDataVolume
+[ -e $U/system/kept.tar ] && tar xpf $U/system/kept.tar -C /
 mkdir -p /private/var/db/timezone; ln -s /usr/share/zoneinfo.default /private/var/db/timezone/zoneinfo
 for n in LaunchDaemons LaunchAgents; do
 	mount_tmpfs /System/Library/$n; cp -R $R/System/Library/$n/ /System/Library/$n/
 	[ -d $U/system/$n ] && cp -R $U/system/$n/ /System/Library/$n/
 done
-(cd /System/Library/LaunchDaemons; rm -f $(sed 's/$/.plist/' $U/system/services-off.txt))
+(cd /System/Library/LaunchDaemons; rm -f $(sed 's/$/.plist/' $U/system/off.txt))
 L=/System/Library/xpc
 mount_tmpfs $L; ln -s $V/FieldServiceDiagnostic/d/Library/xpc/* $L/; rm $L/launchd.plist
 if [ -e $U/system/launchd.plist ]; then cp $U/system/launchd.plist $L/; else cp $R$L/launchd.plist $L/; fi

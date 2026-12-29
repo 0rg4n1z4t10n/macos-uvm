@@ -333,8 +333,10 @@ static void test(Line *a, NSString *out, bool direct) {
         id bar = hangs ? nil : ask(app, @"AXMenuBar", NULL);
         STILL("bar");
         NSArray *menus = bar ? ask(bar, @"AXChildren", NULL) : nil;
-        if ([menus isKindOfClass:[NSArray class]] && menus.count) {
-            a[@"menus"] = @(menus.count);
+        /* Mail, Notes and Photos quit when their welcome sheet is refused, so no key and no menu then. */
+        bool welcome = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil;
+        if ([menus isKindOfClass:[NSArray class]] && menus.count) a[@"menus"] = @(menus.count);
+        if (a[@"menus"] && !welcome) {
             [[NSRunningApplication runningApplicationWithProcessIdentifier:p] activateWithOptions:3];
             rest(0.3);
             STILL("activated");
@@ -345,7 +347,7 @@ static void test(Line *a, NSString *out, bool direct) {
             for (double t = now(); now() - t < 2 && !shown; rest(0.03)) shown = windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count > 0;
             a[@"menu opens"] = @(shown);
             STILL("menu");
-            if (shown) press(53); /* else it would close a welcome sheet, and Mail, Notes and Photos quit with theirs */
+            press(53);
             STILL("escape");
             for (double t = now(); now() - t < 1 && windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count; ) rest(0.05);
         }

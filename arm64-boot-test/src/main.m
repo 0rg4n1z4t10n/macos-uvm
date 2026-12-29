@@ -137,6 +137,7 @@ static const vm_command steps[] = {
 #define BROWSER "Web*.app /Applications/Safari"
 /* Programs hear that this is recovery, as it is. Some that don't come from it want otherwise, but then the containers' keeper ends at once unless it runs already, and symbols are
  * missing. UVM_NOT_RECOVERY=1 changes it. */
+/* UVM_SYSTEM=1, a lab switch: a full system stands in recovery's place (full/in-recovery), whose keeper of the containers needs no second start. */
 static bool not_as_recovery(void) {
     const char *said = getenv("UVM_NOT_RECOVERY");
     return said && *said == '1';
@@ -1018,7 +1019,8 @@ static int open_app(const char *name) {
         if (first_others) {
             NSString *mark = [@(vm_dir) stringByAppendingPathComponent:@"windows-ready"];
             while (now_ms() - t < 30000 && access(mark.fileSystemRepresentation, F_OK)) usleep(1000);
-            if (not_as_recovery()) printf("the containers' keeper: status %d\n%s\n", in_guest(KEEPER, out, sizeof out, 10000), out), kill(child, SIGUSR2);
+            if (getenv("UVM_SYSTEM")) kill(child, SIGUSR2);
+            else if (not_as_recovery()) printf("the containers' keeper: status %d\n%s\n", in_guest(KEEPER, out, sizeof out, 10000), out), kill(child, SIGUSR2);
             if (full && in_guest(NO_SOUND, out, sizeof out, 10000)) printf("the sound server is still there: %s\n", out);
         }
         /* The app starts by itself once the window server answers. Before launchd is there, the agent says 75. */

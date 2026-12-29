@@ -77,3 +77,9 @@ com.apple.security.agent
 com.apple.sharingd
 com.apple.CoreLocationAgent
 com.apple.MenuBarAgent
+com.apple.ReportCrash
+com.apple.ReportMemoryException
+com.apple.AppSSODaemon
+com.apple.bluetoothd
+com.apple.FileProvider
+com.apple.findmy.findmylocateagent
