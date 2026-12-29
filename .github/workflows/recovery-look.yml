@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 80
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 81
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,18 +22,22 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.8.5 10.9.5; do
+          for v in 10.7.5 10.8.5 10.9.5 10.10.5; do
             rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"; rm -rf root inner; d=out/disk.img; [ $v != 10.7.5 ] || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }; 7z x -y -oroot "$d" -r CoreGraphics 2>&1 | grep -iE "error|type|cannot" | head -5; [ -d root ] || { file -b out/disk.img | cut -c1-150; 7z l "$d" | tail -5; continue; }; for d in root/*; do [ ! -d "$d/System" ] || mv "$d" root/v; done; r=root/v
             g=$(find $r -name CoreGraphics -size +3M | head -1); ls -l $g | cut -c1-200
-            strings -a $g | grep -iE 'boot|delay|holdoff|first (update|flush)|defer|fade|screenlock|login ?window' | sort -u | cut -c1-140 | head -120
-            echo "-- by three seconds"
             llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d $g > dis 2> /dev/null
             python3 -I - <<'P'
-          import re, struct
-          name = ''; hit = {}
+          import re
+          name = ''; body = {}; order = []
           for l in open('dis', errors='replace'):
-              if l[0] == '_' or (l[0] in '-+' and l.rstrip().endswith(':')): name = l.strip().rstrip(':'); continue
-              if re.search(r'\$(0xb2d05e00|0x2d3|3000|0xbb8|3000000|0x2dc6c0)\b', l) or '0x4008000000000000' in l: hit.setdefault(name, []).append(l.split('\t', 1)[-1].strip()[:90])
-          for n, h in hit.items(): print(n[:110], h[:3])
+              if l[0] == '_' or (l[0] in '-+' and l.rstrip().endswith(':')): name = l.strip().rstrip(':'); order.append(name); body[name] = []; continue
+              if name: body[name].append(l.split('\t', 1)[-1].strip().replace('\t', ' '))
+          want = [n for n in order if any('didRunThisBoot' in l or 'BootApplePreserved' in l for l in body[n])]
+          flags = {m for n in want for l in body[n] for m in re.findall(r'_[A-Za-z]*(?:didRun|Preserved|firstBoot|FirstBoot|boot|Boot)[A-Za-z]*', l)}
+          print('uses', want, flags)
+          for n in order:
+              if n in want or any(f in l for l in body[n] for f in flags if len(f) > 6):
+                  print('--', n[:120], len(body[n]))
+                  for l in [l for l in body[n] if re.search(r'call|"|Boot|Preserv|\$0x[0-9a-f]{5,}|xmm.*##|^j', l)][:60 if n in want else 24]: print('   ', l[:130])
           P
           done
