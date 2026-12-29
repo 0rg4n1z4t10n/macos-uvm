@@ -33,7 +33,7 @@ static const full_release *release_of(NSString *v) {
     NSDictionary *r = release_named(v);
     if (!r || release_unopened(r, true)) return NULL;
     static full_release other;
-    other = (full_release){release_name(r), r[@"build"], nil, true, release_major(r).intValue == 13, false, false};
+    other = (full_release){release_name(r), r[@"build"], nil, true, release_major(r).intValue < 15, false, false};
     return &other;
 }
 bool full_known(NSString *v) { return release_of(v); }
@@ -381,12 +381,6 @@ static int agent(void) {
     arc4random_buf(root.mutableBytes, root.length);
     [root appendData:[NSData dataWithContentsOfFile:at(@"root_hash.bin")]];
     [root writeToFile:at(@"root.boot") atomically:YES];
-    if (now->ticket_hash) {
-        NSData *im4m = [NSData dataWithContentsOfFile:at(@"ticket/cryptex1-Cryptex1-Ticket.im4m")];
-        uint8_t sum[CC_SHA384_DIGEST_LENGTH];
-        CC_SHA384(im4m.bytes, (CC_LONG)im4m.length, sum);
-        keep(@"ticket-hash", sum, sizeof sum);
-    }
     if (now->kernel_text) {
         /* AppleImage4 waits for a resource that only the driver of a settings store publishes, and the VM has none. */
         NSMutableData *k = [[NSData dataWithContentsOfFile:at(@"kernel.raw")] mutableCopy];
@@ -406,6 +400,13 @@ static int agent(void) {
     return 0;
 }
 
+static NSString *ticket_hash(void) {
+    NSData *im4m = there(@"ticket-hash") ? nil : [NSData dataWithContentsOfFile:at(@"ticket/cryptex1-Cryptex1-Ticket.im4m")];
+    uint8_t sum[CC_SHA384_DIGEST_LENGTH];
+    if (im4m) CC_SHA384(im4m.bytes, (CC_LONG)im4m.length, sum), keep(@"ticket-hash", sum, sizeof sum);
+    return at(@"ticket-hash");
+}
+
 static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *more) {
     NSMutableArray *trust = [NSMutableArray array];
     for (NSString *n in @[@"os.trust", @"app.trust", @"ours.trust"]) if (there(n)) [trust addObject:at(n)];
@@ -413,14 +414,15 @@ static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *
     NSMutableDictionary *all = [@{@"UVM_FULL": [NSString stringWithFormat:@"%@ %s %@", volume(@"preboot"), GROUP, volume(@"system")], @"UVM_MATCH": @"1", @"UVM_BOOT_GROUP": @"1", @"UVM_SNAPSHOT": @SNAPSHOT, @"UVM_JUMP": @"",
         @"UVM_BLOB": at(@"root.boot"), @"UVM_TRUST": [trust componentsJoinedByString:@":"], @"DISKS": helper, @"WRITES": writes, @"MEM": @"8G", @"CPUS": sysconf(_SC_NPROCESSORS_ONLN) < 8 ? @"4" : @"8", @"NET": @"1", @"DRIVER_LIST": @"apple",
         @"WINDOWS": @"/usr/bin/false", @"BOOT_ARGS": @(getenv("UVM_FULL_ARGS") ?: "serial=0 wdt=-1 keepsyms=1 +no-restore")} mutableCopy];
-    if (now->words) all[@"UVM_WORDS"] = now->words;
+    if (getenv("UVM_FULL_WORDS")) all[@"UVM_WORDS"] = @(getenv("UVM_FULL_WORDS"));
+    else if (now->words) all[@"UVM_WORDS"] = now->words;
     else {
         blob kernel = map_file(at(@"kernel.raw"));
         char words[80] = "";
         if (kernel.data) full_words(kernel.data, kernel.len, words, sizeof words);
         if (*words) all[@"UVM_WORDS"] = @(words);
     }
-    if (now->ticket_hash) all[@"UVM_SPIH"] = at(@"ticket-hash");
+    if (now->ticket_hash) all[@"UVM_SPIH"] = ticket_hash();
     if (strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) {
         all[@"UVM_SHADERS"] = at(@"kept");
         mkdir(at(@"kept").fileSystemRepresentation, 0700);

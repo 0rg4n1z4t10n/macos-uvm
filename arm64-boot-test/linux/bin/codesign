@@ -245,7 +245,7 @@ def parts_of(app):
 def seal(contents, main):
     """The list of an app's files besides its own program: hashes of its programs, targets of links, hashes of all else."""
     import base64
-    names, other = "", 0
+    names, old = "", ""
     for path in sorted(contents.rglob("*"), key=lambda p: str(p.relative_to(contents))):
         name = str(path.relative_to(contents))
         if path.is_dir() and not path.is_symlink() or path in (main, contents / "Info.plist") or name.startswith("_CodeSignature/"):
@@ -255,11 +255,15 @@ def seal(contents, main):
         elif name.startswith(("Helpers/", "MacOS/")):
             code = Program(path).cdhash()
             entry = "\t\t\t<key>cdhash</key>\n\t\t\t<data>\n\t\t\t%s\n\t\t\t</data>\n\t\t\t<key>requirement</key>\n\t\t\t<string>cdhash H\"%s\"</string>\n" % (base64.b64encode(code).decode(), code.hex())
+        elif name.startswith("Resources/") and ".lproj/" not in name:
+            content = path.read_bytes()
+            entry = "\t\t\t<key>hash2</key>\n\t\t\t<data>\n\t\t\t%s\n\t\t\t</data>\n" % base64.b64encode(hashlib.sha256(content).digest()).decode()
+            old += "\t\t<key>%s</key>\n\t\t<data>\n\t\t%s\n\t\t</data>\n" % (name, base64.b64encode(hashlib.sha1(content).digest()).decode())
         else:
-            raise ValueError("%s: only programs and links are expected in this app" % name)
+            raise ValueError("%s: only programs, links and resources are expected in this app" % name)
         names += "\t\t<key>%s</key>\n\t\t<dict>\n%s\t\t</dict>\n" % (name, entry)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n'
-            "\t<key>files</key>\n\t<dict/>\n\t<key>files2</key>\n\t<dict>\n%s\t</dict>\n%s</dict>\n</plist>\n" % (names, RULES)).encode()
+            "\t<key>files</key>\n%s\t<key>files2</key>\n\t<dict>\n%s\t</dict>\n%s</dict>\n</plist>\n" % ("\t<dict>\n%s\t</dict>\n" % old if old else "\t<dict/>\n", names, RULES)).encode()
 
 
 def main():
