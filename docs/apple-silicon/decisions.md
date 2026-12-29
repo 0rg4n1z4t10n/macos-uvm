@@ -571,3 +571,16 @@ Small texts and icons (menu bar, side bars, dialogs) are often drawn by a progra
 29 December 2026. **Change:** in the kernel's memory, the ten accesses to `S3_6_C15_C8_3` and `S3_6_C15_C2_5` are replaced (reads give 0, writes do nothing), and `ACTLR_EL1`'s bit for Intel's memory order changes only
 when a processor goes back to a program of the other kind. **Why:** Hypervisor.framework gives a VM like ours neither register, so the first Intel program ended the kernel, and each switch of the order costs 0.8 us.
 **What it costs:** the flag AF of Intel programs is always 0. ARM programs aren't touched: a system call takes 89 ns against 87 to 88 before. **Way back:** `UVM_OWN_REGISTERS=1`, `UVM_ORDER_EACH_TIME=1`. All of it is in [rosetta.md](rosetta.md).
+
+## The first write to a fresh copy of a disk, done ahead (after 0.0.58)
+
+A VM gets a fresh copy of its disk at each start, a clone that takes APFS no time and no room. **The first write to such a copy costs 115 to 130 ms**, wherever in the file it goes, for a file of 40 GB with 2 GB in it. The ones after it take 0.01 to 0.1 ms. Measured on the Mac itself with a small program, without a VM, three copies.
+
+macOS writes for the first time about 0.35 s after its start and waits for the answer, and so does everything after it. So `pci/disk.c` writes the last 32 bytes of that file once more at the moment the disk is attached, on a thread of its own, while the kernel is still starting. They say which disk the file belongs to and never change, so no write of the VM's can be lost.
+
+| All of 27.3.1, one app | first command | Calculator's picture |
+|---|---|---|
+| Apple's file system pays when macOS writes | 0.84 s (0.83 to 0.86) | 3.06 s (3.04 to 3.07) |
+| paid ahead | **0.76 s** (0.75 to 0.78) | **2.97 s** (2.96 to 3.00) |
+
+Three starts each in turns, load 8 to 9, with another VM at work. It counts for every version whose writes go to a copied file; a Recovery that throws its writes away has none. `UVM_FIRST_WRITE=late` switches it off.

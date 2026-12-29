@@ -2,6 +2,7 @@
 #include "quick.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <sys/uio.h>
 #include <unistd.h>
@@ -188,6 +189,18 @@ static int config_read(void *arg, int at, int size, uint32_t *v) {
 
 static void status_changed(UNUSED void *arg, UNUSED uint8_t status) {}
 
+/* The first write to a fresh copy of a large file takes APFS 0.12 s, wherever it goes, and macOS would wait for it about 0.35 s after its start. So the last bytes of the
+   file with the guest's writes, which say whose they are and never change, are written once more right away, beside the kernel's start. */
+static void *write_first(void *arg) {
+    int fd = (int)(intptr_t)arg;
+    uint8_t same[32];
+    struct stat st;
+    if (!fstat(fd, &st) && st.st_size > (off_t)sizeof same && pread(fd, same, sizeof same, st.st_size - (off_t)sizeof same) == sizeof same &&
+        pwrite(fd, same, sizeof same, st.st_size - (off_t)sizeof same) != sizeof same) fprintf(stderr, "note the first write to a disk's own file failed: %s\n", strerror(errno));
+    close(fd);
+    return NULL;
+}
+
 static int start(struct pci_devinst *pi, char *options) {
     static unsigned number;
     bool read_only = options[0] == 'r', kept = options[0] == 'k';
@@ -226,6 +239,8 @@ static int start(struct pci_devinst *pi, char *options) {
     d->vq.vq_notify = notified;
     vi_intr_init(&d->vs, 0, 1);
     pthread_t t;
+    int own = kept && !getenv("UVM_FIRST_WRITE") ? open(writes, O_RDWR | O_CLOEXEC) : -1;
+    if (own >= 0 && (pthread_create(&t, NULL, write_first, (void *)(intptr_t)own) || pthread_detach(t))) return -1;
     for (int i = 0; i < THREADS; i++)
         if (pthread_create(&t, NULL, worker, d) || pthread_detach(t)) return -1;
     return 0;

@@ -130,7 +130,7 @@ static bool fetch(void) {
         probe(to.iosurface);
         static _Atomic(double) next;
         double now = CFAbsoluteTimeGetCurrent();
-        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? between : 0.1)), dispatch_async(frames, ^{ measure(to); });
+        if (C.picture && now > atomic_load(&next)) atomic_store(&next, now + (C.frame ? between : MIN(between, 0.1))), dispatch_async(frames, ^{ measure(to); });
     }];
     [b commit];
     return true;
