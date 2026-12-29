@@ -78,9 +78,17 @@ image() { # ADDRESS without its end
   package
 }
 
+# A part of Apple's update to 10.6.8, as its Software Update gives it.
+update() { # NAME
+  command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file" \
+    "https://swcdn.apple.com/content/downloads/49/43/041-98179-A_LECWR24EMQ/2dml09vesnhzp7lgix8nrewu5moiymbfw8/$1.pkg"
+  bash "$(dirname "$0")/xarsig.sh" "$file" || { echo "fetch.sh: the package is not signed by Apple" >&2; rm -f "$file"; return 1; }
+}
+
 # The service answers with the release that a model came with, by the board and the model's code at the end of a number that is zeros otherwise and no Mac's.
 # With zeros only it gives the newest one for that board (asked.sh).
 case $version$full in
+  10.6.8-update) update SUBaseSystemCombo10.6.8 ;;
   10.7.5full) image 2021/macos/041-7683-20210614-E610947E-C7CE-46EB-8860-D26D71F0D3EA/InstallMacOSX ;;
   10.8.5full) image 2021/macos/031-0627-20210614-90D11F33-1A65-42DD-BBEA-E1D9F43A6B3F/InstallMacOSX ;;
   10.10.5full) image 2019/cert/061-41343-20191023-02465f92-3ab5-4c92-bfe2-b725447a070d/InstallMacOSX ;;

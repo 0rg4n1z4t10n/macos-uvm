@@ -23,6 +23,7 @@
 # old-terminal: only when asked for. The same (OLD="10.12.6 ... 10.7.5") without Apple's language window: Terminal alone, three starts each, about 4 min for each version.
 # old-cached: only when asked for. As old-terminal, on a disk 1 GB larger, with a cache of the system's libraries as a full macOS has one, made once by Apple's own
 # update_dyld_shared_cache in the VM: some minutes more for each version.
+# snow: only when asked for. The kernel of 10.6.8 from Apple's update, 337 MB once, without drivers, up to our own first program.
 # old-full: only when asked for. All of 10.8.5 and 10.7.5, or with OLD also 10.12.6, 10.11.6 and 10.10.5, 4.4 to 5.7 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
 # the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
 # full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
@@ -372,6 +373,21 @@ for step in $steps; do
         rm -f results/window.img results/terminal-$version.kept
       done
       unset version ;;
+    snow)
+      # 10.6.8's kernel out of Apple's update, 337 MB once, without a driver, up to our own first program.
+      k=apple/10.6.8
+      if [ ! -s $k/kernel ]; then
+        mkdir -p $k/new && ./fetch.sh 10.6.8-update $k/new/update.pkg && (cd $k/new && /usr/bin/xar -xf update.pkg Payload && /usr/bin/gunzip -c < Payload | /usr/bin/cpio -i --quiet ./mach_kernel) &&
+          perl -e 'open my $f, "<:raw", $ARGV[0] or die; read $f, my $h, 4096; my ($magic, $n) = unpack "N N", $h; $magic == 0xcafebabe or die "one kind of processor only\n";
+            for my $i (0 .. $n - 1) { my ($kind, undef, $at, $size) = unpack "x" . (8 + 20 * $i) . " N4", $h; next if $kind != 0x1000007; seek $f, $at, 0; read $f, my $k, $size; print $k }' $k/new/mach_kernel > $k/kernel
+        rm -rf $k/new
+      fi
+      [ -s $k/kernel ] || { echo "snow: no kernel"; continue; }
+      for cpus in 1 4; do
+        for n in 1 2 3; do
+          UVM_VMM_CPU_MODEL=306a9 UVM_VMM_RAMDISK=init vm "snow-$cpus-$n" 30 'UVM-INIT done' $cpus 1024 -s 31,lpc -l com1,stdio -f "kcboot,$k/kernel,$uuid,serial=3 debug=0x8 -v rd=md0"
+        done
+      done ;;
     old-full)
       for version in ${OLD:-10.8.5 10.7.5}; do
         VERSION=$version base && old_full_base || { echo "old-full: no system of $version, $(tail -1 "results/full-$version-base.txt" 2> /dev/null)"; continue; }
