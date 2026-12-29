@@ -36,6 +36,8 @@ Recovery's kernel, our process 1 and the few jobs of Recovery that we keep, but 
 
 The data volume's folders and the user records (the newest step) cost about 0.06 s of that.
 
+In a user's session (below), 29 December: all 45 small jobs are done, twice in a row. Archive Utility unpacks into Downloads instead of beside the archive. What follows is the way without a session, as root.
+
 Fourth round of all 57 apps in Applications and Utilities, 29 December: 46 open, draw and answer. Migration Assistant wasn't tried. Messages, Preview and QuickTime Player show no window, as after a login. Of the 45 small jobs that need no network and no account (`uvm-apps do OUT bundled.txt --direct`), 36 are done, in two rounds. The first gave 27, and ten more failed through the test itself: too old for some steps, looking for "test note" where macOS writes "Test note", and giving sandboxed apps a file without the right to it. Since then the tester hands the file over with an Apple event ("open documents"), which carries that right without `open`. Nine are left:
 
 - Chess, Journal, Music and System Settings: as above.
