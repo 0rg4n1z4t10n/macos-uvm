@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 62
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 63
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,7 +22,7 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           intel-guests/recovery/fetch.sh 10.6.8-update got; mkdir x root; 7z x -y -ox got > /dev/null; bsdtar xf x/Payload* -C root ./mach_kernel; ls -la root
-          llvm-lipo root/mach_kernel -thin x86_64 -output k64
+          ls /usr/bin/llvm-* | head -3 | tr '\n' ' '; export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); llvm-lipo root/mach_kernel -thin x86_64 -output k64
           llvm-nm -n k64 | awk '$2 ~ /[tT]/ { print $1, $3 }' > syms
           for a in 22eaa3 204c3f 2d1208 2e3f4a 2d999b 27dde4 2066f3 207534 204ca7 2291f0 2c3c43 2c6292; do awk -v a=ffffff8000$a '$1 <= a { s = $0 } $1 > a { exit } END { print a, s }' syms; done
           llvm-objdump --macho -d --no-show-raw-insn k64 --dis-symname=_i386_init 2>/dev/null | wc -l
