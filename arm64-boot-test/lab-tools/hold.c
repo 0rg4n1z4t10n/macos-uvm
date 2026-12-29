@@ -1,6 +1,7 @@
 /* hold MB SECONDS PROGRAM [ARGS]   runs a program and all that it starts under a memory and a time limit, and ends every one of them at the end.
  * Exit: the program's own, 137 over the memory, 124 over the time, 125 when it isn't started.
  * macOS has no limit on real memory for a program and its children, so this one looks 100 times a second.
+ * A file end-PID in HOLD_DIR ends the one with that PID: a signal reaches only what the same session's sandbox started.
  * HOLD_DIR: a folder where the running ones write down what they may use, together at most HOLD_ALL MB. HOLD_FREE: per cent of the machine's memory that must stay free (15). */
 #include <dirent.h>
 #include <errno.h>
@@ -23,7 +24,7 @@ struct one { pid_t pid; uint64_t born, bytes; };
 static struct one all[MOST];
 static int n;
 static volatile sig_atomic_t stop;
-static char mine[1200];
+static char mine[1200], end[1200];
 
 static bool look(pid_t pid, struct one *o, pid_t *from) {
 #ifdef __APPLE__
@@ -154,6 +155,7 @@ int main(int argc, char **argv) {
     if (free_part() < must) return fprintf(stderr, "hold: only %d %% of the memory is free, not started\n", free_part()), 125;
     if (dir) {
         snprintf(mine, sizeof mine, "%s/%d", dir, getpid());
+        snprintf(end, sizeof end, "%s/end-%d", dir, getpid());
         FILE *f = fopen(mine, "w");
         if (!f) return perror(mine), 125;
         fprintf(f, "%lld\n", most), fclose(f);
@@ -179,7 +181,7 @@ int main(int argc, char **argv) {
         if (bytes > (uint64_t)most << 20) fprintf(stderr, "hold: ended, %llu MB in use, %lld allowed\n", (unsigned long long)bytes >> 20, most), code = 137;
         else if (free_part() < must) fprintf(stderr, "hold: ended, only %d %% of the machine's memory is free\n", free_part()), code = 137;
         else if (now() - began > seconds) fprintf(stderr, "hold: ended after %.0f s\n", seconds), code = 124;
-        else if (stop) fprintf(stderr, "hold: asked to end\n"), code = 128 + stop;
+        else if (stop || (dir && !unlink(end))) fprintf(stderr, "hold: asked to end\n"), code = 128 + stop;
         else if (waitpid(first, &status, WNOHANG) == first) code = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
         else usleep(10000);
     }
