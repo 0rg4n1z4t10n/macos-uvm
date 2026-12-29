@@ -46,7 +46,7 @@ cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console
 /uvm-show &
-[ ! -x /uvm-stacks ] || { /uvm-stacks Terminal 45 200 & /uvm-stacks WindowServer 14 400 & /uvm-stacks fontd 45 200 & }
+[ ! -x /uvm-stacks ] || { /uvm-stacks WindowServer 14 400 & /uvm-stacks opendirectoryd 45 200 & for u in 0 88 501; do /uvm-stacks -stat $u /Library/Frameworks 200 20 & done; }
 (which ioreg; for t in 1 1 1 1 2 6; do sleep $t; echo UVM-BUSY; ioreg -w 0 | grep -E 'busy [1-9]' | cut -c1-150 | head -12; done) > /dev/console 2>&1 &
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
 exec /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /dev/console 2>&1

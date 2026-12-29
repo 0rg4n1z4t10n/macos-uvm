@@ -1,6 +1,7 @@
 /*
  * uvm-stacks NAME TIMES EVERY_MS: what the threads of a program wait for, by the names of the functions that they are in, on the console, with the path if a
  * system call has one first. For Intel guests, whose recoveries come without Apple's sample.
+ * uvm-stacks -stat UID PATH TIMES EVERY_MS: how long that user waits for what stat says of PATH, each time that it is more than 2 ms and in all.
  */
 #include <dlfcn.h>
 #include <fcntl.h>
@@ -9,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <unistd.h>
 
@@ -116,6 +118,39 @@ look(pid_t pid, long ms)
 	}
 }
 
+static long
+us_since(const struct timeval *from)
+{
+	struct timeval now;
+
+	gettimeofday(&now, NULL);
+	return ((now.tv_sec - from->tv_sec) * 1000000 + now.tv_usec - from->tv_usec);
+}
+
+static int
+time_stat(uid_t user, const char *path, int times, useconds_t every)
+{
+	struct timeval from, call;
+	struct stat st;
+	long all = 0;
+
+	gettimeofday(&from, NULL);
+	if (setgid(user) != 0 || setuid(user) != 0)
+		return (1);
+	for (int i = 0; i < times; i++) {
+		gettimeofday(&call, NULL);
+		int failed = stat(path, &st);
+		long us = us_since(&call);
+		all += us;
+		if (us > 2000)
+			printf("uvm-stacks: %ld ms, user %u waited %ld us for %s%s\n", us_since(&from) / 1000, user, us, path, failed ? ", which failed" : "");
+		fflush(stdout);
+		usleep(every * 1000);
+	}
+	printf("uvm-stacks: user %u, %d times %s: %ld us\n", user, times, path, all);
+	return (0);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -127,6 +162,8 @@ main(int argc, char **argv)
 		return (2);
 	if (console >= 0)
 		dup2(console, 1);
+	if (argc > 5 && strcmp(argv[1], "-stat") == 0)
+		return (time_stat((uid_t)atoi(argv[2]), argv[3], atoi(argv[4]), (useconds_t)atoi(argv[5])));
 	gettimeofday(&from, NULL);
 	for (int i = 0; i < atoi(argv[2]); i++) {
 		int n = proc_listpids(PROC_ALL_PIDS, 0, pids, sizeof(pids)) / (int)sizeof(pids[0]);
