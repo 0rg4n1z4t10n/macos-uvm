@@ -1,0 +1,3 @@
+the plan holds: 398 files, 60 MB read
+only here: ['System/Library/Extensions/AppleVirtualGraphics.kext/Contents/Info.plist', 'System/Library/Extensions/AppleVirtualGraphics.kext/Contents/MacOS/AppleVirtualGraphics'] missing here: []
+drivers without a file: []
