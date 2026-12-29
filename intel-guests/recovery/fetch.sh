@@ -90,26 +90,42 @@ kept=${UVM_DOWNLOADS:+$UVM_DOWNLOADS/$version${full:+-full}}
 keep() { [ -z "$kept" ] || { cp -c "$file" "$kept.part" 2> /dev/null || cp "$file" "$kept.part"; mv "$kept.part" "$kept"; }; }
 [ -z "$kept" ] || [ ! -s "$kept" ] || { cp -c "$kept" "$file" 2> /dev/null || cp "$kept" "$file"; touch "$kept"; exit 0; }
 
-# FROM|ADDRESS|SHA256|PACKAGE|MEMBER for a release and its build in the list of releases. The addresses are Apple's; the sums were made of files that Apple's own list of pieces fits.
+# FROM|ADDRESS|SHA256|BYTES|AT|LENGTH|MEMBER for a release and its build in the list of releases. The addresses are Apple's; the sums were made of files that Apple's own list of pieces fits.
 listed() {
   perl -MJSON::PP -e 'my ($file, $version, $build, $kind) = @ARGV; local $/; open my $f, "<", $file or die; for my $r (@{decode_json(<$f>)->{releases}}) {
-    next unless $r->{version} eq $version && $r->{build} eq $build; my $h = $r->{$kind}; print join("|", map { $_ // "" } @$h{qw(from address hash package member)}), "\n"; last }' "${UVM_ADDRESSES:?}" "${version%%-*}" "${version#*-}" "${full:-recovery}"
+    next unless $r->{version} eq $version && $r->{build} eq $build; my $h = $r->{$kind}; print join("|", map { $_ // "" } @$h{qw(from address hash bytes at length member)}), "\n"; last }' "${UVM_ADDRESSES:?}" "${version%%-*}" "${version#*-}" "${full:-recovery}"
 }
 get() { command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$1" "$2"; }
 same() { [ "$(shasum -a 256 "$file" | cut -d' ' -f1)" = "$1" ] || { echo "fetch.sh: not the file that Apple had" >&2; rm -f "$file"; return 1; }; }
 
-# Apple's updates from 10.13 on bring the whole recovery system of their release, in one of their packages.
-from_update() { # ADDRESS PACKAGE MEMBER: PACKAGE in a disk image, or nothing for an address that is the package itself
-  local tool=./recovery part=$file.part; [ -x "$(dirname "$0")/recovery" ] && tool=$(dirname "$0")/recovery
+# Apple's updates from 10.13 on bring the whole recovery system of their release, a disk image in one of their packages. Of an update of several GB only the end, which says where what is,
+# and the half GB with that disk image are asked for: LENGTH bytes of the update's own disk, from AT on.
+from_update() { # ADDRESS BYTES AT LENGTH, or ADDRESS MEMBER for a package that isn't in a disk image
+  local tool=./recovery part=$file.part xml; [ -x "$(dirname "$0")/recovery" ] && tool=$(dirname "$0")/recovery
   tool=$(cd "$(dirname "$tool")" && pwd)/recovery
   rm -rf "$part"; mkdir "$part"
-  get "$part/got" "$1"
-  [ -z "$2" ] || { "$tool" disk "$part/got" "$part/disk" && rm "$part/got" && "$tool" file "$part/disk" "$2" "$part/got" && rm "$part/disk"; }
-  (cd "$part" && xar -xf got "$3" && rm got && "$tool" disk "$3" disk && "$tool" file disk BaseSystem.dmg system)
-  mv "$part/system" "$file"; rm -rf "$part"
+  if [ $# = 2 ]; then
+    get "$part/got" "$1"
+    (cd "$part" && xar -xf got "$2" && mv "$2" inner && rm got)
+  else
+    piece() { # ADDRESS FIRST LAST: those bytes of it, at their place in got
+      command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -r "$2-$3" -o "$part/piece" "$1"
+      [ "$(wc -c < "$part/piece")" -eq $(($3 - $2 + 1)) ] || { echo "fetch.sh: Apple's server doesn't give parts of the file" >&2; return 1; }
+      perl -e 'my ($to, $at, $from) = @ARGV; open my $t, "+<:raw", $to or die; open my $f, "<:raw", $from or die; seek $t, $at, 0; while (read $f, my $d, 1 << 20) { print $t $d or die } close $t or die' "$part/got" "$2" "$part/piece"
+      rm "$part/piece"
+    }
+    perl -e 'open my $t, ">", $ARGV[0] or die; truncate $t, $ARGV[1] or die' "$part/got" "$2"
+    piece "$1" $(($2 - 512)) $(($2 - 1))
+    xml=$(perl -e 'open my $f, "<:raw", $ARGV[0] or die; seek $f, -512, 2; read $f, my $k, 512; my ($at, $n) = unpack "x216 Q> Q>", $k; print $at, " ", $at + $n - 1' "$part/got")
+    piece "$1" $xml
+    piece "$1" $("$tool" where "$part/got" "$3" "$4")
+    "$tool" cut "$part/got" "$3" "$4" "$part/inner"; rm "$part/got"
+  fi
+  "$tool" disk "$part/inner" "$part/disk" > /dev/null; "$tool" file "$part/disk" BaseSystem.dmg "$file"
+  rm -rf "$part"
 }
 case $version in *-[0-9]*)
-  IFS='|' read -r from address sum package member <<< "$(listed)"
+  IFS='|' read -r from address sum bytes at length member <<< "$(listed)"
   case $address in '' | https://*) ;; *) address=https://updates.cdn-apple.com/$address ;; esac
   case ${from:-none} in
     none) echo "fetch.sh: Apple doesn't offer $version" >&2; exit 2 ;;
@@ -118,7 +134,9 @@ case $version in *-[0-9]*)
       [[ $address == https://swcdn.apple.com/* || $address == https://updates.cdn-apple.com/* ]] || { echo "fetch.sh: no address of Apple's for $version" >&2; exit 2; }
       if [[ $address == *.dmg && -n $full ]]; then address=${address#https://updates.cdn-apple.com/}; image "${address%.dmg}"
       elif [ -n "$full" ]; then get "$file" "$address"; package
-      elif [ "$from" = update ]; then from_update "$address" "$package" "$member"; same "$sum"
+      elif [ "$from" = update ]; then
+        if [[ $address == *.pkg ]]; then from_update "$address" "$member"; else from_update "$address" "$bytes" "${at:?}" "${length:?}"; fi
+        same "$sum"
       else get "$file" "$address"; same "$sum"; fi
       keep; exit ;;
   esac ;;

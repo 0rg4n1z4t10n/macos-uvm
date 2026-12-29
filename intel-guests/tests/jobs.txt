@@ -43,14 +43,21 @@ key r command
 file /tmp/uvm-script.txt 42-by-script
 
 app Safari
-write /tmp/uvm-page.html <title>uvm</title><p id=a>empty</p><script>document.getElementById("a").textContent = "sum " + (6 * 7);</script>\n
 wait 2
 key l command
-type file:///tmp/uvm-page.html
+type data:text/html,<p id=a>none</p><script>document.getElementById("a").textContent="uvm page "+6*7</script>
 key return
 wait 2
-key tab
-see sum 42
+see uvm page 42
+
+app Boot Recovery Assistant
+not restarts the Mac as soon as it is opened
+
+app macOS Installer
+needs what macOS Utilities hands it when it installs
+
+app Recovery Diagnose
+needs a call from another part of the Recovery
 
 app Photo Booth
 needs a camera

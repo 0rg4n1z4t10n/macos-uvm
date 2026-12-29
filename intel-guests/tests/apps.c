@@ -1,11 +1,12 @@
 /*
  * uvm-apps: opens each app that an Intel macOS 10.7 to 10.15 brings, one after the other, and says of each in a line of JSON whether it lives, shows a window, draws and takes a key.
  *   uvm-apps list [FOLDER...]                      the apps, a line "UVM-APP {...}" each
- *   uvm-apps test [-open] [-jobs FILE] [-done FILE] [-only FILE] [-limit SECONDS]
+ *   uvm-apps test [-open] [-hold] [-jobs FILE] [-done FILE] [-only FILE] [-limit SECONDS]
  * -open asks the user's session to open an app, as a click in the Dock does; without it the program itself is started, as a recovery does. FILE of
- * -done has a path in each line that is left out, that of -only paths or names of the only ones. An app that fails keeps its window for 6 s, for a picture from outside.
+ * -done has a path in each line that is left out, that of -only paths or names of the only ones. An app that fails keeps its window for 6 s, for a picture from outside; with -hold each does.
  * Jobs: "app NAME", then lines of
  *   needs WORDS          what a VM lacks, for the line of an app that doesn't open
+ *   not WORDS            why it isn't opened at all
  *   write PATH TEXT      a file, before the app is opened (\n is a new line); with PATH opens it with the app
  *   type TEXT            key NAME [command] [shift]      click X Y, from the window's corner      wait SECONDS
  *   copy                 all of the window's text to the clipboard; plain copies only what is chosen
@@ -55,8 +56,8 @@ enum { UTF8 = 0x08000100, INT32 = 3, FLOAT64 = 13, ON_SCREEN = 1, NOT_THE_DESK =
 struct app { char path[1024], name[200], id[200], version[80], program[1024]; bool hidden; };
 struct found { uint32_t window; struct rect at; int windows, colors; double black; };
 
-static bool by_open;
-static int limit = 60;
+static bool by_open, hold;
+static int limit = 40;
 static const char *jobs;
 
 static double
@@ -620,6 +621,10 @@ one(const struct app *a)
 	pid_t p;
 
 	step_of(job, "needs", needs, sizeof(needs));
+	if (step_of(job, "not", needs, sizeof(needs))) {
+		line("s", "name", a->name, "s", "path", a->path, "s", "version", a->version, "s", "verdict", "not opened", "s", "needs", needs, "");
+		return;
+	}
 	if (step_of(job, "write", file, sizeof(file)))
 		write_file(file);
 	if (by_open && (p = running(a->program)) != 0)
@@ -661,7 +666,9 @@ one(const struct app *a)
 		rest(0.05);
 	}
 	if (verdict == NULL && drawn != 0) {
-		rest(1.5);
+		if (hold)
+			printf("UVM-LOOK\n");
+		rest(hold ? 7 : 1.5);
 		if (ended(p, how, sizeof(how)))
 			verdict = how;
 		else if (stuck(p))
@@ -725,6 +732,8 @@ main(int argc, char **argv)
 	for (; i < argc && argv[i][0] == '-'; i++) {
 		if (strcmp(argv[i], "-open") == 0)
 			by_open = true;
+		else if (strcmp(argv[i], "-hold") == 0)
+			hold = true;
 		else if (strcmp(argv[i], "-jobs") == 0 && i + 1 < argc)
 			jobs = argv[++i];
 		else if (strcmp(argv[i], "-done") == 0 && i + 1 < argc)
@@ -735,7 +744,7 @@ main(int argc, char **argv)
 			limit = atoi(argv[++i]);
 	}
 	if (strcmp(what, "list") != 0 && strcmp(what, "test") != 0) {
-		fprintf(stderr, "usage: uvm-apps list [FOLDER...] | test [-open] [-jobs FILE] [-done FILE] [-only FILE] [-limit SECONDS]\n");
+		fprintf(stderr, "usage: uvm-apps list [FOLDER...] | test [-open] [-hold] [-jobs FILE] [-done FILE] [-only FILE] [-limit SECONDS]\n");
 		return (2);
 	}
 	if (i < argc)

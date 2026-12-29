@@ -34,16 +34,16 @@ my $target = shift @rest;
 my (@items, %names, $ended, %system);
 for my $file (@rest) {
 	open my $f, '<', $file or next;
-	my ($try) = basename($file) =~ /^(\w+)-/; my ($path, @log, $first, $drawn, $end, $result, $how, $given); $ended = 0;
+	my ($try) = basename($file) =~ /^(\w+)-/; my $start = basename($file, '.txt'); my $from = @items; my ($path, @log, $first, $drawn, $end, $result, $how, $given, $began); $ended = 0;
 	while (my $l = <$f>) {
 		chomp $l; my ($ms, $said) = $l =~ /^\s*(\d+) (.*)/ ? ($1, $2) : (0, $l);
 		$first //= $ms if $said =~ /^UVM-ORDERS answers/;
 		$system{$1} //= $2 if $said =~ /^UVM-SYSTEM (\w+):\s*(\S+)/;
-		if ($said =~ /^UVM-APPS begins (.*)/) { ($path, $given) = ($1, 0); @log = () }
+		if ($said =~ /^UVM-APPS begins (.*)/) { ($path, $given, $began) = ($1, 0, $ms); @log = () }
 		push @log, $said if @log < 300;
 		if ($said =~ /^UVM-APP (\{.*\})/ && (my $o = eval { decode_json($1) })) {
 			if (exists $o->{kind}) { $names{$o->{path}} = $o; next }
-			$drawn //= $ms if ($o->{colors} // 0) >= 8;
+			$drawn //= $began + ($o->{ms} || $ms - $began) if ($o->{colors} // 0) >= 8;
 			push @items, { %$o, try => $try, at => $ms, log => [@log], test => $o->{test} // 'app' };
 			$given = 1 if ($o->{test} // '') ne 'job';
 		}
@@ -63,6 +63,7 @@ for my $file (@rest) {
 		push @items, { test => 'shutdown', name => 'macOS', try => $try, at => 0, verdict => ($result // '') eq 'exit 0' && !defined $how ? 'ends' : "didn't end by itself, " . ($result // 'no end'), ok => ($result // '') eq 'exit 0' && !defined $how, log => [@log] }
 			if defined $end;
 		$ended = defined $end;
+		$_->{start} = $start for @items[$from .. $#items];
 	}
 }
 $_->{ok} //= $good{$_->{verdict}} for @items;
@@ -73,7 +74,7 @@ if ($what eq 'next') {
 	exit($ended ? 0 : 1);
 }
 if ($what eq 'again') {
-	my %seen; open my $f, '>', $target or die; my @all = grep { !$seen{$_}++ } map { $_->{path} } grep { defined $_->{path} && !$_->{ok} } @items; print $f "$_\n" for @all; close $f;
+	my %seen; open my $f, '>', $target or die; my @all = grep { !$seen{$_}++ } map { $_->{path} } grep { defined $_->{path} && !$_->{ok} && !length($_->{needs} // '') } @items; print $f "$_\n" for @all; close $f;
 	exit(@all ? 0 : 1);
 }
 
@@ -91,8 +92,8 @@ for my $key (sort { $rank{$by{$a}[0]{test}} <=> $rank{$by{$b}[0]{test}} } @order
 	$l{app_version} = $one->{version} if length($one->{version} // '');
 	$l{quits} = $last->{quits} if exists $last->{quits};
 	$l{load} = $last->{load} if defined $last->{load};
-	my ($bad) = grep { !$_->{ok} } reverse @tries;
-	$l{why} = $needs ? "needs $needs" : $l{verdicts}[-1] if !$good;
+	my ($bad) = grep { !$_->{ok} && $_->{verdict} ne 'not opened' } reverse @tries;
+	$l{why} = $needs ? ($last->{verdict} eq 'not opened' ? $needs : "needs $needs") : $l{verdicts}[-1] if !$good;
 	$l{why} //= $bad->{verdict} if $bad;
 	if ($bad) {
 		$failed ||= $result eq 'failed';
@@ -102,8 +103,8 @@ for my $key (sort { $rank{$by{$a}[0]{test}} <=> $rank{$by{$b}[0]{test}} } @order
 			open my $f, '>', "$to/$log" or die;
 			for (@{$b->{log}}) { my $s = $_; $s =~ s/\b[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\b/UUID/g; $s =~ s/\b([0-9A-Fa-f]{1,2}:){5}[0-9A-Fa-f]{1,2}\b/MAC/g; print $f substr($s, 0, 400), "\n" }
 			close $f; push @{$l{files}}, $log;
-			my $ppm = "$target/$b->{at}.ppm";
-			$ppm = (glob "$target/*.ppm")[-1] // '' if !-e $ppm && $b->{verdict} =~ /^the VM/;
+			my $ppm = "$target/$b->{start}/$b->{at}.ppm";
+			$ppm = (glob "$target/$b->{start}/*.ppm")[-1] // '' if !-e $ppm && $b->{verdict} =~ /^the VM/;
 			next unless -s $ppm;
 			my $jpg = "pictures/$file-$n.jpg";
 			system(qw(sips -s format jpeg -s formatOptions 55 --resampleWidth 1000), $ppm, '--out', "$to/$jpg") if fork_quiet();

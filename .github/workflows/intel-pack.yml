@@ -1,0 +1,25 @@
+name: The Intel part of the tests, as one folder
+
+# intel-guests/pack.sh on Linux: what tests.sh needs on a Mac. Kept as an artifact for a look; Boot Test's build calls pack.sh itself.
+on:
+  push:
+    branches: ['claude/project-thread-0yh58v']
+    paths: [.github/workflows/intel-pack.yml, intel-guests/pack.sh, intel-guests/engine/*on-linux.sh, 'intel-guests/tests/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intel-pack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: intel-guests/pack.sh "$RUNNER_TEMP/intel-tests"
+      - run: cd "$RUNNER_TEMP/intel-tests" && find . -type f -size +0 -exec ls -l {} + | awk '{ print $5, $9 }' && sha256sum uvm-vmm-core
+      - uses: actions/upload-artifact@v4
+        with: {name: intel-tests, path: '${{ runner.temp }}/intel-tests', retention-days: 14}

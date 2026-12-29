@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """releases.py LOOK OUT: the list of all public releases of Mac OS X 10.7 to macOS 10.15, with where Apple itself still has the recovery system and the installer of each. LOOK holds the lines
-GOT|KIND|PRODUCT|ADDRESS|BYTES|PACKAGE MEMBER|SIGNATURE|PIECES|SIZE|SHA256|VERSION|BUILD|KERNEL|INSTALLER|BYTES that .github/workflows/recovery-look.yml wrote while it unpacked Apple's files on a Linux runner.
+GOT|KIND|PRODUCT|ADDRESS|BYTES|PACKAGE MEMBER|SIGNATURE|PIECES|SIZE|SHA256|VERSION|BUILD|KERNEL|INSTALLER|BYTES that .github/workflows/recovery-look.yml wrote while it unpacked Apple's files on a Linux runner,
+and AT|ADDRESS|FROM|LENGTH for the place of the recovery system's disk image in the disk of an update, so that nobody has to get the whole update.
 Builds and dates: the release tables of Wikipedia, 29 December 2026, and what the unpacked files say of themselves."""
 import json, re, sys
 
@@ -67,9 +68,11 @@ def key(r):
 
 
 def main(look, out):
-    all_ = listed()
+    all_, places = listed(), {}
     for line in open(look, errors="replace"):
         f = line.rstrip("\n").split("|")
+        if f[0] == "AT":
+            places[f[1]] = {"at": int(f[2]), "length": int(f[3])}
         if len(f) < 15 or f[0] != "GOT" or not re.fullmatch(r"\d+[A-Z]\d+[a-z]?", f[11]) or f[7] != "pieces-signed":
             continue
         kind, address, size, inside, sig, base, sha, version, build, installer, installer_size = f[1], f[3], int(f[4]), f[5], f[6], int(f[8]), f[9], f[10], f[11], f[13], int(f[14])
@@ -87,6 +90,8 @@ def main(look, out):
         old = r.get("recovery")
         if old is None or new["bytes"] < old["bytes"]:
             r["recovery"] = new
+    for r in all_.values():
+        r.get("recovery", {}).update(places.get(r.get("recovery", {}).get("address"), {}))
     for version, (build, sha, size) in SERVICE.items():
         all_[build]["recovery"] = {"from": "service", **({"hash": sha, "bytes": size} if sha else {})}
     for version, (build, address, page) in IMAGES.items():

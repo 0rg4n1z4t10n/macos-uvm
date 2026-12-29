@@ -20,7 +20,7 @@ sub show {
 	printf "%7.0f %s\n", $ms, $said;
 	$still = time + $quiet if $said =~ /^UVM-/;
 	printf "%7.0f UVM-LOAD %s\n", $ms, load() if $said =~ /^UVM-APP \{.*"verdict"/;
-	push @wanted, [sprintf('%.0f', $ms), time, time + 5.6] if $pictures && $said =~ /^UVM-APP \{.*"verdict":"(?!runs"|does its job")/;
+	push @wanted, [sprintf('%.0f', $ms), time, time + 5.6] if $pictures && $said =~ /^UVM-APP \{.*"verdict":"(?!runs"|does its job"|not opened")/ || $said =~ /^UVM-LOOK/;
 	if ($said =~ /panic\(cpu/ && $end > time + 3) { $end = time + 3; $why = 'panic'; push @wanted, [sprintf('%.0f', $ms), 0, $end - 0.5] if $pictures }
 	$end = time + $after if $said =~ /^UVM-APPS end/ && $end > time + $after;
 }

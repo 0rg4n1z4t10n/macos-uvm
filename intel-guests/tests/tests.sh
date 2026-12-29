@@ -3,7 +3,7 @@
 # line for each to RESULTS_DIR/results.jsonl; pictures/ and logs/ there have what failed. Nobody has to press anything. Exit 0: all passed; 1: something failed; 2: it couldn't begin, a line says why.
 # Everything that it gets from Apple or makes lies under UVM_TESTS_CACHE (default tests-cache beside this file); what it made goes at the end, UVM_TESTS_KEEP=1 keeps it.
 # UVM_TESTS_KEEP_GB (16): what stays free on the disk; besides that a recovery takes 6 GB for a while, all of 10.7 to 10.12 25 GB, of 10.13 and later 36 GB.
-# UVM_TESTS_DEBUG: a folder that gets the whole log of each start. UVM_TESTS_ONLY: names of apps, a | between them. KEYS (~/smc-keys): the file with the two values of an Intel Mac's SMC, without which these versions show no window.
+# UVM_TESTS_DEBUG: a folder that gets the whole log of each start and a picture of each app. UVM_TESTS_ONLY: names of apps, a | between them. KEYS (~/smc-keys): the file with the two values of an Intel Mac's SMC, without which these versions show no window.
 set -u
 here=$(cd "$(dirname "$0")" && pwd) name=${1:-} system=${2:-} to=${3:-}
 [[ $name =~ ^10\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z]+)?$ && ($system = recovery || $system = full) && -n $to ]] || { sed -n '2,8s/^# //p' "$0"; exit 2; }
@@ -35,14 +35,15 @@ orders_disk() { # a new results/orders.img: orders.sh, uvm-apps, jobs, done and 
   part results/orders.img 2 < "$here/jobs.txt"
   part results/orders.img 3 < results/done
   part results/orders.img 4 < results/only
+  echo "${UVM_TESTS_DEBUG:+-hold}" | part results/orders.img 5
   dd if=/dev/zero of=results/orders.img bs=1 count=1 seek=$((8 * 1048576 - 1)) conv=notrunc 2> /dev/null
 }
 
 # One start that does what orders_disk says, with its lines in results/NAME.txt. 10.13 and later: by our agent, a job of Apple's launchd; before, by a job that looks for the disk itself.
 begin() { # NAME SECONDS FOLDER_OF_THE_KERNEL DISK OPTIONS...
   local start=$1 seconds=$2 from=$3 disk=$4 agent= more= line=() n; shift 4
-  mkdir -p results/failed; with_screen results/screen > /dev/null
-  export TS=./watch WATCH_PICTURES=results/screen WATCH_FAILED=results/failed UVM_VMM_FIXED_ADDRESSES=1
+  mkdir -p results/failed/$start; with_screen results/screen > /dev/null
+  export TS=./watch WATCH_PICTURES=results/screen WATCH_FAILED=results/failed/$start UVM_VMM_FIXED_ADDRESSES=1
   case $version in
     10.[789] | 10.[789][.-]* | 10.1[0-2]*) export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=0 ;;
     *)
@@ -112,17 +113,20 @@ main() {
     n=$(wc -l < results/done); collect next results/done results/test-*.txt && break
     [ "$(wc -l < results/done)" -gt "$n" ] || [ $try = 1 ] || break
   done
-  collect again results/only results/test-*.txt && {
+  if collect again results/only results/test-*.txt; then
     say "$name $system: $(wc -l < results/only | tr -d ' ') failed, a second try"
-    : > results/done; orders_disk
-    begin again-1 3600 "$from" results/window.img -s 8,ahci-hd,results/orders.img
-  }
+    : > results/done
+    for try in 1 2 3 4; do
+      orders_disk; begin "again-$try" 3600 "$from" results/window.img -s 8,ahci-hd,results/orders.img
+      collect next results/done results/again-*.txt && break
+    done
+  fi
   collect results results/failed results/test-*.txt results/again-*.txt; left=$?
   return $left
 }
 
 tidy() {
-  [ -z "${UVM_TESTS_DEBUG:-}" ] || { mkdir -p "$UVM_TESTS_DEBUG" && cp "$work"/results/*.txt "$UVM_TESTS_DEBUG/"; }
+  [ -z "${UVM_TESTS_DEBUG:-}" ] || { mkdir -p "$UVM_TESTS_DEBUG" && cp "$work"/results/*.txt "$UVM_TESTS_DEBUG/"; for p in "$work"/results/failed/*/*.ppm; do [ ! -s "$p" ] || sips -s format jpeg -s formatOptions 55 --resampleWidth 1000 "$p" --out "$UVM_TESTS_DEBUG/$(basename "${p%/*}")-$(basename "$p" .ppm).jpg" > /dev/null 2>&1; done; }
   cd "$here" || return
   [ -n "${UVM_TESTS_KEEP:-}" ] && { rm -rf "$work/results" "$work/tmp"; return; }
   rm -rf "${work:?}"

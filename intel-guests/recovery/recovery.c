@@ -5,6 +5,7 @@
  * recovery kernel FILE OUT: only unpacks a kernel, such as one that kextcache made; recovery plain FILE OUT: also takes the drivers off.
  * recovery programs DISK: the paths of all files in it that may be run or are named .dylib.
  * recovery disk FILE OUT: only the disk, also out of the package that Apple's full installers have around InstallESD.dmg.
+ * recovery cut FILE FROM SIZE OUT: SIZE bytes of the disk from FROM on, for which FILE needs only its end and the bytes that recovery where FILE FROM SIZE names, "FIRST LAST".
  * recovery file DISK PATH OUT: one file of such a disk.
  * recovery system DISK FOLDER: all but the disk, from one that is unpacked already.
  */
@@ -24,6 +25,9 @@
 #include <zlib.h>
 #ifdef __APPLE__
 #include <compression.h>
+#elif defined(UVM_LZFSE)
+#include <lzfse.h>
+#define compression_decode_buffer(out, size, in, n, work, kind) lzfse_decode_buffer(out, size, in, n, work)
 #endif
 
 #define SECTOR 512
@@ -103,7 +107,7 @@ unpack_chunk(uint32_t type, const u8 *in, size_t n, u8 *out, size_t size)
 		if (BZ2_bzBuffToBuffDecompress((char *)out, &made, (char *)(uintptr_t)in, (unsigned)n, 0, 0) != BZ_OK || made != size)
 			end("a damaged bzip2 chunk");
 		return;
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(UVM_LZFSE)
 	case 0x80000007:
 		if (compression_decode_buffer(out, size, in, n, NULL, COMPRESSION_LZFSE) != size)
 			end("a damaged LZFSE chunk");
@@ -114,8 +118,11 @@ unpack_chunk(uint32_t type, const u8 *in, size_t n, u8 *out, size_t size)
 	}
 }
 
+/* Only these bytes of a disk are wanted; first and last are then the bytes of the file that hold them. */
+struct part { uint64_t from, size, first, last; bool look; };
+
 static uint64_t
-write_disk(const u8 *dmg, size_t length, int to)
+write_disk(const u8 *dmg, size_t length, int to, struct part *part)
 {
 	const u8 *koly = dmg + length - SECTOR, *data, *xml;
 	const char *at, *stop;
@@ -129,7 +136,7 @@ write_disk(const u8 *dmg, size_t length, int to)
 	sectors = be(koly + 0x1ec, 8);
 	xml = dmg + be(koly + 0xd8, 8);
 	stop = (const char *)xml + be(koly + 0xe0, 8);
-	if (ftruncate(to, (off_t)(sectors * SECTOR)) != 0)
+	if ((part == NULL || !part->look) && ftruncate(to, (off_t)(part != NULL ? part->size : sectors * SECTOR)) != 0)
 		end("the disk: %s", strerror(errno));
 	if ((at = memmem(xml, (size_t)(stop - (const char *)xml), "<key>blkx</key>", 15)) == NULL)
 		end("a disk image without a table");
@@ -154,10 +161,24 @@ write_disk(const u8 *dmg, size_t length, int to)
 				continue;
 			if (size > 1u << 30 || from + packed > length || sector * SECTOR + size > sectors * SECTOR)
 				end("a chunk outside of the disk");
+			uint64_t begin = 0, stop_at = size, start = sector * SECTOR;
+			if (part != NULL) {
+				if (start + size <= part->from || start >= part->from + part->size)
+					continue;
+				begin = start < part->from ? part->from - start : 0;
+				stop_at = start + size > part->from + part->size ? part->from + part->size - start : size;
+				start -= part->from;
+				from += (uint64_t)(data - dmg);
+				part->first = part->last == 0 || from < part->first ? from : part->first;
+				part->last = from + packed > part->last ? from + packed : part->last;
+				from -= (uint64_t)(data - dmg);
+				if (part->look)
+					continue;
+			}
 			u8 *out = get(size);
 			unpack_chunk(type, data + from, packed, out, size);
-			for (uint64_t done = 0; done < size;) {
-				ssize_t w = pwrite(to, out + done, size - done, (off_t)(sector * SECTOR + done));
+			for (uint64_t done = begin; done < stop_at;) {
+				ssize_t w = pwrite(to, out + done, stop_at - done, (off_t)(start + done));
 				if (w <= 0)
 					end("writing the disk: %s", strerror(errno));
 				done += (uint64_t)w;
@@ -633,7 +654,7 @@ main(int argc, char **argv)
 	uint64_t size, n = 0;
 	u8 *kernel = NULL, *text, uuid[16], name[24] = { 0xb3, 0xe2, 0x0f, 0x39, 0xf2, 0x92, 0x11, 0xd6, 0x97, 0xa4, 0x00, 0x30, 0x65, 0x43, 0xec, 0xac };
 	char id[40], *at;
-	int in, out;
+	int in, out = -1;
 
 	const bool plain = argc == 4 && strcmp(argv[1], "plain") == 0, only = plain || (argc == 4 && strcmp(argv[1], "kernel") == 0);
 	const bool programs = argc == 3 && strcmp(argv[1], "programs") == 0;
@@ -650,8 +671,20 @@ main(int argc, char **argv)
 		keep(argv[4], text, n);
 		return 0;
 	}
+	if ((argc == 6 && strcmp(argv[1], "cut") == 0) || (argc == 5 && strcmp(argv[1], "where") == 0)) {
+		struct part part = { strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), 0, 0, argc == 5 };
+		if ((in = open(argv[2], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR || (!part.look && (out = open(argv[5], O_RDWR | O_CREAT | O_TRUNC, 0644)) < 0))
+			end("%s: %s", argv[2], strerror(errno));
+		const u8 *image = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, in, 0);
+		if (image == MAP_FAILED)
+			end("%s: %s", argv[2], strerror(errno));
+		write_disk(image, (size_t)st.st_size, part.look ? -1 : out, &part);
+		if (part.look)
+			printf("%llu %llu\n", (unsigned long long)part.first, (unsigned long long)part.last - 1);
+		return 0;
+	}
 	if (argc != 3 && !only && !whole && !there)
-		end("recovery DMG FOLDER, recovery kernel, plain or disk FILE OUT, recovery system DISK FOLDER, recovery file DISK PATH OUT, or recovery programs DISK");
+		end("recovery DMG FOLDER, recovery kernel, plain or disk FILE OUT, recovery cut FILE FROM SIZE OUT, recovery where FILE FROM SIZE, recovery system DISK FOLDER, recovery file DISK PATH OUT, or recovery programs DISK");
 	argv += only || programs || whole || there;
 	if ((in = open(argv[1], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
 		end("%s: %s", argv[1], strerror(errno));
@@ -675,7 +708,7 @@ main(int argc, char **argv)
 			open_package(&image, &length);
 		if ((out = open(argv[2], O_RDWR | O_CREAT | O_TRUNC, 0644)) < 0)
 			end("%s: %s", argv[2], strerror(errno));
-		printf("disk %llu MB\n", (unsigned long long)write_disk(image, length, out) >> 20);
+		printf("disk %llu MB\n", (unsigned long long)write_disk(image, length, out, NULL) >> 20);
 		return 0;
 	}
 	if (dmg == MAP_FAILED || (mkdir(argv[2], 0755) != 0 && errno != EEXIST) || chdir(argv[2]) != 0)
@@ -685,7 +718,7 @@ main(int argc, char **argv)
 	if (!there) {
 		if ((out = open("disk.img", O_RDWR | O_CREAT | O_TRUNC, 0644)) < 0)
 			end("disk.img: %s", strerror(errno));
-		size = write_disk(dmg, (size_t)st.st_size, out);
+		size = write_disk(dmg, (size_t)st.st_size, out, NULL);
 		if ((disk = mmap(NULL, size, PROT_READ, MAP_SHARED, out, 0)) == MAP_FAILED)
 			end("disk.img: %s", strerror(errno));
 	}
