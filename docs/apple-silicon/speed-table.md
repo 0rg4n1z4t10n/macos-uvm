@@ -57,6 +57,9 @@ Our own processor engine runs them, 4 processors, HFS+ disk, 29 December 2026. F
 
 | macOS | First command | Dock | Terminal with a shell, first proper start | Terminal, later | Load |
 |---|---|---|---|---|---|
+| 10.15.7, engine of 11:15 (-anywhere7), addresses drawn once per start, nothing else of ours running | 2.5 to 2.8 | – | 8.4 | **6.8**, one start; **5.5 with eight processors** | 6 to 7 |
+| the same without the services for Apple Accounts, phones, Siri and search, a try | 2.8 | – | – | 6.5; 5.6 with eight processors. Hardly a gain, so they stay | 7 |
+| 10.15.7, engine of 10:20 (-anywhere3), random addresses | – | – | 8.3 | 6.3, one start, another VM beside it | 5 |
 | 10.15.7, engine of 10:05 (-anywhere2), macOS's own random addresses for each program | 2.7 | – | 8.2 | **6.6**, one start | 4 to 6 |
 | the same with addresses drawn once per start | 2.5 | – | 8.4 | 7.4, one start | 4 to 6 |
 | 10.15.7, engine of 09:00 (-dense2) | 2.0 | – | 8.1 | **6.7**, one start; 5.9 with eight processors | 3 to 5 |
@@ -71,19 +74,21 @@ Terminal alone, from the VM's start, 4 processors, with a cache of the system's 
 
 | macOS | Terminal's shell, first start | later | Its window is seen, later starts |
 |---|---|---|---|
-| 10.15.7 | 6.8 | **4.0 and 4.1** | 5.7 to 6.2, engine before |
+| 10.15.7 | 7.1 | **1.9, 1.9 and 2.0**, from start 4 on | 2.0 to 2.3 |
 | 10.14.6 | – | **5.2 and 5.3** | 6.4 to 7.2, engine before |
 | 10.13.6 | 6.3 | **5.5 and 5.7** | – |
 | 10.12.6 | – | 40, before the library cache | – |
-| 10.11.6 | 8.0 | **9.3 and 9.4**, engine before | 9.5 to 9.8 |
-| 10.10.5 | 5.1 | **4.5** | 4.9, engine before |
-| 10.9.5 | 2.7 | **2.2 and 2.3** | 5.1 to 5.4 |
-| 10.8.5 | 2.2 | **1.8** | 4.9 |
-| 10.7.5 | 3.2 | **2.8** | 5.9 |
+| 10.11.6 | 8.8 | **5.4 and 5.5** | 6.2 to 6.4 |
+| 10.10.5 | 5.4 | **2.8 to 3.2** | 3.1, another VM beside it |
+| 10.9.5 | 2.8 | **1.9 and 2.2** | 2.3 to 2.8 |
+| 10.8.5 | 2.4 | **1.7 and 1.8** | 2.8 to 3.1, another VM beside it |
+| 10.7.5 | 4.4 | **3.5 and 3.8** | 3.9 to 4.1 |
 
 - Load 3.5 to 5. For 10.13.6 to 10.15.7 the time is when Terminal's window exists, for the older ones when its shell answers.
 - 10.12.6 has no library cache yet: Apple's own tool stops at one library whose code is scrambled on purpose, and others need it.
-- In 10.7.5 to 10.9.5 the window comes 2.5 to 3 s after the shell. That's a wait: Terminal makes itself a sound for the bell, and the sound server answers late. Without the server Apple's library sleeps and asks again, so that's no cure yet.
+- What took 10.15.7 from 4.1 to 1.9 s, and the older ones along with it (engine -anywhere7, load 5 to 6, nothing else of ours running): the kernel file already holds the drivers that such a start loads, and Apple's font service gets a list that was made once, instead of making one at each start. The first start makes the kernel file. In 10.15.7 start 3 makes the list, 2 minutes once.
+- In 10.7.5 to 10.10.5 Apple's window server showed nothing for its first 3 s, until the program that Apple starts first tells it to begin. A small program of ours does that now. Before that, Terminal waited for the sound server, to make itself a bell.
+- 10.11.6 keeps the boot's progress bar on the screen, below Terminal's window.
 - 10.13.6 took 12.2 s before: its window server waits until no driver is busy, and two drivers of parts that the VM doesn't have kept it for 5 s. They stay out now. 10.11.6 waits the same way, 1.5 to 2 s, not cured yet.
 
 ## What's missing, and what it costs
