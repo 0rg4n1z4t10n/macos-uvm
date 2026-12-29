@@ -120,7 +120,7 @@ static NSString *judged(NSString *verdict) {
 
 /* One try of one app: its line from uvm-apps, or one of ours when that didn't come. */
 static Line *one_try(part p, NSDictionary *app, bool job, bool again) {
-    NSString *file = [work(p) stringByAppendingPathComponent:job ? @"tasks.jsonl" : @"results.jsonl"], *name = text(app[@"name"]);
+    NSString *file = [work(p) stringByAppendingPathComponent:job ? @"tasks.jsonl" : @"results.jsonl"], *name = text(app[@"path"]); /* two apps can have one name */
     NSString *args = [NSString stringWithFormat:@"%@ %@%@%@%@ %@", job ? @"do" : @"test", work(p), job ? @" /private/tmp/bundled.txt" : @"", again ? @" --again" : @"", [p.kind isEqual:@"full"] ? @"" : @" --direct", quoted(name)];
     NSMutableData *out = [NSMutableData data];
     double from = now();
@@ -153,6 +153,14 @@ static void take_picture(part p, NSDictionary *app, bool job, NSString *to) {
     else printf("no picture of %s: %d, %lu bytes\n", text(app[@"name"]).UTF8String, is, (unsigned long)d.length);
 }
 
+/* Reports of other programs that crashed while an app was tested say nothing about the app. They're counted for the whole part. */
+static NSCountedSet *others;
+static NSString *others_seen(void) {
+    NSMutableArray *s = [NSMutableArray array];
+    for (NSString *n in [others.allObjects sortedArrayUsingSelector:@selector(compare:)]) [s addObject:[NSString stringWithFormat:@"%@ %lu", n, (unsigned long)[others countForObject:n]]];
+    return s.count ? [@"parts of macOS that crashed meanwhile: " stringByAppendingString:[s componentsJoinedByString:@", "]] : @"";
+}
+
 static NSString *seen_in(NSDictionary *l) {
     NSMutableArray *s = [NSMutableArray array];
     for (NSString *k in @[@"note", @"file", @"title"]) if (text(l[k]).length) [s addObject:text(l[k])];
@@ -164,7 +172,11 @@ static NSString *seen_in(NSDictionary *l) {
         NSString *last = [text(l[@"said"]) stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         [s addObject:[@"said: " stringByAppendingString:last.length > 200 ? [last substringFromIndex:last.length - 200] : last]];
     }
-    if ([l[@"reports"] isKindOfClass:[NSArray class]]) [s addObject:[l[@"reports"] componentsJoinedByString:@"; "]];
+    for (NSString *r in [l[@"reports"] isKindOfClass:[NSArray class]] ? l[@"reports"] : @[]) {
+        NSString *who = [text(r) componentsSeparatedByString:@":"][0];
+        if ([who isEqual:text(l[@"program"]).lastPathComponent] || [who isEqual:text(l[@"name"])]) [s addObject:r];
+        else [others addObject:who];
+    }
     if ([l[@"words"] isKindOfClass:[NSArray class]] && [l[@"words"] count]) [s addObject:[@"words: " stringByAppendingString:[[l[@"words"] subarrayWithRange:NSMakeRange(0, MIN(6u, [l[@"words"] count]))] componentsJoinedByString:@" / "]]];
     NSString *all = [[s componentsJoinedByString:@". "] stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
     return all.length > 300 ? [all substringToIndex:300] : all;
@@ -310,6 +322,7 @@ static bool one_part(part p) {
     if (lacks) return keep(@{@"part": name, @"what": @"end", @"result": @"left out", @"seen": lacks}), true;
     if (release_is_intel(release)) return intel_part(p, release);
     double from = now();
+    others = [NSCountedSet set];
     say([NSString stringWithFormat:@"tests: part %@", name]);
     part tools = {@"recovery", @"27.3.1"};
     if (full && !is_done(all, @"27.3.1", @"mine", nil) && !here(tools)) keep(@{@"part": @"27.3.1", @"what": @"mine"});
@@ -367,7 +380,7 @@ static bool one_part(part p) {
     if (stopped) return false;
     bool gone = !vm_dir && apps.count;
     vm_stop();
-    keep(@{@"part": name, @"what": @"end", @"result": gone ? @"failed" : @"passed", @"seen": gone ? @"the VM ended too often, so its other apps weren't tried" : @"", @"took": @((int)(now() - from))});
+    keep(@{@"part": name, @"what": @"end", @"result": gone ? @"failed" : @"passed", @"seen": gone ? @"the VM ended too often, so its other apps weren't tried" : others_seen(), @"took": @((int)(now() - from))});
     return true;
 }
 

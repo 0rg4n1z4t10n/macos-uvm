@@ -32,6 +32,14 @@ static NSNumber *ms(double since) { return @((int)((now() - since) * 1000)); }
 static NSString *text(id o) { return [o isKindOfClass:[NSString class]] ? o : @""; }
 static bool yes(id o) { return ([o isKindOfClass:[NSNumber class]] || [o isKindOfClass:[NSString class]]) && [(NSNumber *)o intValue]; }
 
+/* What these lack isn't macOS's fault: a person never opens the first three, and the last needs a radio. */
+static NSString *lacking(NSString *name) {
+    return @{@"rcd": @"it waits for a remote control and never answers, a part of macOS that has no window",
+             @"PIPAgent": @"it shows a window only while another app floats a film",
+             @"PeopleMessageService": @"a part of macOS without a window of its own",
+             @"BluetoothSetupAssistant": @"the VM has no Bluetooth"}[name];
+}
+
 /* These end the session, wipe a disk or cover the screen for whatever comes after them. */
 static bool risky(NSString *name) {
     return [@[@"Migration Assistant", @"Setup Assistant", @"Erase Assistant", @"ScreenSaverEngine", @"loginwindow", @"Installer Progress", @"Recovery Assistant", @"Rosetta 2 Updater", @"FolderActionsDispatcher"] containsObject:name];
@@ -63,6 +71,13 @@ static NSArray<Line *> *all_apps(NSArray<NSString *> *folders) {
                 for (NSString *m in [[files contentsOfDirectoryAtPath:p error:NULL] sortedArrayUsingSelector:@selector(compare:)])
                     if ([m.pathExtension isEqual:@"app"]) add_app([p stringByAppendingPathComponent:m], out);
         }
+    /* macOS 13 and later show Safari in /Applications as well: one app, and that's the path a person uses. */
+    for (NSUInteger i = out.count; i-- > 0; )
+        for (NSUInteger k = i; k-- > 0; )
+            if (text(out[i][@"id"]).length && [out[i][@"id"] isEqual:out[k][@"id"]] && [out[i][@"name"] isEqual:out[k][@"name"]] && [out[i][@"build"] isEqual:out[k][@"build"]] && [text(out[k][@"path"]) hasPrefix:@"/System/Cryptexes/"]) {
+                [out removeObjectAtIndex:k], i--;
+                break;
+            }
     return out;
 }
 
@@ -162,6 +177,13 @@ static bool asks_something(pid_t p) {
     NSArray *all = ask(app, @"AXWindows", NULL);
     if ([all isKindOfClass:[NSArray class]])
         for (id w in all) if (yes(ask(w, @"AXModal", NULL)) || [text(ask(w, @"AXSubrole", NULL)) isEqual:@"AXDialog"]) return true;
+    return false;
+}
+
+/* A first page of the app, as a sheet or as the whole window. */
+static bool is_welcome(NSArray<NSString *> *words) {
+    for (NSString *w in words)
+        for (NSString *b in @[@"Welcome to", @"What\u2019s New in", @"What's New in"]) if ([w hasPrefix:b]) return true;
     return false;
 }
 
@@ -373,22 +395,28 @@ static void test(Line *a, NSString *out, bool direct) {
         STILL("bar");
         NSArray *menus = bar ? ask(bar, @"AXChildren", NULL) : nil;
         /* Mail, Notes and Photos quit when their welcome sheet is refused, so no key and no menu then. */
-        bool welcome = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil;
+        bool welcome = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil || is_welcome(a[@"words"]);
         if ([menus isKindOfClass:[NSArray class]] && menus.count) a[@"menus"] = @(menus.count);
         if (a[@"menus"] && !welcome) {
             [[NSRunningApplication runningApplicationWithProcessIdentifier:p] activateWithOptions:3];
             rest(0.3);
             STILL("activated");
-            id one = menus[menus.count > 2 ? 2 : menus.count - 1];
-            AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)one, 0.4f); /* the press answers only once the menu is closed */
-            AXUIElementPerformAction((__bridge AXUIElementRef)one, (__bridge CFStringRef)@"AXPress");
-            bool shown = false;
-            for (double t = now(); now() - t < 2 && !shown; rest(0.03)) shown = windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count > 0;
-            a[@"menu opens"] = @(shown);
-            STILL("menu");
-            press(53);
-            STILL("escape");
-            for (double t = now(); now() - t < 1 && windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count; ) rest(0.05);
+            /* The third is File in most apps and Edit in those without files. One menu that comes late or not at all is a note, none of three a fault. */
+            NSUInteger first = menus.count > 2 ? 2 : menus.count - 1;
+            for (NSUInteger m = first; m < menus.count && m < first + 3 && !yes(a[@"menu opens"]) && alive(p); m++) {
+                AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)menus[m], 0.4f); /* the press answers only once the menu is closed */
+                double pressed = now();
+                AXUIElementPerformAction((__bridge AXUIElementRef)menus[m], (__bridge CFStringRef)@"AXPress");
+                bool shown = false;
+                while (now() - pressed < (m == first ? 5 : 3) && !(shown = windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count > 0)) rest(0.03);
+                a[@"menu opens"] = @(shown);
+                if (shown) a[@"ms to menu"] = ms(pressed);
+                else a[@"note"] = [NSString stringWithFormat:@"%@its %@ menu doesn't open", text(a[@"note"]).length ? [a[@"note"] stringByAppendingString:@", "] : @"", text(ask(menus[m], @"AXTitle", NULL))];
+                STILL("menu");
+                press(53);
+                STILL("escape");
+                for (double t = now(); now() - t < 1 && windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count; ) rest(0.05);
+            }
         }
 
         NSMutableArray *others = [NSMutableArray array];
@@ -410,9 +438,10 @@ static void test(Line *a, NSString *out, bool direct) {
         }
         if (!ended && asks_something(p)) a[@"question open"] = @YES;
         if (!ended && !was) quit_app(a, p, 6);
-        bool sheet = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil || yes(a[@"question open"]);
+        bool sheet = welcome || yes(a[@"question open"]);
         a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? (sheet ? @"runs, sheet open" : @"no menu") : @"runs";
     }
+    if (lacking(name) && [@[@"no window", @"hangs"] containsObject:a[@"verdict"]]) a[@"verdict"] = @"not testable", a[@"note"] = lacking(name);
     rest(0.7);
     tell_reports(a, before);
     a[@"seconds"] = @((int)(now() - start));
@@ -469,7 +498,7 @@ static id part_with(id app, NSString *what, bool whole, double limit) {
         NSMutableArray *todo = [NSMutableArray array];
         id all = ask(app, @"AXWindows", NULL);
         if ([all isKindOfClass:[NSArray class]]) [todo addObjectsFromArray:all];
-        for (NSUInteger at = 0; at < todo.count && at < 3000 && now() - start < limit + 3; at++) {
+        for (NSUInteger at = 0; at < todo.count && at < 9000 && now() - start < limit + 3; at++) {
             if (has(todo[at], what, whole)) return todo[at];
             id inside = ask(todo[at], @"AXChildren", NULL);
             if ([inside isKindOfClass:[NSArray class]]) [todo addObjectsFromArray:inside];
@@ -542,11 +571,22 @@ static id button_in(id of, NSString *name) {
     return nil;
 }
 
+static id welcome_of(id app) {
+    NSArray *all = ask(app, @"AXWindows", NULL);
+    if ([all isKindOfClass:[NSArray class]])
+        for (id w in all) {
+            NSMutableArray *words = [NSMutableArray array];
+            read_window(w, words, [[NSCountedSet alloc] init]);
+            if (is_welcome(words)) return w;
+        }
+    return nil;
+}
+
 /* Welcomes and offers to sign in, each answered as somebody would who only wants to go on. */
 static void close_sheets(id app) {
     double start = now(), last = now();
     while (now() - start < 15 && now() - last < 2.5) {
-        id s = sheet_of(app), b = nil;
+        id s = sheet_of(app) ?: welcome_of(app), b = nil;
         for (NSString *n in s ? @[@"Not Now", @"Set Up Later", @"Skip", @"Later", @"Don\u2019t Allow", @"Continue", @"Get Started", @"Done", @"OK", @"Close", @"Cancel"] : @[]) if (!b) b = button_in(s, n);
         if (b) AXUIElementPerformAction((__bridge AXUIElementRef)b, (__bridge CFStringRef)@"AXPress"), last = now(), rest(1);
         else rest(0.2);
@@ -614,7 +654,11 @@ static NSString *step(NSString *line, id app, pid_t p, bool *checked) {
         id e = part_with(app, what, true, 1.5);
         if (e) AXUIElementPerformAction((__bridge AXUIElementRef)e, (__bridge CFStringRef)@"AXPress"), rest(0.8);
         good = true;
-    } else if ([verb isEqual:@"see"]) looks = true, good = part_with(app, what, false, 12) != nil;
+    } else if ([verb isEqual:@"see"]) { /* one of these: names differ between versions */
+        looks = true;
+        double start = now();
+        do for (NSString *t in two) if (!good) good = part_with(app, t, false, two.count > 1 ? 0 : 12) != nil; while (!good && now() - start < 12);
+    }
     else if ([verb isEqual:@"holds"]) looks = true, good = holds(two[0], two.count > 1 ? two[1] : @"", 8);
     else return [@"not a step: " stringByAppendingString:line];
     if (looks) *checked = true;
@@ -734,7 +778,7 @@ int main(int argc, char **argv) {
         FILE *to = fopen(file.fileSystemRepresentation, "a");
         if (!to) return perror(file.fileSystemRepresentation), 1;
         for (Line *a in all_apps(usual())) @autoreleasepool {
-            bool wanted = named.count ? [named containsObject:text(a[@"name"])] || [named containsObject:text(a[@"id"])] : work || [a[@"kind"] isEqual:@"app"];
+            bool wanted = named.count ? [named containsObject:text(a[@"path"])] || [named containsObject:text(a[@"name"])] || [named containsObject:text(a[@"id"])] : work || [a[@"kind"] isEqual:@"app"];
             NSArray<NSString *> *steps = tasks[text(a[@"name"])];
             if (!wanted || (work && !steps) || [done containsObject:text(a[@"path"])]) continue;
             if (!work && risky(a[@"name"]) && !also_risky) a[@"verdict"] = @"left out", a[@"note"] = @"it can end the session or cover the screen: --also-risky, last";

@@ -1,5 +1,5 @@
 # One small job for each bundled app, for "uvm-apps do OUT bundled.txt". Corrected after its first run on 27.3.1; a job that fails can still say as much about this file as about the app, so
-# look at its picture and its "words". Steps: file, run, with, network, key, type, wait, sheets, again, menu A | B, click, double, press, maybe, see, holds, can't (guest/bundled.m).
+# look at its picture and its "words". Steps: file, run, with, network, key, type, wait, sheets, again, menu A | B, click, double, press, maybe, see A | B, holds, can't (guest/bundled.m).
 # "see" of something that's there before the app did anything proves little: those are marked "weak".
 
 app Calculator
@@ -16,6 +16,7 @@ key cmd+s
 holds /tmp/uvm-text.txt | 42 lines more
 
 app Terminal
+see % | # | $
 type echo uvm-$((40+2)) > /tmp/uvm-terminal
 key return
 holds /tmp/uvm-terminal | uvm-42
@@ -187,7 +188,7 @@ see Library
 app Podcasts
 maybe Continue
 wait 5
-see Home
+see Home | Listen Now
 
 app Books
 sheets
@@ -212,7 +213,7 @@ app Audio MIDI Setup
 see Audio Devices
 
 app Print Center
-see Printers
+see Printers | Add Printer
 
 app Photo Booth
 can't the VM has no camera
