@@ -10,6 +10,11 @@
 | `UVM_SPIH=FILE` | SHA-384 of the ticket for the library images, as `/chosen/asmb` `lp-spih` | 13 |
 | `UVM_TRUST=FILE:FILE` | more lists of trusted programs | all |
 | `UVM_WORDS=ADDRESS:WORD,...` | words of the kernel in memory, each printed with what stood there | 13, 12 |
+| `UVM_NONE=1` in place of `UVM_MATCH`, `UVM_BOOT_GROUP` and `UVM_SNAPSHOT` | the root is found by `boot-uuid`, the system volume's own. `/` is then the sealed snapshot, as on a Mac | 11.7.11, not tried in others |
+| `UVM_RULES=0` | the prepared sandbox rules of recovery stay out | 11.7.11 |
+| `UVM_HOST_TIME=0` | the kernel's clock isn't answered by the VM program: the date is 1970 until the network sets it | 11 |
+
+Four changes for 11 are made by the loader itself when `UVM_FULL` is set. Each finds its place by the kernel's own symbol names or texts, so none needs an address: the disk counts as built in (Apple's kernel starts only from such a disk), the clock comes from the VM program, `IOResourceMatch` waits for `IOKit` in place of a settings store (`IONVRAM`), and `AppleImage4` goes on without the chip's own cipher.
 
 The words, by build. An address counts only for that build.
 

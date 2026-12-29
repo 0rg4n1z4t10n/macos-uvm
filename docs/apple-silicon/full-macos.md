@@ -264,3 +264,16 @@ The steps of 26.6.2 worked for 14.6.1 at the first try: the restore disk's tools
 Medians of five starts each on an M5 Max, 28 December 2026, from the VM's start, with a user who had logged in before. The desktop's picture is the first full one, and the background can still follow after it.
 
 12.6.1's first command comes 1.6 to 2 s earlier than that of every later version. It's the only one here without library images to check and mount before process 1 goes on; whether that is where the time goes isn't measured yet.
+
+### 11.7.11 (20G1443), 29 December 2026
+
+The last version of macOS 11 starts to its desktop with Apple's kernel as it comes, without a ticket. It needed the most, because it expects a chip where later versions expect a virtual machine:
+
+- **The system volume** is found by `boot-uuid`. By a matching rule, as in the later versions, the kernel mounted the volume itself in place of its sealed snapshot.
+- **The disk has to be a built-in one.** The kernel takes a system only from a disk whose driver says so (`EmbeddedDeviceTypeRoot`). The driver of the virtual disk doesn't, so it gets a second entry in its own list of matches that does.
+- **The clock.** 11 asks a chip on the board for the date. Our VM program answers that one question. Without it the login and every certificate live in 1970.
+- **The chip's own cipher and settings store.** `AppleImage4` and the driver behind user passwords wait for both, 42 s and then without end. They go on without them now. This VM's secrets are bound to nothing but the VM's own disk.
+- **The helper volumes** have to be made by 11.7.11's own recovery. It can't read the ones that 27.3.1 made.
+- **The user** is made with `dscl`, since `sysadminctl` hangs.
+
+What isn't right yet stands in [broken.md](broken.md).
