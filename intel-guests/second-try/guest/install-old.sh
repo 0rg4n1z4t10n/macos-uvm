@@ -6,6 +6,13 @@ trap 'echo UVM-BASE failed; /sbin/reboot -q' EXIT
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 set -ex
 part 1 /etc/desktop.sh
+# As in old-terminal.sh: the recovery itself stops at one of these too, while the installer runs.
+r=/System/Library/Extensions
+power=; case $(sw_vers -productVersion) in 10.7*) power="$r/AppleIntelCPUPowerManagement.kext $r/AppleIntelCPUPowerManagementClient.kext" ;; esac
+for f in $r/IOBluetoothFamily.kext $r/IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext $r/AppleGraphicsControl.kext/Contents/PlugIns/ApplePolicyControl.kext $power; do
+  [ ! -e $f ] || sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' $f/Contents/Info.plist
+done
+touch $r
 cat > /etc/rc.cdrom.preWS << 'END'
 #!/bin/sh
 exec > /dev/console 2>&1
@@ -14,16 +21,27 @@ sw_vers
 for d in 0 1 2 3 4 5 6; do
   [ -e /dev/rdisk$d ] && [ "$(dd if=/dev/rdisk$d bs=512 count=1 2> /dev/null | head -c 9)" = UVM-BLANK ] && new=$d
 done
-newfs_hfs -J -v 'Macintosh HD' /dev/rdisk${new}s1
 full='/Volumes/Macintosh HD'
-diskutil mount disk${new}s1 || { mkdir "$full"; mount -t hfs /dev/disk${new}s1 "$full"; }
+if [ -n "$new" ]; then
+# Apple's installer takes only a disk laid out as Disk Utility does it, with the small EFI partition in front.
+diskutil partitionDisk disk$new 1 GPT JHFS+ 'Macintosh HD' R
+mount | grep -q "on $full " || { mkdir -p "$full"; mount -t hfs /dev/disk${new}s2 "$full"; }
 i=0; until set -- /Volumes/*/Packages/OSInstall.mpkg; [ -e "$1" ]; do i=$((i + 1)); [ $i -lt 60 ] || break; sleep 1; done
 mount; ls -l "$1"
+# Part of the system's files are taken from Apple's Base System on the same disk image. The installer looks for it under this name and doesn't find the one it attaches itself.
+base="${1%/Packages/*}/BaseSystem.dmg" from="/Volumes/Mac OS X Base System 1"
+mkdir -p /private/var/tmp/base
+hdiutil attach -noverify -nobrowse -readonly -mountpoint /private/var/tmp/base "$base"
+(while sleep 0.3; do [ -e "$from" ] || ln -s /private/var/tmp/base "$from"; done) &
 now=$(date +%m%d%H%M%Y); date 100100002013
 echo "UVM-INSTALL begins"
 installer -verboseR -allowUntrusted -pkg "$1" -target "$full" 2>&1 | awk '{ line = $0; sub(/[0-9.]+$/, "", line); if (line != last || ++n % 40 == 0) print; last = line; fflush() }'
 date "$now"
 tail -40 /var/log/install.log | cut -c1-300
+else
+i=0; until mount | grep -q "on $full "; do i=$((i + 1)); [ $i -lt 30 ] || break; sleep 1; done
+rm -f "$full"/Library/com.github.uvm*.plist "$full"/Library/LaunchDaemons/com.github.uvm*.plist "$full"/Library/LaunchAgents/com.github.uvm*.plist
+fi
 cd "$full" && ls && [ -d System/Library/CoreServices/Finder.app ] || { echo UVM-BASE failed; reboot -q; }
 mkdir -p usr/local/uvm Library/LaunchDaemons Library/LaunchAgents
 cp /etc/desktop.sh usr/local/uvm/desktop.sh; chmod 755 usr/local/uvm/desktop.sh
@@ -37,9 +55,10 @@ for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugI
 done
 touch $e
 job() { # FOLDER NAME COMMAND...
+  local folder=$1 name=$2; shift 2
   { echo '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>'
-    echo "<key>Label</key><string>com.github.uvm.$2</string><key>RunAtLoad</key><true/><key>ProgramArguments</key><array>"
-    folder=$1 name=$2; shift 2; for a; do echo "<string>$a</string>"; done; echo '</array></dict></plist>'; } > "Library/$folder/com.github.uvm.$name.plist"
+    echo "<key>Label</key><string>com.github.uvm.$name</string><key>RunAtLoad</key><true/><key>ProgramArguments</key><array>"
+    for a; do echo "<string>$a</string>"; done; echo '</array></dict></plist>'; } > "Library/$folder/com.github.uvm.$name.plist"
   chown 0:0 "Library/$folder/com.github.uvm.$name.plist"; chmod 644 "Library/$folder/com.github.uvm.$name.plist"
 }
 job LaunchDaemons desktop /bin/sh /usr/local/uvm/desktop.sh

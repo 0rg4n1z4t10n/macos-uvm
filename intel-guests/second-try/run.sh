@@ -157,9 +157,9 @@ old_full_base() {
   export UVM_VMM_CPU_MODEL=306a9
   made_base installer install-old.sh desktop.sh || return
   copy "apple/$version/installer.img" results/made.img
-  perl -e 'print pack "a446 C8 V2 x48 v", "UVM-BLANK", 0, 254, 255, 255, 0xaf, 254, 255, 255, 2048, 41938944, 0xaa55' > "$to/new.img"
-  dd if=/dev/zero of="$to/new.img" bs=1 count=1 seek=21474836479 conv=notrunc 2> /dev/null
-  UVM_VMM_ACPI_PLUGIN=0 UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "full-$version-base" "${FULL:-2400}" '^UVM-BASE made' 4 4096 -s 3,ahci-hd,results/made.img -s 5,ahci-hd,"$to/esd.img" -s 6,ahci-hd,"$to/new.img" \
+  [ -s "$to/new.img" ] || /usr/bin/perl newdisk.pl "$to/new.img" || return
+  # Without the keys two of its services crash in a loop, and the last step, bless, never ends.
+  UVM_VMM_SMC_KEYS=${KEYS:-$HOME/smc-keys} UVM_VMM_ACPI_PLUGIN=0 UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "full-$version-base" "${FULL:-2400}" '^UVM-BASE made' 4 4096 -s 3,ahci-hd,results/made.img -s 5,ahci-hd,"$to/esd.img" -s 6,ahci-hd,"$to/new.img" \
     -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v"
   rm -f results/made.img
   grep -q '[0-9] UVM-BASE made' "results/full-$version-base.txt" && ./recovery system "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/esd.img"
