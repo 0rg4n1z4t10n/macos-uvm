@@ -12,4 +12,8 @@ Both, at the first try. m1n1 goes where the kernel would have gone, sets up the 
 
 A part of m1n1's time runs beside things that a start does anyway: the graphics card and the memory that is read ahead take 0.4 s.
 
-It's no faster way to start, and wasn't meant to be one. What it's good for is what m1n1 was made for: looking at each access of the system from below. For that it needs a hypervisor's rights inside the VM. The M5 Max grants them ("this Mac says yes, switched on"), but m1n1 stops early there, at address 0x200, most likely because an exception came before it had said where exceptions go. That part is open.
+2.0.1's extra second was a wait of its own for a debug port over USB, which it makes when a Mac's integrity protection is off. Its own copy of the device tree says "on" now, the kernel's is as before. In the round after that, beside other work, the first command came after 0.90 s without m1n1 and after 0.94 to 0.95 s with either version.
+
+All of 27.3.1 starts after m1n1 as well, one start with each version: Calculator, alone out of the full system, has its window after 3.2 s. The picture was looked at.
+
+It's no faster way to start, and wasn't meant to be one. What it's good for is what m1n1 was made for: looking at each access of the system from below. For that it needs a hypervisor's rights inside the VM. The M5 Max grants them, but `HCR_EL2` keeps only its lowest promise: the bit that makes the hypervisor's own registers answer to the usual names (E2H) reads back as 0, and m1n1 counts on it. It stops at an instruction that isn't there. That part is open.
