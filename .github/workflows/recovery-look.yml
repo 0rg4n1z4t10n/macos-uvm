@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 115
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 116
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -24,4 +24,4 @@ jobs:
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
           v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-120} | sed "s/^/GOT|$v|/"; }
           bash k/fetch.sh $v base.dmg 2>&1 | tail -1 | g; k/recovery disk base.dmg base.raw > /dev/null; mkdir r; 7z x -y -or base.raw > /dev/null 2>&1; cd r/*/ || ls r | g
-          for f in private/etc/rc.install private/etc/rc.cdrom; do echo "== $f $(wc -l < $f)"; grep -n '^ *#[^!]' $f; grep -no '/[A-Za-z/]*bin/[a-z_A-Z]*\|/usr/libexec/[a-z_A-Z]*\|launchctl [a-z]* [^;&|]*\|rc\.[a-zA-Z.]*' $f; done | g
+          sed -n '/^# Add and unlock a .*keychain/,/^$/p' private/etc/rc.install > part; sh -n part && echo "whole, $(wc -l < part) lines, $(grep -c security part) with security, $(grep -c 'create-keychain' part) made" | g
