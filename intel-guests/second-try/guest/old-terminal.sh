@@ -11,9 +11,10 @@ for f in /System/Library/LaunchDaemons/com.apple.InstallerProgress.plist /System
 dd if=/s of=/v bs=1048576 skip=1 count=1 2> /dev/null
 . /v
 rm /v
-sed -i '' '/^RAMDisk \/var\/log/i\
+sed -i '' '/^RAMDisk()/,/^}/{
+/^}/a\
 . /etc/uvm-var.sh
-' /etc/rc.cdrom
+}' /etc/rc.cdrom
 grep -n 'uvm-var\|^mount\|RAMDisk /' /etc/rc.cdrom
 # The drivers that the window server would wait for, and one that 10.8 stops at: run.sh takes them out of the kernel file, this keeps the loader of drivers
 # from starting them.

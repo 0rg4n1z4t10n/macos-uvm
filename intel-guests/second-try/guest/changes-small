@@ -15,7 +15,7 @@ RC
 case $(sw_vers -productVersion) in 10.1[34]*)
   part 4 /usr/local/uvm/var-in-memory
   . /usr/local/uvm/var-in-memory
-  sed -i '' 's|^mount -uw /$|. /etc/uvm-var.sh; RAMDisk /var/log; RAMDisk /Volumes 1024; RAMDisk /System/Installation 1024|' /etc/rc.cdrom
+  sed -i '' 's|^mount -uw /$|. /etc/uvm-var.sh; RAMDisk /Volumes 1024; RAMDisk /System/Installation 1024|' /etc/rc.cdrom
   sed -n 3p /etc/rc.cdrom ;;
 esac
 mkdir -p /var/log/dm /var/root/Library/Keychains /var/root/Library/Containers /var/tmp/RecoveryTemp /var/tmp/InstallerCookies /var/tmp/OSISPredicateUpdateProductTemp

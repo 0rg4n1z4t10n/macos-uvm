@@ -17,11 +17,9 @@ disk() { # FOLDER SECTORS
 	newfs_hfs $3 && mount -t hfs -o union -o nobrowse $3 "$1" && chown "${2% *}" "$1" && chmod "${2#* }" "$1"
 }
 RAMDisk() { # as rc.cdrom calls its own
-	case $1 in
-	/var/log) disk /private/var 262144 && ditto -x /private/var.cpio /private/var ;;
-	/Volumes | /System/Installation) disk "$1" "$2" & ;;
-	esac
+	case $1 in /Volumes | /System/Installation) disk "$1" "$2" & ;; esac
 }
+disk /private/var 262144 && ditto -x /private/var.cpio /private/var
 VAR
 pack_var() {
   rm -rf /private/var/run/*
