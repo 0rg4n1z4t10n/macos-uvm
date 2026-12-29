@@ -7,11 +7,12 @@ Pedro asked for m1n1, Asahi Linux' boot loader, inside our VM. It's written for 
   fell over the moment it switched its tables on. It now gets a tree of its own with a version of Apple's.
 - **Its second stop was the emulator.** The same fault came again with right tables. Four instructions of our own showed that Unicorn 2.1.4 follows no page table at all in its default secure setting. One register set, and m1n1 ran through.
 - **The second computer isn't needed.** On real Macs a computer at the other end of a cable tells m1n1 what to do. In the VM that end is our monitor: one message of 64 bytes, "start the kernel there".
-- **It costs time instead of saving it** (0.64 s against 0.36 to the first command): the monitor still brings the kernel. Its worth would be looking into the kernel from outside.
+- **It costs about 0.05 s and saves nothing:** the monitor still brings the kernel. Its worth would be looking into the kernel from outside.
 
-- **On the Mac it worked at the first try:** 27.3.1's Recovery answered its first command after m1n1, four of four starts. The kernel was running 0.2 ms after our order.
+- **On the Mac it worked at the first try:** 27.3.1's Recovery answered its first command after m1n1, eight of eight starts in two rounds, and all of macOS up to a window of Calculator. The kernel was running 0.2 ms after our order.
 - **A second went to a port that isn't there.** m1n1 2 sees that integrity protection is off, takes that for a developer's Mac, switches its USB port to a console and waits. Its copy of the tree now says otherwise.
-- **As a hypervisor in the VM** it stopped after its first page of text: a Mac starts that level with a setting that a VM starts without.
+- **As a hypervisor in the VM it doesn't run.** Apple's framework gives a VM the hypervisor's level only in Arm's older form; the switch to the newer one, which m1n1 is written for, can be written and stays off. A dead end
+  without changing m1n1, so we left it.
 
 Sources: m1n1 (MIT up to 1.9.9, GPL 2 or later from 2.0.0, read, built unchanged, not copied), Asahi Linux' manual and progress
 reports, Unicorn. Details: `docs/apple-silicon/m1n1.md`.
