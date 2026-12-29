@@ -23,7 +23,7 @@ cat > "$out/cc" <<-END
 END
 cat > "$out/link" <<-END
 	#!/bin/bash
-	exec "$host/swiftc" -target $target -sdk "$root" -resource-dir "$root/usr/lib/swift_static" -static-executable \\
+	exec "$host/swiftc" -target $target -sdk "$root" -resource-dir "$root/usr/lib/swift_static" -static-executable -Xlinker --wrap=hv_vcpu_run \\
 		-use-ld=lld -tools-directory "$host" "\$@" "$out/engine.a" -lm
 END
 chmod +x "$out/cc" "$out/link"
@@ -61,6 +61,6 @@ rm -f "$out/engine.a" && "$host/llvm-ar" rcs "$out/engine.a" "$work"/o/*.o
 if [ -z "${LIBRARY_ONLY:-}" ]; then
 	"${swift[@]}" -parse-as-library -module-name Engine -emit-module -emit-module-path "$work/run/Engine.swiftmodule" -c "$hh"/Sources/Engine/*.swift -o "$work/run/Engine.o"
 	"${swift[@]}" -module-name engine_run -I "$work/run" -c "$hh"/Sources/engine-run/*.swift -o "$work/run/engine-run.o"
-	"${swift[@]}" -use-ld=lld -o "$out/engine-run" "$work"/run/*.o $(ls "$work"/o/*.o | grep -v /Engine.o) -lm
+	"${swift[@]}" -use-ld=lld -Xlinker --wrap=hv_vcpu_run -o "$out/engine-run" "$work"/run/*.o $(ls "$work"/o/*.o | grep -v /Engine.o) -lm
 fi
 ls -l "$out"

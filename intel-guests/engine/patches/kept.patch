@@ -1238,12 +1238,13 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              hash_slots_used[v] = 0;
              hash_has_part1[v] = false;
          }
-@@ -2754,3 +2943,5 @@
+@@ -2754,3 +2943,6 @@
  
  TrStats tr_stats(void) { return stats; }
  
 +#include "kept.h"
 +#include "shared.h"
++#include "where.h"
 diff -ruN a/Sources/Engine/Engine.swift b/Sources/Engine/Engine.swift
 --- a/Sources/Engine/Engine.swift
 +++ b/Sources/Engine/Engine.swift

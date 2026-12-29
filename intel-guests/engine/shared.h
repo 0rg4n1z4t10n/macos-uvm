@@ -26,6 +26,8 @@ static u64 hash_big_lent; // a bit for each
 static bool enter_inside;
 static u64 page_frame; // of the key that shared_page_key gave last
 
+static u64 alone_why[6]; // why a program's block was given to one address space, for tr_census
+
 static bool kept_wants(u64 rip);
 static void shared_init(void) {
     const char *inside = getenv("UVM_VMM_ENGINE_INSIDE");
@@ -42,15 +44,19 @@ static void shared_init(void) {
 }
 
 static int shared_page_key(u64 cr3, int cpl, u64 rip) {
-    if (!page_seen || !page_entered || cpl != 3 || tr_compat || rip >> 47 || (rip & 0xfff) > PAGE_LAST_START)
+    if (!page_seen || !page_entered || cpl != 3 || tr_compat || rip >> 47 || (rip & 0xfff) > PAGE_LAST_START) {
+        alone_why[(rip & 0xfff) > PAGE_LAST_START]++;
         return 0;
+    }
     u64 gpa, page = rip & ~0xfffULL, table = cr3 & 0x000FFFFFFFFFF000ULL;
     walk_cr3 = cr3;
     walk_cpl = cpl;
     fetch_cache_valid = 0;
     fetch_cache_next = 0;
-    if (!fetch_walk(rip, &gpa) || gpa >= cfg.ram_size)
+    if (!fetch_walk(rip, &gpa) || gpa >= cfg.ram_size) {
+        alone_why[2]++;
         return 0;
+    }
     page_frame = gpa & ~0xfffULL;
     PageSeen *seen = page_seen[gpa >> 12], *room = NULL;
     for (u32 way = 0; way < PAGE_WAYS; way++) {
@@ -59,16 +65,22 @@ static int shared_page_key(u64 cr3, int cpl, u64 rip) {
                 room = &seen[way];
             continue;
         }
-        if (!(seen[way].page & 1) && seen[way].table == table && !kept_wants(rip))
+        if (!(seen[way].page & 1) && seen[way].table == table && !kept_wants(rip)) {
+            alone_why[3]++;
             return 0;
+        }
         seen[way].page |= 1;
         return KEY_PAGE | (int)(way << 27) | (int)(gpa >> 12);
     }
-    if (!room)
+    if (!room) {
+        alone_why[4]++;
         return 0;
+    }
     *room = (PageSeen){page, table};
-    if (!kept_wants(rip))
+    if (!kept_wants(rip)) {
+        alone_why[5]++;
         return 0;
+    }
     room->page |= 1;
     return KEY_PAGE | (int)((room - seen) << 27) | (int)(gpa >> 12);
 }

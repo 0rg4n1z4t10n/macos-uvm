@@ -459,6 +459,7 @@ bool tr_kept_save(const char *path) {
     return models_save(path) && good;
 }
 
+static u64 alone_why[6]; // shared.h
 static u32 census_of[2][60][4]; // came back, second, whose
 static u64 census_from;
 
@@ -479,10 +480,12 @@ void tr_census(void) {
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)stats.pages_found);
+    fprintf(stderr, "engine: blocks asked for by one address space: %llu of the kernel's kind, %llu at a page's end, %llu not mapped, %llu of a page that it was the first to run, %llu of a page with too many addresses, %llu its first\n",
+            (unsigned long long)alone_why[0], (unsigned long long)alone_why[1], (unsigned long long)alone_why[2], (unsigned long long)alone_why[3], (unsigned long long)alone_why[4], (unsigned long long)alone_why[5]);
     for (int s = 0; s < 60; s++) {
         const u32 *m = census_of[0][s], *b = census_of[1][s];
-        if (m[0] | m[1] | m[2] | m[3] | b[0] | b[1])
-            fprintf(stderr, "engine: second %d: translated %u of the kernel, %u of the shared libraries, %u of pages that programs share, %u of one program; back %u, %u\n", s, m[0], m[1], m[2],
-                    m[3], b[0], b[1]);
+        if (m[0] | m[1] | m[2] | m[3] | b[0] | b[1] | b[2] | b[3])
+            fprintf(stderr, "engine: second %d: translated %u of the kernel, %u of the shared libraries, %u of pages that programs share, %u of one program; back %u, %u, %u, %u\n", s, m[0], m[1], m[2],
+                    m[3], b[0], b[1], b[2], b[3]);
     }
 }
