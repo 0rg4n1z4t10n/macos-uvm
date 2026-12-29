@@ -1067,9 +1067,11 @@ static int start_app(const char *name, const char *title, const char *start, boo
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
     int status = 1;
-    if (ask_ready(listener, 60000)) {
-        printf("error: the guest's agent didn't answer\n");
-        kill(child, SIGQUIT);
+    bool silent = true;
+    for (int i = 0; i < 120 && silent && vm.running; i++) silent = ask_ready(listener, 500);
+    if (silent) {
+        printf(vm.running ? "error: the guest's agent didn't answer\n" : "error: the VM ended before its start was through\n");
+        if (vm.running) kill(child, SIGQUIT);
     } else {
         done_with("the VM's start up to our agent's first answer");
         int starts_before = settled(name) ? 2 : !access(settings_of(name, 1).fileSystemRepresentation, F_OK);
