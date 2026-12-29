@@ -400,6 +400,16 @@ The first try, to write to the system's own disk, was wrong for all but 10.15: *
 
 **10.15.7's Recovery shows Terminal after 1.93, 1.93 and 2.00 s with all of these** [M, 29 December, 11:33 UTC, three starts in a row, other VMs beside them]; that morning it took 6.3. The same disk with Apple's own kernel file takes 3.65 s, so 1.7 s of it are the loading of drivers. Our agent is there after 0.74 s. A new base needs three starts until all is in place: the first makes the kernel file, the second and the third the list of fonts.
 
+**The old recoveries with the same** [M, 29 December, 11:37 UTC, second and third start of each, other work beside]:
+
+| Recovery | Shell in Terminal | The window with its text on the screen | Before |
+|---|---|---|---|
+| 10.9.5 | 2.2 and 1.9 s | 2.8 and 2.3 s | window after 4.4 to 4.6 s |
+| 10.7.5 | 3.8 and 3.5 s | 4.1 and 3.9 s | window after 5.4 s |
+| 10.11.6 | 5.5 and 5.4 s | 6.4 and 6.2 s | shell after 7 to 8 s |
+
+In 10.7.5 the shell itself comes 0.8 s later than it did, though the window comes sooner; not explained. In 10.11.6 the bar of Apple's start picture stays on the screen below Terminal's window, and half of its time nobody works: all its programs together use some 2.5 s of processor time.
+
 **All of 10.8.5 runs** on the M5 Max since 29 December [M]: Apple's installer puts it on a disk in the VM in 7 min 14 s. The third and fourth start have a shell in Terminal after 4.8 and 4.5 s, its prompt on the screen after 6.1 and all of the desktop after 6.9; the second still sets things up and needs 8.6. **All of 10.7.5 runs** the same way: 3 min 40 s for the installer, a shell in Terminal after 9.0 s at the second start and 4.6 and 5.1 at the next two. What the installers
 wanted beyond its own files:
 
@@ -439,6 +449,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - 10.14.6's recovery with its system's disk left read-only doesn't end: `shutdown` stops at taking that disk out. The test ends the VM with `reboot -q`.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
+- 10.11.6's Recovery: the bar of Apple's start picture stays on the screen beside Terminal's window.
 - The list of fonts is made once for a base. Fonts that are added to the base later need a new one; nothing checks that yet.
 - The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself now looks at `is_ram` there and goes again (`patches/kept.patch`), from the next build of it for the Mac on; our side's second try goes then.
 - One first start on a new disk took 36 s and not 10; not explained.
