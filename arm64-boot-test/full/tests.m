@@ -293,6 +293,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
     NSString *lacks = cant(p, app);
     if (!job && lacks && [is isEqual:@"failed"] && [tries.lastObject isEqual:@"no window"]) is = @"needs", l[@"note"] = [@"no window: " stringByAppendingString:lacks];
     else if (!job && [tries.lastObject isEqual:@"no window"] && has_job(p, app)) is = @"passed", l[@"note"] = @"no window of its own as long as it has no file, so its small job counts";
+    if ([is isEqual:@"failed"] && [tries.lastObject isEqual:@"ended by itself"] && ([text(l[@"said"]) containsString:@"not in dyld cache"] || [text(l[@"said"]) containsString:@"missing weak symbol"])) is = @"needs", l[@"note"] = @"a library that isn't in this system";
     if ([is isEqual:@"passed"] || [is isEqual:@"needs"]) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
     Line *k = [@{@"part": name_of(p), @"what": job ? @"job" : @"app", @"app": text(app[@"name"]), @"path": text(app[@"path"]), @"result": is, @"verdicts": tries, @"seen": seen_in(l), @"took": l[@"took"]} mutableCopy];
     for (NSString *n in @[@"ms to window", @"ms to picture", @"log", @"colors", @"size"]) if (l[n]) k[n] = l[n];
