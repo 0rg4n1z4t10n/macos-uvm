@@ -17,6 +17,7 @@ A line has `version`, `build`, `arch`, `system`, `test` (`start`, `screen`, `app
 - `orders.sh` is what the guest runs, from a disk of its own that `tests.sh` makes for each start, so that a new test needs no new disk of a system.
 - `watch` runs the VM, ends one that hangs, and keeps the picture of what failed. `collect` makes the lines.
 - After a panic the next start goes on with the apps that are left; what failed is tried once more in the end.
+- `update.sh` makes a release of which Apple has only an update: on a copy of an older system of its line, in the recovery of that one, with the recovery's own `installer`. The list says which (`from: updates`, with `base` and the updates' addresses). It takes 14 GB more.
 - `../releases-intel.json` lists the releases and where Apple has them.
 
 What it doesn't show: whether what an app draws is right, only that it draws; and an app without a job in `jobs.txt` was only opened, looked at and ended.

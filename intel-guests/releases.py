@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """releases.py LOOK OUT: the list of all public releases of Mac OS X 10.7 to macOS 10.15, with where Apple itself still has the recovery system and the installer of each. LOOK holds the lines
 GOT|KIND|PRODUCT|ADDRESS|BYTES|PACKAGE MEMBER|SIGNATURE|PIECES|SIZE|SHA256|VERSION|BUILD|KERNEL|INSTALLER|BYTES that .github/workflows/recovery-look.yml wrote while it unpacked Apple's files on a Linux runner,
-and AT|ADDRESS|FROM|LENGTH for the place of the recovery system's disk image in the disk of an update, so that nobody has to get the whole update.
+UPD|ADDRESS|MEGABYTES|VERSION|BUILD for an update and what it makes of a system, and AT|ADDRESS|FROM|LENGTH for the place of the recovery system's disk image in the disk of an update, so that nobody has to get the whole update.
 Builds and dates: the release tables of Wikipedia, 29 December 2026, and what the unpacked files say of themselves."""
 import json, re, sys
 
@@ -65,17 +65,36 @@ def listed():
     return out
 
 
+def below(name, version, target, whole):
+    """The whole systems that this update goes on: a combined one on any earlier release of its line, a security or supplemental one on its own release, any other on the release before."""
+    line, point = version.rsplit(".", 1) if version.count(".") == 2 else (version, "0")
+    for r in whole:
+        l, p = r["version"].rsplit(".", 1) if r["version"].count(".") == 2 else (r["version"], "0")
+        if l != line or r["build"] in NOTES:
+            continue
+        if "Combo" in name:
+            fits = int(p) < int(point)
+        elif "SecUpd" in name or "Supp" in name:
+            fits = p == point and key(r) < key(target)
+        else:
+            fits = int(p) == int(point) - 1
+        if fits:
+            yield r
+
+
 def key(r):
     m = re.match(r"(\d+)([A-Z])(\d+)", r["build"])
     return [int(x) for x in r["version"].split(".")] + [0] * (3 - r["version"].count(".") - 1), int(m[1]), m[2], int(m[3])
 
 
 def main(look, out):
-    all_, places = listed(), {}
+    all_, places, updates = listed(), {}, {}
     for line in open(look, errors="replace"):
         f = line.rstrip("\n").split("|")
         if f[0] == "AT":
             places[f[1]] = {"at": int(f[2]), "length": int(f[3])}
+        if f[0] == "UPD":
+            updates.setdefault(f[4], []).append((f[1], int(f[2]) << 20, f[3]))
         if len(f) < 15 or f[0] != "GOT" or not re.fullmatch(r"\d+[A-Z]\d+[a-z]?", f[11]) or f[7] != "pieces-signed":
             continue
         kind, address, size, inside, sig, base, sha, version, build, installer, installer_size = f[1], f[3], int(f[4]), f[5], f[6], int(f[8]), f[9], f[10], f[11], f[13], int(f[14])
@@ -101,6 +120,13 @@ def main(look, out):
         all_[build]["recovery"] = {"from": "service", **({"hash": sha, "bytes": size} if sha else {})}
     for version, (build, address, page) in IMAGES.items():
         all_[build]["full"] = {"from": "installer", "address": address, "page": "https://support.apple.com/en-us/%d" % page}
+    whole = sorted((r for r in all_.values() if r.get("full", {}).get("from") == "installer"), key=key)
+    for build, those in updates.items():
+        r = all_.setdefault(build, {"version": those[0][2], "build": build, "date": LATER.get(build, "")})
+        ways = [(size, base, address) for address, size, version in those for base in below(address.rsplit("/", 1)[1], version, r, whole)] if "full" not in r else []
+        if ways:
+            size, base, address = max(ways, key=lambda w: (key(w[1]), -w[0]))
+            r["full"] = {"from": "updates", "base": base["version"] + "-" + base["build"], "updates": [{"address": address, "bytes": size}]}
     rows = sorted(all_.values(), key=key)
     for r in rows:
         r["arch"] = "x86_64"
@@ -112,6 +138,8 @@ def main(look, out):
     versions = {r["version"] for r in rows}
     for what in ("recovery", "full"):
         have = [r for r in rows if r[what]["from"] != "none"]
+        if what == "full":
+            print("  of these from Apple's updates:", len([r for r in have if r[what]["from"] == "updates"]))
         print("%s: %d of %d builds, %d of %d versions" % (what, len(have), len(rows), len({r["version"] for r in have}), len(versions)))
         print("  not at all:", ", ".join(sorted(versions - {r["version"] for r in have}, key=lambda v: [int(x) for x in v.split(".")])))
     print("without a date:", [(r["version"], r["build"]) for r in rows if not r["date"]])
