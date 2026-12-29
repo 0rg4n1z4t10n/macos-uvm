@@ -13,9 +13,10 @@ if clang -fobjc-arc -w -Wno-error -o "$t/values" "$t/values.m" -framework AppKit
 else grep error: "$t/values.txt" | head; no "the list of values doesn't compile"; fi
 
 code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a-f]*: *//; s/0x[0-9a-f]* <\([^+>]*\)[^>]*>/<\1>/; s/^[0-9a-f]* </</; s/_block_invoke[._0-9]*>/_block_invoke>/g; /adrp/s/<.*//'; }
-for f in src/*.m src/vmm.c src/stamp.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/App.m; do
+sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' releases.json > "$t/releases.inc"; echo '@"",' > "$t/old-plans.inc"
+for f in src/*.m src/vmm.c src/stamp.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/*.m; do
   arc=(); case $f in *.m) arc=(-fobjc-arc) ;; esac
-  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -Isrc -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
+  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -Isrc -Iapp "-I$t" -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
   clang "${flags[@]}" -o "$t/apple.o" && clang "${flags[@]}" -isystem linux/include -o "$t/ours.o" 2> "$t/log" || { grep error: "$t/log" | head -5; no "$f doesn't compile with our declarations on a Mac"; continue; }
   code "$t/apple.o" > "$t/apple.s"; code "$t/ours.o" > "$t/ours.s"
   if cmp -s "$t/apple.s" "$t/ours.s"; then say "$f: the same code"

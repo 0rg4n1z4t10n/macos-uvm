@@ -41,7 +41,16 @@ static size_t unpack(uint8_t *to, size_t room, const uint8_t *from, size_t n, ui
 
 static int letter(int c) { return c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1; }
 
-int disk_unpack(const char *in, const char *out, const char **why) {
+void file_forget(int fd, uint64_t from, uint64_t to) {
+    from = (from + 4095) & ~4095ull, to &= ~4095ull;
+#ifdef F_PUNCHHOLE
+    if (from < to) fcntl(fd, F_PUNCHHOLE, &(fpunchhole_t){.fp_offset = (off_t)from, .fp_length = (off_t)(to - from)});
+#else
+    (void)fd;
+#endif
+}
+
+int disk_unpack(const char *in, const char *out, bool forget, const char **why) {
     size_t n;
     const uint8_t *d = map(in, false, &n), *end = d ? d + n - 512 : NULL;
     if (!d || n < 1024) NO("the image can't be read");
@@ -50,6 +59,7 @@ int disk_unpack(const char *in, const char *out, const char **why) {
     if (list > n || list_n > n - list) NO("the image's list lies outside of it");
     int o = open(out, O_RDWR | O_CREAT | O_TRUNC, 0600);
     if (o < 0 || ftruncate(o, (off_t)(sectors * 512))) NO("the disk can't be written");
+    const int used = forget ? open(in, O_RDWR) : -1;
     char *text = strndup((const char *)d + list, list_n), *p = text ? strstr(text, "<key>blkx</key>") : NULL, *stop = p ? strstr(p, "</array>") : NULL;
     if (!stop) NO("the image has no list of blocks");
     __block atomic_int bad = 0;
@@ -86,6 +96,7 @@ int disk_unpack(const char *in, const char *out, const char **why) {
                     if (!b || unpack(b, len, d + from, size, kind) != len || pwrite(o, b, len, (off_t)at) != (ssize_t)len) bad = 1;
                     free(b);
                 }
+                if (used >= 0) file_forget(used, from, from + size);
                 dispatch_semaphore_signal(slots);
             });
         }
@@ -94,6 +105,7 @@ int disk_unpack(const char *in, const char *out, const char **why) {
     dispatch_group_wait(g, DISPATCH_TIME_FOREVER);
     free(text);
     munmap((void *)(uintptr_t)d, n);
+    if (used >= 0) close(used);
     if (close(o) || bad) NO("a piece of the image can't be unpacked or written");
     return 0;
 }

@@ -308,16 +308,18 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 + (instancetype)fileHandleForWritingAtPath:(NSString *)p;
 - (NSData *)readDataToEndOfFile;
 - (void)writeData:(NSData *)d;
+- (void)closeFile;
+@property (readonly) int fileDescriptor;
 @end
 @interface NSPipe : NSObject
-@property (readonly, strong) NSFileHandle *fileHandleForReading;
+@property (readonly, strong) NSFileHandle *fileHandleForReading, *fileHandleForWriting;
 + (NSPipe *)pipe;
 @end
 @interface NSTask : NSObject
 @property (copy) NSURL *executableURL;
 @property (copy) NSArray<NSString *> *arguments;
 @property (copy) NSDictionary<NSString *, NSString *> *environment;
-@property (strong) id standardOutput, standardError;
+@property (strong) id standardInput, standardOutput, standardError;
 @property (readonly) int processIdentifier, terminationStatus;
 @property (readonly, getter=isRunning) BOOL running;
 @property (copy) void (^terminationHandler)(NSTask *);

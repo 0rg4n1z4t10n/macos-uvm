@@ -274,7 +274,14 @@ static NSString *cant(part p, NSDictionary *app) {
     return two.count > 1 ? [two[1] componentsSeparatedByString:@"\n"][0] : nil;
 }
 
+/* A VM that has opened many apps holds much of the Mac's memory, so another one takes over. */
+#define APPS_IN_ONE_VM 40
+static int taken;
+
 static bool one_app(part p, NSDictionary *app, bool job) {
+    if (vm_dir && taken >= APPS_IN_ONE_VM) vm_stop(), restarts--;
+    if (!vm_dir) taken = 0;
+    taken++;
     NSMutableArray *tries = [NSMutableArray array];
     Line *l = nil;
     NSString *is = nil, *picture = [NSString stringWithFormat:@"pictures/%@-%@%@.jpg", name_of(p), [text(app[@"name"]) stringByReplacingOccurrencesOfString:@"/" withString:@"-"], job ? @"-job" : @""];
@@ -348,6 +355,7 @@ static bool intel_part(part p, NSDictionary *release) {
     if (!ended) end(r);
     if (stopped) return false;
     int is = ended ? r.task.terminationStatus : -1, told = 0;
+    NSString *why = nil;
     for (NSDictionary *d in lines_of([to stringByAppendingPathComponent:@"results.jsonl"])) {
         NSString *what = text(d[@"test"]), *result = text(d[@"result"]);
         Line *l = [@{@"part": name, @"what": [what isEqual:@"start"] ? @"start" : what, @"result": result} mutableCopy];
@@ -364,11 +372,11 @@ static bool intel_part(part p, NSDictionary *release) {
             if ([files copyItemAtPath:[to stringByAppendingPathComponent:f] toPath:there error:nil]) l[shows ? @"picture" : @"log"] = one;
         }
         keep(l), told++;
-        if ([what isEqual:@"start"] && [result isEqual:@"needs"]) is = 2;
+        if ([what isEqual:@"start"] && [result isEqual:@"needs"]) is = 2, why = text(d[@"why"]);
     }
     [files removeItemAtPath:to error:nil];
     const bool began = told && is != 2;
-    keep(@{@"part": name, @"what": @"end", @"result": began && ended ? @"passed" : is == 2 ? @"left out" : @"failed", @"seen": began && ended ? @"" : is == 2 ? @"it couldn't begin, its log says why" : @"it wasn't through in time", @"log": began && ended ? @"" : log.lastPathComponent, @"took": @((int)(now() - from))});
+    keep(@{@"part": name, @"what": @"end", @"result": began && ended ? @"passed" : is == 2 ? @"left out" : @"failed", @"seen": began && ended ? @"" : is == 2 ? why.length ? why : @"it couldn't begin, its log says why" : @"it wasn't through in time", @"log": began && ended ? @"" : log.lastPathComponent, @"took": @((int)(now() - from))});
     say([NSString stringWithFormat:@"tests: %@: %d lines, status %d", name, told, is]);
     return true;
 }
@@ -397,7 +405,7 @@ static bool one_part(part p) {
     if (!is_done(all, name, @"get", nil)) {
         double before = free_gb();
         for (int i = 0; i < 2; i++) {
-            Run *r = start(full ? @[@"full", @"get", p.version] : @[@"get", p.version], @{}, at([NSString stringWithFormat:@"logs/%@-get.txt", name]));
+            Run *r = start(full ? @[@"full", @"get", p.version] : @[@"get", p.version], @{@"UVM_KEEP_GB": [NSString stringWithFormat:@"%.0f", stays]}, at([NSString stringWithFormat:@"logs/%@-get.txt", name]));
             bool ended = r && wait_for(r, full ? 3 * 3600 : 3600);
             if (!ended) end(r);
             if (stopped) return false;
@@ -576,23 +584,24 @@ int tests_report(NSString *to) {
     NSMutableString *faults = [NSMutableString string], *table = [NSMutableString stringWithString:@"macos\twhat\tapp\tresult\tms_to_window\tms_to_picture\tload\tverdicts\tseen\n"];
     for (NSString *p in names) {
         NSCountedSet *c = [NSCountedSet set];
-        NSDictionary *begun = nil, *ended = nil;
+        NSDictionary *begun = nil, *shown = nil, *ended = nil;
         for (NSDictionary *d in all) {
             if (![d[@"part"] isEqual:p]) continue;
             NSString *what = text(d[@"what"]), *result = text(d[@"result"]), *key = [NSString stringWithFormat:@"%@, %@ %@", p, text(d[@"app"]), what];
             if (result.length) is[key] = result;
             [c addObject:[NSString stringWithFormat:@"%@ %@", what, result]];
             if ([what isEqual:@"start"]) begun = d;
+            if ([what isEqual:@"screen"]) shown = d;
             if ([what isEqual:@"end"]) ended = d;
             if (!result.length) continue;
             NSString *verdicts = [d[@"verdicts"] isKindOfClass:[NSArray class]] ? [d[@"verdicts"] componentsJoinedByString:@", then: "] : @"";
             [table appendFormat:@"%@\t%@\t%@\t%@\t%@\t%@\t%@\t%@\t%@\n", p, what, text(d[@"app"]), result, d[@"ms to window"] ?: @"", d[@"ms to picture"] ?: @"", d[@"load"], verdicts, [text(d[@"seen"]) stringByReplacingOccurrencesOfString:@"\t" withString:@" "]];
-            if ([result isEqual:@"failed"] || [result isEqual:@"unsteady"] || [result isEqual:@"no room"])
+            if ([result isEqual:@"failed"] || [result isEqual:@"unsteady"] || [result isEqual:@"no room"] || ([result isEqual:@"left out"] && [d[@"log"] length]))
                 [faults appendFormat:@"- **%@, %@%@**: %@%@%@%@%@\n", p, text(d[@"app"]).length ? text(d[@"app"]) : what, [what isEqual:@"job"] ? @", small job" : @"", result, verdicts.length ? [NSString stringWithFormat:@" (%@)", verdicts] : @"",
                                       text(d[@"seen"]).length ? [@". " stringByAppendingString:text(d[@"seen"])] : @"", d[@"picture"] ? [NSString stringWithFormat:@". Picture %@", d[@"picture"]] : @"", text(d[@"log"]).length ? [NSString stringWithFormat:@". Log %@", d[@"log"]] : @""];
         }
         #define N(k) (unsigned long)[c countForObject:k]
-        [r appendFormat:@"| %@ | %@ | %@ | %@ | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %@ |\n", p, seconds_of(begun[@"ms"]), seconds_of(begun[@"screen"]), begun[@"load"] ?: @"-", N(@"app passed"), N(@"app failed"), N(@"app unsteady"), N(@"app needs") + N(@"job needs"),
+        [r appendFormat:@"| %@ | %@ | %@ | %@ | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %@ |\n", p, seconds_of(begun[@"ms"]), seconds_of(shown[@"ms"] ?: begun[@"screen"]), begun[@"load"] ?: @"-", N(@"app passed"), N(@"app failed"), N(@"app unsteady"), N(@"app needs") + N(@"job needs"),
                         N(@"job passed"), N(@"job failed"), N(@"job unsteady"), !ended ? @"under way" : [ended[@"result"] isEqual:@"passed"] ? @"through" : text(ended[@"seen"]).length ? ended[@"seen"] : ended[@"result"]];
     }
     if (before.count) {

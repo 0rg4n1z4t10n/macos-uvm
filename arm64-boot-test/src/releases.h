@@ -20,7 +20,7 @@ NSString *intel_keys(void);
 NSArray<NSDictionary *> *releases_picked(NSArray<NSString *> *words, bool full, NSString **bad);
 /* First the oldest and the newest of each major release, the newest major release first, then the others. */
 NSArray<NSDictionary *> *releases_in_turn(NSArray<NSDictionary *> *picked);
-/* GB (of 10^9 bytes) that it downloads, and that lie on the disk at most while it's tested. */
+/* GB (of 10^9 bytes) that it downloads, and that lie on the disk at most while it's tested. A full system is made in more room where there is some (full/full.m). */
 double release_download(NSDictionary *release, bool full);
 double release_disk(NSDictionary *release, bool full);
 double release_minutes(NSDictionary *release, bool full); /* about, without the download */

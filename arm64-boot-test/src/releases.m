@@ -27,8 +27,15 @@ NSString *release_major(NSDictionary *r) {
     return [n[0] isEqual:@"10"] && n.count > 1 ? [NSString stringWithFormat:@"10.%@", n[1]] : n[0];
 }
 
-/* macOS 11 needs a kernel joined out of parts whose places are known for these alone (old/fetch/old.m). */
-static bool old_ready(NSString *v) { return [@[@"11.0.1", @"11.1", @"11.2.3", @"11.3", @"11.3.1", @"11.4", @"11.6", @"11.7.11"] containsObject:v]; }
+/* The releases of macOS 11 that are only there as whole updates and whose drivers' places are known (old/fetch/pieces-VERSION.txt). Those with a restore image need no such list. */
+static NSString *const planned[] = {
+#include "old-plans.inc"
+};
+static bool old_ready(NSDictionary *r) {
+    if ([r[@"recovery"][@"from"] isEqual:@"image"]) return true;
+    for (size_t i = 0; i < sizeof planned / sizeof *planned; i++) if ([planned[i] isEqual:release_name(r)]) return true;
+    return false;
+}
 
 bool release_is_intel(NSDictionary *r) { return [r[@"arch"] isEqual:@"x86_64"]; }
 
@@ -60,7 +67,7 @@ NSString *release_lacks(NSDictionary *r, bool full) {
     int major = release_major(r).intValue;
     if ([part[@"from"] isEqual:@"none"]) return part[@"why"] ?: @"not offered by Apple";
     if (release_is_intel(r)) return !intel_tools() ? @"it's for Intel Macs, and this build can't start those yet" : !intel_keys() ? @"it's for Intel Macs, and needs the file smc-keys in this app's folder" : nil;
-    if (!full) return major == 11 && !old_ready(r[@"version"]) ? @"its drivers aren't sorted yet" : nil;
+    if (!full) return major == 11 && !old_ready(r) ? @"its drivers aren't sorted yet" : nil;
     if (major == 11) return @"all of macOS 11 doesn't start yet";
     if (major < 14 && ![@[@"13.6", @"12.6.1"] containsObject:r[@"version"]]) return @"the places in its kernel that all of macOS needs aren't known yet";
     return nil;
@@ -68,12 +75,13 @@ NSString *release_lacks(NSDictionary *r, bool full) {
 
 double release_download(NSDictionary *r, bool full) {
     double n = [(NSNumber *)r[full ? @"full" : @"recovery"][@"bytes"] doubleValue];
+    if (n < 1e8) n = 0;
     return (n > 0 ? n : release_is_intel(r) ? full ? 6e9 : 0.5e9 : full ? 14e9 : 1e9) / 1e9;
 }
 
 double release_disk(NSDictionary *r, bool full) {
     if (release_is_intel(r)) return !full ? 6 : [release_major(r) componentsSeparatedByString:@"."].lastObject.intValue < 13 ? 25 : 36;
-    return full ? 45 : 5 + release_download(r, false);
+    return full ? 26 : 5 + release_download(r, false);
 }
 
 double release_minutes(NSDictionary *r, bool full) { return release_is_intel(r) ? full ? 60 : 12 : full ? 55 : 6; }

@@ -1,5 +1,6 @@
 /* What a start of macOS 11 needs, which Apple's restore images don't have ready-made for a VM: a kernel of that release, joined on this Mac with drivers of the same release. Only those parts are fetched. */
 #import "../../src/fetch.h"
+#import "../../src/releases.h"
 #include <CommonCrypto/CommonDigest.h>
 #include <compression.h>
 #include <fcntl.h>
@@ -12,24 +13,26 @@
 #include "udif.h"
 
 /* 11.0 to 11.2 and 11.4 to 11.7 have no kernel for VMs that Apple would have put in, so theirs is the one of the developers' Mac with an A12Z. 11.3 has one. 11.7.11 is only there as a whole update. */
-typedef struct { NSString *version, *kernel, *drivers, *pieces, *image; bool plain; } old_release;
-static const old_release RELEASES[] = {
-    {@"11.0.1", @"kernel.release.t8020", @"drivers-keys-11.0.txt", nil, @"2020FallFCS/fullrestores/001-79706/93A4C43C-2B45-47AF-84EA-794F8886B85C/UniversalMac_11.0.1_20B29_Restore.ipsw", true},
-    {@"11.1", @"kernel.release.t8020", @"drivers-keys-11.0.txt", nil, @"2020FallFCS/fullrestores/001-86608/A64021D1-CE56-4ABE-BB05-566A951EE3D0/UniversalMac_11.1_20C69_Restore.ipsw", true},
-    {@"11.2.3", @"kernel.release.t8020", @"drivers-keys-11.0.txt", nil, @"2021WinterFCS/fullrestores/071-14756/5676903C-6D55-4412-B9DF-969F15F5491A/UniversalMac_11.2.3_20D91_Restore.ipsw", true},
-    {@"11.3", @"kernel.release.vmapple", @"drivers-11.3.txt", nil, @"2021SpringFCS/fullrestores/071-29178/0E506A34-BA6B-40DF-AB6C-AAA981AD5953/UniversalMac_11.3_20E232_Restore.ipsw", true},
-    {@"11.3.1", @"kernel.release.vmapple", @"drivers-11.3.txt", nil, @"2021SpringFCS/fullrestores/071-32411/2A29A9DC-01C7-4A50-A6C4-9705269F780D/UniversalMac_11.3.1_20E241_Restore.ipsw", true},
-    {@"11.4", @"kernel.release.t8020", @"drivers-late-11.0.txt", nil, @"2021SpringFCS/fullrestores/071-00710/AB478B0E-D78C-4DFE-9BDA-5497969A5272/UniversalMac_11.4_20F71_Restore.ipsw", true},
-    {@"11.6", @"kernel.release.t8020", @"drivers-late-11.0.txt", nil, @"2021FallFCS/fullrestores/071-97388/C361BF5E-0E01-47E5-8D30-5990BC3C9E29/UniversalMac_11.6_20G165_Restore.ipsw", true},
-    {@"11.7.11", @"kernel.release.t8020", @"drivers-late-11.0.txt", @"pieces-11.7.11.txt",
-     @"2023SpringFCS/patches/047-32255/8C537538-2276-4D30-AEA3-8934521EA560/com_apple_MobileAsset_MacSoftwareUpdate/e7e703b5528a1d73fbcdb37c487160f9e4af5948.zip", true},
-};
+typedef struct { __strong NSString *version, *kernel, *drivers, *pieces, *image; } old_release;
+static NSArray<NSString *> *list_of(NSString *name);
+
 static const old_release *release_of(NSString *version) {
-    for (size_t i = 0; i < sizeof RELEASES / sizeof *RELEASES; i++) if ([version isEqual:RELEASES[i].version]) return &RELEASES[i];
-    return NULL;
+    static old_release found[2];
+    static int turn;
+    NSDictionary *d = release_named(version);
+    if (![release_major(d) isEqual:@"11"] || release_is_intel(d)) return NULL;
+    for (int i = 0; i < 2; i++) if ([found[i].version isEqual:version]) return &found[i];
+    const int minor = [(NSString *)d[@"version"] componentsSeparatedByString:@"."][1].intValue;
+    NSString *plan = [d[@"recovery"][@"from"] isEqual:@"update"] ? [NSString stringWithFormat:@"pieces-%@.txt", version] : nil;
+    if (plan && !list_of(plan)) return NULL;
+    old_release *r = &found[turn++ % 2];
+    r->version = version, r->image = d[@"recovery"][@"address"], r->pieces = plan;
+    r->kernel = minor == 3 ? @"kernel.release.vmapple" : @"kernel.release.t8020";
+    r->drivers = minor < 3 ? @"drivers-keys-11.0.txt" : minor == 3 ? @"drivers-11.3.txt" : @"drivers-late-11.0.txt";
+    return r;
 }
 bool old_known(NSString *version) { return release_of(version); }
-bool old_plain_screen(NSString *version) { const old_release *r = release_of(version); return r && r->plain; }
+bool old_plain_screen(NSString *version) { const old_release *r = release_of(version); return r; }
 
 static const struct { const char *name, *text; } LISTS[] = {
 #include "old-lists.inc"
@@ -295,7 +298,7 @@ int old_fetch(NSString *version) {
 
 /* Only with SCREEN=metal, from the full system of the same release: the bundle through which programs draw with the graphics card, and its library cache, since that bundle needs a library that
  * recovery's cache lacks. */
-static bool with_card(const old_release *r) { return r && r->pieces && !strcmp(getenv("SCREEN") ?: "", "metal"); }
+static bool with_card(const old_release *r) { return r && r->pieces && [r->version isEqual:@"11.7.11"] && !strcmp(getenv("SCREEN") ?: "", "metal"); }
 static NSString *const FULL_LISTS[] = {@"pieces-metal-11.7.11.txt", @"pieces-cache-11.7.11.txt"};
 int old_fetch_base(NSString *version) {
     const old_release *r = release_of(version);

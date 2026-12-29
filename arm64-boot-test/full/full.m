@@ -52,11 +52,39 @@ static bool keep(NSString *name, const void *bytes, size_t n) { return [[NSData 
 static int wrong(NSString *what) { return printf("error: %s\n", what.UTF8String), fflush(stdout), -1; }
 static void step(NSString *what) { printf("step %s\n", what.UTF8String), fflush(stdout); }
 
-static bool room_for(double gb, NSString *what) {
+/* Where GB would do, a download is kept until its disk is there, so that a stopped try goes on after it. With less, at least LEAST, it's given back piece by piece, and a stopped try downloads it again. */
+static bool tight;
+static bool room_for(double gb, double least, NSString *what) {
     struct statfs s;
+    const char *own = getenv("UVM_KEEP_GB");
     if (statfs(folder.fileSystemRepresentation, &s)) return true;
-    double lacks = gb * 1e9 + (getenv("UVM_LAB") ? 0 : KEEP_FREE) - (double)s.f_bavail * s.f_bsize;
-    return lacks <= 0 || (wrong([NSString stringWithFormat:@"%@ needs %.0f GB more for a while, and 16 GB stay free: %.1f GB are missing", what, gb, lacks / 1e9]), false);
+    const double stays = own ? atof(own) * 1e9 : getenv("UVM_LAB") ? 0 : KEEP_FREE, here = (double)s.f_bavail * s.f_bsize - stays;
+    tight = here < gb * 1e9 || getenv("UVM_TIGHT");
+    return here >= least * 1e9 || (wrong([NSString stringWithFormat:@"%@ needs %.0f GB more for a while, and %.0f GB stay free: %.1f GB are missing", what, least, stays / 1e9, least - here / 1e9]), false);
+}
+
+/* Apple's own tool opens a download. It reads it from us, so we know what it's done with. */
+static int opened(NSString *from, NSString *to, NSString *key) {
+    NSTask *t = [NSTask new];
+    NSPipe *p = [NSPipe pipe];
+    t.executableURL = [NSURL fileURLWithPath:@"/usr/bin/aea"], t.arguments = @[@"decrypt", @"-o", to, @"-key-value", key], t.standardInput = p;
+    int in = open(from.fileSystemRepresentation, tight ? O_RDWR : O_RDONLY), out = p.fileHandleForWriting.fileDescriptor;
+    if (in < 0 || ![t launchAndReturnError:nil]) return -1;
+    [p.fileHandleForReading closeFile];
+    enum { PIECE = 1 << 22 };
+    char *b = malloc(PIECE);
+    ssize_t n;
+    uint64_t done = 0, gone = 0;
+    bool bad = !b;
+    while (!bad && (n = read(in, b, PIECE)) > 0) {
+        for (ssize_t o = 0, w; !bad && o < n; o += w) if ((w = write(out, b + o, (size_t)(n - o))) <= 0) bad = true;
+        done += (uint64_t)n;
+        if (tight && done - gone >= 1 << 28) file_forget(in, gone, done), gone = done;
+    }
+    free(b), close(in);
+    [p.fileHandleForWriting closeFile];
+    [t waitUntilExit];
+    return bad || n < 0 ? -1 : t.terminationStatus;
 }
 
 static NSDictionary *surroundings(NSDictionary *more) {
@@ -186,6 +214,8 @@ static int large(NSString *part, NSString *name) {
     const char *why = "";
     char magic[4] = "";
     if (there(raw)) return 0;
+    NSString *half_got = [got stringByAppendingString:@".half"], *half_image = [image stringByAppendingString:@".half"];
+    drop(half_got), drop(half_image);
     if (!there(image)) {
         if (!there(got) && fetch_large(part, got)) return wrong([part stringByAppendingString:@" couldn't be downloaded"]);
         int f = open(at(got).fileSystemRepresentation, O_RDONLY);
@@ -196,15 +226,20 @@ static int large(NSString *part, NSString *name) {
             NSString *key;
             if (run_tool(@[@(getenv("UVM_KEY_TOOL") ?: beside(@"uvm-base-key").UTF8String), at(got)], &key) || !key.length) return wrong(@"Apple's key server gave no key");
             key = [@"base64:" stringByAppendingString:[key stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]];
-            NSString *part_of = [image stringByAppendingString:@".part"];
-            if (run_tool(@[@"/usr/bin/aea", @"decrypt", @"-i", at(got), @"-o", at(part_of), @"-key-value", key], NULL)) return drop(part_of), wrong(@"the download can't be opened");
+            NSString *part_of = [image stringByAppendingString:@".part"], *from = tight ? half_got : got;
+            if (tight && rename(at(got).fileSystemRepresentation, at(half_got).fileSystemRepresentation)) return -1;
+            if (opened(at(from), at(part_of), key)) return drop(part_of), drop(half_got), wrong(@"the download can't be opened");
             if (rename(at(part_of).fileSystemRepresentation, at(image).fileSystemRepresentation)) return -1;
-            drop(got);
+            drop(from);
         }
     }
     NSString *fresh = [raw stringByAppendingString:@".new"];
-    int is = disk_unpack(at(image).fileSystemRepresentation, at(fresh).fileSystemRepresentation, &why);
-    if (is < 0) return drop(fresh), wrong(@(why));
+    if (tight) {
+        if (rename(at(image).fileSystemRepresentation, at(half_image).fileSystemRepresentation)) return -1;
+        image = half_image;
+    }
+    int is = disk_unpack(at(image).fileSystemRepresentation, at(fresh).fileSystemRepresentation, tight, &why);
+    if (is < 0) return drop(fresh), drop(half_image), wrong(@(why));
     if (is) fresh = image;
     if (disk_bare(at(fresh).fileSystemRepresentation, &why)) return wrong(@(why));
     if (rename(at(fresh).fileSystemRepresentation, at(raw).fileSystemRepresentation)) return -1;
@@ -269,7 +304,7 @@ static int system_disk(void) {
     const char *why = "";
     const uint8_t group[16] = {0x7c, 0x1e, 0x1f, 0x0a, 0x27, 0x31, 0x4c, 0x91, 0x9a, 0x00, 0x5e, 0x5d, 0x1a, 0x5a, 0x00, 0x01};
     if (there(@"uuids.txt")) return 0;
-    if (!there(@"os.raw") && !room_for(27, @"The system")) return -1;
+    if (!there(@"os.raw") && !room_for(27, 20, @"The system")) return -1;
     step(@"2 of 6: the system, from Apple");
     if (large(@"OS", @"os")) return -1;
     step(@"3 of 6: the disk, sealed by Apple's own tools and checked against Apple's hash");
@@ -302,7 +337,7 @@ static long long size_of(NSString *name) { struct stat s; return stat(at(name).f
 
 static int libraries(void) {
     if (!now->libraries || there(@"libraries.txt")) return 0;
-    if (!there(@"app.raw") && !room_for(14, @"The libraries")) return -1;
+    if (!there(@"app.raw") && !room_for(14, 12, @"The libraries")) return -1;
     step(@"4 of 6: libraries and Safari, from Apple, and Apple's ticket for them");
     if (large(@"Cryptex1,SystemOS", @"osc") || large(@"Cryptex1,AppOS", @"app") || ticket(true)) return -1;
     NSString *more = [NSString stringWithFormat:@"N=%llx SIZES='os:%lld app:%lld'", strtoull(number().UTF8String, NULL, 16), size_of(@"osc.raw"), size_of(@"app.raw")];
@@ -462,7 +497,7 @@ static bool alone_disk(NSString *writes, NSString *helper) {
     bool good = there(ALONE);
     if (!good) {
         step(@"second disk: for single apps, once, out of the desktop's. They start without the desktop there");
-        good = room_for(2, @"The second disk") && copies_of(@"user.img", writes, helper) && vm_start(at(@"base.img"), settings(writes, helper, @{@"SECONDS": @"240"}), 90000) && do_inside(@"alone", nil, nil);
+        good = room_for(2, 2, @"The second disk") && copies_of(@"user.img", writes, helper) && vm_start(at(@"base.img"), settings(writes, helper, @{@"SECONDS": @"240"}), 90000) && do_inside(@"alone", nil, nil);
         if (vm_pid) vm_end(60);
         good = good && !rename(writes.fileSystemRepresentation, at(ALONE).fileSystemRepresentation);
     }
