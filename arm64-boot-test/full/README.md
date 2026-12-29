@@ -28,3 +28,7 @@ Measured on an M5 Max, 28 December 2026.
 | Our agent's job file lies in `/Library/Apple/System/Library/LaunchDaemons`. Since macOS 13 what lies in `/Library/LaunchDaemons` waits for the list of background items | first command on 13.6 after 2.27 to 3.19 s, on 27.3.1 after about 2 s | 0.62 to 0.64 s (3 starts), 1.0 s (16 starts) |
 | Eight processors, where the Mac has as many | Dock on 13.6 after 2.84 to 3.05 s | 2.35 to 2.59 s |
 | The clock driver finds its device and gives further network cards no second to come. `CLOCK_WAIT=on` or `UVM_VMM_SECURE=1` brings the wait back | Dock on 27.3.1 after 5.0 s, the desktop's first picture after 6.8 s (medians of 8) | 3.8 s and 5.8 s |
+
+## A single app
+
+`full open VERSION APP` opens the app alone, without the desktop, where the version's row in `full.m` says so (27.3.1), and on the desktop elsewhere. The first time makes `alone-1.img` out of the desktop's disk with [one-app](one-app/README.md); the desktop's own disk stays as it is.

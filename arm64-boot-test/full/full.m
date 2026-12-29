@@ -18,9 +18,9 @@
 #define KEEP_FREE (16ull << 30)
 
 /* What a version's kernel needs beyond the usual (full/README.md). A changed word counts only for that build. */
-typedef struct { NSString *version, *build, *words; bool libraries, ticket_hash, kernel_text; } full_release;
+typedef struct { NSString *version, *build, *words; bool libraries, ticket_hash, kernel_text, one_app; } full_release;
 static const full_release RELEASES[] = {
-    {@"27.3.1", @"26C91", nil, true, false, false},
+    {@"27.3.1", @"26C91", nil, true, false, false, true},
     {@"26.6.2", @"25G83", nil, true, false, false},
     {@"15.6.1", @"24G90", nil, true, false, false},
     {@"14.6.1", @"23G93", nil, true, false, false},
@@ -372,6 +372,10 @@ static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *
         @"WINDOWS": @"/usr/bin/false", @"BOOT_ARGS": @"serial=0 wdt=-1 keepsyms=1 +no-restore"} mutableCopy];
     if (now->words) all[@"UVM_WORDS"] = now->words;
     if (now->ticket_hash) all[@"UVM_SPIH"] = at(@"ticket-hash");
+    if (strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) {
+        all[@"UVM_SHADERS"] = at(@"kept");
+        mkdir(at(@"kept").fileSystemRepresentation, 0700);
+    }
     [all addEntriesFromDictionary:more];
     return all;
 }
@@ -437,25 +441,56 @@ int full_delete(NSString *version, NSString *first) {
     return 0;
 }
 
+/* Each start gets copies of the disks, which go with it. */
+static bool copies_of(NSString *user, NSString *writes, NSString *helper) {
+    unlink(writes.fileSystemRepresentation), unlink(helper.fileSystemRepresentation);
+    return !clonefile(at(user).fileSystemRepresentation, writes.fileSystemRepresentation, 0) && !clonefile(at(@"helper.img").fileSystemRepresentation, helper.fileSystemRepresentation, 0);
+}
+
+/* The desktop doesn't come back on a disk that is prepared for single apps, so it's one of its own. It shares its blocks with the first. The number goes up with what alone in inside.sh writes. */
+#define ALONE @"alone-1.img"
+static bool alone_disk(NSString *writes, NSString *helper) {
+    int making = use_making(folder.fileSystemRepresentation);
+    bool good = there(ALONE);
+    if (!good) {
+        step(@"second disk: for single apps, once, out of the desktop's. They start without the desktop there");
+        good = copies_of(@"user.img", writes, helper) && vm_start(at(@"base.img"), settings(writes, helper, @{@"SECONDS": @"240"}), 90000) && do_inside(@"alone", nil, nil);
+        if (vm_pid) vm_end(60);
+        good = good && !rename(writes.fileSystemRepresentation, at(ALONE).fileSystemRepresentation);
+    }
+    use_made(making);
+    return good;
+}
+
 int full_open(NSString *version, NSString *first, NSString *app) {
     int bad = full_make(version, first);
     if (bad) return bad;
-    /* Each start gets copies, which go with it. */
+    if ([app containsString:@"'"]) return wrong(@"this app's name can't be passed on"), 1;
     char copies[NEW_FOLDER];
     if (!new_folder(copies)) return 1;
     NSString *writes = [@(copies) stringByAppendingPathComponent:@"writes"], *helper = [@(copies) stringByAppendingPathComponent:@"helper.img"];
-    if (clonefile(at(@"user.img").fileSystemRepresentation, writes.fileSystemRepresentation, 0) || clonefile(at(@"helper.img").fileSystemRepresentation, helper.fileSystemRepresentation, 0)) return wrong(@"the disks can't be copied"), 1;
+    bool alone = app && now->one_app;
+    if (alone && !alone_disk(writes, helper)) alone = false, printf("the disk for single apps couldn't be made, so the app opens on the desktop\n");
+    if (!copies_of(alone ? ALONE : @"user.img", writes, helper)) return wrong(@"the disks can't be copied"), 1;
     step(@"the VM starts");
+    CFAbsoluteTime from = CFAbsoluteTimeGetCurrent();
     bool up = vm_start(at(@"base.img"), settings(writes, helper, @{@"WINDOWS": @"/Library/uvm/hands", @"UVM_WHOLE": @"always", @"SECONDS": @(getenv("UVM_SECONDS") ?: "1200"), @"PICTURE": at(@"screen.png")}), 90000);
     if (!up) wrong(@"the full system didn't answer");
     else {
-        printf("the full system answers\n");
-        NSMutableString *said = [NSMutableString string];
-        say(@"for i in $(seq 600); do pgrep -x Finder > /dev/null && pgrep -x Dock > /dev/null && exec echo there; sleep 0.1; done", nil, said);
-        bool desktop = [said containsString:@"there"];
-        printf(desktop ? "first window: its desktop\n" : "error: no desktop came within a minute\n");
-        /* An app alone, without the desktop, is still to come. */
-        if (desktop && app && ![app containsString:@"'"]) say([NSString stringWithFormat:@"for i in 1 2; do launchctl asuser 501 sudo -u tester open '%@'; sleep 2; done", app], nil, nil); /* Finder comes to the front once more at the end of the login */
+        printf("the full system answers after %.2f s\n", CFAbsoluteTimeGetCurrent() - from);
+        if (alone) {
+            int no = say([NSString stringWithFormat:@"exec /Library/uvm/open-app 501 '%@'", app], nil, nil);
+            if (no) wrong([NSString stringWithFormat:@"the app isn't in front yet: %d", no]);
+            else printf("first window: the app is in front after %.2f s, alone, without the desktop\n", CFAbsoluteTimeGetCurrent() - from);
+        } else {
+            NSMutableString *said = [NSMutableString string];
+            say(@"for i in $(seq 600); do pgrep -x Finder > /dev/null && pgrep -x Dock > /dev/null && exec echo there; sleep 0.1; done", nil, said);
+            bool desktop = [said containsString:@"there"];
+            if (desktop) printf("first window: its desktop after %.2f s\n", CFAbsoluteTimeGetCurrent() - from);
+            else wrong(@"no desktop came within a minute");
+            if (desktop && app) say([NSString stringWithFormat:@"for i in 1 2; do launchctl asuser 501 sudo -u tester open '%@'; sleep 2; done", app], nil, nil); /* Finder comes to the front once more at the end of the login */
+        }
+        fflush(stdout);
         while (vm.running) sleep(1);
     }
     vm_end(0);

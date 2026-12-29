@@ -39,7 +39,7 @@ jobs:
           for t in use:src/use.c lab_room: lab_count: place:-lm keys: name: "own:src/own.c -lcrypto" "full_disk:full/disk.c -lcrypto" "loader:src/loader.c src/dt.c"; do
             n=${t%%:*}; clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/$n test/test_$n.c ${t#*:} && ASAN_OPTIONS=detect_leaks=0 /tmp/$n
           done
-          bash -n full/inside.sh; (cd guest/ticket && go vet . && go test .)
+          bash -n full/inside.sh; test/one-app.sh; (cd guest/ticket && go vet . && go test .)
           guest/get.sh; clang -O2 -o /tmp/hostfs build/guest/vmm/hostbase/hostfs.c -lpthread && sudo apt-get install -yqq hfsprogs > /dev/null && test/room.sh /tmp/hostfs
 
   sizes:

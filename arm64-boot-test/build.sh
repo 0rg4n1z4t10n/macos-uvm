@@ -18,7 +18,8 @@ flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out -I$out/guest/vmm/hv/
 # The names of macOS 11's drivers and of the parts to fetch, as text in the program.
 for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "$f"; echo '},'; done > $out/old-lists.inc
 # What runs inside of a full system's VMs, as text in the program.
-sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' full/inside.sh > $out/full-inside.inc
+{ echo 'one_app() {'; for f in full/one-app/*.sh full/one-app/*.txt; do echo "cat > ${f##*/} << 'END OF FILE'"; cat "$f"; echo 'END OF FILE'; done; echo '}'; cat full/inside.sh; } |
+  sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' > $out/full-inside.inc
 src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(full/full.m full/disk.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)

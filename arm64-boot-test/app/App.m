@@ -93,6 +93,8 @@ static NSString *full_name(NSString *v) { return [@"full " stringByAppendingStri
 static NSString *full_folder(NSString *v) { return [in_caches(@"full-macos") stringByAppendingPathComponent:v]; }
 /* Those that went from the download to the desktop with this app's own steps on a real Mac. */
 static BOOL full_was_tried(NSString *v) { return [@[@"26.6.2", @"14.6.1", @"13.6", @"12.6.1"] containsObject:v]; }
+/* Those whose apps open without the desktop (one_app in full/full.m), and the apps that were seen to do so. */
+static BOOL full_alone(NSString *v) { return [v isEqual:@"27.3.1"]; }
 static BOOL full_is_here(NSString *v) { return !access([full_folder(v) stringByAppendingPathComponent:@"user.img"].fileSystemRepresentation, R_OK); }
 
 static double free_gb(void) {
@@ -188,13 +190,15 @@ static size_t row_of(NSString *v) {
     double here = takes[self.picked].doubleValue, recovery = versions[i].recovery;
     NSString *says;
     if (full && !versions[i].full) says = [NSString stringWithFormat:@"There is no full macOS %@ yet. 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6 and 12.6.1 can be started.", version];
-    else if (full && full_is_here(version)) says = [NSString stringWithFormat:@"The full macOS %@ is on this Mac and takes %@. An app opens on its desktop: alone in a window, as those of recovery, isn't possible yet.", version, gb(here)];
-    else if (full) says = [NSString stringWithFormat:@"The full macOS %@ downloads %@ from Apple, once, and takes about %@ then, 11 GB more while it is made. An app opens on its desktop.", version, gb(versions[i].full), gb(versions[i].full_disk)];
+    else if (full && full_is_here(version)) says = [NSString stringWithFormat:@"The full macOS %@ is on this Mac and takes %@.", version, gb(here)];
+    else if (full) says = [NSString stringWithFormat:@"The full macOS %@ downloads %@ from Apple, once, and takes about %@ then, 11 GB more while it is made.", version, gb(versions[i].full), gb(versions[i].full_disk)];
     else if (is_here(version)) says = [NSString stringWithFormat:@"macOS %@'s recovery is on this Mac and takes %@.", version, gb(here)];
     else says = [NSString stringWithFormat:@"macOS %@'s recovery downloads %@ from Apple, once, and takes up to %@ then.", version, recovery ? gb(recovery) : @"about 1 to 1.6 GB", gb((recovery ?: 1.6) + DISK)];
     if (full && versions[i].full && !full_was_tried(version)) says = [says stringByAppendingString:@" It hasn't been tried with this app yet. 26.6.2, 14.6.1, 13.6 and 12.6.1 have."];
-    says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     NSInteger row = app_table.selectedRow;
+    if (full && versions[i].full && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
+        says = [says stringByAppendingString:full_alone(version) ? @" This app opens alone, without the desktop, and its window's buttons stay grey. Most of macOS's services are off then, so parts of an app may fail: location, calls, sharing, Siri." : @" This app opens on the full desktop. Without it, apps open in 27.3.1 only so far."];
+    says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     if (!full && row == 0 && choices.count && !choices[0].what.length && !search.stringValue.length)
         says_line.stringValue = @"The whole Recovery can't be started: its first page asks Apple whether the Mac is activated, which a VM can't answer. Its apps and screens open one by one.";
     go.enabled = row >= 0 && row < (NSInteger)choices.count && choices[(NSUInteger)row].what.length;
@@ -286,12 +290,18 @@ static NSArray<Choice *> *choices_for(NSString *v, BOOL *rest) {
     return all;
 }
 
-/* The full system, or one of its apps on its desktop. */
+/* The full system, or one of its apps. The catalogue has the system's own image, and since macOS 13 Safari comes in an image beside it. */
 static NSArray<Choice *> *choices_of_full(NSString *v) {
     NSMutableArray<Choice *> *all = [NSMutableArray array];
     if (!versions[row_of(v)].full) return all;
     [all addObject:choice(@"desktop", @"The whole system, with its desktop", @"its screen in one window", full_was_tried(v) ? @"opens" : @"not tested")];
-    for (size_t i = 0; i < COUNT(known_full); i++) if ([known_full[i][0] isEqual:v]) [all addObject:choice(known_full[i][2], known_full[i][1], @"opens on the desktop", known_full[i][3])];
+    NSString *how = full_alone(v) ? @"opens alone" : @"opens on the desktop";
+    BOOL browser = NO;
+    for (size_t i = 0; i < COUNT(known_full); i++) if ([known_full[i][0] isEqual:v]) {
+        [all addObject:choice(known_full[i][2], known_full[i][1], how, known_full[i][3])];
+        browser |= [known_full[i][1] isEqual:@"Safari"];
+    }
+    if (all.count > 1 && !browser) [all insertObject:choice(@"/Applications/Safari.app", @"Safari", how, @"not tested") atIndex:1];
     if (all.count == 1) [all addObject:choice(@"", @"Its apps aren't listed yet: open them from its Dock", @"", @"")];
     return all;
 }
@@ -385,7 +395,10 @@ static void hear(Job *j, NSString *s) {
         NSString *l = whole.length > STAMP_LENGTH && has_stamp(whole.UTF8String) ? [whole substringFromIndex:STAMP_LENGTH] : whole;
         NSArray<NSString *> *w = [l componentsSeparatedByString:@" "];
         if ([l hasPrefix:@"progress "] && w.count >= 4) j.doing = [w[1] isEqual:w[3]] ? @"unpacks" : [NSString stringWithFormat:j.stage ? @"%2$@, %1$d %%" : @"downloads, %d %%", (int)(w[1].doubleValue * 100 / fmax(w[3].doubleValue, 1)), j.stage];
-        else if ([l hasPrefix:@"step "]) j.doing = j.stage = [@"step " stringByAppendingString:[[l substringFromIndex:5] componentsSeparatedByString:@":"][0]];
+        else if ([l hasPrefix:@"step "]) {
+            NSString *name = [[l substringFromIndex:5] componentsSeparatedByString:@":"][0];
+            j.doing = j.stage = name.intValue ? [@"step " stringByAppendingString:name] : name;
+        }
         else if ([l hasPrefix:@"waiting for room"]) j.doing = @"waits for room";
         else if ([l hasPrefix:@"another start is making"]) j.doing = @"waits for a start";
         else if ([l hasPrefix:@"Apple's parts are here"] || [l hasPrefix:@"part base"]) j.doing = @"makes its disk";

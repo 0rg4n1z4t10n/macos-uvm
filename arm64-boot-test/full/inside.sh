@@ -88,4 +88,14 @@ settle() {
   for k in AutomaticCheckEnabled AutomaticDownload AutomaticallyInstallMacOSUpdates; do defaults write /Library/Preferences/com.apple.SoftwareUpdate $k -bool false; done; echo "DONE settle"; off
 }
 look() { pgrep -lx "Setup Assistant|Dock|Finder"; pgrep -x Dock > /dev/null && pgrep -x Finder > /dev/null || fail "no desktop"; echo "DONE look"; off; }
+# On a copy of the test user's disk: its next starts are for one app, without the desktop. one_app (build.sh) writes the files of one-app/.
+alone() {
+  one_app; bash prepare.sh 501 agents-kept.txt services-off.txt || fail "launchd's list of what is switched off"
+  cp open.sh /Library/uvm/open-app && cat > /Library/uvm/hands << 'H' || fail "our programs"
+#!/bin/sh
+until launchctl print gui/501/dev.uvm.app > /dev/null 2>&1; do sleep 0.05; done
+exec launchctl asuser 501 /Library/uvm/uvm-window --hands
+H
+  chmod 755 /Library/uvm/*; echo "DONE alone"; sync; (sleep 0.5; reboot -q -h || halt -q) > /dev/null 2>&1 &
+}
 off() { sync; sleep 2; (sleep 1; shutdown -h now) > /dev/null 2>&1 & }
