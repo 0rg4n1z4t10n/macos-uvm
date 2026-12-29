@@ -384,10 +384,53 @@ int without_own_registers(uint8_t *ram, const boot_layout *l) {
     for (int i = 0; i < l->nown; i++) {
         uint8_t *at = ram + (l->own_va[i] - l->virt_base);
         uint32_t w = rd32(at);
+        if ((w & ~(1u << 21 | 31)) != 0xd51ef860 && (w & ~(1u << 21 | 31)) != 0xd51ef2a0) continue;
         w = w & 1u << 21 ? 0xd2800000 | (w & 31) /* mov xN, #0 */ : 0xd503201f;
         memcpy(at, &w, 4);
     }
     return l->nown;
+}
+
+/* The kernel switches the memory's order at every way into it from an Intel program and back, by ACTLR_EL1, which the hypervisor answers itself, about 0.8 us each time and four times for a
+ * system call. Here the order stays as it is in the kernel and changes only when a processor goes back to a program of the other kind. KEPT is a register that the kernel doesn't use and
+ * that holds what this processor is set to. False if the code doesn't look as expected; then each way switches as Apple has it. */
+bool order_kept(uint8_t *ram, const boot_layout *l, uint32_t kept) {
+    enum { GET = 0xd5381000, SET = 0xd5181000, NOP = 0xd503201f, ISB = 0xd5033fdf };
+    uint8_t *in[MAX_OWN], *out = NULL;
+    int n = 0;
+    for (int i = 0; i < l->nown; i++) {
+        uint8_t *at = ram + (l->own_va[i] - l->virt_base);
+        if (rd32(at) == 0xd53ef860 && n < MAX_OWN) in[n++] = at;
+        if (rd32(at) == 0xd51ef860) { if (out) return false; out = at; }
+    }
+    if (!out || !n) return false;
+    uint8_t *test = NULL;
+    for (int b = 4; b <= 64 && !test; b += 4) if ((rd32(out - b) & 0xfff8001f) == 0x36000000) test = out - b;
+    if (!test || (rd32(test - 4) & 0xffc003ff) != 0xf9400060) return false; /* ldr x0, [x3, #..]; tbz x0, #0, on */
+    uint32_t on = rd32(test) >> 5 & 0x3fff, end = 0;
+    for (uint32_t i = 1; i < on && i < 24 && !end; i++) if ((rd32(test + 4 * i) & 0xfc000000) == 0x14000000 && (rd32(test + 4 * i) & 0x3ffffff) + i == on && test + 4 * i > out) end = i;
+    bool free_x1 = false;
+    for (uint32_t i = 0; i < 4; i++) free_x1 = free_x1 || (rd32(test + 4 * (on + i)) & 0xfff0001f) == 0xd5300001;
+    const uint32_t code[] = {0xd5200001 | kept << 5 /* mrs x1, KEPT */, 0x4a000021 /* eor w1, w1, w0 */, 0x36000001 | (on - 2) << 5 /* tbz w1, #0, on */, 0x92400000 /* and x0, x0, #1 */,
+                             0xd5000000 | kept << 5 /* msr KEPT, x0 */, GET | 0x21, 0xb37f0001 /* bfi x1, x0, #1, #1 */, SET | 0x21, ISB, 0x14000000 | (on - 9) /* b on */};
+    if (end < sizeof code / 4 || !free_x1) return false;
+    for (int i = 0; i < n; i++) {
+        int get = 0, set = 0;
+        for (int w = 1; w < 16; w++) get = get ?: rd32(in[i] + 4 * w) == (GET | 0x20) ? w : 0, set = set ?: rd32(in[i] + 4 * w) == (SET | 0x20) ? w : 0;
+        if (!get || set < get) return false;
+        for (int d = -1; d < 2; d += 2) if ((rd32(in[i] + 4 * (set + d)) & 0xfffff0ff) != 0xd503309f && rd32(in[i] + 4 * (set + d)) != ISB) return false; /* dsb or isb */
+    }
+    const uint32_t nop = NOP, none = 0xd2800000;
+    for (int i = 0; i < n; i++)
+        for (int w = 1; w < 16; w++) {
+            uint32_t was = rd32(in[i] + 4 * w);
+            if (was == (GET | 0x20)) memcpy(in[i] + 4 * w, &none, 4);
+            if (was != (SET | 0x20)) continue;
+            for (int d = -1; d < 2; d++) memcpy(in[i] + 4 * (w + d), &nop, 4);
+            break;
+        }
+    for (uint32_t i = 0; i <= end; i++) memcpy(test + 4 * i, i < sizeof code / 4 ? &code[i] : &nop, 4);
+    return true;
 }
 
 /* The kernel's setting kern.osreleasetype. launchd writes "Restore" into it, from the disk's SystemVersion.plist, and Sandbox of macOS 12 to 15 reads it: until it says so, and without a

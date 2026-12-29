@@ -101,6 +101,9 @@ uint64_t lab_jump(const uint8_t *k, size_t klen, const char *words, uint32_t *al
 int lab_branches(const uint8_t *k, size_t klen, const char *words, uint64_t *at, int most);
 int without_ssbs(uint8_t *ram, const boot_layout *l);
 int without_own_registers(uint8_t *ram, const boot_layout *l);
+/* Registers that macOS's kernel leaves alone: SCXTNUM_EL1 and AMAIR_EL1. */
+static const uint32_t spare_registers[] = {3 << 14 | 13 << 7 | 7, 3 << 14 | 10 << 7 | 3 << 3};
+bool order_kept(uint8_t *ram, const boot_layout *l, uint32_t kept); /* before without_own_registers */
 /* Tells the kernel that it's a restore system, as Apple's launchd does later. False if it knows or the place wasn't found. */
 bool is_restore_system(uint8_t *ram, const boot_layout *l);
 /* The kernel no longer switches its console when a screen without a graphics card is opened. False if the places weren't found. */

@@ -61,7 +61,7 @@ static NSString *list_file(blob kernel) {
 
 static int kernel_make(void);
 int prepare_kernel(void) {
-    NSString *kind = [NSString stringWithFormat:@"places 22 %s%s", getenv("UVM_SPARE") ?: "", getenv("UVM_OWN_REGISTERS") ? " own" : ""];
+    NSString *kind = [NSString stringWithFormat:@"places 22 %s%s", getenv("UVM_SPARE") ?: "", getenv("UVM_OWN_REGISTERS") ? " own" : getenv("UVM_ORDER_EACH_TIME") ? " each" : ""];
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
@@ -89,6 +89,17 @@ static bool has_ssbs(void) {
     return sysctlbyname("hw.optional.arm.FEAT_SSBS", &has, &n, NULL, 0) || has;
 }
 
+static void intel_programs(uint8_t *ram, const boot_layout *l) {
+#if __arm64__
+    int i = 0, spares = sizeof spare_registers / sizeof *spare_registers;
+    if (l->nown && !old_machine && !getenv("UVM_ORDER_EACH_TIME")) {
+        while (i < spares && !register_kept(spare_registers[i])) i++;
+        if (i == spares || !order_kept(ram, l, spare_registers[i])) printf("note system calls of Intel programs are slow with this kernel, %d\n", i);
+    }
+#endif
+    without_own_registers(ram, l);
+}
+
 #define PLACES 14 /* words of kernel-places.raw before the key calls */
 static int kernel_make(void) {
     machine m = plain_machine(1);
@@ -103,7 +114,7 @@ static int kernel_make(void) {
 #endif
     if (ram == MAP_FAILED || (old_machine ? old_boot_place : boot_place)(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
     if (!has_ssbs()) without_ssbs(ram, &l);
-    if (!getenv("UVM_OWN_REGISTERS")) without_own_registers(ram, &l);
+    if (!getenv("UVM_OWN_REGISTERS")) intel_programs(ram, &l);
 #if __arm64__
     if (!old_machine && l.darwin / 100 == 20) no_idle_pictures(ram + (l.kc_pa - m.ram_base), l.kc_size);
     const uint32_t kept = CHIP_REG(3, 3, 13, 0, 7);
@@ -275,7 +286,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     if (!g.check_pages && !pages_unchecked(*ram, l)) printf("note the check of signed pages wasn't found in this kernel\n");
     if (g.plain && !screen_can_open(*ram, l)) printf("note where the kernel switches its console wasn't found, so a screen can't be opened\n");
     if (!has_ssbs() && without_ssbs(*ram, l)) printf("note this processor lacks a bit that the kernel expects, in %d places\n", l->nssbs);
-    if (!getenv("UVM_OWN_REGISTERS")) without_own_registers(*ram, l);
+    if (!map_kernel && !getenv("UVM_OWN_REGISTERS")) intel_programs(*ram, l);
     if (l->darwin && l->darwin < 2500 && !g.base_disk && !g.launchd_tells && !is_restore_system(*ram, l)) printf("note the kernel's kind of release wasn't found\n");
     if (g.storage_ms && !storage_answers_late(*ram, l, g.storage_ms)) printf("note the key store's storage wasn't found in this kernel\n");
     if (g.clock_now && !clock_waits_no_second(*ram, l)) printf("note the clock driver's wait for network cards wasn't found in this kernel\n");
