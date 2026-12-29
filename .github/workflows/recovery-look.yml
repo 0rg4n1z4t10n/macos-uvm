@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 78
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 79
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,13 +22,18 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.7.5 10.10.5 10.11.6 10.12.6; do
-            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"; rm -rf root inner; d=out/disk.img; ! 7z l $d | grep -q "disk image.hfs" || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }; 7z x -y -oroot "$d" -r AudioToolbox CoreAudio coreaudiod "com.apple.audio*.plist" 2>&1 | grep -iE "error|type|cannot" | head -5; [ -d root ] || { file -b out/disk.img | cut -c1-150; 7z l "$d" | tail -5; continue; }; for d in root/*; do [ ! -d "$d/System" ] || mv "$d" root/v; done; r=root/v
-            find $r -name 'com.apple.audio*.plist' | while read f; do echo "$f: $(plistutil -i "$f" 2> /dev/null | tr -d '\t\n' | grep -oE '<string>/[^<]*|<key>com[^<]*|<key>(OnDemand|RunAtLoad|UserName|POSIXSpawnType|EnableTransactions)</key><[^>]*>[^<]*' | tr '\n' ' ')"; done
-            t=$r/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox; c=$r/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
-            ls -l $t $c $r/usr/sbin/coreaudiod 2>&1 | cut -c1-160
-            python3 -I -c 'import plistlib, sys; d = plistlib.load(open(sys.argv[1], "rb")); print({k: v for k, v in d.items()})' $r/System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist
-            for w in "$t __Z26InitializeSystemSoundPortsb" "$c _Client_CAD_FindSubServer"; do set -- $w; echo "-- $2"
-              llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d --disassemble-symbols=$2 $1 | awk -v n="$2:" '/^_/ { on = $0 == n } on' | grep -E 'call|cmpl|bootstrap|coreaudio|movl.*0xa4|sleep' | cut -c1-120 | head -50
-            done
+          for v in 10.8.5 10.9.5; do
+            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"; rm -rf root inner; d=out/disk.img; ! 7z l $d | grep -q "disk image.hfs" || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }; 7z x -y -oroot "$d" -r CoreGraphics 2>&1 | grep -iE "error|type|cannot" | head -5; [ -d root ] || { file -b out/disk.img | cut -c1-150; 7z l "$d" | tail -5; continue; }; for d in root/*; do [ ! -d "$d/System" ] || mv "$d" root/v; done; r=root/v
+            g=$(find $r -name CoreGraphics -size +3M | head -1); ls -l $g | cut -c1-200
+            strings -a $g | grep -iE 'boot|delay|holdoff|first (update|flush)|defer|fade|screenlock|login ?window' | sort -u | cut -c1-140 | head -120
+            echo "-- by three seconds"
+            llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d $g > dis 2> /dev/null
+            python3 -I - <<'P'
+          import re, struct
+          name = ''; hit = {}
+          for l in open('dis', errors='replace'):
+              if l[0] == '_' or (l[0] in '-+' and l.rstrip().endswith(':')): name = l.strip().rstrip(':'); continue
+              if re.search(r'\$(0xb2d05e00|0x2d3|3000|0xbb8|3000000|0x2dc6c0)\b', l) or '0x4008000000000000' in l: hit.setdefault(name, []).append(l.split('\t', 1)[-1].strip()[:90])
+          for n, h in hit.items(): print(n[:110], h[:3])
+          P
           done
