@@ -15,7 +15,7 @@ library libcompression _compression_decode_buffer
 library libz.1 _uncompress _inflateInit_ _inflate _inflateEnd _adler32
 library libbz2.1.0 _BZ2_bzBuffToBuffDecompress
 mv "$work/libbz2.1.0.tbd" "$work/libbz2.tbd"
-mkdir "$work/include"; cp /usr/include/{zlib,zconf,bzlib}.h "$work/include"
+mkdir "$work/include"; cp "${HEADERS:-/usr/include}"/{zlib,zconf,bzlib}.h "$work/include"
 echo 'enum { COMPRESSION_LZFSE = 0x801 }; size_t compression_decode_buffer(unsigned char *, size_t, const unsigned char *, size_t, void *, int);' > "$work/include/compression.h"
 
 mac() { $zig -target aarch64-macos.15.0 -O2 -Wall -Wextra "$@"; }

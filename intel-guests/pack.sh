@@ -23,6 +23,10 @@ if [ -z "${CCTOOLS:-}" ]; then
     "$tools/bin/micromamba" create -y -q -r "$tools/mamba" -p "$CCTOOLS" --override-channels -c conda-forge ld64_osx-arm64=956.6 cctools_osx-arm64=1030.6.3 ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
   }
 fi
+if [ ! -f /usr/include/bzlib.h ] || [ ! -f /usr/include/zlib.h ]; then
+  mkdir -p "$tools/headers" && (cd "$tools/headers" && apt-get download -qq libbz2-dev zlib1g-dev && for f in ./*.deb; do dpkg -x "$f" .; done)
+  export HEADERS=$tools/headers/usr/include
+fi
 export TREE=$top ZIG
 arm=$(ls "$CCTOOLS"/bin/arm64-apple-darwin*-ld) intel=$(ls "$CCTOOLS"/bin/x86_64-apple-darwin*-ld)
 
