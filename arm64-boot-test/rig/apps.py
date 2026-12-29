@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""apps.py BUNDLED.JSON > app/apps-known.h: the apps with a window that each version's recovery holds, by the catalogue that was read from Apple's own images (docs/apps)."""
+"""apps.py BUNDLED.JSON VERSION=LIST.jsonl.. > app/apps-known.h: the apps with a window that each version holds, by the catalogue that was read from Apple's own images (docs/apps), and by lists that `uvm-apps list` made in a full system."""
 import json, sys
 
 places = {"/System/Installation/CDIS/": "own screen", "/System/Library/CoreServices/": "part"}
 lines = []
 apps = json.load(open(sys.argv[1]))
+for a in sys.argv[2:]:
+    version, path = a.split("=")
+    apps += [dict(json.loads(l), macos=version, system="full", state={"full": "not tested"}) for l in open(path)]
 for a in apps:
     if a["kind"] != "app" or a["system"] == "full":
         continue

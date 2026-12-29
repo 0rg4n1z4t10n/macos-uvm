@@ -297,10 +297,11 @@ static NSArray<Choice *> *choices_of_full(NSString *v) {
     [all addObject:choice(@"desktop", @"The whole system, with its desktop", @"its screen in one window", full_was_tried(v) ? @"opens" : @"not tested")];
     NSString *how = full_alone(v) ? @"opens alone" : @"opens on the desktop";
     BOOL browser = NO;
-    for (size_t i = 0; i < COUNT(known_full); i++) if ([known_full[i][0] isEqual:v]) {
-        [all addObject:choice(known_full[i][2], known_full[i][1], how, known_full[i][3])];
-        browser |= [known_full[i][1] isEqual:@"Safari"];
-    }
+    for (int part = 0; part < 2; part++)
+        for (size_t i = 0; i < COUNT(known_full); i++) if ([known_full[i][0] isEqual:v] && [known_full[i][2] hasPrefix:@"/System/Library/"] == part) {
+            [all addObject:choice(known_full[i][2], known_full[i][1], part ? @"part of the system" : how, known_full[i][3])];
+            browser |= [known_full[i][1] isEqual:@"Safari"];
+        }
     if (all.count > 1 && !browser) [all insertObject:choice(@"/Applications/Safari.app", @"Safari", how, @"not tested") atIndex:1];
     if (all.count == 1) [all addObject:choice(@"", @"Its apps aren't listed yet: open them from its Dock", @"", @"")];
     return all;
