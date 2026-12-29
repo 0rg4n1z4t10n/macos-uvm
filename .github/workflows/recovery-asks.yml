@@ -14,22 +14,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - run: |
           set +e +o pipefail
-          random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n' | tr a-f A-F; }
-          ask() { # WHAT BOARD NUMBER
-            c=$(curl -sS -A InternetRecovery/1.0 -D - -o /dev/null http://osrecovery.apple.com/ | tr -d '\r' | sed -n 's/^[Ss]et-[Cc]ookie: \(session=[^;]*\).*/\1/p' | head -1)
-            printf 'cid=%s\nsn=%s\nbid=%s\nk=%s\nfg=%s\nos=default' "$(random 8)" "$3" "$2" "$(random 32)" "$(random 32)" |
-              curl -sS -w '\nHTTP %{http_code}\n' -A InternetRecovery/1.0 -b "$c" -H 'Content-Type: text/plain' --data-binary @- "https://osrecovery.apple.com/InstallationPayload/$1" > answer
-            cut -c1-230 answer | grep -a . | head -12 | sed -E 's/^(AT|CT|AH|CH): .*/\1: (left out)/; s#^#GOT|'"$1|$2"'|#'
-            u=$(sed -n 's/^AU: //p' answer | head -1); t=$(sed -n 's/^AT: //p' answer | head -1)
-            [ -z "$u" ] || curl -sSI -A InternetRecovery/1.0 -b "AssetToken=$t" "$u" | tr -d '\r' | grep -i "^HTTP\|length\|modified" | sed 's#^#GOT|'"$1|$2"'|   #'
-          }
-          for b in Mac-C3EC7CD22292981F:00000000000F0HM00 Mac-7DF2A3B5E5D671ED:00000000000F65100 Mac-F60DEB81FF30ACF6:00000000000FNN100 Mac-E43C1C25D4880AD6:00000000000GDVW00 Mac-FFE5EF870D7BA81A:00000000000GQRX00 \
-            Mac-77F17D7DA9285301:00000000000J0DX00 Mac-7BA5B2D9E42DDD94:00000000000000000 Mac-7BA5B2DFE22DDD8C:00000000000000000 Mac-00BE6ED71E35EB86:00000000000000000; do
-            for p in MetaInfo Distribution OSInstaller BaseSystem; do ask $p ${b%:*} ${b#*:}; done
+          sudo apt-get update -qq; sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip > /dev/null
+          mkdir k; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/
+          for v in 10.9.5 10.12.6; do
+            bash k/fetch.sh $v base.dmg > /dev/null 2>&1; k/recovery disk base.dmg raw; rm -rf all; 7z x -y -oall raw > /dev/null 2>&1; rm base.dmg raw
+            grep -rlaE "InstallationPayload" all | while read -r f; do echo "GOT|$v|FILE ${f##*/}"; strings -a -n 2 "$f" | grep -nE "InstallationPayload|osrecovery|^(cid|sn|bid|k|fg|os|pid|iv|rn|mid|auth|sig)=?$|=%[@sl]|AssetToken|InternetRecovery|User-Agent|[Ss]erial|[Bb]oard|[Pp]urchase|[Ee]ntitle|[Cc]hallenge|HTTP|[Hh]eader|application/|text/plain|SHA|[Hh]mac|[Rr]eceipt|[Ss]ession" | cut -c1-140 | sort -u -t: -k2 | sort -n | head -110 | sed "s/^/GOT|$v|/"; done
           done
-          sudo apt-get install -y -qq libarchive-tools 7zip > /dev/null 2>&1
           for u in 61/44/041-85207-A_OU0FWMNPJ2/5aa0pcncejxp2tgi6dntl2fsmtv39fpnj6 22/61/041-88043-A_U3JKFUBJRQ/sqlvr00cby13hmiju9ni8xsb1pyjr0hbfv; do
             rm -rf r; mkdir r; curl -fsS -o r/x.pkg "https://swcdn.apple.com/content/downloads/$u/RecoveryHDUpdate.pkg"; bsdtar -tvf r/x.pkg | awk '{print "GOT|'"${u:6:9}"'|" $5, $NF}'
             bsdtar -xf r/x.pkg -C r; for f in $(find r -name Payload -o -name Scripts); do mkdir -p "$f.d"; bsdtar -xf "$f" -C "$f.d" 2> /dev/null; done
