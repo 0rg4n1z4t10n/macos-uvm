@@ -384,9 +384,12 @@ static void census(int back, const HostBlock *hb) {
 }
 
 void tr_census(void) {
+    fprintf(stderr, "engine: of %llu instructions translated %llu keep PF and %llu AF, %llu and %llu ask for them\n", (unsigned long long)flags_kept[0], (unsigned long long)flags_kept[1],
+            (unsigned long long)flags_kept[2], (unsigned long long)flags_read[0], (unsigned long long)flags_read[1]);
     fprintf(stderr, "engine: %u models of programs' blocks, used %llu times, %llu wrong\n", model_count, (unsigned long long)models_used, (unsigned long long)models_wrong);
     if (kept_ms)
         fprintf(stderr, "engine: the last start's %u blocks read in %llu ms\n", kept_count, (unsigned long long)kept_ms);
+    fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)stats.pages_found);
     for (int s = 0; s < 60; s++) {
