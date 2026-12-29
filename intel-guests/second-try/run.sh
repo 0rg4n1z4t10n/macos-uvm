@@ -44,6 +44,8 @@ xnu() { # NAME PROCESSORS ROUND
 
 base() {
   version=${VERSION:-10.15.7}
+  # 10.7's driver for the processor's power states uses MONITOR without asking whether there is one.
+  case $version in 10.7*) export UVM_VMM_NOT_LOADED=com.apple.driver.AppleIntelCPUPowerManagement ;; *) unset UVM_VMM_NOT_LOADED ;; esac
   if [ -s "apple/$version/boot-uuid" ]; then
     [ -s "apple/$version/kernel" ] || ./recovery plain "apple/$version/boot.kc" "apple/$version/kernel"
     return

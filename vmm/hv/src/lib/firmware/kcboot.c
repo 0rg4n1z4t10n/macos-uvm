@@ -1396,13 +1396,13 @@ trim_kext_list(const uint8_t *segment)
 }
 
 /*
- * UVM_VMM_NOT_LOADED=BUNDLE,...: security extensions that the kernel doesn't load by itself any more: their key in the kext list
- * gets another name of the same length. They stay in the list and can still be loaded by name.
+ * UVM_VMM_NOT_LOADED=BUNDLE,...: security extensions and drivers that the kernel doesn't start by itself any more: their key in the kext list, a driver's
+ * list of what it fits, gets another name of the same length. They stay in the list and can still be loaded by name.
  */
 static void
 not_loaded(const uint8_t *segment, const char *bundles)
 {
-	static const char key[] = "<key>AppleSecurityExtension</key>";
+	static const char *const keys[] = {"<key>AppleSecurityExtension</key>", "<key>IOKitPersonalities</key>"};
 	uint64_t at = *(const uint64_t *)(segment + 24);
 
 	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
@@ -1430,10 +1430,12 @@ not_loaded(const uint8_t *segment, const char *bundles)
 			depth = 0;
 			for (to = tag; to < end && depth >= 0; to++)
 				depth += strncmp(to, "</dict>", 7) == 0 ? -1 : strncmp(to, "<dict", 5) == 0 && to[5] != '/' ? 1 : 0;
-			char *k = memmem(from, (size_t)(to - from), key, sizeof(key) - 1);
-			if (k != NULL) {
-				k[5] = 'X';
-				found = 1;
+			for (size_t i = 0; i < 2 && !found; i++) {
+				char *k = memmem(from, (size_t)(to - from), keys[i], strlen(keys[i]));
+				if (k != NULL) {
+					k[5] = 'X';
+					found = 1;
+				}
 			}
 		}
 		fprintf(stderr, "kcboot: %.*s %s\n", len, b, found ? "isn't loaded at the start" : "has no key to take away");

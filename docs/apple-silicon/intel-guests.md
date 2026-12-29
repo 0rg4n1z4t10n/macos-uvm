@@ -338,6 +338,8 @@ What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` ru
 | third | 2.2 s | 2.8 s | 6.0 s | 8.9 s |
 | fourth | 1.8 s | 2.8 s | 5.7 s | 9.1 s |
 
+None of the last start's translations served these starts (1.2 million blocks made anew, 0 came back). Two causes: the file of them was over the size that we took, and the shared libraries came to another address each time. 10.15's loader follows `-disable_aslr` only where System Integrity Protection's flags say that the system is one of Apple's own (0x10, read in its public source). Both are changed; the gain isn't measured yet.
+
 The desktop itself is drawn between second 5.6 and 9.5. A command typed into Terminal by our agent answers in its window [M, one round]. 221 programs run by then.
 
 Two faults of the round before, cured: macOS asked what to do with "an unreadable disk", which was the small one that carries our agent's commands (it now has a partition of the kind `Apple_Boot`, which Apple's disk service leaves alone by its public source), and our test opened Terminal in the session of user 501 when the user was 502.
@@ -359,7 +361,9 @@ Two faults of the round before, cured: macOS asked what to do with "an unreadabl
 
 **The check:** Apple's signature on the package around it all, by `pkgutil`, and the sum in it for the disk image. Apple's list of the installer's pieces (`InstallESDDmg.chunklist`) fits neither the package nor the image in it, in 10.15.7 and 10.13.6.
 
-**10.7.5 and 10.8.5** (read on Linux, not started yet). Apple offers both installers on its support pages (106383 and 106387), 4.7 and 4.4 GB. They hold 40 to 60 packages and a list with conditions in place of one package. So there Apple's own `installer`, which their recoveries have, puts them on the new disk. It starts by a hook that Apple left in `/etc/rc.install` for its own network installations: a script named `/etc/rc.cdrom.preWS` or `/etc/rc.cdrom.postWS`, before and after the window server. The same hook opens Terminal alone in the recoveries of 10.7.5 to 10.12.6, in place of the language window. The packages' signature is good; Apple's certificate on them ran out in 2019, so it's checked for the day it was made.
+**The recovery of 10.8.5 answers commands** on the M5 Max since 29 December, at the first try: 6.2 s to the first command, with other work beside it [M, one start]. 10.7.5 stops after 0.2 s in `AppleIntelCPUPowerManagement`, at an instruction that our virtual processor doesn't offer, by the registers MONITOR. For 10.7 that driver is no longer started (`UVM_VMM_NOT_LOADED`); not tried yet.
+
+**All of 10.7.5 and 10.8.5** (read on Linux, not installed yet). Apple offers both installers on its support pages (106383 and 106387), 4.7 and 4.4 GB. They hold 40 to 60 packages and a list with conditions in place of one package. So there Apple's own `installer`, which their recoveries have, puts them on the new disk. It starts by a hook that Apple left in `/etc/rc.install` for its own network installations: a script named `/etc/rc.cdrom.preWS` or `/etc/rc.cdrom.postWS`, before and after the window server. The same hook opens Terminal alone in the recoveries of 10.7.5 to 10.12.6, in place of the language window. The packages' signature is good; Apple's certificate on them ran out in 2019, so it's checked for the day it was made.
 
 ## What is broken, to fix before this goes to master
 
@@ -372,7 +376,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - 10.9.5 needs 5 s more to its shell. Read in Apple's `launchctl.c`: before a single-user shell it waits until no driver is busy, 5 s at most, and some driver stays busy here. Which one isn't known; a usual start doesn't have this wait.
 - Windows are tried in 10.15.7 only.
 - In the full 10.15.7 only Terminal, Finder and the Dock have been looked at. No other program was opened.
-- The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM.
+- The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM. They also set the flag that Apple's own test systems have (0x10); what else follows it isn't known.
 
 ## Shared with the Apple silicon monitor
 
