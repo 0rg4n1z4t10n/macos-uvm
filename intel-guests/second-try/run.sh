@@ -3,6 +3,7 @@
 # ended after its time. Steps: devices mavericks sequoia where kept several (kernels that we built ourselves, nothing from the network, a few MB), then apple:
 # Apple's own recovery system of an Intel macOS (VERSION, default 10.15.7), 0.5 GB from Apple's server once and about 2 GB of disk under apple/; then
 # speed: the same small jobs in it, under Rosetta and on the Mac itself, 3 min, and a table in results/speed.txt; and
+# gaps: only when asked for. Five of those jobs for some seconds each, with what the VM does in them, 1 min; then
 # fixed: how long a program takes to start there when macOS gives it the same addresses each time, 1 min; then
 # agent: it starts with our own first program in place of launchd and answers commands from the Mac, on a network of its own that leads nowhere, 2 min; then
 # build: Apple's command line tools for that macOS, 0.4 GB from Apple's server once, and a part of uvm built with them in the VM, with random addresses
@@ -308,6 +309,14 @@ for step in $steps; do
       awk 'BEGIN { print "best of 5, ns a step      Mac   Rosetta  VM, SSE  VM, AVX  VM/Rosetta" } / *SPEED [a-z]+ / { sub(/.*SPEED /, ""); v[$1, FILENAME] = $2; if (!($1 in seen)) { seen[$1]; name[++n] = $1 } }
         END { for (i = 1; i <= n; i++) { j = name[i]; r = v[j, ARGV[2]]; a = v[j, ARGV[4]]; printf "%-16s %12.2f %9.2f %8.2f %8.2f %8.2f\n", j, v[j, ARGV[1]], r, v[j, ARGV[3]], a, r ? a / r : 0 } }' \
         results/speed-mac.txt results/speed-rosetta.txt results/speed-vm-306a9.txt results/speed-vm-906ea.txt | tee results/speed.txt ;;
+    gaps)
+      # The jobs that are slower than under Rosetta, for some seconds each, with the place of the processor 500 times a second and the engine's counts.
+      base || continue
+      { cat speed.x86_64; head -c 131072 /dev/zero; } | head -c 131072 > results/speed.img
+      for job in pages-100 syscalls-60 forks-8 programs-5 sorting-20; do
+        UVM_VMM_CPU_MODEL=906ea UVM_VMM_ENGINE_PROFILE=results/gap-${job%-*}-profile.txt UVM_VMM_ENGINE_TALLY=results/gap-${job%-*}-tally.txt speed "gap-${job%-*}" "${job#*-}" "${job%-*}"
+        grep -h 'SPEED ' "results/gap-${job%-*}.txt"
+      done ;;
     fixed)
       base || continue
       { cat starts.x86_64; head -c 131072 /dev/zero; } | head -c 131072 > results/speed.img
