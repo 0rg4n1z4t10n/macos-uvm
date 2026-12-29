@@ -1,7 +1,7 @@
 #!/bin/bash
 # pack.sh OUT: on Linux, everything that tests/tests.sh needs on a Mac, and nothing else, in OUT: no file of Apple's and no key in it.
-# Needs what GitHub's ubuntu-latest has: clang, LLVM's tools, Go, python3, docker. It gets zig from PyPI (0.15.2 for the engine, 0.17.1 for the guest's programs) and Apple's linker from conda-forge into TOOLS (a temporary folder), unless ZIG, or CCTOOLS, a folder
-# with bin/arm64-apple-darwin*-ld and bin/x86_64-apple-darwin*-ld, say where they are. CLANG: see engine/c-on-linux.sh.
+# Needs what GitHub's ubuntu-latest has: clang, LLVM's tools, Go, python3, docker. It gets zig 0.17.1, whose engine is the one that was tested, from PyPI and Apple's linker from conda-forge into TOOLS (a temporary folder), unless
+# CCTOOLS, a folder with bin/arm64-apple-darwin*-ld and bin/x86_64-apple-darwin*-ld, says where that is. CLANG: see engine/c-on-linux.sh.
 # The engine's Swift part comes from a build on a Mac, which .github/workflows/intel-second-try.yml keeps on the branch BUILT; a change in Swift needs a new one.
 set -euo pipefail
 BUILT=vmm-logs/52455965645-intel ENGINE_SUM=5af9daec4af8b5ae29121c6a51e7d582c908c1ac196d8b25f1b07b0a2b6547f0
@@ -10,13 +10,8 @@ mkdir -p "$1/guest" && out=$(cd "$1" && pwd)
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 tools=${TOOLS:-$work/tools}; mkdir -p "$tools"
 command -v llvm-objdump > /dev/null || PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | sort -V | tail -1)
-if [ -z "${ZIG:-}" ]; then
-  [ -d "$tools/zig" ] || python3 -m pip install -q --target "$tools/zig" ziglang==0.15.2
-  ZIG=$tools/zig/ziglang/zig
-fi
-if [ "$(python3 -m ziglang version 2> /dev/null)" != 0.17.1 ]; then
-  python3 -m pip install -q --target "$tools/guest-zig" ziglang==0.17.1; export PYTHONPATH=$tools/guest-zig
-fi
+[ "$(python3 -m ziglang version 2> /dev/null)" = 0.17.1 ] || { python3 -m pip install -q --target "$tools/zig" ziglang==0.17.1; export PYTHONPATH=$tools/zig; }
+ZIG=$(python3 -c 'import os, ziglang; print(os.path.join(os.path.dirname(ziglang.__file__), "zig"))')
 if [ -z "${CCTOOLS:-}" ]; then
   CCTOOLS=$tools/cctools
   [ -d "$CCTOOLS" ] || {
