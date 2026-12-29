@@ -26,8 +26,19 @@ for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugI
 done
 touch $e
 # Apple's sound server sleeps up to 2 s at its start for a sound device to come, and Terminal, as each program that has a sound, waits for it before its first
-# window. The VM has no sound device. Without the server programs are told at once that there is no sound.
-for f in /System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist; do [ ! -e $f ] || mv $f /var/root/; done
+# window. The VM has no sound device. Without the server Terminal asks again for 5 s, so uvm-no-sound answers in its place.
+dd if=/s bs=1048576 skip=5 count=1 of=/uvm-no-sound 2> /dev/null
+f=/System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist
+if [ -e $f ] && [ -n "$(head -c 4 /uvm-no-sound | tr -d '\000')" ]; then
+  chmod 755 /uvm-no-sound
+  mv $f /var/root/
+  cat > $f << 'END'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Label</key><string>com.apple.audio.coreaudiod</string><key>ProgramArguments</key><array><string>/uvm-no-sound</string></array>
+<key>MachServices</key><dict><key>com.apple.audio.coreaudiod</key><true/><key>com.apple.audio.audiohald</key><true/></dict></dict></plist>
+END
+fi
 cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console

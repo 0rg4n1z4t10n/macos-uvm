@@ -10,12 +10,13 @@
 // What belongs to one image is found by its header, which lies in memory before its code: from a page back to the nearest one that begins like a program and says it's
 // long enough. Only the address space's distance decides whether a page's blocks fit, so a wrong guess costs time and nothing else: the page is copied as before.
 //
-// The distances lie in the address space's lookup table, whose address translated code has at hand, under a key that no lookup ever has. They are written before the first
-// block that uses them can be found, and stay while one can run.
+// The distances lie before the entries of the address space's lookup table, whose address translated code has at hand. They are written before the first block that uses
+// them can be found, and stay while one can run.
 //
 // UVM_VMM_ENGINE_ANYWHERE=0 does without.
 #define IMAGE_SPAN_MAX (1ULL << 30)
 #define VIEW_IMAGES 240u
+#define VIEW_HEADS 64u
 
 typedef struct {
     u64 home, span;
@@ -33,9 +34,14 @@ static u64 tr_moved;
 static struct {
     u16 image[VIEW_IMAGES];
     u32 count, failed;
+    struct {
+        u64 at, span;
+        u32 frame;
+    } head[VIEW_HEADS]; // that were found
+    u32 heads;
 } *view_images;
 
-static u64 *hash_table(int view);
+static u64 *hash_table(int view), *hash_distances(int view);
 static void hash_lock(int view), hash_unlock(int view), tags_clear(int view);
 static HostBlock *block_at(u32 word);
 static u32 hash_entries(int view);
@@ -50,7 +56,7 @@ static int image_of(u32 key, u64 home) { return KEY_MOVES(key) && home - ANY_ORI
 
 static bool any_distance(int view, u32 image, u64 *moved) {
     const u32 place = images[image].place;
-    const u64 at = __atomic_load_n(&hash_table(view)[ANY_AT(place)], __ATOMIC_RELAXED);
+    const u64 at = __atomic_load_n(&hash_distances(view)[place], __ATOMIC_RELAXED);
     *moved = at - (ANY_ORIGIN + ((u64)place << 24));
     return at != 0;
 }
@@ -62,13 +68,6 @@ static u64 rip_here(const HostBlock *hb, int view) {
     if (image)
         any_distance(view, (u32)image, &moved);
     return hb->rip + moved;
-}
-
-static bool any_reserved(u32 i) { return i < ANY_PLACES * 2 && !(i & 1); }
-
-static void any_table_new(u64 *t) {
-    for (u32 place = 0; place < ANY_PLACES; place++)
-        t[place * 4] = ANY_KEY;
 }
 
 static void anywhere_init(void) {
@@ -83,8 +82,6 @@ static void anywhere_init(void) {
     tr_moved = 0;
     if (!cfg.priv)
         return;
-    for (int view = 0; view < MAX_VIEWS; view++)
-        any_table_new((u64 *)(cfg.priv + OFF_HASH + (u64)view * HASH_BYTES));
     if (how && !strcmp(how, "0"))
         return;
     view_images = calloc(MAX_VIEWS, sizeof *view_images);
@@ -94,12 +91,12 @@ static void anywhere_init(void) {
 static void any_forget(int view) {
     if (!view_images)
         return;
-    u64 *t = hash_table(view);
+    u64 *t = hash_distances(view);
     for (u32 i = 0; i < view_images[view].count; i++)
         for (const Image *m = &images[view_images[view].image[i]], *end = m + 1; m < end; m++)
             for (u32 part = 0; part < m->places; part++)
-                t[ANY_AT(m->place + part)] = 0;
-    view_images[view].count = view_images[view].failed = 0;
+                t[m->place + part] = 0;
+    view_images[view].count = view_images[view].failed = view_images[view].heads = 0;
 }
 
 static bool any_put(int view, u32 image, u64 moved) {
@@ -107,10 +104,10 @@ static bool any_put(int view, u32 image, u64 moved) {
     if (view_images[view].count == VIEW_IMAGES)
         return false;
     view_images[view].image[view_images[view].count++] = (u16)image;
-    u64 *t = hash_table(view);
+    u64 *t = hash_distances(view);
     hash_lock(view);
     for (u32 part = m->place; part < m->place + m->places; part++)
-        __atomic_store_n(&t[ANY_AT(part)], moved + ANY_ORIGIN + ((u64)part << 24), __ATOMIC_RELEASE);
+        __atomic_store_n(&t[part], moved + ANY_ORIGIN + ((u64)part << 24), __ATOMIC_RELEASE);
     hash_unlock(view);
     anywhere_distances++;
     return true;
@@ -127,9 +124,9 @@ static bool any_free(int view, u32 wanted) {
     static bool in_use[ANY_PLACES + 1];
     memset(in_use, 0, image_count + 1);
     hash_lock(view);
-    u64 *t = hash_table(view);
+    const u64 *t = hash_table(view);
     for (u32 i = 0, entries = hash_entries(view); i < entries; i++) {
-        if (t[i * 2] <= ANY_KEY || t[i * 2] >> 47)
+        if (t[i * 2] <= 1 || t[i * 2] >> 47)
             continue;
         const HostBlock *hb = block_at((u32)(cc_host(t[i * 2 + 1]) - cc_base));
         if (hb)
@@ -144,7 +141,7 @@ static bool any_free(int view, u32 wanted) {
                 continue;
             }
             for (u32 part = 0; part < images[image].places; part++)
-                t[ANY_AT(images[image].place + part)] = 0;
+                hash_distances(view)[images[image].place + part] = 0;
         }
         view_images[view].count = left;
         view_images[view].failed = 0;
@@ -236,20 +233,39 @@ static u32 image_new(u32 frame, u64 span) {
     return n;
 }
 
+// Which header the page belongs to: its number in the view's list, or -1.
+static int any_head(int view, u64 page) {
+    u64 gpa, span;
+    const u32 heads = view_images[view].heads, known = heads < VIEW_HEADS ? heads : VIEW_HEADS;
+    for (u32 i = 0; i < known; i++)
+        if (page - view_images[view].head[i].at < view_images[view].head[i].span && fetch_walk(view_images[view].head[i].at, &gpa) && gpa >> 12 == view_images[view].head[i].frame)
+            return (int)i;
+    const u64 at = image_header(page, &span);
+    fetch_cache_valid = 0;
+    if (!at || !fetch_walk(at, &gpa))
+        return -1;
+    const u32 n = view_images[view].heads++ % VIEW_HEADS;
+    view_images[view].head[n].at = at;
+    view_images[view].head[n].span = span;
+    view_images[view].head[n].frame = (u32)(gpa >> 12);
+    return (int)n;
+}
+
+// Whether a page that nobody has run belongs to a program that others have elsewhere.
+static bool any_expected(int view, u64 page) {
+    const int n = header_image ? any_head(view, page) : -1;
+    fetch_cache_valid = 0;
+    fetch_cache_next = 0;
+    return n >= 0 && header_image[view_images[view].head[n].frame];
+}
+
 static u64 any_home(int view, u64 page) {
-    u64 gpa, moved, span;
-    for (u32 i = 0; i < view_images[view].count; i++) {
-        const u32 image = view_images[view].image[i];
-        const Image *m = &images[image];
-        if (any_distance(view, image, &moved) && page - moved - m->home < m->span && fetch_walk(m->home + moved, &gpa) && gpa >> 12 == m->header)
-            return page - moved;
-    }
-    const u64 header = image_header(page, &span);
-    if (!header || !fetch_walk(header, &gpa))
+    const int n = any_head(view, page);
+    if (n < 0)
         return 0;
-    const u32 frame = (u32)(gpa >> 12);
-    const u32 image = header_image[frame] ? header_image[frame] : image_new(frame, span);
-    return image && page - header < images[image].span ? images[image].home + (page - header) : 0;
+    const u32 frame = view_images[view].head[n].frame, image = header_image[frame] ? header_image[frame] : image_new(frame, view_images[view].head[n].span);
+    const u64 off = page - view_images[view].head[n].at;
+    return image && off < images[image].span ? images[image].home + off : 0;
 }
 
 // The key for a page that another process had elsewhere, or 0. Sets how far it has moved.
@@ -289,13 +305,13 @@ static u32 any_key(int view, u64 frame, u64 page) {
 
 // An address of the program in a word that the monitor reads: it adds the distance of the place named in the highest bits.
 static u64 any_mark(u64 v) { return tr_image ? (v & 0xffffffffffffULL) | (0x4000ULL | images[tr_image].place) << 48 : v; }
-static u64 any_plain(u64 v) { return v >> 58 == 0x10 ? (u64)((i64)(v << 16) >> 16) : v; }
+static u64 any_plain(u64 v) { return v >> 60 == 4 ? (u64)((i64)(v << 16) >> 16) : v; }
 
 // Three words: an address of a program that has moved.
 static bool any_fits(u64 v) { return v - ANY_ORIGIN - ((u64)images[tr_image].place << 24) < (u64)images[tr_image].places << 24; }
 static void any_words(u32 *at, u64 v) {
     const u32 rd = at[0] & 31, off = (u32)(v - ANY_ORIGIN) & 0xffffff;
-    at[0] = 0xF9400000u | ANY_AT(any_place(v)) << 10 | R_HASH << 5 | rd;
+    at[0] = 0xF9400000u | any_place(v) << 10 | R_HASH << 5 | rd;
     at[1] = 0x91400000u | off >> 12 << 10 | rd << 5 | rd;
     at[2] = 0x91000000u | (off & 0xfff) << 10 | rd << 5 | rd;
 }
@@ -305,7 +321,7 @@ static void any_far(int rd, u64 v) {
     const i64 far = (i64)(v - ANY_ORIGIN - ((u64)place << 24));
     const u64 off = (u64)(far < 0 ? -far : far);
     const u32 op = far < 0 ? 0xD1000000u : 0x91000000u, regs = (u32)rd << 5 | (u32)rd;
-    E(0xF9400000u | ANY_AT(place) << 10 | R_HASH << 5 | (u32)rd);
+    E(0xF9400000u | place << 10 | R_HASH << 5 | (u32)rd);
     for (int half = 0; half < 2; half++) {
         const u32 bits = off >> (24 * half) & 0xffffff;
         E(op | 1u << 22 | bits >> 12 << 10 | regs);

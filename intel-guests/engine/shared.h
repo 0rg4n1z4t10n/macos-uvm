@@ -99,7 +99,7 @@ static int shared_page_key(int view, u64 cr3, int cpl, u64 rip) {
         seen[way].page |= 1;
         return shared_end(KEY_PAGE | way << PAGE_WAY_SHIFT | (u32)(gpa >> 12), rip);
     }
-    if (elsewhere) {
+    if (elsewhere || (!kept_wants(rip) && any_expected(view, page))) {
         const u32 key = any_key(view, page_frame, page);
         const int end = key ? shared_end(key, rip - tr_moved) : 0;
         if (end)
@@ -221,17 +221,16 @@ static void shared_inside(void) {
 // times in each run, and each came back by a way out of the VM. A table that fills now moves into a larger one, lent until the address space ends.
 
 static void hash_clear(int view) {
-    u64 *t = hash_table(view);
-    memset(t + ANY_PLACES * 4, 0, (hash_entries(view) - ANY_PLACES * 2) * 16);
-    for (u32 place = 0; place < ANY_PLACES; place++)
-        t[place * 4 + 2] = t[place * 4 + 3] = 0;
+    memset(hash_table(view), 0, hash_entries(view) * 16);
     tags_clear(view);
 }
 
 static void hash_give_back(int view) {
     u32 *lent = hash_lent(view);
-    if (*lent)
+    if (*lent) {
         hash_big_lent &= ~(1ULL << (*lent - 1));
+        memset(cfg.priv + OFF_HASH + (u64)view * HASH_BYTES, 0, HASH_FIRST_BYTES);
+    }
     __atomic_store_n(lent, 0, __ATOMIC_RELEASE);
 }
 
@@ -239,13 +238,9 @@ static bool hash_grow(int view) {
     if (*hash_lent(view) || !~hash_big_lent)
         return false;
     u32 n = (u32)__builtin_ctzll(~hash_big_lent), used = 0, mask = HASH_BIG_ENTRIES - 1;
-    u64 *from = hash_table(view), *to = (u64 *)(cfg.priv + OFF_HASH_BIG + n * HASH_BIG_BYTES);
-    any_table_new(to);
+    u64 *from = hash_table(view), *to = (u64 *)(cfg.priv + OFF_HASH_BIG + n * HASH_BIG_BYTES + HASH_FIRST_BYTES);
+    memcpy((u8 *)to - HASH_FIRST_BYTES, hash_distances(view), HASH_FIRST_BYTES);
     for (u32 i = 0; i < HASH_ENTRIES; i++) {
-        if (any_reserved(i)) {
-            to[i * 2 + 1] = from[i * 2 + 1];
-            continue;
-        }
         u64 rip = from[i * 2];
         if (rip <= 1)
             continue;
@@ -260,8 +255,7 @@ static bool hash_grow(int view) {
     __atomic_store_n(hash_lent(view), n + 1, __ATOMIC_RELEASE);
     // Another processor may still look here until its next miss, which sends it to the monitor and on to the new one. It must find nothing that a kill would miss.
     for (u32 i = 0; i < HASH_ENTRIES; i++)
-        if (!any_reserved(i))
-            __atomic_store_n(&from[i * 2], 0, __ATOMIC_RELAXED);
+        __atomic_store_n(&from[i * 2], 0, __ATOMIC_RELAXED);
     hash_slots_used[view] = used;
     return true;
 }
