@@ -8,6 +8,7 @@
  *   UVM_VMM_ENGINE_TALLY=FILE  the engine's own statistics
  *   UVM_VMM_ENGINE_TRACE=1     each instruction that the engine hands back
  *   UVM_VMM_ENGINE_WHERE=1     where each processor was when the VM ended, with its callers
+ *   UVM_VMM_ENGINE_PROFILE=FILE  500 times a second for each processor: ms, processor, cr3, where it is and its callers
  *   UVM_VMM_ENGINE_SHARE=0     each process gets translations of its own, as if no other ran the same program
  *   UVM_VMM_ENGINE_KEPT=FILE   translations of an earlier start; made at this one's end if it isn't there
  */
@@ -52,7 +53,7 @@ struct vcpu_engine {
 	bool calling_back;	/* the engine waits in one of the calls below */
 	uint64_t nextrip;
 	bool has_exit;		/* struct vm_exit is filled for the VMM */
-	bool kicked;
+	bool kicked, sample;
 	uint32_t waiting[8], waiting_level[8];	/* vectors from before the engine's processor was there */
 	uint64_t handed_back, runs, steps, last_unknown, asked_again, asked_again_steps;
 };
@@ -69,6 +70,7 @@ static struct vcpu_engine vcpus[VM_MAXCPU];
 static struct apic_page apic_pages[VM_MAXCPU];
 static uint64_t started_ns;
 static bool trace, where;
+static FILE *profile;
 static struct early_map { uint64_t gpa; void *at; size_t size; } early[8];
 static pthread_mutex_t post_lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -516,6 +518,8 @@ interpret(int vcpuid, struct vm_exit *vme, int vector, bool has_error, uint32_t 
 
 /* struct vmm_ops */
 
+static void *sampler(void *arg);
+
 static int
 engine_init(void)
 {
@@ -532,6 +536,10 @@ engine_vm_init(struct vm *vm)
 	the_vm = vm;
 	memset(apic_pages, 0, sizeof(apic_pages));
 	started_ns = host_ns();
+	if (getenv("UVM_VMM_ENGINE_PROFILE") != NULL && (profile = fopen(getenv("UVM_VMM_ENGINE_PROFILE"), "w")) != NULL) {
+		pthread_t thread;
+		pthread_create(&thread, NULL, sampler, NULL);
+	}
 	return (vm);
 }
 
@@ -840,6 +848,42 @@ say_where(int vcpuid)
 	fprintf(stderr, "%s\n", line);
 }
 
+static void
+sample(int vcpuid)
+{
+	struct x86_state x = *state(vcpuid);
+	uint64_t frame = x.gpr[X_RBP], next, caller;
+	char line[200];
+	int n = snprintf(line, sizeof(line), "%llu %d %llx %llx", (unsigned long long)((host_ns() - started_ns) / 1000000), vcpuid, (unsigned long long)x.cr3,
+	    (unsigned long long)x.rip);
+
+	x.cpl = 0;
+	for (int i = 0; i < 6 && guest_word(&x, frame, &next) && guest_word(&x, frame + 8, &caller); i++, frame = next) {
+		n += snprintf(line + n, sizeof(line) - (size_t)n, " %llx", (unsigned long long)caller);
+		if (next <= frame)
+			break;
+	}
+	fprintf(profile, "%s\n", line);
+}
+
+static void *
+sampler(void *arg)
+{
+	(void)arg;
+	for (;;) {
+		usleep(2000);
+		for (int i = 0; i < guest_ncpus; i++) {
+			EngineHandle *handle = __atomic_load_n(&vcpus[i].handle, __ATOMIC_SEQ_CST);
+			if (handle == NULL)
+				continue;
+			__atomic_store_n(&vcpus[i].sample, true, __ATOMIC_SEQ_CST);
+			__atomic_store_n(&vcpus[i].kicked, true, __ATOMIC_SEQ_CST);
+			engine_request_boundary(handle);
+		}
+	}
+	return (NULL);
+}
+
 static int
 engine_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *suspend)
 {
@@ -889,6 +933,8 @@ engine_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *s
 		v->runs++;
 		v->cached = false;
 		r = engine_run(v->handle);
+		if (profile != NULL && __atomic_exchange_n(&v->sample, false, __ATOMIC_SEQ_CST))
+			sample(vcpuid);
 		if (r == ENGINE_RUN_FALLBACK) {
 			v->handed_back++;
 			if (trace)

@@ -346,9 +346,9 @@ What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` ru
 | third, new kernel file | 1.3 s | 4.2 s | 7.5 s |
 | fourth, Apple's kernel file | 2.1 s | 5.6 s | 8.8 s |
 
-Some 20 s of processor time go by until the system is quiet, spread over 200 programs that start at once after the login. That fills four processors between the Dock and Terminal's window; eight are the next try.
+Some 20 s of processor time go by until the system is quiet, spread over 200 programs that start at once after the login. That fills four processors between the Dock and Terminal's window. What they do then is to be sampled (`UVM_VMM_ENGINE_PROFILE`).
 
-None of the last start's translations served these starts (1.2 million blocks made anew, 0 came back). Two causes: the file of them was over the size that we took, and the shared libraries came to another address each time. 10.15's loader follows `-disable_aslr` only where System Integrity Protection's flags say that the system is one of Apple's own (0x10, read in its public source). Both are changed; the gain isn't measured yet.
+None of the last start's translations served these starts (1.2 million blocks made anew, 0 came back). Two causes: the file of them was over the size that we took, and the shared libraries came to another address each time. 10.15's loader follows `-disable_aslr` only where System Integrity Protection's flags say that the system is one of Apple's own (0x10, read in its public source). Both are changed. Now 540,000 to 650,000 of 1.2 million blocks come back, yet Terminal's window comes no earlier: 7.9 s against 7.5 the round before. So making translations isn't what those seconds are spent on. Eight processors do help: 6.2 s, with 1.8 s in place of 3.6 between the Dock and `open` coming back [M, one start each with the Mac to itself].
 
 The desktop itself is drawn between second 5.6 and 9.5. A command typed into Terminal by our agent answers in its window [M, one round]. 221 programs run by then.
 
