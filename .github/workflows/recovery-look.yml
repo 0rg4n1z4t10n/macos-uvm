@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 40
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 41
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -10,35 +10,20 @@ permissions:
   contents: read
 
 jobs:
-  installer:
+  look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { version: 10.7, url: "https://updates.cdn-apple.com/2021/macos/041-7683-20210614-E610947E-C7CE-46EB-8860-D26D71F0D3EA/InstallMacOSX.dmg" }
-          - { version: 10.8, url: "https://updates.cdn-apple.com/2021/macos/031-0627-20210614-90D11F33-1A65-42DD-BBEA-E1D9F43A6B3F/InstallMacOSX.dmg" }
+      matrix: { version: [10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip zlib1g-dev libbz2-dev liblzma-dev > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev > /dev/null
       - run: |
-          set +e; top=$PWD; sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w && cd /mnt/w; df -h . | cat
-          gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
-          curl -fsS --retry 3 -o in.dmg "${{ matrix.url }}"; ls -l in.dmg; sha256sum in.dmg
-          ./recovery disk in.dmg in.img; rm in.dmg; ./recovery file in.img InstallMacOSX.pkg in.pkg; rm in.img; ls -l in.pkg
-          ./recovery disk in.pkg esd.img; ls -l esd.img; rm in.pkg
-          7z l esd.img | awk 'NR > 15' | cut -c1-170 | grep -v ' D\.\.\.\.' | head -90
-          ./recovery file esd.img BaseSystem.dmg base.dmg; ls -l base.dmg; ./recovery base.dmg out; ls -l out
-          ./recovery file esd.img Packages/OSInstall.mpkg os.mpkg; 7z x -y -oos os.mpkg > /dev/null; grep -hoE '<pkg-ref[^>]*>[^<]*<' os/Distribution | sort -u | head -60
-          for p in Essentials BaseSystemBinaries BSD; do ./recovery file esd.img Packages/$p.pkg $p.pkg && { ls -l $p.pkg; 7z l $p.pkg | tail -8; python3 -I - $p.pkg <<'END'
-          import re, struct, sys, zlib
-          f = open(sys.argv[1], "rb"); h = f.read(28); long, _, packed, _ = struct.unpack(">HHQQ", h[4:24]); f.seek(long)
-          t = zlib.decompress(f.read(packed)).decode()
-          for n, x in re.findall(r"<file id=\"(\d+)\">(.*?)</file>", t, re.S)[:20]: print(re.findall(r"<name>.*?</name>|<size>\d+</size>|<encoding[^>]*>|<offset>\d+</offset>", x))
-          at = {n: int(o) for o, n in re.findall(r"<offset>(\d+)</offset>.*?<name>(.*?)</name>", t, re.S)}
-          print(at)
-          for n, o in at.items():
-              f.seek(long + packed + o); print(n, f.read(12).hex())
-          END
-          }; done
+          set +e; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg; ./recovery base.dmg out
+          for f in private/etc/rc.cdrom private/etc/rc.install private/etc/rc.cdrom.preWS private/etc/rc.cdrom.postWS private/etc/rc.cdrom.local private/etc/rc.common; do
+            ./recovery file out/disk.img $f x 2> /dev/null || { echo "== no $f"; continue; }
+            echo "== $f, $(wc -l < x) lines, names in it"; grep -v '^#' x | grep -oE '/[A-Za-z0-9._][A-Za-z0-9 ._/-]*' | sort -u | tr '\n' ';'; echo
+          done
+          ./recovery programs out/disk.img | grep -E 'Install|Utilities|Terminal|LCA|CDIS|launchctl|/bin/|sbin/installer|PackageKit' | cut -c1-140
