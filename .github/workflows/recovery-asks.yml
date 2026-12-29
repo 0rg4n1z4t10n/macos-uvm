@@ -1,0 +1,38 @@
+name: What Apple's recovery service gives for an installation
+
+# Asks, from Linux and with a made-up number, what a recovery system asks for when it installs its macOS. The log holds names, sizes and single lines.
+on:
+  push:
+    branches: ['claude/project-thread-0yh58v']
+    paths: [.github/workflows/recovery-asks.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  asks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - run: |
+          set +e +o pipefail
+          random() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n' | tr a-f A-F; }
+          ask() { # WHAT BOARD NUMBER
+            c=$(curl -sS -A InternetRecovery/1.0 -D - -o /dev/null http://osrecovery.apple.com/ | tr -d '\r' | sed -n 's/^[Ss]et-[Cc]ookie: \(session=[^;]*\).*/\1/p' | head -1)
+            printf 'cid=%s\nsn=%s\nbid=%s\nk=%s\nfg=%s\nos=default' "$(random 8)" "$3" "$2" "$(random 32)" "$(random 32)" |
+              curl -sS -w '\nHTTP %{http_code}\n' -A InternetRecovery/1.0 -b "$c" -H 'Content-Type: text/plain' --data-binary @- "https://osrecovery.apple.com/InstallationPayload/$1" > answer
+            cut -c1-230 answer | grep -a . | head -12 | sed -E 's/^(AT|CT|AH|CH): .*/\1: (left out)/; s#^#GOT|'"$1|$2"'|#'
+            u=$(sed -n 's/^AU: //p' answer | head -1); t=$(sed -n 's/^AT: //p' answer | head -1)
+            [ -z "$u" ] || curl -sSI -A InternetRecovery/1.0 -b "AssetToken=$t" "$u" | tr -d '\r' | grep -i "^HTTP\|length\|modified" | sed 's#^#GOT|'"$1|$2"'|   #'
+          }
+          for b in Mac-C3EC7CD22292981F:00000000000F0HM00 Mac-7DF2A3B5E5D671ED:00000000000F65100 Mac-F60DEB81FF30ACF6:00000000000FNN100 Mac-E43C1C25D4880AD6:00000000000GDVW00 Mac-FFE5EF870D7BA81A:00000000000GQRX00 \
+            Mac-77F17D7DA9285301:00000000000J0DX00 Mac-7BA5B2D9E42DDD94:00000000000000000 Mac-7BA5B2DFE22DDD8C:00000000000000000 Mac-00BE6ED71E35EB86:00000000000000000; do
+            for p in MetaInfo Distribution OSInstaller BaseSystem; do ask $p ${b%:*} ${b#*:}; done
+          done
+          sudo apt-get install -y -qq libarchive-tools 7zip > /dev/null 2>&1
+          for u in 61/44/041-85207-A_OU0FWMNPJ2/5aa0pcncejxp2tgi6dntl2fsmtv39fpnj6 22/61/041-88043-A_U3JKFUBJRQ/sqlvr00cby13hmiju9ni8xsb1pyjr0hbfv; do
+            rm -rf r; mkdir r; curl -fsS -o r/x.pkg "https://swcdn.apple.com/content/downloads/$u/RecoveryHDUpdate.pkg"; bsdtar -tvf r/x.pkg | awk '{print "GOT|'"${u:6:9}"'|" $5, $NF}'
+            bsdtar -xf r/x.pkg -C r; for f in $(find r -name Payload -o -name Scripts); do mkdir -p "$f.d"; bsdtar -xf "$f" -C "$f.d" 2> /dev/null; done
+            find r -type f -size +200k -printf 'GOT|'"${u:6:9}"'|%P|%s\n'; for d in $(find r -name "*.dmg"); do 7z x -y -o"$d.d" "$d" > /dev/null 2>&1; done; find r -name SystemVersion.plist -exec grep -A1 "ProductBuild\|ProductVersion" {} + | sed 's/^/GOT|/' | cut -c1-200
+            find r -path '*.dmg.d/*' -maxdepth 6 | head -12 | sed 's/^/GOT|/'
+          done
