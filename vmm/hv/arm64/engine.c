@@ -578,6 +578,8 @@ at_exit(void)
 	if (getenv("UVM_VMM_ENGINE_CENSUS") != NULL)
 		tr_census();
 	keep |= kept != NULL && file == 0; /* the file was of another system, or not to be used */
+	if (kept != NULL && !keep)
+		tr_models_save(kept);
 	fprintf(stderr, "engine: %llu blocks translated, %llu came back at %llu places, %llu within this start%s, %llu from shared pages\n", (unsigned long long)t.blocks,
 	    file, (unsigned long long)t.kept_asked, (unsigned long long)t.reused - file,
 	    !keep ? "" : tr_kept_save(kept) ? "; kept" : "; not kept", (unsigned long long)(t.pages_found + t.pages_filled));

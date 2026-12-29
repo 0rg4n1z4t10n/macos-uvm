@@ -491,63 +491,55 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
 
 /*
  * UVM_VMM_FIXED_ADDRESSES=1: every program and its loader come to the same addresses at each start, and so do the shared libraries up to 10.15, whose loader
- * reads -disable_aslr itself if SIP's flags have 0x10, Apple's own installations. The kernel draws an offset below what these two functions return, in pages; with 1 it's always 0. An emulator can use its
- * translations of a program again then. It weakens a protection inside the VM.
+ * reads -disable_aslr itself if SIP's flags have 0x10, Apple's own installations. =start, or a number like 0x5c71: programs keep their random addresses, but
+ * the kernel draws them once and not for each new process. "start" draws anew at each start of the VM, a number stands for the same addresses at each start
+ * with it. Whoever knows where a program lies in one process then knows it for others that run the same program. An emulator can use its translations of a
+ * program again either way. Both weaken a protection inside the VM.
+ *
+ * _load_machfile draws a number for each address and takes its low bits as pages, 0 being the address in the file. The number comes from _random up to 10.9,
+ * and from _read_random into a variable up to 10.14. 10.15 has that function inlined: it calls the generator through a pointer that is set later.
  */
 static void
-fixed_addresses(const uint8_t *kc, size_t kc_size)
+program_addresses(const uint8_t *kc, size_t kc_size, const char *which)
 {
-	static const char *names[] = {"_vm_map_get_max_aslr_slide_pages", "_vm_map_get_max_loader_aslr_slide_pages"};
-	uint64_t start, end;
-	int found = 0;
-
-	for (size_t n = 0; n < 2; n++)
-		if (symbol_range(kc, kc_size, names[n], &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= 6 && end - start <= 256) {
-			memcpy(gpa(start - KERNEL_BASE), "\xb8\x01\0\0\0\xc3", 6);
-			found++;
-		}
-	fprintf(stderr, "kcboot: programs come to the same addresses at each start, %d places\n", found);
-}
-
-/*
- * UVM_VMM_FIXED_ADDRESSES=start, or a number like 0x5c71: programs keep their random addresses, but the kernel draws them once and not for each new
- * process. "start" draws anew at each start of the VM, a number stands for the same addresses at each start with it. Whoever knows where a program lies in one
- * process then knows it for others that run the same program. The shared libraries' cache is at one place for all processes of a start anyway.
- */
-static void
-addresses_once(const uint8_t *kc, size_t kc_size, const char *which)
-{
-	uint64_t start, end, draw, draw_end, seed = strtoull(which, NULL, 0);
+	static const uint8_t four_rsi[] = {0xbe, 4, 0, 0, 0, 0xe8}, four_rdx[] = {0xba, 4, 0, 0, 0, 0xff, 0x15};
+	const bool fixed = strcmp(which, "1") == 0;
+	uint64_t start, end, random = 0, read_random = 0, unused, seed = strtoull(which, NULL, 0);
 	int found = 0;
 
 	if (strcmp(which, "start") == 0)
 		arc4random_buf(&seed, sizeof(seed));
-	if (symbol_range(kc, kc_size, "_random", &draw, &draw_end) && symbol_range(kc, kc_size, "_load_machfile", &start, &end) && start >= KERNEL_BASE &&
-	    end - KERNEL_BASE <= lowmem && end - start >= 6 && end - start < 1 << 16)
-		for (uint8_t *p = gpa(start - KERNEL_BASE), *first = p, *last = p + (end - start) - 6; p <= last; p++) {
-			const bool direct = p[0] == 0xe8, pointer = p[0] == 0xff && p[1] == 0x15;
+	symbol_range(kc, kc_size, "_random", &random, &unused);
+	symbol_range(kc, kc_size, "_read_random", &read_random, &unused);
+	if (symbol_range(kc, kc_size, "_load_machfile", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= 16 && end - start < 1 << 16)
+		for (uint8_t *first = gpa(start - KERNEL_BASE), *p = first, *last = p + (end - start) - 11; p <= last; p++) {
+			const int at = p[0] == 0xe8 ? 1 : memcmp(p, four_rsi, sizeof(four_rsi)) == 0 ? 6 : 0;
 			int32_t offset;
-			uint64_t to;
 
-			if (!direct && !pointer)
-				continue;
-			memcpy(&offset, p + 1 + pointer, 4);
-			to = start + (uint64_t)(p - first) + 5 + pointer + (uint64_t)(int64_t)offset;
-			if (pointer && (to < KERNEL_BASE || to - KERNEL_BASE > lowmem - 8))
-				continue;
-			if (pointer)
-				memcpy(&to, gpa(to - KERNEL_BASE), 8);
-			if (to != draw)
-				continue;
 			seed = (seed ^ seed >> 30) * 0xbf58476d1ce4e5b9ull + 0x9e3779b97f4a7c15ull;
-			const uint32_t value = (uint32_t)(seed >> 33);
-			memcpy(p + 1, &value, 4);
-			p[0] = 0xb8;
-			if (pointer)
-				p[5] = 0x90;
-			found++;
+			const uint32_t value = fixed ? 0 : (uint32_t)(seed >> 33);
+			if (memcmp(p, four_rdx, sizeof(four_rdx)) == 0) {
+				memcpy(p, "\xc7\x01", 2);	/* movl value, (%rcx) */
+				memcpy(p + 2, &value, 4);
+				memcpy(p + 6, "\x0f\x1f\x44\0\0", 5);
+				found++;
+			}
+			if (at == 0)
+				continue;
+			memcpy(&offset, p + at, 4);
+			const uint64_t to = start + (uint64_t)(p - first) + (uint64_t)at + 4 + (uint64_t)(int64_t)offset;
+			if (at == 1 && to == random) {
+				p[0] = 0xb8;			/* movl value, %eax */
+				memcpy(p + 1, &value, 4);
+				found++;
+			} else if (at == 6 && to == read_random) {
+				memcpy(p, "\xc7\x07", 2);	/* movl value, (%rdi) */
+				memcpy(p + 2, &value, 4);
+				memcpy(p + 6, "\x0f\x1f\x40\0", 4);
+				found++;
+			}
 		}
-	fprintf(stderr, "kcboot: programs' addresses are drawn once, %d places\n", found);
+	fprintf(stderr, "kcboot: programs' addresses are %s, %d places\n", fixed ? "the same at each start" : "drawn once", found);
 }
 
 /*
@@ -1674,11 +1666,9 @@ kcboot(void)
 		kept.commands_first = 1;
 		commands_first();
 	}
-	if (weakens("UVM_VMM_FIXED_ADDRESSES"))
-		fixed_addresses(kc, (size_t)st.st_size);
-	const char *once = getenv("UVM_VMM_FIXED_ADDRESSES");
-	if (once != NULL && !secure() && (strcmp(once, "start") == 0 || strncmp(once, "0x", 2) == 0))
-		addresses_once(kc, (size_t)st.st_size, once);
+	const char *addresses = getenv("UVM_VMM_FIXED_ADDRESSES");
+	if (weakens("UVM_VMM_FIXED_ADDRESSES") || (addresses != NULL && !secure() && (strcmp(addresses, "start") == 0 || strncmp(addresses, "0x", 2) == 0)))
+		program_addresses(kc, (size_t)st.st_size, addresses);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 

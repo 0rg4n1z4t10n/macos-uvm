@@ -27,7 +27,8 @@
 # snow: only when asked for. The kernel of 10.6.8 from Apple's update, 337 MB once, without drivers, up to our own first program.
 # old-full: only when asked for. All of 10.8.5 and 10.7.5, or with OLD also 10.12.6, 10.11.6 and 10.10.5, 4.4 to 5.7 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
 # the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
-# full-build: only when asked for, needs full's system and build's tools. The build in all of macOS, three times 3 min, BUILDS="random once fixed".
+# full-build: only when asked for, needs full's system and build's tools. The build in all of macOS, three times 3 min, BUILDS="random again once fixed",
+# again being random once more with what the start before has kept.
 # full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
 # desktop: the first makes a user "tester", the others log in by themselves and open Terminal. Some 40 min the first time and 52 GB of free room, 19 GB kept.
 cd "$(dirname "$0")" || exit 1
@@ -268,7 +269,7 @@ for step in $steps; do
     sequoia) for ((n = 1; n <= starts; n++)); do xnu sequoia 1 $n; done ;;
     where) for k in mavericks sequoia; do UVM_VMM_ENGINE_TALLY=results/where-$k-tally.txt xnu $k 1 where; done ;;
     kept) for k in mavericks sequoia; do
-        rm -f results/$k.kept
+        rm -f results/$k.kept*
         for ((n = 0; n <= starts; n++)); do UVM_VMM_ENGINE_KEPT=results/$k.kept xnu $k 1 kept-$n; done
       done ;;
     several) for ((n = 1; n <= starts; n++)); do xnu mavericks 4 $n; xnu sequoia 4 $n; done ;;
@@ -278,7 +279,7 @@ for step in $steps; do
       case $version in 10.9.* | 10.1[0-2].*) models=${MODELS:-306a9 10677} ;; *) models=${MODELS:-906ea 306a9 10677} ;; esac
       for UVM_VMM_CPU_MODEL in $models; do
         export UVM_VMM_CPU_MODEL
-        rm -f "results/apple-$version.kept"
+        rm -f "results/apple-$version.kept"*
         UVM_VMM_ENGINE_KEPT=results/apple-$version.kept apple "apple-$version-$UVM_VMM_CPU_MODEL" 1 '-v -s'
         tail -1 "results/apple-$version-$UVM_VMM_CPU_MODEL.txt" | grep -q ' ms' && break
       done
@@ -329,7 +330,7 @@ for step in $steps; do
     agent)
       base || continue
       export UVM_VMM_CPU_MODEL=906ea
-      rm -f results/$version-agent.kept
+      rm -f results/$version-agent.kept*
       agent_base || { echo "agent: no base, $(tail -1 results/agent-base.txt)"; continue; }
       copy "apple/$version/agent.img" results/agent.img
       n=0; for cpus in 1 1 4 4; do n=$((n + 1)); agent "agent-$n" $cpus 2048 55 steps results/agent.img; done
@@ -341,9 +342,9 @@ for step in $steps; do
       tools_disk || echo "build: no tools for the VM"
       build_here
       [ -s apple/tools-volume.img ] || continue
-      for n in ${BUILDS:-random fixed}; do
+      for n in ${BUILDS:-random again fixed}; do
         copy "apple/$version/agent.img" results/agent.img; copy apple/tools-volume.img results/tools.img
-        ARGUMENTS=$([ $n = random ] || echo uvm.aslr=0) UVM_VMM_ENGINE_TALLY=results/build-$n-tally.txt agent "build-$n" 4 4096 "${BUILD:-300}" build results/agent.img -s 8,ahci-hd,results/tools.img
+        ARGUMENTS=$([[ $n = random || $n = again ]] || echo uvm.aslr=0) UVM_VMM_ENGINE_TALLY=results/build-$n-tally.txt agent "build-$n" 4 4096 "${BUILD:-300}" build results/agent.img -s 8,ahci-hd,results/tools.img
         rm -f results/agent.img results/tools.img
         grep -hE 'hello from|BUILT|SPEED|TIME' "results/build-$n-steps.txt" | grep -v '\$'
       done ;;
@@ -381,7 +382,7 @@ for step in $steps; do
           echo "$name: $(grep -a -m1 'UVM-WINDOWS can' results/$name.txt | awk '{print $1}') ms to the window server, $(grep -a -m1 'UVM-SHELL in' results/$name.txt | awk '{print $1}') ms to the shell in Terminal"
           pictures results/$name
         done
-        rm -f results/window.img results/terminal-$version.kept
+        rm -f results/window.img results/terminal-$version.kept*
       done
       unset version ;;
     snow)
@@ -414,7 +415,7 @@ for step in $steps; do
           echo "$name:$(grep -aoE '^ *[0-9]+ UVM-(FIRST|USER made|DOCK there|SHELL in Terminal|END)' results/$name.txt | awk '{ t = $1; $1 = ""; printf "%s %d ms;", $0, t }')"
           pictures results/$name
         done
-        rm -f results/window.img results/full-$version.kept
+        rm -f results/window.img results/full-$version.kept*
       done
       unset version ;;
     full)
@@ -447,10 +448,10 @@ for step in $steps; do
       # build once more in all of macOS, which has a cache of its libraries: with addresses drawn for each process, once for each start of the VM, and fixed.
       base && full_base && agent_base && tools_disk || { echo "full-build: no system or no tools"; continue; }
       { echo 'sleep "$([ -e /private/var/tmp/src ] && echo 1 || echo 90)"'; cat guest/build; } > guest/build-full
-      for n in ${BUILDS:-random once fixed}; do
-        copy "apple/$version/full/disk.img" results/window.img; copy apple/tools-volume.img results/tools.img; rm -f "results/$version-full-agent.kept"
+      for n in ${BUILDS:-random again once fixed}; do
+        copy "apple/$version/full/disk.img" results/window.img; copy apple/tools-volume.img results/tools.img; [ $n = again ] || rm -f "results/$version-full-agent.kept"*
         with_screen "results/full-build-$n"
-        case $n in random) unset UVM_VMM_FIXED_ADDRESSES ;; once) export UVM_VMM_FIXED_ADDRESSES=start ;; fixed) export UVM_VMM_FIXED_ADDRESSES=1 ;; esac
+        case $n in random | again) unset UVM_VMM_FIXED_ADDRESSES ;; once) export UVM_VMM_FIXED_ADDRESSES=start ;; fixed) export UVM_VMM_FIXED_ADDRESSES=1 ;; esac
         SYSTEM=apple/$version/full ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/full-build-$n-tally.txt agent "full-build-$n" 4 4096 "${BUILD:-300}" build-full results/window.img "${screen_options[@]}" -s 8,ahci-hd,results/tools.img
         rm -f results/window.img results/tools.img
         grep -a 'kcboot: programs' "results/full-build-$n.txt"
@@ -482,7 +483,7 @@ for step in $steps; do
         pictures results/$name
       done
       unset KERNEL
-      rm -f results/window.img results/$version-linked.kept ;;
+      rm -f results/window.img results/$version-linked.kept* ;;
     *) echo "no such step: $step" ;;
   esac
 done

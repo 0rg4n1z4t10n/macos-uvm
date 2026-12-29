@@ -59,12 +59,8 @@ static inline u32 kept_place(u64 rip) { return (u32)(rip * 0x9E3779B97F4A7C15ULL
 
 static void kept_forget(void) { kept_count = 0; }
 
-// Code that the file has, or that this start will put into one, belongs to its page from the first process on.
+// Code that the file has belongs to its page from the first process on.
 static bool kept_wants(u64 rip) {
-    if (!kept_path)
-        return false;
-    if (!kept_head)
-        return true;
     for (u32 it = kept_count ? kept_at[kept_place(rip)] : 0; it; it = kept_next[it - 1])
         if (hblocks[it - 1].rip == rip)
             return true;
@@ -163,7 +159,7 @@ static bool kept_load(void) {
     if (fd < 0)
         return false;
     bool good = kept_io(fd, false, &h, sizeof h, &offset) && h.magic == KEPT_MAGIC && h.settings == kept_settings() && h.block_size == sizeof(HostBlock) &&
-                h.blocks <= BLOCKS_MAX / 2 && h.code_words * 4 <= cc_limit[0] / 2 && h.maps <= PCMAP_ENTRIES / 2 && h.copies <= READ_COPY_BYTES / 4 &&
+                h.blocks <= BLOCKS_MAX / 4 * 3 && h.code_words * 4 <= cc_limit[0] / 4 * 3 && h.maps <= PCMAP_ENTRIES / 4 * 3 && h.copies <= READ_COPY_BYTES / 4 &&
                 h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.reason_bytes <= 1 << 20 &&
                 !hblock_count[0] && !fstat(fd, &st) && !cfg.no_reuse;
     char *reasons = good ? malloc(h.reason_bytes + 1) : NULL;
@@ -324,6 +320,86 @@ static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
     return true;
 }
 
+// The models have a file of their own beside the other, which is mapped, not read: only what is used of it costs anything. New ones go behind.
+typedef struct {
+    u64 magic, settings;
+    u32 count, words, places, bytes, maps, exits;
+} ModelsHeader;
+
+static int models_parts(const ModelsHeader *h, KeptPart *part) {
+    int n = 0;
+    part[n++] = (KeptPart){models, (u64)h->count * sizeof *models};
+    part[n++] = (KeptPart){model_slots, MODEL_SLOTS * sizeof *model_slots};
+    part[n++] = (KeptPart){model_words, (u64)h->words * 4};
+    part[n++] = (KeptPart){model_places, (u64)h->places * sizeof *model_places};
+    part[n++] = (KeptPart){model_bytes, h->bytes};
+    part[n++] = (KeptPart){model_maps, (u64)h->maps * sizeof *model_maps};
+    part[n++] = (KeptPart){model_exits, (u64)h->exits * sizeof *model_exits};
+    return n;
+}
+
+static u64 models_settings(void) { return kept_sum(kept_settings(), (u32[]){sizeof(Model), sizeof(Place), sizeof(ModelExit), sizeof(PcMap), MODEL_SLOTS}, 20); }
+
+static void models_name(char *name, size_t n, const char *path) { snprintf(name, n, "%s.models", path); }
+
+static void models_load(void) {
+    char name[1024];
+    ModelsHeader h;
+    KeptPart part[8];
+    struct stat st;
+    u64 offset = 0;
+    models_name(name, sizeof name, kept_path);
+    int fd = models_on && !model_count ? open(name, O_RDONLY | O_CLOEXEC) : -1;
+    if (fd < 0)
+        return;
+    bool good = kept_io(fd, false, &h, sizeof h, &offset) && h.magic == KEPT_MAGIC && h.settings == models_settings() && h.count <= MODELS && h.words <= MODEL_WORDS &&
+                h.places <= MODEL_PLACES && h.bytes <= MODEL_BYTES && h.maps <= MODEL_PLACES && h.exits <= MODEL_PLACES && !fstat(fd, &st);
+    int parts = good ? models_parts(&h, part) : 0;
+    u64 size = offset;
+    for (int i = 0; i < parts; i++)
+        size += kept_room(part[i].bytes);
+    good = good && (u64)st.st_size == size;
+    for (int i = 0; good && i < parts; offset += kept_room(part[i++].bytes))
+        if (part[i].bytes && mmap(part[i].at, kept_room(part[i].bytes), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, (off_t)offset) == MAP_FAILED)
+            good = models_on = false;
+    close(fd);
+    if (!good)
+        return;
+    models_read = model_count = h.count;
+    model_words_used = h.words;
+    model_places_used = h.places;
+    model_bytes_used = h.bytes;
+    model_maps_used = h.maps;
+    model_exits_used = h.exits;
+}
+
+static bool models_save(const char *path);
+// Once a tenth of them is new.
+void tr_models_save(const char *path) {
+    if (model_count > models_read + models_read / 10 + 1000)
+        models_save(path);
+}
+
+static bool models_save(const char *path) {
+    char name[1024], made[1040];
+    ModelsHeader h = {KEPT_MAGIC, models_settings(), model_count, model_words_used, model_places_used, model_bytes_used, model_maps_used, model_exits_used};
+    KeptPart part[8];
+    u64 offset = 0;
+    if (!models_on || model_count == models_read)
+        return true;
+    models_name(name, sizeof name, path);
+    snprintf(made, sizeof made, "%s.%d", name, (int)getpid());
+    int fd = open(made, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    bool good = fd >= 0 && kept_io(fd, true, &h, sizeof h, &offset);
+    for (int i = 0, n = models_parts(&h, part); good && i < n; i++)
+        good = kept_io(fd, true, part[i].at, part[i].bytes, &offset);
+    good = good && ftruncate(fd, (off_t)offset) == 0;
+    good = fd >= 0 && close(fd) == 0 && good && rename(made, name) == 0;
+    if (!good)
+        unlink(made);
+    return good;
+}
+
 void tr_kept(const char *path) {
     free(kept_path);
     kept_path = path ? strdup(path) : NULL;
@@ -369,7 +445,7 @@ bool tr_kept_save(const char *path) {
     if (!good)
         unlink(made);
     free(reasons);
-    return good;
+    return models_save(path) && good;
 }
 
 static u32 census_of[2][60][4]; // came back, second, whose
@@ -386,7 +462,7 @@ static void census(int back, const HostBlock *hb) {
 void tr_census(void) {
     fprintf(stderr, "engine: of %llu instructions translated %llu keep PF and %llu AF, %llu and %llu ask for them\n", (unsigned long long)flags_kept[0], (unsigned long long)flags_kept[1],
             (unsigned long long)flags_kept[2], (unsigned long long)flags_read[0], (unsigned long long)flags_read[1]);
-    fprintf(stderr, "engine: %u models of programs' blocks, used %llu times, %llu wrong\n", model_count, (unsigned long long)models_used, (unsigned long long)models_wrong);
+    fprintf(stderr, "engine: %u models of programs' blocks, %u of them from the file, used %llu times, %llu of them with a page's first, %llu wrong\n", model_count, models_read, (unsigned long long)models_used, (unsigned long long)models_around, (unsigned long long)models_wrong);
     if (kept_ms)
         fprintf(stderr, "engine: the last start's %u blocks read in %llu ms\n", kept_count, (unsigned long long)kept_ms);
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);

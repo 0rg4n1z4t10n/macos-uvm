@@ -1,5 +1,6 @@
 /* The same code at many addresses, as macOS gives them to a program that starts again and again: process 1 copies some functions to new memory, at an address drawn
- * anew each time, and compares what they say with the first. They use what depends on the address: constants, calls, jumps by a table, a number for the x87. */
+ * anew each time, and compares what they say with the first. They use what depends on the address: constants, calls, jumps by a table, a number for the x87. One
+ * constant lies across a page's end, and its second half differs from copy to copy. */
 #include "xnu.h"
 
 enum { COPIES = 60, CHILDREN = 4, SIZE = 0x4000, PROT_RWX = 7, MAP_PRIVATE_FIXED_ANON = 0x1012 };
@@ -18,9 +19,10 @@ __asm__ (
     "7:\tcvtsi2sd %ebx, %xmm1\n\tmulsd _numbers+32(%rip), %xmm1\n\tcvttsd2si %xmm1, %eax\n\tretq\n"
     "8:\tpushq $17\n\tpopq %rax\n\tcmpl $5, %ebx\n\tjne 3b\n\tretq\n"
     "9:\tcallq 10f\n10:\tpopq %rax\n\tleaq 10b(%rip), %rcx\n\tsubq %rcx, %rax\n\taddl $9, %eax\n\tretq\n"
-    "\t.p2align 13\n_far:\n\tleaq _numbers(%rip), %rdx\n\tmovl 12(%rdx), %eax\n\taddl %ebx, %eax\n\tjmp 11f\n\t.p2align 12\n11:\taddl $77, %eax\n\tretq\n"
+    "\t.p2align 12\n\t.space 4093\n_across:\tmovl $0x11223344, %eax\n\tretq\n"
+    "\t.p2align 4\n_far:\n\tleaq _numbers(%rip), %rdx\n\tmovl 12(%rdx), %eax\n\taddl %ebx, %eax\n\tjmp 11f\n\t.p2align 12\n11:\taddl $77, %eax\n\tretq\n"
     "\t.p2align 4\n_numbers:\n\t.long 12345, 0x40490fdb, 0x42c80000, 99\n\t.long 5, 6, 7, 8\n\t.quad 0x3ff8000000000000\n\t.p2align 14\n");
-extern const char moving[];
+extern const char moving[], across[];
 
 static long
 rounds(uint64_t seed)
@@ -37,8 +39,10 @@ rounds(uint64_t seed)
 		for (int j = 0; j < SIZE / 8; j++) {
 			((volatile uint64_t *)to)[j] = ((const uint64_t *)moving)[j];
 		}
+		((volatile uint8_t *)to)[across - moving + 4] = (uint8_t)i; /* the last byte of a constant, on the next page */
 		for (int j = 0; j < 3; j++) {
 			wrong += ((int (*)(int))to)(40) != expected;
+			wrong += ((int (*)(void))(to + (uint64_t)(across - moving)))() != (i << 24 | 0x223344);
 		}
 	}
 	return wrong;

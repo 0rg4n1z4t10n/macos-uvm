@@ -27,6 +27,7 @@ typedef struct {
     u32 words_at, places_at, bytes_at, maps_at, exits_at;
     u16 words, places, bytes, maps, exits, read_off, next_off; // next_off: from rip to the end of the last instruction
     u8 avx, falls, ends;
+    u32 next; // of the models that come from one page: a ring
 } Model;
 
 typedef struct {
@@ -42,27 +43,37 @@ static u8 *model_bytes;
 static PcMap *model_maps;
 static ModelExit *model_exits;
 static bool models_on, models_check;
-static u64 models_used, models_wrong;
+static u64 models_used, models_around, models_wrong;
+static const Model *model_taken; // by the last do_translate
+#define MODEL_PAGES 65536u
+static struct {
+    u64 page;
+    u32 model;
+} model_pages[MODEL_PAGES]; // the newest model used or noted for a page of an address space
+static u32 models_read; // of them from the file
 
 static Place places[MODEL_MAX];
 static u32 place_count;
 static bool places_on, places_bad;
 static u32 *places_from;
 
+static void *model_room(u64 bytes) { return mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); }
+
 static void models_init(void) {
     const char *how = getenv("UVM_VMM_ENGINE_MODELS");
     models_on = !cfg.no_reuse && !(how && !strcmp(how, "0"));
     models_check = how && !strcmp(how, "check");
-    model_count = model_words_used = model_places_used = model_bytes_used = model_maps_used = model_exits_used = 0;
+    models_read = model_count = model_words_used = model_places_used = model_bytes_used = model_maps_used = model_exits_used = 0;
+    memset(model_pages, 0, sizeof model_pages);
     if (!models_on || models)
         return;
-    models = calloc(MODELS, sizeof *models);
-    model_slots = calloc(MODEL_SLOTS, sizeof *model_slots);
-    model_words = mmap(NULL, MODEL_WORDS * 4ULL, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    model_places = mmap(NULL, MODEL_PLACES * sizeof *model_places, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    model_bytes = mmap(NULL, MODEL_BYTES, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    model_maps = mmap(NULL, MODEL_PLACES * sizeof *model_maps, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    model_exits = mmap(NULL, MODEL_PLACES * sizeof *model_exits, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    models = model_room(MODELS * sizeof *models);
+    model_slots = model_room(MODEL_SLOTS * sizeof *model_slots);
+    model_words = model_room(MODEL_WORDS * 4ULL);
+    model_places = model_room(MODEL_PLACES * sizeof *model_places);
+    model_bytes = model_room(MODEL_BYTES);
+    model_maps = model_room(MODEL_PLACES * sizeof *model_maps);
+    model_exits = model_room(MODEL_PLACES * sizeof *model_exits);
 }
 
 static void place_note(u32 kind, u64 value) {
@@ -169,11 +180,24 @@ static const Model *model_find(u64 gpa, u64 rip) {
     return m;
 }
 
-// Before the ways out are written, which later get other targets.
-static void model_note(u64 gpa, u64 rip, const u32 *start, u32 maps_at, u32 maps, u64 next, bool falls, bool ends) {
-    const u64 page_end = (rip & ~0xfffULL) + 4096, lo = fetch_lo, hi = fetch_hi < page_end ? fetch_hi : page_end;
+// So that a page's other blocks can be found from any of them.
+static void model_joins(u32 idx, u32 key, u64 rip, bool made) {
+    const u64 page = (rip >> 12) << 28 ^ key ^ 1;
+    const u32 at = (u32)(page * 0x9E3779B97F4A7C15ULL >> 48);
+    if (made && model_pages[at].page == page) {
+        Model *other = &models[model_pages[at].model];
+        models[idx].next = other->next;
+        other->next = idx;
+    }
+    model_pages[at].page = page;
+    model_pages[at].model = idx;
+}
+
+// Before the ways out are written, which later get other targets. What reaches a page's end depends on the page behind it, and whether the block may go on there.
+static void model_note(u32 key, u64 gpa, u64 rip, const u32 *start, u32 maps_at, u32 maps, u64 next, bool falls, bool ends) {
+    const u64 page_end = (rip & ~0xfffULL) + 4096, lo = fetch_lo, hi = fetch_hi;
     const u32 words = (u32)(tr_cc - start);
-    if (places_bad || words > MODEL_MAX || gpa >= cfg.ram_size || lo < (rip & ~0xfffULL) || lo >= hi || model_count == MODELS || model_words_used + words > MODEL_WORDS ||
+    if (places_bad || words > MODEL_MAX || gpa >= cfg.ram_size || lo < (rip & ~0xfffULL) || lo >= hi || hi > page_end || (falls && next > page_end - 15) || model_count == MODELS || model_words_used + words > MODEL_WORDS ||
         model_places_used + place_count > MODEL_PLACES || model_bytes_used + 4096 > MODEL_BYTES || model_maps_used + maps > MODEL_PLACES || model_exits_used + (u32)pend_count > MODEL_PLACES)
         return;
     Model *m = &models[model_count];
@@ -197,6 +221,8 @@ static void model_note(u64 gpa, u64 rip, const u32 *start, u32 maps_at, u32 maps
     model_bytes_used += (u32)(hi - lo);
     model_maps_used += maps;
     model_exits_used += (u32)pend_count;
+    m->next = model_count;
+    model_joins(model_count, key, rip, true);
     model_count++;
     u32 way = 0;
     while (way < MODEL_WAYS && *model_slot(m->begins, way))
