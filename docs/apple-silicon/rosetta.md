@@ -26,7 +26,11 @@ At the first way back into an Intel program the kernel ended: `Undefined kernel 
 | `S3_6_C15_C8_3` | the flags P and A of a thread (bits 1 and 2) | undefined instruction |
 | `S3_6_C15_C2_5` | a thread's settings for floating point | undefined instruction |
 
-The names are in Apple's public `proc_reg.h`, the code that uses them isn't public. Only Apple's own virtualization gets the two registers. Four ways into the kernel read both, one way out writes both: ten instructions.
+Measured with a VM of a few instructions (`rig/x86/registers.c`): after 0x72 is written, `ACTLR_EL1` reads as 2, so only the memory's order stays. The two registers of Apple's own depend on the interrupt controller. In a VM with
+Hypervisor.framework's own controller (`hv_gic_create`), which ours needs for its speed, they are undefined instructions. Without it each access comes out to the monitor, which could answer, but it would still have no PF and AF to give.
+A call that would open Apple's own registers to a VM isn't among this macOS's exported ones.
+
+The names are in Apple's public `proc_reg.h`, the code that uses them isn't public. Four ways into the kernel read both, one way out writes both: ten instructions.
 12.6.1, 13.6, 14.6.1, 15.6.1 and 26.6.2 have the same ten (counted, not tried).
 
 ## What we change
