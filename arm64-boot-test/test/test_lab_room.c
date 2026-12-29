@@ -58,6 +58,18 @@ int main(void) {
     is(room_low(&l, 20 * GB, keep, 30 * GB, 42 * GB, 720), LOW_OVER, "room again on the disk");
     is(room_low(&l, 20 * GB, keep, 30 * GB, 30 * GB, 725), LOW_NO, "as before");
     is(room_low(&l, 15 * GB, keep, 34 * GB, 30 * GB, 730), LOW_GROWS, "the session itself filled the disk");
-    printf("the folder of an experiment session: %d wrong\n", bad);
+    lab_memory m = {0};
+    is(memory_check(&m, 64 * GB, 64 * GB, 0), MEMORY_FINE, "just all of the memory");
+    is(memory_check(&m, 64 * GB + 1, 64 * GB, 1), MEMORY_ENDS_PROGRAMS, "a byte too much of it");
+    is(memory_check(&m, 1 * GB, 64 * GB, 1.25), MEMORY_FINE, "they are gone");
+    is(memory_check(&m, 65 * GB, 64 * GB, 60.9), MEMORY_ENDS_SESSION, "over it again right after");
+    m = (lab_memory){0};
+    is(memory_check(&m, 65 * GB, 64 * GB, 0), MEMORY_ENDS_PROGRAMS, "too much in the first look");
+    is(memory_check(&m, 65 * GB, 64 * GB, 0.25), MEMORY_ENDS_SESSION, "ending them didn't help");
+    m = (lab_memory){0};
+    memory_check(&m, 65 * GB, 64 * GB, 100);
+    is(memory_check(&m, 65 * GB, 64 * GB, 160), MEMORY_ENDS_PROGRAMS, "over it again much later");
+    is(memory_check(&m, 65 * GB, 64 * GB, 219), MEMORY_ENDS_SESSION, "and right after that");
+    printf("the folder and the memory of an experiment session: %d wrong\n", bad);
     return bad != 0;
 }

@@ -60,3 +60,15 @@ static inline int room_low(lab_low *l, long long free_now, long long keep, long 
     if (!l->late && seconds >= l->since + ROOM_SECONDS) return l->late = 1, LOW_LATE;
     return LOW_GOES_ON;
 }
+
+/* The session's programs use more memory together than MOST: they end, and the session stays. If they are over it again within MEMORY_SECONDS, which they also are when ending them didn't help, the session ends too. */
+typedef struct { int ended; double at; } lab_memory;
+enum { MEMORY_FINE, MEMORY_ENDS_PROGRAMS, MEMORY_ENDS_SESSION };
+#define MEMORY_SECONDS 60
+
+static inline int memory_check(lab_memory *m, long long used, long long most, double seconds) {
+    if (used <= most) return MEMORY_FINE;
+    if (m->ended && seconds < m->at + MEMORY_SECONDS) return MEMORY_ENDS_SESSION;
+    *m = (lab_memory){1, seconds};
+    return MEMORY_ENDS_PROGRAMS;
+}

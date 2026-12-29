@@ -161,6 +161,27 @@ static atomic_bool short_of_room, short_of_disk;
 #define NEARLY_FULL "The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted."
 #define DISK_SHORT "The Mac's disk is nearly full, perhaps because its user downloads something. Please delete what this session can spare. What makes its folder grow is ended, and no new download begins until there is room."
 
+/* When and how the memory limit last ended what ran, for the commands of the next ten minutes. */
+static atomic_llong memory_at, memory_used;
+static const char *memory_note(char *to, size_t room) {
+    char at[16];
+    time_t t = (time_t)atomic_load(&memory_at);
+    if (!t || time(NULL) > t + ROOM_SECONDS) return NULL;
+    strftime(at, sizeof at, "%H:%M:%S", localtime(&t));
+    snprintf(to, room, "At %s the session's programs used %.1f GB of memory together, more than the %.0f GB allowed, and were ended. Over it again within %d seconds, the session ends.", at,
+             (double)atomic_load(&memory_used) / (1 << 30), (double)now.most_memory / (1 << 30), MEMORY_SECONDS);
+    return to;
+}
+
+static void memory_is_over(int is, long long used, long long largest, int programs) {
+    if (is == MEMORY_ENDS_SESSION) passed("its programs used more memory than is allowed together, again right after they were ended");
+    if (is != MEMORY_ENDS_PROGRAMS) return;
+    atomic_store(&memory_used, used), atomic_store(&memory_at, (long long)time(NULL));
+    if (!end_all(mark, not_ours)) return passed("its programs used more memory than is allowed together, and not all could be ended");
+    say("%d programs used %.1f GB of memory together, more than the %.0f GB allowed, the largest %.1f GB, so what ran in the session was ended. The session stays open", programs, (double)used / (1 << 30),
+        (double)now.most_memory / (1 << 30), (double)largest / (1 << 30));
+}
+
 /* "yes" or "no" in a file that the session can read and not write. */
 static void tell_short(bool is) {
     char path[PATH_MAX + 16];
@@ -182,23 +203,24 @@ static void disk_is_low(int is, long long free_now) {
 static void *watch(void *arg) {
     lab_room room = {0};
     lab_low low = {0};
+    lab_memory over = {0};
     long long next = 0, free_then = 0, size_then = -1;
     double counted = -1;
     for (int turn = 0; !atomic_load(&closing); turn++, usleep(250000)) {
         pid_t p[1024];
         int n = all_within(mark, not_ours, p, COUNT(p));
-        long long memory = 0;
+        long long memory = 0, largest = 0;
+        struct timespec t;
+        clock_gettime(CLOCK_MONOTONIC, &t);
         for (int i = 0; i < n; i++) {
             struct rusage_info_v2 u;
-            if (!proc_pid_rusage(p[i], RUSAGE_INFO_V2, (rusage_info_t *)&u)) memory += (long long)u.ri_phys_footprint;
+            if (!proc_pid_rusage(p[i], RUSAGE_INFO_V2, (rusage_info_t *)&u)) memory += (long long)u.ri_phys_footprint, largest = (long long)u.ri_phys_footprint > largest ? (long long)u.ri_phys_footprint : largest;
         }
-        if (memory > now.most_memory) passed("its programs used more memory than is allowed together");
+        memory_is_over(memory_check(&over, memory, now.most_memory, (double)t.tv_sec + (double)t.tv_nsec / 1e9), memory, largest, n);
         if (n > 512) passed("more than 512 programs ran at once");
         if (turn % (low.is ? 4 : 20)) continue;
         struct statfs s;
         if (!statfs(now.folder, &s)) {
-            struct timespec t;
-            clock_gettime(CLOCK_MONOTONIC, &t);
             long long free_now = (long long)s.f_bavail * s.f_bsize;
             bool nearly = low.is || free_now < now.keep_free + LOW_NEARLY;
             if (!nearly && !room_count_due(free_now, free_then, now.most_bytes, counted < 0 ? -1 : (double)t.tv_sec - counted)) continue;
@@ -329,10 +351,11 @@ static pid_t start(const char *const *argv, int in, int out, int err) {
 static void *one_connection(void *arg) {
     static atomic_int number;
     int c = (int)(intptr_t)arg, said[2], n = atomic_fetch_add(&number, 1) + 1, slot = -1;
+    char note[256];
     if (pipe(said)) return close(c), NULL;
     pthread_mutex_lock(&children_lock);
     for (int i = 0; i < COUNT(children) && slot < 0; i++) if (!children[i]) slot = i;
-    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, atomic_load(&short_of_disk) ? DISK_SHORT : atomic_load(&short_of_room) ? NEARLY_FULL : NULL, NULL}, c, c, said[1]));
+    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, atomic_load(&short_of_disk) ? DISK_SHORT : atomic_load(&short_of_room) ? NEARLY_FULL : memory_note(note, sizeof note), NULL}, c, c, said[1]));
     pthread_mutex_unlock(&children_lock);
     close(c), close(said[1]);
     say(p ? "connection %d opens" : "connection %d can't be served", n);

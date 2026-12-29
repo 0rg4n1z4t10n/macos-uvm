@@ -77,7 +77,8 @@ begin 300 open-full.txt; hidden 905; sleep 8
 check "a session opens over its limit, and says so" grep -q 'that is too much' /tmp/lab.log; check "and what runs in it stays" runs 905
 on 'dd if=/dev/zero of=more bs=1m count=60' > /dev/null 2>&1; sleep 7; check "but nothing may grow in it" gone 905
 rm -f "$t/lab/more"; exec 7>&-; sleep 1; begin 300 open-room.txt; on 'rm -f big' > /dev/null 2>&1; hidden 906; sleep 7; check "after a deletion it goes on" runs 906
-hidden 902; on eat > /dev/null 2>&1; sleep 1.5; check "so does too much memory" gone 902; check "and says why" grep -q 'over: its programs used more memory' "$out/open-room.txt"
+hidden 902; on eat > /dev/null 2>&1; sleep 1.5; check "too much memory ends what runs" gone 902; check "but the session stays, and tells the next command" grep -q 'of memory together, more than.*ended.*still here' <<< "$(on 'echo still here' 2>&1 | tr '\n' ' ')"
+hidden 902; on eat > /dev/null 2>&1; sleep 1.5; check "right after that it ends the session" gone 902; check "and says why" grep -q 'over: its programs used more memory' "$out/open-room.txt"
 hidden 901; check "a hidden program runs again" runs 901
 kill -9 $parent; sleep 2; exec 7>&-
 check "it ends when this side is killed" gone 901
