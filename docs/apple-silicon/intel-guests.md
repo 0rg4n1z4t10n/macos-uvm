@@ -373,7 +373,16 @@ Two faults of the round before, cured: macOS asked what to do with "an unreadabl
 
 **The recoveries of 10.8.5 and 10.7.5 answer commands** on the M5 Max since 29 December [M, one start each]. 10.8.5 did at the first try, after 6.2 s with other work beside it. 10.7.5 needed one change: `AppleIntelCPUPowerManagement` stops at an instruction that our virtual processor doesn't offer, by the registers MONITOR, so for 10.7 that driver isn't started (`UVM_VMM_NOT_LOADED`). Its first command came after 67 s, 60 of them two waits in which nothing runs. The cause: 10.7 takes the bus clock times a ratio for the processor's clock, also in a VM, and ours gave it 1 GHz and 10. So its clock ran ten times slow, and a wait of 5 s took 50. The ratio is 1 for 10.7 now (`kcboot_clock_by_ratio`); not measured yet. The wait of 5 s itself is Apple's, in single-user starts of every old release: the kernel counts itself as busy until `kextd` has started, which doesn't run there (`IOStartIOKit.cpp`, `IOUserClient.cpp`).
 
-**Terminal alone in 10.11.6's recovery**, by that hook in place of the language window, shows its window and answers, 35.5 s after the start in three starts [M]. In 10.12.6 it runs too, after 40.4 s, but Apple's progress bar lies over it. Again most of it is waiting: the window server waits until no driver is busy any more, and `IOBluetoothFamily` looks for a Bluetooth chip for 30 s. `ACPI_SMC_PlatformPlugin` takes 5 s more, waiting for a driver that a VM doesn't have. Both are now left unstarted in 10.7 to 10.12; not measured yet.
+**Terminal alone in the old recoveries**, by that hook in place of the language window, shows its window with a shell that answers in four of six [M, 29 December, three starts each, four processors, with other VMs beside them, so upper bounds]:
+
+| Recovery | Hook reached, after the window server's job | Shell in Terminal's window | The day's first round |
+|---|---|---|---|
+| 10.12.6 | 6.2 to 7.4 s | 19.6 to 21.5 s | 40.4 s, under a progress bar |
+| 10.11.6 | 4.4 to 5.9 s | 13.9 to 17.3 s | 35.5 s |
+| 10.10.5 | 4.9 to 7.0 s | 10.9 to 11.9 s | 13.1 s |
+| 10.9.5 | 2.5 to 4.1 s | 4.8 to 8.1 s | |
+
+What was cut: the window server of those releases waits until no driver is busy any more. `IOBluetoothFamily` looks for a Bluetooth chip for 30 s, and `ACPI_SMC_PlatformPlugin` waits 5 s for a driver that a VM doesn't have; both aren't started now, in 10.7 to 10.12. Apple's `preheat.sh`, which reads a few hundred libraries ahead for a DVD's sake, is off (some 5 s). In 10.8.5 the kernel panics when `ApplePolicyControl`, a driver for Macs with two graphics cards, starts and reads through a null pointer; it's left out too, not tried yet.
 
 **All of 10.7.5 and 10.8.5** (read on Linux, not installed yet). Apple offers both installers on its support pages (106383 and 106387), 4.7 and 4.4 GB. They hold 40 to 60 packages and a list with conditions in place of one package. So there Apple's own `installer`, which their recoveries have, puts them on the new disk. It starts by a hook that Apple left in `/etc/rc.install` for its own network installations: a script named `/etc/rc.cdrom.preWS` or `/etc/rc.cdrom.postWS`, before and after the window server. The same hook opens Terminal alone in the recoveries of 10.7.5 to 10.12.6, in place of the language window. The packages' signature is good; Apple's certificate on them ran out in 2019, so it's checked for the day it was made.
 
@@ -387,7 +396,8 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - One first start on a new disk took 36 s and not 10; not explained.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
 - 10.9.5 and older need 5 s more to a single-user shell: Apple's own wait there, see above. A usual start doesn't have it.
-- Windows are tried in 10.15.7 only.
+- Windows are tried in 10.15.7 and, with Terminal alone, in the recoveries of 10.9.5 to 10.12.6.
+- The installed 10.7.5 and 10.8.5 have three drivers' lists of what they fit renamed on their disk (`install-old.sh`), so no Bluetooth there.
 - In the full 10.15.7 only Terminal, Finder and the Dock have been looked at. No other program was opened.
 - The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM. They also set the flag that Apple's own test systems have (0x10); what else follows it isn't known.
 

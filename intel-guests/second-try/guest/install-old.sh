@@ -28,6 +28,12 @@ cd "$full" && ls && [ -d System/Library/CoreServices/Finder.app ] || { echo UVM-
 mkdir -p usr/local/uvm Library/LaunchDaemons Library/LaunchAgents
 cp /etc/desktop.sh usr/local/uvm/desktop.sh; chmod 755 usr/local/uvm/desktop.sh
 touch private/var/db/.AppleSetupDone
+# As in old-terminal.sh: two drivers that the window server would wait for, and one that 10.8 stops at.
+e=System/Library/Extensions
+for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext $e/AppleGraphicsControl.kext/Contents/PlugIns/ApplePolicyControl.kext; do
+  [ ! -e $f ] || sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' $f/Contents/Info.plist
+done
+touch $e
 job() { # FOLDER NAME COMMAND...
   { echo '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>'
     echo "<key>Label</key><string>com.github.uvm.$2</string><key>RunAtLoad</key><true/><key>ProgramArguments</key><array>"

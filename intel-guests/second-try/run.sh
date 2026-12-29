@@ -45,9 +45,10 @@ xnu() { # NAME PROCESSORS ROUND
 base() {
   version=${VERSION:-10.15.7}
   # The window server waits until no driver is busy. Up to 10.12 Bluetooth's is for 30 s, looking for its chip, and a power driver for 5 s, waiting for another.
+  # 10.8's ApplePolicyControl, for Macs with two graphics cards, reads through a null pointer here.
   # 10.7's driver for the processor's power states uses MONITOR without asking whether there is one.
   unset UVM_VMM_NOT_LOADED
-  case $version in 10.7* | 10.8* | 10.9* | 10.1[0-2]*) export UVM_VMM_NOT_LOADED=com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
+  case $version in 10.7* | 10.8* | 10.9* | 10.1[0-2]*) export UVM_VMM_NOT_LOADED=com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin,com.apple.driver.ApplePolicyControl ;; esac
   case $version in 10.7*) UVM_VMM_NOT_LOADED+=,com.apple.driver.AppleIntelCPUPowerManagement,com.apple.driver.AppleIntelCPUPowerManagementClient ;; esac
   if [ -s "apple/$version/boot-uuid" ]; then
     [ -s "apple/$version/kernel" ] || ./recovery plain "apple/$version/boot.kc" "apple/$version/kernel"

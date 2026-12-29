@@ -7,9 +7,10 @@ set -ex
 # Reading the libraries ahead, for a DVD's sake; and 10.12's progress bar, which lies over all until the language window ends it.
 [ ! -e /System/Installation/CDIS/preheat.sh ] || chmod -x /System/Installation/CDIS/preheat.sh
 for f in /System/Library/LaunchDaemons/com.apple.InstallerProgress.plist /System/Library/LaunchAgents/com.apple.InstallerProgress.la.plist; do [ ! -e $f ] || mv $f /var/root/; done
-# The two drivers that the window server would wait for: run.sh takes them out of the kernel file, this keeps the loader of drivers from starting them.
+# The drivers that the window server would wait for, and one that 10.8 stops at: run.sh takes them out of the kernel file, this keeps the loader of drivers
+# from starting them.
 e=/System/Library/Extensions
-for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext; do
+for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext $e/AppleGraphicsControl.kext/Contents/PlugIns/ApplePolicyControl.kext; do
   [ ! -e $f ] || sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' $f/Contents/Info.plist
 done
 touch $e
