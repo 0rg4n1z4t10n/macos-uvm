@@ -676,9 +676,13 @@ diff -ruN a/Monitor/vectors.s b/Monitor/vectors.s
  .set SHARED_HASH_MASK, 0x3FFFFF
  
  .macro SAVE_ALL
-@@ -190,8 +189,10 @@
+@@ -189,9 +188,14 @@
+ // x16: x86 target. Returns the translation in x22. Keeps NZCV. Clobbers x17, x20, x23.
      .globl _stub_lookup
  _stub_lookup:
++    lsr x17, x16, #40 // the kernel and the shared libraries are in the table that all share, seldom in this one
++    cbnz x17, _stub_lookup_shared
++_stub_lookup_own:
      crc32cx w17, wzr, x16
 -    and w17, w17, #HASH_MASK
 +    ldr x20, [x18, #CTX_KERN_PML4_ACTIVE] // EngineCtx.hash_mask above it
@@ -688,7 +692,7 @@ diff -ruN a/Monitor/vectors.s b/Monitor/vectors.s
      ldp x20, x22, [x23]
      cbz x20, 2f
      eor x20, x20, x16
-@@ -213,7 +214,8 @@
+@@ -213,9 +217,10 @@
      isb
      ret
  3:  add w17, w17, #1
@@ -696,8 +700,18 @@ diff -ruN a/Monitor/vectors.s b/Monitor/vectors.s
 +    ldr x20, [x18, #CTX_KERN_PML4_ACTIVE]
 +    and x17, x17, x20, lsr #32
      b 1b
- 2:  b _stub_lookup_shared
+-2:  b _stub_lookup_shared
++2:  svc #SVC_LOOKUP_MISS
      brk #0
+ 
+     .org _stub_base + 0x80
+@@ -464,5 +469,4 @@
+ 7:  add w17, w17, #1
+     and w17, w17, #SHARED_HASH_MASK
+     b 6b
+-9:  svc #SVC_LOOKUP_MISS
+-    brk #0
++9:  b _stub_lookup_own
 diff -ruN a/Monitor/x87.c b/Monitor/x87.c
 --- a/Monitor/x87.c
 +++ b/Monitor/x87.c

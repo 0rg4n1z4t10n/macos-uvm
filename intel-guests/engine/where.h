@@ -4,7 +4,7 @@
 // the milliseconds, the processor, and
 //   H, the host call that the engine is at work on, outside the VM
 //   M, the place in the monitor and what called it
-//   S, the place in the stubs and what called it
+//   S, the place in the stubs, what called it, the guest's block of that, and the guest's address that is looked up
 //   C, the place in the code cache, its instruction, the guest's block, and the words since the block's entry
 // The Hypervisor framework's hv_vcpu_run is wrapped for that: this file's comes first when the engine is linked.
 #ifdef __APPLE__
@@ -67,6 +67,19 @@ static void where_begin(void) {
     pthread_create(&thread, NULL, where_ask, NULL);
 }
 
+static const HostBlock *where_block(u64 word) {
+    const int part = word >= CC_PART2_WORD;
+    u32 first = BLOCK_BASE(part), lo = first, hi = first + hblock_count[part];
+    while (lo < hi) {
+        u32 mid = (lo + hi) / 2;
+        if (hblock_entry_words[mid] <= word)
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return lo != first ? &hblocks[lo - 1] : NULL;
+}
+
 static void where_note(u32 cpu, hv_vcpu_t id) {
     u64 pc = 0, lr = 0, flags = 0;
     hv_vcpu_get_reg(id, HV_REG_PC, &pc);
@@ -77,19 +90,14 @@ static void where_note(u32 cpu, hv_vcpu_t id) {
     const u64 at = pc - PRIV_VA, word = (at - OFF_CC) / 4;
     if (flags & 0xc)
         n += snprintf(line + n, sizeof line - n, "M %llx %llx", (unsigned long long)at, (unsigned long long)(lr - PRIV_VA));
-    else if ((at >= OFF_STUBS && at < OFF_STUBS + STUBS_BYTES) || (at >= OFF_STUBS_0B && at < OFF_STUBS_0B + STUBS_BYTES) || (at >= OFF_STUBS2 && at < OFF_STUBS2 + STUBS_BYTES))
-        n += snprintf(line + n, sizeof line - n, "S %llx %llx", (unsigned long long)(at & (STUBS_BYTES - 1)), (unsigned long long)(lr - PRIV_VA));
-    else if (at >= OFF_CC && at < OFF_CC2 + CC_SIZE) {
-        const int part = word >= CC_PART2_WORD;
-        u32 first = BLOCK_BASE(part), lo = first, hi = first + hblock_count[part];
-        while (lo < hi) {
-            u32 mid = (lo + hi) / 2;
-            if (hblock_entry_words[mid] <= word)
-                lo = mid + 1;
-            else
-                hi = mid;
-        }
-        const HostBlock *hb = lo != first ? &hblocks[lo - 1] : NULL;
+    else if ((at >= OFF_STUBS && at < OFF_STUBS + STUBS_BYTES) || (at >= OFF_STUBS_0B && at < OFF_STUBS_0B + STUBS_BYTES) || (at >= OFF_STUBS2 && at < OFF_STUBS2 + STUBS_BYTES)) {
+        const u64 from = lr - PRIV_VA;
+        const HostBlock *hb = from >= OFF_CC && from < OFF_CC2 + CC_SIZE ? where_block((from - OFF_CC) / 4) : NULL;
+        u64 target = 0;
+        hv_vcpu_get_reg(id, HV_REG_X0 + 16, &target);
+        n += snprintf(line + n, sizeof line - n, "S %llx %llx %llx %llx", (unsigned long long)(at & (STUBS_BYTES - 1)), (unsigned long long)from, hb ? (unsigned long long)hb->rip : 0, (unsigned long long)target);
+    } else if (at >= OFF_CC && at < OFF_CC2 + CC_SIZE) {
+        const HostBlock *hb = where_block(word);
         n += snprintf(line + n, sizeof line - n, "C %llx %08x %llx %llu", (unsigned long long)word, cc_base[word], hb ? (unsigned long long)hb->rip : 0, hb ? (unsigned long long)(word - hb->entry_word) : 0);
     } else
         n += snprintf(line + n, sizeof line - n, "? %llx %llx", (unsigned long long)pc, (unsigned long long)flags);
