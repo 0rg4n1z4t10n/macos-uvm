@@ -43,6 +43,7 @@ typedef struct {
 #define MAX_KEXTS 512
 #define RELEASE_TYPE_SIZE 48
 #define MAX_SSBS 16
+#define MAX_OWN 32
 
 typedef struct {
     uint64_t entry_pa, bootargs_pa, kc_pa, kc_va, kc_size, tc_pa, dt_pa, dt_size, ramdisk_pa, top_pa, virt_base;
@@ -66,6 +67,8 @@ typedef struct {
     uint64_t console_va[2]; /* what writes the console's number when a screen is opened and closed, in a kernel of macOS 11; 0 if not found */
     int nssbs;
     uint64_t ssbs_va[MAX_SSBS]; /* where a kernel up to macOS 13.3.1 expects a bit that newer processors don't have */
+    int nown;
+    uint64_t own_va[MAX_OWN]; /* where the kernel uses registers for Intel programs that a VM doesn't have */
     uint64_t vram_size; /* the display's memory, which the kernel doesn't manage */
     int darwin; /* its version, 2104 for 21.4: 21 is macOS 12, 25 is 26; 0 if it doesn't say */
     bool old_nvram;
@@ -97,6 +100,10 @@ bool not_recovery(uint8_t *ram, const boot_layout *l);
 uint64_t lab_jump(const uint8_t *k, size_t klen, const char *words, uint32_t *always);
 int lab_branches(const uint8_t *k, size_t klen, const char *words, uint64_t *at, int most);
 int without_ssbs(uint8_t *ram, const boot_layout *l);
+int without_own_registers(uint8_t *ram, const boot_layout *l);
+/* Registers that macOS's kernel leaves alone: SCXTNUM_EL1 and AMAIR_EL1. */
+static const uint32_t spare_registers[] = {3 << 14 | 13 << 7 | 7, 3 << 14 | 10 << 7 | 3 << 3};
+bool order_kept(uint8_t *ram, const boot_layout *l, uint32_t kept); /* before without_own_registers */
 /* Tells the kernel that it's a restore system, as Apple's launchd does later. False if it knows or the place wasn't found. */
 bool is_restore_system(uint8_t *ram, const boot_layout *l);
 /* The kernel no longer switches its console when a screen without a graphics card is opened. False if the places weren't found. */

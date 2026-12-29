@@ -11,11 +11,14 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <libproc.h>
+#include <netdb.h>
+#include <poll.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -349,7 +352,8 @@ static void test(Line *a, NSString *out, bool direct) {
 
         bool ended = !alive(p);
         if (!ended && !was) quit_app(a, p, 6);
-        a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? @"doesn't quit" : a[@"menu opens"] && !yes(a[@"menu opens"]) ? @"no menu" : @"runs";
+        bool sheet = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil;
+        a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? @"no menu" : @"runs";
     }
     rest(0.7);
     tell_reports(a, before);
@@ -417,7 +421,7 @@ static id part_with(id app, NSString *what, bool whole, double limit) {
     return nil;
 }
 
-static bool click(id e) {
+static bool click(id e, int times) {
     CFTypeRef at = NULL, size = NULL;
     CGPoint p = {0, 0};
     CGSize s = {0, 0};
@@ -427,9 +431,9 @@ static bool click(id e) {
     if (at) CFRelease(at);
     if (size) CFRelease(size);
     p.x += s.width / 2, p.y += s.height / 2;
-    for (int k = 0; good && k < 3; k++) {
-        CGEventRef m = CGEventCreateMouseEvent(NULL, k == 0 ? kCGEventMouseMoved : k == 1 ? kCGEventLeftMouseDown : kCGEventLeftMouseUp, p, 0);
-        if (m) CGEventSetIntegerValueField(m, kCGMouseEventClickState, k ? 1 : 0), CGEventPost(kCGHIDEventTap, m), CFRelease(m);
+    for (int k = 0; good && k < 1 + 2 * times; k++) {
+        CGEventRef m = CGEventCreateMouseEvent(NULL, k == 0 ? kCGEventMouseMoved : k % 2 ? kCGEventLeftMouseDown : kCGEventLeftMouseUp, p, 0);
+        if (m) CGEventSetIntegerValueField(m, kCGMouseEventClickState, (k + 1) / 2), CGEventPost(kCGHIDEventTap, m), CFRelease(m);
         usleep(50000);
     }
     return good;
@@ -458,19 +462,79 @@ static bool holds(NSString *file, NSString *what, double limit) {
     return false;
 }
 
+static id sheet_of(id app) {
+    NSArray *all = ask(app, @"AXWindows", NULL);
+    if ([all isKindOfClass:[NSArray class]])
+        for (id w in all) {
+            NSArray *inside = ask(w, @"AXChildren", NULL);
+            if ([inside isKindOfClass:[NSArray class]])
+                for (id c in inside) if ([text(ask(c, @"AXRole", NULL)) isEqual:@"AXSheet"]) return c;
+        }
+    return nil;
+}
+
+static id button_in(id of, NSString *name) {
+    NSMutableArray *todo = [NSMutableArray array];
+    [todo addObject:of];
+    for (NSUInteger at = 0; at < todo.count && at < 600; at++) {
+        if ([text(ask(todo[at], @"AXRole", NULL)) isEqual:@"AXButton"] && has(todo[at], name, true)) return todo[at];
+        id inside = ask(todo[at], @"AXChildren", NULL);
+        if ([inside isKindOfClass:[NSArray class]]) [todo addObjectsFromArray:inside];
+    }
+    return nil;
+}
+
+/* Welcomes and offers to sign in, each answered as somebody would who only wants to go on. */
+static void close_sheets(id app) {
+    double start = now(), last = now();
+    while (now() - start < 15 && now() - last < 2.5) {
+        id s = sheet_of(app), b = nil;
+        for (NSString *n in s ? @[@"Not Now", @"Set Up Later", @"Skip", @"Later", @"Don\u2019t Allow", @"Continue", @"Get Started", @"Done", @"OK", @"Close", @"Cancel"] : @[]) if (!b) b = button_in(s, n);
+        if (b) AXUIElementPerformAction((__bridge AXUIElementRef)b, (__bridge CFStringRef)@"AXPress"), last = now(), rest(1);
+        else rest(0.2);
+    }
+}
+
+/* Another program may have taken the keys, such as a question of the system. */
+static void to_front(id app) {
+    id v = ask(app, @"AXFrontmost", NULL);
+    if ([v isKindOfClass:[NSNumber class]] && [(NSNumber *)v intValue]) return;
+    AXUIElementSetAttributeValue((__bridge AXUIElementRef)app, (__bridge CFStringRef)@"AXFrontmost", kCFBooleanTrue);
+    rest(0.5);
+}
+
+static bool network(void) {
+    struct addrinfo want = {.ai_socktype = SOCK_STREAM}, *all = NULL;
+    if (getaddrinfo("www.apple.com", "443", &want, &all)) return false;
+    bool good = false;
+    for (struct addrinfo *a = all; a && !good; a = a->ai_next) {
+        int s = socket(a->ai_family, a->ai_socktype, 0), bad = 0;
+        socklen_t n = sizeof bad;
+        if (s < 0) continue;
+        fcntl(s, F_SETFL, O_NONBLOCK);
+        struct pollfd p = {s, POLLOUT, 0};
+        good = !connect(s, a->ai_addr, a->ai_addrlen) || (errno == EINPROGRESS && poll(&p, 1, 3000) == 1 && !getsockopt(s, SOL_SOCKET, SO_ERROR, &bad, &n) && !bad);
+        close(s);
+    }
+    freeaddrinfo(all);
+    return good;
+}
+
 /* One line of an app's job. nil when it went well. */
 static NSString *step(NSString *line, id app, pid_t p, bool *checked) {
     NSUInteger gap = [line rangeOfString:@" "].location;
     NSString *verb = gap == NSNotFound ? line : [line substringToIndex:gap], *what = gap == NSNotFound ? @"" : [line substringFromIndex:gap + 1];
     NSArray<NSString *> *two = [what componentsSeparatedByString:@" | "];
     bool good = false, looks = false;
-    if ([verb isEqual:@"key"]) good = shortcut(what), rest(0.4);
-    else if ([verb isEqual:@"type"]) type_text(what), good = true, rest(0.4);
+    if ([verb isEqual:@"key"]) to_front(app), good = shortcut(what), rest(0.4);
+    else if ([verb isEqual:@"type"]) to_front(app), type_text(what), good = true, rest(0.4);
+    else if ([verb isEqual:@"sheets"]) close_sheets(app), good = true;
     else if ([verb isEqual:@"wait"]) rest(what.doubleValue), good = true;
     else if ([verb isEqual:@"menu"]) good = choose(app, two), rest(0.5);
-    else if ([verb isEqual:@"click"] || [verb isEqual:@"press"]) {
+    else if ([verb isEqual:@"click"] || [verb isEqual:@"double"] || [verb isEqual:@"press"]) {
+        to_front(app);
         id e = part_with(app, what, true, 4) ?: part_with(app, what, false, 0);
-        good = e && ([verb isEqual:@"click"] ? click(e) : !AXUIElementPerformAction((__bridge AXUIElementRef)e, (__bridge CFStringRef)@"AXPress")), rest(0.5);
+        good = e && (![verb isEqual:@"press"] ? click(e, [verb isEqual:@"double"] ? 2 : 1) : !AXUIElementPerformAction((__bridge AXUIElementRef)e, (__bridge CFStringRef)@"AXPress")), rest(0.5);
     } else if ([verb isEqual:@"maybe"]) { /* a welcome sheet that shows only the first time */
         id e = part_with(app, what, true, 1.5);
         if (e) AXUIElementPerformAction((__bridge AXUIElementRef)e, (__bridge CFStringRef)@"AXPress"), rest(0.8);
@@ -482,7 +546,7 @@ static NSString *step(NSString *line, id app, pid_t p, bool *checked) {
     return good ? nil : [NSString stringWithFormat:@"%@%@", alive(p) ? @"" : @"(ended) ", line];
 }
 
-/* TASKS: "app NAME", then "file PATH | TEXT" (made before, \\n for a new line), "with PATH" (opened with it) and steps; "can't REASON" where no program in a test VM can tell. */
+/* TASKS: "app NAME", then "file PATH | TEXT" (made before, \\n for a new line), "with PATH" (opened with it) and steps; "network" where the job needs one, "can't REASON" where no program in a test VM can tell. */
 static NSDictionary<NSString *, NSArray<NSString *> *> *jobs(NSString *file) {
     NSMutableDictionary *out = [NSMutableDictionary dictionary];
     NSMutableArray *of = nil;
@@ -500,7 +564,9 @@ static void job(Line *a, NSArray<NSString *> *steps, NSString *out, bool direct)
     NSMutableArray *todo = [NSMutableArray array];
     for (NSString *l in steps) {
         if ([l hasPrefix:@"can't "]) { a[@"verdict"] = @"not testable", a[@"note"] = [l substringFromIndex:6]; return; }
-        if ([l hasPrefix:@"with "]) with = [l substringFromIndex:5];
+        if ([l isEqual:@"network"]) {
+            if (!network()) { a[@"verdict"] = @"no network"; return; }
+        } else if ([l hasPrefix:@"with "]) with = [l substringFromIndex:5];
         else if ([l hasPrefix:@"file "]) {
             NSArray<NSString *> *two = [[l substringFromIndex:5] componentsSeparatedByString:@" | "];
             const char *t = two.count > 1 ? [[two[1] componentsSeparatedByString:@"\\n"] componentsJoinedByString:@"\n"].UTF8String : "";
@@ -519,6 +585,16 @@ static void job(Line *a, NSArray<NSString *> *steps, NSString *out, bool direct)
         for (NSString *l in todo) if ((failed = step(l, app, p, &checked))) break;
         keep_picture(largest(windows_of(p, -20, 24)), [out stringByAppendingPathComponent:[NSString stringWithFormat:@"pictures/%@-task.jpg", a[@"name"]]]);
         a[@"verdict"] = !alive(p) ? @"ended by itself" : failed ? @"doesn't do its job" : checked ? @"does its job" : @"not checked";
+        if (failed && alive(p)) {
+            /* What was there instead, so that the next version of the job can be right. */
+            NSMutableArray *words = [NSMutableArray array], *titles = [NSMutableArray array];
+            NSArray *all = ask(app, @"AXWindows", NULL);
+            if ([all isKindOfClass:[NSArray class]])
+                for (id w in all) [titles addObject:[NSString stringWithFormat:@"%@ \"%@\"", text(ask(w, @"AXSubrole", NULL)), text(ask(w, @"AXTitle", NULL))]];
+            id s = sheet_of(app), w = s ?: ([all isKindOfClass:[NSArray class]] ? all.firstObject : nil);
+            if (w) read_window(w, words, [[NSCountedSet alloc] init]);
+            a[@"windows"] = titles, a[@"words"] = words, a[@"sheet open"] = @(s != nil);
+        }
         if (failed) a[@"note"] = failed;
         if (alive(p) && !was) quit_app(a, p, 3);
     }

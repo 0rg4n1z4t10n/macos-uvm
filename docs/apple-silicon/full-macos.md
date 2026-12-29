@@ -204,12 +204,14 @@ Pictures are taken every quarter to half second, so the second column can be tha
 | Change | Why | What it gave |
 |---|---|---|
 | 465 of 491 agents of the user's session switched off in launchd's list | About 450 services start within a second after the login, and each step of an app's start is 5 to 20 times slower beside them | Calculator's window 3.6 s instead of 6.0 s (3 starts each) |
-| 71 system services switched off in the same way: Wi-Fi, cameras, Find My, analytics, updates, backup, Siri's models | They start beside the login window, before the user's session | 0.2 to 0.3 s |
+| 69 system services switched off in the same way (71 until 29 December, see below the table): Wi-Fi, cameras, Find My, analytics, updates, backup, Siri's models | They start beside the login window, before the user's session | 0.2 to 0.3 s |
 | Our helper asks for the app as soon as the session exists | launchd holds back everything that isn't asked for ("on-demand-only mode"), 5.4 s in the start we read | without it the app starts after the Dock |
 | `Installer Progress` is ended at that moment | It draws the login's progress bar, and the login window waits until the bar has run to its end, 0.9 s | the picture about 0.5 s earlier |
 | `AccessibilityUIServer` and six more of the 8 jobs in `/System/Library/LaunchAngels` are off since 29 December. The one that shows permission questions stays | That helper starts about 2 s after the app and becomes the active program without a window of its own. The menu bar stays the app's, but its window is drawn as not in use: grey buttons, no text cursor. A real accessibility window (Zoom, captions) wouldn't come up in this form | right buttons and cursor, looked at in Terminal, TextEdit, Calculator, Safari, Dictionary and System Settings |
 | The app is opened with Apple's `open`, and once more until it's in front | A program started bare gets no "open" event: Terminal then makes no window. While the login lasts no other app may come to the front | the keyboard works at once |
 | The list of apps to reopen is removed when the disk is prepared | A Terminal from the last login started too | – |
+
+**Two services stay on after all:** `bluetoothd` and `biometrickitd`. Without the first, the sound service (`coreaudiod`) asks for it again at once whenever it gets no answer, without a pause and without an end: 422,000 lines in the system's log within 2 s, and one processor busy as long as the app is open. Without the second, the login asks 1,600 times in 0.2 s before it goes on. Neither makes the start slower or faster (3 and 4 starts each, in turns). Found by counting the log's lines by program.
 
 ### Two waits in the login, since 29 December
 
@@ -240,7 +242,8 @@ Five to ten starts each in turns, 27.3.1, eight processors, load 2 to 5, 29 Dece
 - What an app does later may ask for something that is off: location, calls, sharing, media keys, Siri. The app tests have to run in this form too.
 - Only 27.3.1 is tried. The lists fit its names.
 - What's left before the user's session: the window server's own start 0.28 s, the login window's preparation 0.33 s, the keychain with its helpers 0.29 s.
-- About 0.9 s pass between the window and its picture, not looked into yet.
+- The window and its picture come together (29 December, card's pictures counted every 0.02 s). The 0.9 s that stood here came from pictures counted twice a second and from another clock.
+- The first start of an app has the window server translate 59 to 81 small drawing programs, 0.34 s of work beside the start. They stay on the user's disk after that. With them there the picture isn't sooner.
 
 ## 26.6.2: what differs from 27
 
@@ -291,5 +294,7 @@ The last version of macOS 11 starts to its desktop with Apple's kernel as it com
 - **The chip's own cipher and settings store.** `AppleImage4` and the driver behind user passwords wait for both, 42 s and then without end. They go on without them now. This VM's secrets are bound to nothing but the VM's own disk.
 - **The helper volumes** have to be made by 11.7.11's own recovery. It can't read the ones that 27.3.1 made.
 - **The user** is made with `dscl`, since `sysadminctl` hangs.
+
+Five starts in a row on 29 December, load 7 to 8.5, from the VM's start (lowest to highest): first command 1.1 s (1.0 to 1.5), window server 1.2, Dock 2.8 (2.7 to 3.6), Finder 2.9 (2.8 to 3.6), the whole desktop 3.0 s (2.9 to 3.7). The first of the five is the slowest in every column. That makes it the fastest full macOS here. Its disk is deleted again to make room; the scripts and the list of what it needs are kept.
 
 What isn't right yet stands in [broken.md](broken.md).

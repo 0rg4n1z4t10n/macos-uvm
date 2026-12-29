@@ -44,9 +44,9 @@ From the VM's start, with a user who had logged in before. Seconds, middle of th
 | 14.6.1, 5 starts | 2.3 | 3.2 | 3.6 | 6.0 (5.6 to 6.3) | – | – | 5.2 to 6.4 |
 | 13.6, 5 starts | 2.7 | 3.1 | 3.2 | 5.3 (5.1 to 8.1) | – | – | 3.0 to 3.6 |
 | 12.6.1, 5 starts | 0.64 | 2.6 | 2.7 | 4.3 (4.3 to 4.8) | – | – | 5.2 to 6.7 |
-| 11.7.11 | – | – | – | – | – | – | |
+| 11.7.11, 5 starts | 1.1 | 2.8 | 2.9 | **3.0** (2.9 to 3.7) | – | – | 7 to 8.5 |
 
-- Four processors, 8 GB, nothing trimmed, from [full-macos.md](full-macos.md). A start on a fresh disk hasn't been timed apart in any version.
+- Four processors, 8 GB, nothing trimmed, from [full-macos.md](full-macos.md). 11.7.11 ran with the engine of 29 December, the versions from 12.6.1 to 26.6.2 with that of 28 December. A start on a fresh disk hasn't been timed apart in any version.
 - In about one start of four of 27.3.1 the Apple logo stays several seconds longer (see [broken.md](broken.md)).
 
 ## What's missing, and what it costs

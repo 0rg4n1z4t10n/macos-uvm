@@ -61,11 +61,9 @@ com.apple.metadata.mds
 com.apple.netbiosd
 com.apple.msrpc.netlogon
 com.apple.corecaptured
-com.apple.biometrickitd
 com.apple.coresymbolicationd
 com.apple.ReportCrash.Root
 com.apple.dasd
-com.apple.bluetoothd
 com.apple.wifip2pd
 com.apple.rapportd
 com.apple.AirPlayXPCHelper

@@ -380,11 +380,13 @@ static bool wait_for_start(cpu_t *c) {
     HV_OK(hv_vcpu_set_reg(c->vcpu, HV_REG_CPSR, 0x3c5));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_SCTLR_EL1, 0x30d00800));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_CPACR_EL1, 3 << 20));
+    for (size_t i = 0; i < sizeof spare_registers / sizeof *spare_registers; i++) hv_vcpu_set_sys_reg(c->vcpu, (hv_sys_reg_t)spare_registers[i], 0);
+    hv_vcpu_set_sys_reg(c->vcpu, (hv_sys_reg_t)0xc081, 0);
     /* Memory in the order that Intel programs expect, which Rosetta relies on: a bit of ACTLR_EL1 (3, 0, 1, 0, 1). Only for a try, since macOS sets it itself for such programs. */
     if (getenv("UVM_TSO")) {
         uint64_t before = 0, after = 0;
         const hv_sys_reg_t actlr = (hv_sys_reg_t)0xc081;
-        int got = hv_vcpu_get_sys_reg(c->vcpu, actlr, &before), set = hv_vcpu_set_sys_reg(c->vcpu, actlr, before | 2);
+        int got = hv_vcpu_get_sys_reg(c->vcpu, actlr, &before), set = hv_vcpu_set_sys_reg(c->vcpu, actlr, before | (strtoull(getenv("UVM_TSO"), NULL, 0) ?: 2));
         hv_vcpu_get_sys_reg(c->vcpu, actlr, &after);
         fprintf(stderr, "processor %d, memory in Intel's order: %#x %#x, %#llx before, %#llx after\n", c->id, got, set, (unsigned long long)before, (unsigned long long)after);
     }
