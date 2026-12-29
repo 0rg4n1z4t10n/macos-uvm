@@ -69,8 +69,8 @@ Terminal alone, from the VM's start, 4 processors, with a cache of the system's 
 
 | macOS | Terminal's shell, first start | later | Its window is seen, later starts |
 |---|---|---|---|
-| 10.15.7 | 7.8 | **4.9** | 5.7 to 6.2 |
-| 10.14.6 | 6.7 | **5.9** | 6.4 to 7.2 |
+| 10.15.7 | 6.8 | **4.0 and 4.1** | 5.7 to 6.2, engine before |
+| 10.14.6 | – | **5.2 and 5.3** | 6.4 to 7.2, engine before |
 | 10.13.6 | 6.3 | **5.5 and 5.7** | – |
 | 10.12.6 | – | 40, before the library cache | – |
 | 10.11.6 | 8.0 | **9.3 and 9.4**, engine before | 9.5 to 9.8 |
@@ -81,7 +81,7 @@ Terminal alone, from the VM's start, 4 processors, with a cache of the system's 
 
 - Load 3.5 to 5. For 10.13.6 to 10.15.7 the time is when Terminal's window exists, for the older ones when its shell answers.
 - 10.12.6 has no library cache yet: Apple's own tool stops at one library whose code is scrambled on purpose, and others need it.
-- In 10.7.5 to 10.9.5 the window comes 2.5 to 3 s after the shell. That's a wait: Terminal was seen waiting for the sound server, but the wait stays without the server.
+- In 10.7.5 to 10.9.5 the window comes 2.5 to 3 s after the shell. That's a wait: Terminal makes itself a sound for the bell, and the sound server answers late. Without the server Apple's library sleeps and asks again, so that's no cure yet.
 - 10.13.6 took 12.2 s before: its window server waits until no driver is busy, and two drivers of parts that the VM doesn't have kept it for 5 s. They stay out now. 10.11.6 waits the same way, 1.5 to 2 s, not cured yet.
 
 ## What's missing, and what it costs
