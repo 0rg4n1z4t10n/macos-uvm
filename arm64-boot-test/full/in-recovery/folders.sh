@@ -6,6 +6,7 @@ O=$V/BaseSystem/d/usr
 umount $D /Volumes
 for d in 0 1 2 3 4 5 6 7 8 9; do [ -e /dev/disk${d}s4 ] && break; done
 mount_apfs -o ro,nobrowse /dev/disk${d}s2 $D
+$U/uvm-bind $D/Library $V/Hardware $D/private $V/iSCPreboot
 mount_tmpfs -s 32m /Volumes
 for n in private Library Users Applications usr/local opt; do mount_tmpfs /$n || echo "UVM folders: $n"; done
 ln -s $U /usr/local/uvm
@@ -21,12 +22,21 @@ rm /usr/libexec/init_featureflags; cp $R/usr/libexec/init_featureflags /usr/libe
 A=PrivateFrameworks/MobileAccessoryUpdater.framework/Versions/A/Support; [ -d /System/Library/$A ] || A=PrivateFrameworks/MobileAccessoryUpdater.framework/Support
 mount_tmpfs /System/Library/$A; ln -s $V/FieldServiceDiagnostic/d/Library/$A/* /System/Library/$A/; never /System/Library/$A/auearlyboot
 $R/usr/libexec/rc.temporaryDataVolume
+for x in $V/Hardware/d/Library/*; do
+	n=${x##*/}
+	case $n in Preferences | Caches | Logs | Keychains | "Application Support" | Updates | Receipts | InstallerSandboxes | Launch* | Security | SystemMigration | Staged* | *Collections | System*Extensions) continue ;; esac
+	set -- "$x"/*; [ -e "$1" ] || continue
+	[ -d "/Library/$n" ] && rm -r "/Library/$n"
+	ln -s "$x" "/Library/$n"
+done
+rm -r /private/var/db/dslocal; cp -Rp $V/iSCPreboot/d/private/var/db/dslocal /private/var/db/
 [ -e $U/system/kept.tar ] && tar xpf $U/system/kept.tar -C /
 mkdir -p /private/var/db/timezone; ln -s /usr/share/zoneinfo.default /private/var/db/timezone/zoneinfo
 for n in LaunchDaemons LaunchAgents; do
 	mount_tmpfs /System/Library/$n; cp -R $R/System/Library/$n/ /System/Library/$n/
 	[ -d $U/system/$n ] && cp -R $U/system/$n/ /System/Library/$n/
 done
+cp $V/FieldServiceDiagnostic/d/Library/LaunchDaemons/com.apple.opendirectoryd.plist /System/Library/LaunchDaemons/
 (cd /System/Library/LaunchDaemons; rm -f $(sed 's/$/.plist/' $U/system/off.txt))
 L=/System/Library/xpc
 mount_tmpfs $L; ln -s $V/FieldServiceDiagnostic/d/Library/xpc/* $L/; rm $L/launchd.plist
