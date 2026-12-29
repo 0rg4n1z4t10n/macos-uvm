@@ -1,0 +1,21 @@
+m1n1's place and port: right
+stand-in for m1n1
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30d00800 DAIF 0x3c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101504000), port state 3, what the loader placed is unchanged
+not understood: d538f100 1 times, first at m1n1+0x850
+no device: 0x23500000 1 times, first at m1n1+0x854
+== v1.9.9.bin 
+
+exception 3 at 0x10152c2e8
+
+ended by time at 0x10152c2e8 (m1n1 starts at 0x101504000), port state 0, what the loader placed is unchanged
+not understood: d5033fdf 1 times, first at m1n1+0x282e8
+no device: 0 1 times, first at m1n1+0x32900
+== v2.0.1.bin 
+
+exception 3 at 0x10152d6c8
+
+ended by time at 0x10152d6c8 (m1n1 starts at 0x101504000), port state 0, what the loader placed is unchanged
+not understood: d5033fdf 1 times, first at m1n1+0x296c8
+no device: 0 1 times, first at m1n1+0x33cc0
