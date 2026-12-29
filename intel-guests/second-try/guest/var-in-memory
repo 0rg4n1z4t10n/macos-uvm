@@ -27,5 +27,5 @@ VAR
 pack_var() {
   rm -rf /private/var/run/*
   cp -pR /private/var /private/var.copy
-  du -sk /private/var.copy
+  ls -ld /private/var.copy
 }
