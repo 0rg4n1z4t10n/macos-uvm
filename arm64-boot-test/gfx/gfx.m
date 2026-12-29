@@ -8,6 +8,8 @@
 #import <ParavirtualizedGraphics/ParavirtualizedGraphics.h>
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
 #include <objc/runtime.h>
 #include <signal.h>
 #include <stdatomic.h>
@@ -256,7 +258,129 @@ static void define_task(id self, SEL s, const uint16_t *head, uint32_t stamp, co
 
 static IMP set_way(Method m, IMP i) { return ((IMP (*)(Method, IMP))dlsym(RTLD_DEFAULT, "method_setImplementation"))(m, i); }
 
+/* Memory that a program lends to the card as "managed" has a copy in the framework, which is written back in whole pages, over what else lies in
+ * them by then: the rest of the last page is often another block of the same program. So what was fetched is kept, and only the bytes that the
+ * card changed since are written back. The framework asks a resource whether it copies with a compute pass of its own, as some textures do.
+ * A page that the guest has replaced since the fetch is written whole. UVM_GFX_PAGES=1 leaves it all as it was. */
+static NSString *const merging = @"#include <metal_stdlib>\nusing namespace metal;\n"
+    "kernel void fetch(device const uint *guest [[buffer(0)]], device uint *card [[buffer(1)]], device uint *kept [[buffer(2)]], uint i [[thread_position_in_grid]]) {\n"
+    "    uint v = guest[i]; card[i] = v; kept[i] = v;\n}\n"
+    "kernel void whole(device uint *guest [[buffer(0)]], device const uint *card [[buffer(1)]], uint i [[thread_position_in_grid]]) { guest[i] = card[i]; }\n"
+    "kernel void give(device uint *guest [[buffer(0)]], device const uint *card [[buffer(1)]], device uint *kept [[buffer(2)]], device const uint *pages [[buffer(3)]], uint i [[thread_position_in_grid]]) {\n"
+    "    uint v = card[i], d = v ^ kept[i];\n"
+    "    if (pages[i / 4096]) { guest[i] = v; return; }\n"
+    "    if (!d) return;\n"
+    "    kept[i] = v;\n"
+    "    if ((d & 0xff) && (d & 0xff00) && (d & 0xff0000) && (d & 0xff000000)) { guest[i] = v; return; }\n"
+    "    device uchar *to = (device uchar *)(guest + i);\n"
+    "    for (uint k = 0; k < 4; k++) if (d >> (8 * k) & 0xff) to[k] = uchar(v >> (8 * k));\n}\n";
+@interface Lent : NSObject { @public __unsafe_unretained id task; uint32_t page; uint64_t length; id<MTLBuffer> kept; NSMutableData *where; }
+@end
+@implementation Lent
+@end
+@protocol PagesOfTask
+- (id<MTLBuffer>)newBufferForVirtualPage:(uint64_t)page length:(uint64_t)n;
+- (id<MTLBuffer>)getBuffer;
+- (void)setIsHostValid:(BOOL)yes;
+- (void)setIsGuestValid:(BOOL)yes;
+@end
+@protocol Compute
+- (void)setComputePipelineState:(id)p;
+- (void)setBuffer:(id)b offset:(NSUInteger)o atIndex:(NSUInteger)i;
+- (void)dispatchThreads:(MTLSize)n threadsPerThreadgroup:(MTLSize)g;
+- (id)newLibraryWithSource:(NSString *)s options:(id)o error:(NSError **)e;
+- (id)newFunctionWithName:(NSString *)n;
+- (id)newComputePipelineStateWithFunction:(id)f error:(NSError **)e;
+@end
+typedef struct { uint64_t length; uint32_t page; } lent_facts;
+typedef id (*lent_way)(__attribute__((ns_consumed)) id, SEL, id, const lent_facts *, const void *) __attribute__((ns_returns_retained));
+static lent_way make_before;
+static id fetching, giving, giving_whole;
+static const char lent_key;
+enum { KEPT_AT_MOST = 16 << 20 };
+
+__attribute__((ns_returns_retained)) static id lent_make(__attribute__((ns_consumed)) id self, SEL s, id task, const lent_facts *d, const void *placement) {
+    Lent *l = [Lent new];
+    l->task = task, l->page = d->page, l->length = d->length;
+    id made = make_before(self, s, task, d, placement);
+    if (made && fetching && l->length <= KEPT_AT_MOST) objc_setAssociatedObject(made, &lent_key, l, OBJC_ASSOCIATION_RETAIN);
+    return made;
+}
+
+/* Which part of the guest's memory each page is: the framework maps the guest's memory anew for each buffer, and the Mac knows what lies behind an address. */
+static void places(const void *at, uint64_t length, uint64_t *to) {
+    mach_vm_address_t start = 0;
+    mach_vm_size_t size = 0;
+    vm_region_submap_info_data_64_t info;
+    for (uint64_t p = 0; p < length; p += 16384) {
+        mach_vm_address_t want = (mach_vm_address_t)at + p;
+        if (want >= start + size || !p) {
+            natural_t depth = 8;
+            mach_msg_type_number_t n = VM_REGION_SUBMAP_INFO_COUNT_64;
+            start = want;
+            if (mach_vm_region_recurse(mach_task_self(), &start, &size, &depth, (vm_region_recurse_info_t)&info, &n) || start > want) start = want, size = 0, info.object_id = 0, info.offset = 0;
+        }
+        to[p / 16384] = size ? (uint64_t)info.object_id << 40 ^ (info.offset + want - start) : 0;
+    }
+}
+
+static void lent_copy(id self, id<Compute> e, id pipeline) {
+    Lent *l = objc_getAssociatedObject(self, &lent_key);
+    uint64_t pages = l->length / 16384;
+    id<MTLBuffer> guest = [(id<PagesOfTask>)l->task newBufferForVirtualPage:l->page length:l->length];
+    if (!guest) return (void)printf("gfx: no pages for a buffer of %llu bytes\n", l->length);
+    [e setBuffer:guest offset:0 atIndex:0];
+    [e setBuffer:[(id<PagesOfTask>)self getBuffer] offset:0 atIndex:1];
+    if (pipeline == fetching) {
+        if (!l->kept) l->kept = [gpu newBufferWithLength:l->length options:MTLStorageModePrivate << 4], l->where = [NSMutableData dataWithLength:pages * 8];
+        places(guest.contents, l->length, l->where.mutableBytes);
+    } else if (pipeline == giving) {
+        id<MTLBuffer> other = [gpu newBufferWithLength:pages * 4 options:MTLStorageModeShared];
+        uint64_t now[pages], *then = l->where.mutableBytes;
+        places(guest.contents, l->length, now);
+        for (uint64_t i = 0; i < pages; i++) {
+            ((uint32_t *)other.contents)[i] = !now[i] || now[i] != then[i];
+            if (!now[i] || now[i] != then[i]) printf("gfx: page %llu of %llu lent isn't the fetched one: %#llx, before %#llx\n", i, pages, now[i], then[i]);
+        }
+        [e setBuffer:other offset:0 atIndex:3];
+    }
+    [e setBuffer:l->kept offset:0 atIndex:2];
+    [e setComputePipelineState:pipeline];
+    [e dispatchThreads:MTLSizeMake(l->length / 4, 1, 1) threadsPerThreadgroup:MTLSizeMake(256, 1, 1)];
+}
+static BOOL lent_ours(id self, SEL s) { return objc_getAssociatedObject(self, &lent_key) != nil; }
+static void lent_fetch(id self, SEL s, id e) { lent_copy(self, e, fetching); [(id<PagesOfTask>)self setIsHostValid:YES]; }
+static void lent_give(id self, SEL s, id e) {
+    Lent *l = objc_getAssociatedObject(self, &lent_key);
+    lent_copy(self, e, l->kept ? giving : giving_whole);
+    [(id<PagesOfTask>)self setIsGuestValid:YES];
+}
+static void lent_evict(id self, SEL s, id e) { lent_copy(self, e, giving_whole); }
+
+static bool only_changes(void) {
+    Class c = NSClassFromString(@"PGPrivateBufferResource"), base = NSClassFromString(@"PGResource");
+    SEL make = NSSelectorFromString(@"initWithTask:descriptor:placement:"), ask = NSSelectorFromString(@"needsComputePaging");
+    SEL in = NSSelectorFromString(@"prepareInComputeEncoder:"), out = NSSelectorFromString(@"synchronizeInComputeEncoder:"), evict = NSSelectorFromString(@"evictInComputeEncoder:");
+    Method m = class_getInstanceMethod(c, make);
+    if (!m || strncmp(method_getTypeEncoding(m), "@40@0:8@16r^{?=QI", 17) || !class_getInstanceMethod(base, ask) || !class_getInstanceMethod(base, in) || !class_getInstanceMethod(base, out) || !class_getInstanceMethod(base, evict)
+        || ![NSClassFromString(@"PGLocalTask") instancesRespondToSelector:NSSelectorFromString(@"newBufferForVirtualPage:length:")]) return false;
+    NSError *error = nil;
+    id<Compute> card = (id<Compute>)gpu, library = [card newLibraryWithSource:merging options:nil error:&error];
+    if (!library) return printf("gfx: %s\n", error.localizedDescription.UTF8String), false;
+    giving = [card newComputePipelineStateWithFunction:[library newFunctionWithName:@"give"] error:nil];
+    giving_whole = [card newComputePipelineStateWithFunction:[library newFunctionWithName:@"whole"] error:nil];
+    fetching = [card newComputePipelineStateWithFunction:[library newFunctionWithName:@"fetch"] error:nil];
+    if (!giving || !giving_whole || !fetching) return fetching = nil, false;
+    class_addMethod(c, ask, (IMP)lent_ours, "B16@0:8");
+    class_addMethod(c, in, (IMP)lent_fetch, "v24@0:8@16");
+    class_addMethod(c, out, (IMP)lent_give, "v24@0:8@16");
+    class_addMethod(c, evict, (IMP)lent_evict, "v24@0:8@16");
+    make_before = (lent_way)set_way(m, (IMP)lent_make);
+    return true;
+}
+
 static int start_devices(void) {
+    if (!getenv("UVM_GFX_PAGES") && !only_changes()) printf("gfx: this macOS's framework isn't as we know it, so managed memory is written back in whole pages\n");
     Class fifo = NSClassFromString(@"PGFIFO");
     Method m = class_getInstanceMethod(fifo, NSSelectorFromString(@"CmdDisplaySwapMapping:stampValue:withPayload:payloadSize:"));
     if (m) swap_before = (command_way)set_way(m, (IMP)swap_mapping);
