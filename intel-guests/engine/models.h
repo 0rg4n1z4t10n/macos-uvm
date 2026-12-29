@@ -8,7 +8,6 @@
 // filled in, and only its ways out are written as for a new block. All bytes are compared first, as for a block that comes back.
 //
 // UVM_VMM_ENGINE_MODELS=0 does without, =check translates each block after all and compares.
-// UVM_VMM_ENGINE_ORDER=0 lays a page's blocks down as they were first met.
 #define MODELS (2u << 20)
 #define MODEL_SLOTS (1u << 22)
 #define MODEL_WORDS (192u << 20)
@@ -43,7 +42,7 @@ static Place *model_places;
 static u8 *model_bytes;
 static PcMap *model_maps;
 static ModelExit *model_exits;
-static bool models_on, models_check, models_order;
+static bool models_on, models_check;
 static u64 models_used, models_around, models_wrong;
 static const Model *model_taken; // by the last do_translate
 static const Model *model_given; // for the next one
@@ -65,8 +64,6 @@ static void models_init(void) {
     const char *how = getenv("UVM_VMM_ENGINE_MODELS");
     models_on = !cfg.no_reuse && !(how && !strcmp(how, "0"));
     models_check = how && !strcmp(how, "check");
-    const char *order = getenv("UVM_VMM_ENGINE_ORDER");
-    models_order = !order || strcmp(order, "0");
     models_read = model_count = model_words_used = model_places_used = model_bytes_used = model_maps_used = model_exits_used = 0;
     memset(model_pages, 0, sizeof model_pages);
     if (!models_on || models)

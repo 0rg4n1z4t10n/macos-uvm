@@ -135,10 +135,10 @@ Why a tenth of the samples didn't turn into time isn't known. Pedro doesn't want
 | Nothing | 2.92 and 2.95 s | 0.77 to 0.82 s | 5.4 s | |
 | Return addresses kept beside the guest's stack and compared (the original engine's) | 3.91 and 3.95 | 0.97 to 1.00 | 7.6 | Worth 1.0 s. Stays |
 | Tags for jumps to another page (`TAGS`) | 3.17 and 3.22 | 0.84 to 0.86 | 5.5 | Worth 0.25 s of a build. Stays |
-| Ways joined before their first use (`JOINS`) | 2.93 and 2.98 | 0.78 to 0.82 | 5.2 | Nothing that shows |
-| A page's pieces in the program's order (`ORDER`) | 2.95 and 2.99 | 0.77 to 0.80 | 5.5 | Nothing that shows |
+| Ways joined before their first use (`JOINS`): each way out of a block stood in a list, and was linked as soon as its target was there, not at the first jump | 2.93 and 2.98 | 0.78 to 0.82 | 5.2 | Nothing that shows. Out |
+| A page's pieces in the program's order (`ORDER`), not in the order of their first use | 2.95 and 2.99 | 0.77 to 0.80 | 5.5 | Nothing that shows. Out |
 
-Rosetta on the same Mac in the same half hour: 2.50 to 2.73 s and 0.70.
+Rosetta on the same Mac in the same half hour: 2.50 to 2.73 s and 0.70. With both out, in turns with the engine before it and with other work on the Mac: 3.17 and 3.21 s against 3.12 and 3.17 one at a time, 0.85 to 0.93 against 0.87 to 0.88 four at a time, and 5.3 s for the full 10.15.7.
 
 ## Causes, and what can be reached
 

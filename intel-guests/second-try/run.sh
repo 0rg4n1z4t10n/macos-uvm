@@ -192,6 +192,11 @@ pictures() { # FOLDER: Apple's sips turns them into PNGs
   for picture in "$1"/*.ppm; do sips -s format png "$picture" --out "${picture%.ppm}.png" > /dev/null 2>&1 && rm "$picture"; done
   ls "$1" | tr '\n' ' '; echo
 }
+with_stacks() { # STEPS PROGRAM:TIMES...: those steps, and what these programs wait for on the console, ten times a second. uvm-stacks lies on a disk of its own, so that a disk that was made before does
+  local steps=$1; shift
+  dd if=guest/uvm-stacks of=results/stacks.img bs=1048576 conv=sync 2> /dev/null
+  { echo 't=/private/var/tmp/st; for d in 0 1 2 3 4 5; do dd if=/dev/rdisk$d bs=1048576 count=1 of=$t 2> /dev/null && grep -q "uvm-stack[s]:" $t && break; done; chmod 755 $t; for p in '"$*"'; do $t ${p%:*} ${p#*:} 100 > /dev/console 2>&1 & done'; cat "guest/$steps"; } > guest/with-stacks
+}
 what_came() { grep -aE 'applesmc:|DSMOS|panic\(|LCA\+BT|language hint|prev-lang|IOConsoleUsers: time' "$1" | sort -un | cut -c1-160 | head -20; }
 
 # A start of DISK that runs the commands of guest/STEPS. gvproxy is the other end of the network card: its answers come from its own table, and it opens no
@@ -440,6 +445,7 @@ for step in $steps; do
         [[ $n != 4 && $n != *8 ]] || cpus=8
         [[ $n != [789] ]] || export DISK=virtio-blk
         [ $n != 6 ] || export UVM_VMM_ENGINE_PROFILE=results/$name-profile.txt
+        [ -z "${STACKS:-}" ] || { with_stacks $steps_file loginwindow:60 Terminal:60; steps_file=with-stacks; disks+=(-s 9,ahci-hd,results/stacks.img); }
         with_screen "results/$name"
         export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
         ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent "$name" $cpus 4096 "${WINDOW:-400}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
@@ -484,11 +490,7 @@ for step in $steps; do
         [ -z "$KERNEL" ] || [ -s "apple/$version/$KERNEL.kc" ] || { echo "$name: no $KERNEL.kc"; continue; }
         with_screen results/$name
         [ "$n" = 0 ] || export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
-        [ -z "${STACKS:-}" ] || { # uvm-stacks on a disk of its own, so that a disk that was made before does
-          dd if=guest/uvm-stacks of=results/stacks.img bs=1048576 conv=sync 2> /dev/null
-          { echo 't=/private/var/tmp/st; for d in 0 1 2 3 4 5; do dd if=/dev/rdisk$d bs=1048576 count=1 of=$t 2> /dev/null && grep -q "uvm-stack[s]:" $t && break; done; chmod 755 $t; for p in Terminal:60 fontd:60 WindowServer:30; do $t ${p%:*} ${p#*:} 100 > /dev/console 2>&1 & done'; cat guest/$steps_file; } > guest/with-stacks
-          steps_file=with-stacks; disks+=(-s 9,ahci-hd,results/stacks.img)
-        }
+        [ -z "${STACKS:-}" ] || { with_stacks $steps_file Terminal:60 fontd:60 WindowServer:30; steps_file=with-stacks; disks+=(-s 9,ahci-hd,results/stacks.img); }
         ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
         [ $step-$n != linked-1 ] || kernels_out
         what_came results/$name.txt

@@ -505,7 +505,6 @@ void tr_census(void) {
     fprintf(stderr, "engine: %llu calls and %llu jumps to another page looked up or checked on their way, %u words lead to a check\n", (unsigned long long)stats.call_tails, (unsigned long long)stats.jump_tails, tag_way_count);
     fprintf(stderr, "engine: pages asked for that others have elsewhere: %llu found at home, %llu not, %llu of no program that was found, %llu without room; %u programs, %u of them met again from the last start, %llu distances noted, %llu times after another program\n", (unsigned long long)anywhere_given, (unsigned long long)anywhere_not, (unsigned long long)anywhere_unknown, (unsigned long long)anywhere_full, image_count, images_met,
             (unsigned long long)anywhere_distances, (unsigned long long)anywhere_again);
-    fprintf(stderr, "engine: ways joined ahead of their first use: %llu within a page or program, %llu to another page\n", (unsigned long long)joined_straight, (unsigned long long)joined_pages);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu with another of their page, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->around,
             (unsigned long long)stats.pages_found);

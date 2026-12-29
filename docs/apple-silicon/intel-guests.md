@@ -446,8 +446,7 @@ All are environment variables of the VMM that begin with `UVM_VMM_ENGINE_`. A us
 | `ANYWHERE=0` | No common home for programs that lie elsewhere in each process: each address gets a copy |
 | `MODELS=0`, `=check` | Kept translations aren't used; or each is made anew all the same and compared |
 | `CODE=0` | The kept file brings models only, not the finished code of the last start |
-| `ORDER=0` | A page's pieces lie in the order in which they were first needed, not in the program's |
-| `JOINS=0`, `TAGS=0`, `INSIDE=0` | Calls into another page go through the table; so without comparing a tag; the monitor in the VM asks the host for each translation |
+| `TAGS=0`, `INSIDE=0` | Calls into another page go through the table, without comparing a tag; the monitor in the VM asks the host for each translation |
 | `RESUME=0` | After a page fault a program goes on at a piece of its own, not in the middle of the one it was in |
 | `DENSE=0` | Flags exact at each instruction that can fault, and no shorter forms |
 | `SHARE=0` | Each process has translations of its own |
@@ -471,7 +470,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
 - 10.11.6's Recovery: one start of five on 29 December never got as far as Terminal. Its window server did not come up, and all processors were idle. Cause not known.
-- In a new base of 10.13.6 to 10.15.7 one start, the one before the list of fonts is kept (`cached-2`, `linked-3`), never shows Terminal. It took 130 s, nearly all of it waiting for windows; now it waits 15 s for each. It's always that one, with each core since -anywhere9, and no start of a finished base. It belongs into the making of the base.
+- In a new base of 10.13.6 to 10.15.7 one start, the one before the list of fonts is kept (`cached-2`, `linked-3`), never shows Terminal. It took 130 s, nearly all of it waiting for windows; now it waits 15 s for each. The starts after it show Terminal after 1.92 to 2.01 s [M]. It's always that one, with each core since -anywhere9, and no start of a finished base. It belongs into the making of the base.
 - 10.11.6's and 10.12.6's Recovery: the bar of Apple's start picture stays on the screen beside Terminal's window.
 - The list of fonts is made once for a base. Fonts that are added to the base later need a new one; nothing checks that yet.
 - The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself now looks at `is_ram` there and goes again (`patches/kept.patch`), from the next build of it for the Mac on; our side's second try goes then.
