@@ -21,6 +21,8 @@
 # each started once to a shell, about 3 min each.
 # old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
 # old-terminal: only when asked for. The same (OLD="10.12.6 ... 10.7.5") without Apple's language window: Terminal alone, three starts each, about 4 min for each version.
+# old-full: only when asked for. All of 10.8.5 and 10.7.5 (OLD), 4.5 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
+# the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
 # full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
 # desktop: the first makes a user "tester", the others log in by themselves and open Terminal. Some 40 min the first time and 52 GB of free room, 19 GB kept.
 cd "$(dirname "$0")" || exit 1
@@ -130,6 +132,25 @@ full_base() {
 }
 
 # A disk that takes a kernel into the VM and one with drivers out of it: a first block with the size, the kernel at 1 MB, the other at 32 MB.
+# All of 10.7.5 or 10.8.5: Apple's own installer in the recovery puts the packages of Apple's installer on a new disk. Some 25 GB of room on the way, 12 GB in the end.
+old_full_base() {
+  local to=apple/$version/full
+  [ -s "$to/boot-uuid" ] && return
+  mkdir -p "$to"
+  if [ ! -s "$to/esd.img" ]; then
+    [ "$(df -k . | awk 'END { print int($4 / 1048576) }')" -ge "${ROOM:-41}" ] || { echo "full: less than ${ROOM:-41} GB free"; return 1; }
+    ./fetch.sh "$version" "$to/all.pkg" full && ./recovery disk "$to/all.pkg" "$to/esd.part" && rm "$to/all.pkg" && mv "$to/esd.part" "$to/esd.img" || return
+  fi
+  export UVM_VMM_CPU_MODEL=306a9
+  made_base installer install-old.sh desktop.sh || return
+  copy "apple/$version/installer.img" results/made.img
+  perl -e 'print pack "a446 C8 V2 x48 v", "UVM-BLANK", 0, 254, 255, 255, 0xaf, 254, 255, 255, 2048, 41938944, 0xaa55' > "$to/new.img"
+  dd if=/dev/zero of="$to/new.img" bs=1 count=1 seek=21474836479 conv=notrunc 2> /dev/null
+  UVM_VMM_ACPI_PLUGIN=0 UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "full-$version-base" "${FULL:-2400}" '^UVM-BASE made' 4 4096 -s 3,ahci-hd,results/made.img -s 5,ahci-hd,"$to/esd.img" -s 6,ahci-hd,"$to/new.img" \
+    -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v"
+  rm -f results/made.img
+  grep -q '[0-9] UVM-BASE made' "results/full-$version-base.txt" && ./recovery system "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/esd.img"
+}
 kernels_disk() {
   printf 'UVM-KERNEL %-500d\n' "$(wc -c < "apple/$version/kernel")" > results/kernels.img
   dd if="apple/$version/kernel" of=results/kernels.img bs=1048576 seek=1 conv=notrunc 2> /dev/null
@@ -335,6 +356,24 @@ for step in $steps; do
           pictures results/$name
         done
         rm -f results/window.img results/terminal-$version.kept
+      done
+      unset version ;;
+    old-full)
+      for version in ${OLD:-10.8.5 10.7.5}; do
+        VERSION=$version base && old_full_base || { echo "old-full: no system of $version, $(tail -1 "results/full-$version-base.txt" 2> /dev/null)"; continue; }
+        copy "apple/$version/full/disk.img" results/window.img
+        for n in 1 2 3 4; do
+          name=full-$version-$n
+          with_screen results/$name
+          export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-0} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
+          UVM_VMM_ENGINE_KEPT=results/full-$version.kept UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "${WINDOW:-300}" 'UVM-FIRST' 4 4096 \
+            -s 3,ahci-hd,results/window.img "${screen_options[@]}" -s 31,lpc -l com1,stdio \
+            -f "kcboot,apple/$version/full/boot.kc,$(cat "apple/$version/full/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
+          what_came results/$name.txt
+          echo "$name:$(grep -aoE '^ *[0-9]+ UVM-(FIRST|USER made|DOCK there|SHELL in Terminal|END)' results/$name.txt | awk '{ t = $1; $1 = ""; printf "%s %d ms;", $0, t }')"
+          pictures results/$name
+        done
+        rm -f results/window.img results/full-$version.kept
       done
       unset version ;;
     full)

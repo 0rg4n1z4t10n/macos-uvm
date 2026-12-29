@@ -46,7 +46,7 @@ END
 chmod 755 /etc/rc.cdrom.preWS
 rm /s
 sync
-echo UVM-HOOK made
+echo UVM-BASE made
 trap - EXIT
 mount -ur / || true
 reboot -q
