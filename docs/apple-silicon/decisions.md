@@ -531,3 +531,21 @@ From macOS 12 on `/System/Volumes/Data` and `/Volumes` are volumes in memory (tm
 **The folder's size is what its files take on the disk** (`src/lab-count.c`). Until 0.0.46 each name and each copy counted in full, so a 17 GB disk image and its APFS copy counted 34 GB, though the copy takes nothing until it's changed. A file with several names now counts once. For files that share blocks, macOS says where each piece lies on the disk (`F_LOG2PHYS_EXT`), and a place counts once however many files use it. The first try went by the copies' common number (`ATTR_CMNEXT_CLONEID`), but a copy gets another number with its first change, which is just our usual case. `ATTR_CMNEXT_PRIVATESIZE` tells which files share anything at all, so only those are looked into. Whatever macOS doesn't tell counts in full. `test/test_lab_count_mac.c` compares the count with the disk's own free space.
 
 **Three more of Apple's servers**: `osrecovery.apple.com` and `oscdn.apple.com` have the recoveries of macOS 10.9 to 10.12, `gs.apple.com` see above. `oscdn.apple.com` answers by http alone, so port 80 is open for it and for no other, and what comes from there is used only after a check of Apple's signature.
+
+## Graphics memory: only what the card changed goes back
+
+A program can lend its own memory to the graphics card (`newBufferWithBytesNoCopy`), as "shared" or as "managed". On a Mac with Apple silicon both are the same memory. Apple's framework for the virtual card treats them differently: a managed buffer gets a copy on the Mac (`PGPrivateBufferResource`). It's filled from the guest's pages before use and written back afterwards, both in whole pages of 16 KB.
+
+**The fault.** The last page of such a buffer often holds other blocks of the same program too. What the program writes there between fetching and writing back is overwritten with old values. macOS 27's icon service lends every icon this way: damaged free lists, damaged pointers, 1 to 7 crashes in four redraws. Any program can be hit.
+
+**Shown** by `lab-tools/lend.m`, which lends heap blocks, lets the card paint and writes next to them all the time: about 20,000 lost writes in 420 paintings within a second. As "shared" none in 30,000. In the icon service itself, 19 write-backs: always the same pages as at the fetch, in 15 of them 16 to 4,652 bytes changed by the service meanwhile.
+
+**What we do** (`gfx/gfx.m`, in our own process, no file of Apple's changes): such a buffer of up to 16 MB copies with a compute pass of its own. The framework asks each resource whether it does (`needsComputePaging`), since some textures do so already. The pass keeps what was fetched. On the way back only bytes that differ from it are written. If the card's copy is dropped too, it first counts for each page what the guest has changed. If that's half of the page or more, or the page is empty, the guest has put another page there, and it's written whole as before.
+
+**What it costs:** the kept copy, once more the size of each such buffer. Painting takes as long as before in our test (1,950 to 2,000 paintings a second of 100 x 100 points both ways).
+
+**Off** with `UVM_GFX_PAGES=1`. If the framework doesn't look as we know it, it stays as Apple made it, and the log says so.
+
+**Tried and rejected: no copy at all,** by making the shared kind of buffer (`PGSharedBufferResource`) out of managed ones. It passed the small test, was 25 to 60 % faster and drew all icons. Under real apps the guest's kernel panicked within a minute, in 3 of 4 starts (`pmap_page_protect: bad pve entry`, a damaged compressed page): between two uses the guest gives those pages to others, and the card still wrote to them.
+
+Not looked at: whether Apple's own virtual machines have the fault. They use the same framework, with the card in a process of its own.

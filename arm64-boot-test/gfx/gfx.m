@@ -256,7 +256,116 @@ static void define_task(id self, SEL s, const uint16_t *head, uint32_t stamp, co
 
 static IMP set_way(Method m, IMP i) { return ((IMP (*)(Method, IMP))dlsym(RTLD_DEFAULT, "method_setImplementation"))(m, i); }
 
+/* Memory that a program lends to the card as "managed" has a copy in the framework, which is written back in whole pages, over what else lies in
+ * them by then: the rest of the last page is often another block of the same program. So what was fetched is kept, and only the bytes that the
+ * card changed since are written back. The framework asks a resource whether it copies with a compute pass of its own, as some textures do.
+ * When the copy goes too, the guest may have put other pages there since the fetch, and those are written whole. UVM_GFX_PAGES=1 leaves it all as it was. */
+static NSString *const merging = @"#include <metal_stdlib>\nusing namespace metal;\n"
+    "kernel void fetch(device const uint *guest [[buffer(0)]], device uint *card [[buffer(1)]], device uint *kept [[buffer(2)]], uint i [[thread_position_in_grid]]) {\n"
+    "    uint v = guest[i]; card[i] = v; kept[i] = v;\n}\n"
+    "kernel void whole(device uint *guest [[buffer(0)]], device const uint *card [[buffer(1)]], uint i [[thread_position_in_grid]]) { guest[i] = card[i]; }\n"
+    "kernel void look(device const uint *guest [[buffer(0)]], device const uint *kept [[buffer(2)]], device atomic_uint *pages [[buffer(3)]], uint i [[thread_position_in_grid]]) {\n"
+    "    uint v = guest[i], d = v ^ kept[i];\n"
+    "    if (d) atomic_fetch_add_explicit(pages + i / 4096 * 2, uint((d & 0xff) != 0) + uint((d & 0xff00) != 0) + uint((d & 0xff0000) != 0) + uint((d & 0xff000000) != 0), memory_order_relaxed);\n"
+    "    if (v) atomic_fetch_or_explicit(pages + i / 4096 * 2 + 1, 1, memory_order_relaxed);\n}\n"
+    "kernel void give(device uint *guest [[buffer(0)]], device const uint *card [[buffer(1)]], device uint *kept [[buffer(2)]], device const uint *pages [[buffer(3)]], uint i [[thread_position_in_grid]]) {\n"
+    "    uint v = card[i], d = v ^ kept[i];\n"
+    "    device const uint *page = pages + i / 4096 * 2;\n"
+    "    if (page[0] && (page[0] >= 8192 || !page[1])) { guest[i] = v; return; }\n"
+    "    if (!d) return;\n"
+    "    kept[i] = v;\n"
+    "    if ((d & 0xff) && (d & 0xff00) && (d & 0xff0000) && (d & 0xff000000)) { guest[i] = v; return; }\n"
+    "    device uchar *to = (device uchar *)(guest + i);\n"
+    "    for (uint k = 0; k < 4; k++) if (d >> (8 * k) & 0xff) to[k] = uchar(v >> (8 * k));\n}\n";
+@interface Lent : NSObject { @public __unsafe_unretained id task; uint32_t page; uint64_t length; id<MTLBuffer> kept; }
+@end
+@implementation Lent
+@end
+@protocol PagesOfTask
+- (id<MTLBuffer>)newBufferForVirtualPage:(uint64_t)page length:(uint64_t)n;
+- (id<MTLBuffer>)getBuffer;
+- (void)setIsHostValid:(BOOL)yes;
+- (void)setIsGuestValid:(BOOL)yes;
+@end
+@protocol Compute
+- (void)setComputePipelineState:(id)p;
+- (void)setBuffer:(id)b offset:(NSUInteger)o atIndex:(NSUInteger)i;
+- (void)dispatchThreads:(MTLSize)n threadsPerThreadgroup:(MTLSize)g;
+- (id)newLibraryWithSource:(NSString *)s options:(id)o error:(NSError **)e;
+- (id)newFunctionWithName:(NSString *)n;
+- (id)newComputePipelineStateWithFunction:(id)f error:(NSError **)e;
+@end
+typedef struct { uint64_t length; uint32_t page; } lent_facts;
+typedef id (*lent_way)(__attribute__((ns_consumed)) id, SEL, id, const lent_facts *, const void *) __attribute__((ns_returns_retained));
+static lent_way make_before;
+static command_way discard_before;
+static id fetching, looking, giving, giving_whole;
+static _Thread_local bool for_good;
+static const char lent_key;
+enum { KEPT_AT_MOST = 16 << 20 };
+
+__attribute__((ns_returns_retained)) static id lent_make(__attribute__((ns_consumed)) id self, SEL s, id task, const lent_facts *d, const void *placement) {
+    Lent *l = [Lent new];
+    l->task = task, l->page = d->page, l->length = d->length;
+    id made = make_before(self, s, task, d, placement);
+    if (made && fetching && l->length <= KEPT_AT_MOST) objc_setAssociatedObject(made, &lent_key, l, OBJC_ASSOCIATION_RETAIN);
+    return made;
+}
+
+static void lent_pass(id<Compute> e, id pipeline, uint64_t length) {
+    [e setComputePipelineState:pipeline];
+    [e dispatchThreads:MTLSizeMake(length / 4, 1, 1) threadsPerThreadgroup:MTLSizeMake(256, 1, 1)];
+}
+
+/* "look" counts for each page how many bytes the guest has changed since the fetch, and whether all is zero: then it has put another page there. */
+static void lent_copy(id self, id<Compute> e, id pipeline, bool for_good) {
+    Lent *l = objc_getAssociatedObject(self, &lent_key);
+    id<MTLBuffer> guest = [(id<PagesOfTask>)l->task newBufferForVirtualPage:l->page length:l->length];
+    if (!guest) return (void)printf("gfx: no pages for a buffer of %llu bytes\n", l->length);
+    if (!l->kept && pipeline != giving_whole) l->kept = [gpu newBufferWithLength:l->length options:MTLStorageModePrivate << 4];
+    [e setBuffer:guest offset:0 atIndex:0];
+    [e setBuffer:[(id<PagesOfTask>)self getBuffer] offset:0 atIndex:1];
+    [e setBuffer:l->kept offset:0 atIndex:2];
+    if (pipeline == giving) [e setBuffer:[gpu newBufferWithLength:l->length / 4096 * 2 * 4 options:MTLStorageModeShared] offset:0 atIndex:3];
+    if (for_good) lent_pass(e, looking, l->length);
+    lent_pass(e, pipeline, l->length);
+}
+static BOOL lent_ours(id self, SEL s) { return objc_getAssociatedObject(self, &lent_key) != nil; }
+static void lent_fetch(id self, SEL s, id e) { lent_copy(self, e, fetching, false); [(id<PagesOfTask>)self setIsHostValid:YES]; }
+static void lent_give(id self, SEL s, id e) {
+    Lent *l = objc_getAssociatedObject(self, &lent_key);
+    lent_copy(self, e, l->kept ? giving : giving_whole, l->kept && for_good);
+    [(id<PagesOfTask>)self setIsGuestValid:YES];
+}
+static void lent_evict(id self, SEL s, id e) { lent_copy(self, e, giving_whole, false); }
+static void discarded(id self, SEL s, const uint16_t *head, uint32_t stamp, const void *p, size_t n) { for_good = true; discard_before(self, s, head, stamp, p, n); for_good = false; }
+
+static bool only_changes(void) {
+    Class c = NSClassFromString(@"PGPrivateBufferResource"), base = NSClassFromString(@"PGResource");
+    SEL make = NSSelectorFromString(@"initWithTask:descriptor:placement:"), ask = NSSelectorFromString(@"needsComputePaging");
+    SEL in = NSSelectorFromString(@"prepareInComputeEncoder:"), out = NSSelectorFromString(@"synchronizeInComputeEncoder:"), evict = NSSelectorFromString(@"evictInComputeEncoder:");
+    Method m = class_getInstanceMethod(c, make), d = class_getInstanceMethod(NSClassFromString(@"PGFIFO"), NSSelectorFromString(@"CmdSynchronizeAndDiscardResources:stampValue:withPayload:payloadSize:"));
+    if (!m || !d || strncmp(method_getTypeEncoding(m), "@40@0:8@16r^{?=QI", 17) || !class_getInstanceMethod(base, ask) || !class_getInstanceMethod(base, in) || !class_getInstanceMethod(base, out) || !class_getInstanceMethod(base, evict)
+        || ![NSClassFromString(@"PGLocalTask") instancesRespondToSelector:NSSelectorFromString(@"newBufferForVirtualPage:length:")]) return false;
+    NSError *error = nil;
+    id<Compute> card = (id<Compute>)gpu, library = [card newLibraryWithSource:merging options:nil error:&error];
+    if (!library) return printf("gfx: %s\n", error.localizedDescription.UTF8String), false;
+    looking = [card newComputePipelineStateWithFunction:[library newFunctionWithName:@"look"] error:nil];
+    giving = [card newComputePipelineStateWithFunction:[library newFunctionWithName:@"give"] error:nil];
+    giving_whole = [card newComputePipelineStateWithFunction:[library newFunctionWithName:@"whole"] error:nil];
+    fetching = [card newComputePipelineStateWithFunction:[library newFunctionWithName:@"fetch"] error:nil];
+    if (!looking || !giving || !giving_whole || !fetching) return fetching = nil, false;
+    class_addMethod(c, ask, (IMP)lent_ours, "B16@0:8");
+    class_addMethod(c, in, (IMP)lent_fetch, "v24@0:8@16");
+    class_addMethod(c, out, (IMP)lent_give, "v24@0:8@16");
+    class_addMethod(c, evict, (IMP)lent_evict, "v24@0:8@16");
+    make_before = (lent_way)set_way(m, (IMP)lent_make);
+    discard_before = (command_way)set_way(d, (IMP)discarded);
+    return true;
+}
+
 static int start_devices(void) {
+    if (!getenv("UVM_GFX_PAGES") && !only_changes()) printf("gfx: this macOS's framework isn't as we know it, so managed memory is written back in whole pages\n");
     Class fifo = NSClassFromString(@"PGFIFO");
     Method m = class_getInstanceMethod(fifo, NSSelectorFromString(@"CmdDisplaySwapMapping:stampValue:withPayload:payloadSize:"));
     if (m) swap_before = (command_way)set_way(m, (IMP)swap_mapping);
