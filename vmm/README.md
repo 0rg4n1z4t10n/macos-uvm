@@ -303,6 +303,9 @@ macOS up to 10.15 reads for the shared libraries, once System Integrity Protecti
 sets too). It's for Intel guests on ARM processors, whose translations then serve the next start too. It weakens a
 protection inside the VM, so it's off by default and `UVM_VMM_SECURE=1` keeps it off.
 
+`UVM_VMM_FIXED_ADDRESSES=start` weakens it less: programs keep addresses that nobody can foresee, but the kernel draws them once for each start of the VM and not for
+each process. A number, like `0x5c71`, stands for the same draw at each start with it, for translations that are kept between starts. Only Intel guests on ARM gain from either.
+
 `UVM_VMM_ACPI_PLUGIN=1` gives the first processor's ACPI object the property `plugin-type` = 1. Then `X86PlatformPlugin` should take the
 processors and not `ACPI_SMC_PlatformPlugin`, which waits 5 s for a driver that a VM never gets (10.15.7 with all its drivers). The table is
 checked with ACPICA's tools, and 10.15.7 doesn't wait any more with it. Off by default, as no other macOS has started with it yet.

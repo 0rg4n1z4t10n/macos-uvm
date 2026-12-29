@@ -510,6 +510,47 @@ fixed_addresses(const uint8_t *kc, size_t kc_size)
 }
 
 /*
+ * UVM_VMM_FIXED_ADDRESSES=start, or a number like 0x5c71: programs keep their random addresses, but the kernel draws them once and not for each new
+ * process. "start" draws anew at each start of the VM, a number stands for the same addresses at each start with it. Whoever knows where a program lies in one
+ * process then knows it for others that run the same program. The shared libraries' cache is at one place for all processes of a start anyway.
+ */
+static void
+addresses_once(const uint8_t *kc, size_t kc_size, const char *which)
+{
+	uint64_t start, end, draw, draw_end, seed = strtoull(which, NULL, 0);
+	int found = 0;
+
+	if (strcmp(which, "start") == 0)
+		arc4random_buf(&seed, sizeof(seed));
+	if (symbol_range(kc, kc_size, "_random", &draw, &draw_end) && symbol_range(kc, kc_size, "_load_machfile", &start, &end) && start >= KERNEL_BASE &&
+	    end - KERNEL_BASE <= lowmem && end - start >= 6 && end - start < 1 << 16)
+		for (uint8_t *p = gpa(start - KERNEL_BASE), *first = p, *last = p + (end - start) - 6; p <= last; p++) {
+			const bool direct = p[0] == 0xe8, pointer = p[0] == 0xff && p[1] == 0x15;
+			int32_t offset;
+			uint64_t to;
+
+			if (!direct && !pointer)
+				continue;
+			memcpy(&offset, p + 1 + pointer, 4);
+			to = start + (uint64_t)(p - first) + 5 + pointer + (uint64_t)(int64_t)offset;
+			if (pointer && (to < KERNEL_BASE || to - KERNEL_BASE > lowmem - 8))
+				continue;
+			if (pointer)
+				memcpy(&to, gpa(to - KERNEL_BASE), 8);
+			if (to != draw)
+				continue;
+			seed = (seed ^ seed >> 30) * 0xbf58476d1ce4e5b9ull + 0x9e3779b97f4a7c15ull;
+			const uint32_t value = (uint32_t)(seed >> 33);
+			memcpy(p + 1, &value, 4);
+			p[0] = 0xb8;
+			if (pointer)
+				p[5] = 0x90;
+			found++;
+		}
+	fprintf(stderr, "kcboot: programs' addresses are drawn once, %d places\n", found);
+}
+
+/*
  * The kernel checks that one signature covers each mapped part of the library cache. An image made with
  * CACHE_HASHES=later (vmm/hostbase/hostfs.c) has a small one for the first program and hands over the full one after the first
  * command. The check is off until the guest's agent first calls, before it takes a command; process 1's programs are all that ran by then.
@@ -1635,6 +1676,9 @@ kcboot(void)
 	}
 	if (weakens("UVM_VMM_FIXED_ADDRESSES"))
 		fixed_addresses(kc, (size_t)st.st_size);
+	const char *once = getenv("UVM_VMM_FIXED_ADDRESSES");
+	if (once != NULL && !secure() && (strcmp(once, "start") == 0 || strncmp(once, "0x", 2) == 0))
+		addresses_once(kc, (size_t)st.st_size, once);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 

@@ -31,6 +31,9 @@ static u32 *kept_head, *kept_next; // by x86 page: block index + 1
 static u32 *kept_domain; // of each block, an index into these
 static u32 kept_was[KEPT_DOMAINS], kept_is[KEPT_DOMAINS]; // the key that a domain had, and the one it was found under
 static u32 kept_domains;
+// Blocks of a page that belong together have the key they had then in kept_domain, and a ring: kept_ring leads from each to the next. By address: kept_at, kept_next.
+static u32 *kept_at, *kept_ring;
+static u64 kept_ms;
 
 static inline u32 kept_slot(u64 rip) { return (u32)((rip >> 12) * 0x9E3779B97F4A7C15ULL >> 46) & (KEPT_HEADS - 1); }
 
@@ -52,7 +55,21 @@ static u64 kept_settings(void) {
     return kept_sum(h, cfg.priv + OFF_STUBS, 4096);
 }
 
+static inline u32 kept_place(u64 rip) { return (u32)(rip * 0x9E3779B97F4A7C15ULL >> 46) & (KEPT_HEADS - 1); }
+
 static void kept_forget(void) { kept_count = 0; }
+
+// Code that the file has, or that this start will put into one, belongs to its page from the first process on.
+static bool kept_wants(u64 rip) {
+    if (!kept_path)
+        return false;
+    if (!kept_head)
+        return true;
+    for (u32 it = kept_count ? kept_at[kept_place(rip)] : 0; it; it = kept_next[it - 1])
+        if (hblocks[it - 1].rip == rip)
+            return true;
+    return false;
+}
 
 // The code of a process that has ended comes back for the next one under the same view, page by page like the file's. By page and view: the
 // newest blocks of the second part, AGAIN_LOOK of them at most, so that a page which is written over and over doesn't cost more each time.
@@ -137,6 +154,7 @@ static bool kept_io(int fd, bool out, void *at, u64 bytes, u64 *offset) {
 
 // Before the first translation. True if there is something to come back.
 static bool kept_load(void) {
+    const u64 began = mach_absolute_time();
     KeptHeader h;
     KeptPart part[12];
     struct stat st;
@@ -169,6 +187,10 @@ static bool kept_load(void) {
     kept_head = calloc(KEPT_HEADS, sizeof(u32));
     kept_next = malloc((h.blocks + 1) * sizeof(u32));
     kept_domain = malloc((h.blocks + 1) * sizeof(u32));
+    kept_at = calloc(KEPT_HEADS, sizeof(u32));
+    kept_ring = malloc((h.blocks + 1) * sizeof(u32));
+    const u32 pages = 1u << 20;
+    u32 *newest = calloc(pages, 2 * sizeof(u32)); // of each page: its key, and its newest block + 1
     kept_domains = 0;
     memset(kept_is, 0, sizeof kept_is);
     u32 last = 0;
@@ -178,6 +200,26 @@ static bool kept_load(void) {
         kept_domain[i] = ~0u;
         if (!hb->read_bytes)
             continue;
+        if (KEY_IS_PAGE(hb->view)) {
+            u32 p = (u32)hb->view * 0x9E3779B9u >> 12, tried = 0;
+            for (; newest[p * 2] && newest[p * 2] != hb->view && tried < pages; p = (p + 1) & (pages - 1))
+                tried++;
+            if (tried == pages)
+                continue;
+            kept_domain[i] = hb->view;
+            kept_ring[i] = i + 1;
+            if (newest[p * 2]) {
+                u32 before = newest[p * 2 + 1] - 1;
+                kept_ring[i] = kept_ring[before];
+                kept_ring[before] = i + 1;
+            }
+            newest[p * 2] = hb->view;
+            newest[p * 2 + 1] = i + 1;
+            u32 *at = &kept_at[kept_place(hb->rip)];
+            kept_next[i] = *at;
+            *at = i + 1;
+            continue;
+        }
         if (last >= kept_domains || kept_was[last] != hb->view)
             for (last = 0; last < kept_domains && kept_was[last] != hb->view;)
                 last++;
@@ -192,6 +234,7 @@ static bool kept_load(void) {
         kept_next[i] = *head;
         *head = i + 1;
     }
+    free(newest);
     hblock_count[0] = kept_count = (u32)h.blocks;
     ctx_ptr->block_count = h.blocks;
     pc_map_used[0] = (u32)h.maps;
@@ -202,11 +245,44 @@ static bool kept_load(void) {
     sys_icache_invalidate(cc_base, h.code_words * 4);
     for (int i = 0; i < 2; i++)
         sys_icache_invalidate(cc_base + ((i ? OFF_STUBS_0B : OFF_STUBS) - OFF_CC + 4096) / 4, h.islands[i] * 4);
+    kept_ms = (mach_absolute_time() - began) / 24000;
+    return true;
+}
+
+static bool kept_back(u32 it, u32 key, int cpl, TrResult *res) {
+    HostBlock *hb = &hblocks[it - 1];
+    hb->view = block_table[it - 1].key = key;
+    dead_slots[dead_slot(key, hb->rip)] = it;
+    return reuse_dead_block(key, cpl, hb->rip, res);
+}
+
+// The same for a page of a program. Another program's page can have been at this address too: the bytes tell.
+static bool kept_reuse_page(u32 key, int cpl, u64 rip, TrResult *res) {
+    u32 found = kept_at[kept_place(rip)];
+    while (found && !(hblocks[found - 1].rip == rip && hblocks[found - 1].dead && kept_back(found, key, cpl, res)))
+        found = kept_next[found - 1];
+    if (!found)
+        return false;
+    HostBlock *asked = &hblocks[found - 1];
+    for (u32 it = kept_ring[found - 1]; it != found; it = kept_ring[it - 1]) {
+        HostBlock *hb = &hblocks[it - 1];
+        TrResult other = {0};
+        if (hb->dead && !map_find((int)key, hb->rip) && kept_back(it, key, cpl, &other)) {
+            shared_hash_insert(key, hb->rip, other.arm);
+            stats.kept_neighbours++;
+            census(1, hb);
+        }
+    }
+    stats.kept_asked++;
+    census(1, asked);
+    last_tr_block = asked;
     return true;
 }
 
 // A block of the file for this address, and with it the others of its page that still hold.
 static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
+    if (kept_count && KEY_IS_PAGE(key))
+        return kept_reuse_page(key, cpl, rip, res);
     if (!kept_count || !(key & KEY_DOMAIN))
         return false;
     u32 found = 0, page = kept_head[kept_slot(rip)];
@@ -214,7 +290,7 @@ static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
         for (u32 it = page; it && !found; it = kept_next[it - 1]) {
             HostBlock *hb = &hblocks[it - 1];
             u32 d = kept_domain[it - 1];
-            if (hb->rip != rip || !hb->dead || (kept_is[d] ? kept_is[d] : same ? kept_was[d] : key) != key)
+            if (hb->rip != rip || !hb->dead || d == ~0u || (kept_is[d] ? kept_is[d] : same ? kept_was[d] : key) != key)
                 continue;
             hb->view = block_table[it - 1].key = key;
             dead_slots[dead_slot(key, rip)] = it;
@@ -268,8 +344,6 @@ bool tr_kept_save(const char *path) {
             *entry = WORD_DEAD;
         else if (*entry != WORD_DEAD)
             hb->read_bytes = 0;
-        if (KEY_IS_PAGE(hb->view))
-            hb->read_bytes = 0;
         hb->dead = true;
         hb->on_frame = hb->on_page = hb->on_view = false;
     }
@@ -310,6 +384,8 @@ static void census(int back, const HostBlock *hb) {
 }
 
 void tr_census(void) {
+    if (kept_ms)
+        fprintf(stderr, "engine: the last start's %u blocks read in %llu ms\n", kept_count, (unsigned long long)kept_ms);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)stats.pages_found);
     for (int s = 0; s < 60; s++) {

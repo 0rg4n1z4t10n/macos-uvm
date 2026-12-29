@@ -26,6 +26,7 @@ static u64 hash_big_lent; // a bit for each
 static bool enter_inside;
 static u64 page_frame; // of the key that shared_page_key gave last
 
+static bool kept_wants(u64 rip);
 static void shared_init(void) {
     const char *inside = getenv("UVM_VMM_ENGINE_INSIDE");
     enter_inside = !inside || strcmp(inside, "0");
@@ -58,14 +59,18 @@ static int shared_page_key(u64 cr3, int cpl, u64 rip) {
                 room = &seen[way];
             continue;
         }
-        if (!(seen[way].page & 1) && seen[way].table == table)
+        if (!(seen[way].page & 1) && seen[way].table == table && !kept_wants(rip))
             return 0;
         seen[way].page |= 1;
         return KEY_PAGE | (int)(way << 27) | (int)(gpa >> 12);
     }
-    if (room)
-        *room = (PageSeen){page, table};
-    return 0;
+    if (!room)
+        return 0;
+    *room = (PageSeen){page, table};
+    if (!kept_wants(rip))
+        return 0;
+    room->page |= 1;
+    return KEY_PAGE | (int)((room - seen) << 27) | (int)(gpa >> 12);
 }
 
 // The walk that made the key is the block's too: the tables can change in between.

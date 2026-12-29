@@ -26,6 +26,7 @@
 # snow: only when asked for. The kernel of 10.6.8 from Apple's update, 337 MB once, without drivers, up to our own first program.
 # old-full: only when asked for. All of 10.8.5 and 10.7.5, or with OLD also 10.12.6, 10.11.6 and 10.10.5, 4.4 to 5.7 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
 # the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
+# full-build: only when asked for, needs full's system and build's tools. The build in all of macOS, three times 3 min, BUILDS="random once fixed".
 # full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
 # desktop: the first makes a user "tester", the others log in by themselves and open Terminal. Some 40 min the first time and 52 GB of free room, 19 GB kept.
 cd "$(dirname "$0")" || exit 1
@@ -433,6 +434,19 @@ for step in $steps; do
       unset KERNEL
       unset SYSTEM
       rm -f results/window.img ;;
+    full-build)
+      # build once more in all of macOS, which has a cache of its libraries: with addresses drawn for each process, once for each start of the VM, and fixed.
+      base && full_base && agent_base && tools_disk || { echo "full-build: no system or no tools"; continue; }
+      { echo 'sleep "$([ -e /private/var/tmp/src ] && echo 1 || echo 90)"'; cat guest/build; } > guest/build-full
+      for n in ${BUILDS:-random once fixed}; do
+        copy "apple/$version/full/disk.img" results/window.img; copy apple/tools-volume.img results/tools.img; rm -f "results/$version-full-agent.kept"
+        with_screen "results/full-build-$n"
+        case $n in random) unset UVM_VMM_FIXED_ADDRESSES ;; once) export UVM_VMM_FIXED_ADDRESSES=start ;; fixed) export UVM_VMM_FIXED_ADDRESSES=1 ;; esac
+        SYSTEM=apple/$version/full ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/full-build-$n-tally.txt agent "full-build-$n" 4 4096 "${BUILD:-300}" build-full results/window.img "${screen_options[@]}" -s 8,ahci-hd,results/tools.img
+        rm -f results/window.img results/tools.img
+        grep -a 'kcboot: programs' "results/full-build-$n.txt"
+        grep -hE 'hello from|BUILT|SPEED|TIME' "results/full-build-$n-steps.txt" | grep -v '\$'
+      done ;;
     window | alone | quick | small | cached | linked)
       changes=$step
       [ $step != linked ] || { [ -s "apple/${VERSION:-10.15.7}/cached.img" ] && changes=cached || changes=small; }
