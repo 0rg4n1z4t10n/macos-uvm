@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 39
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 40
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -10,24 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  recovery:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix: { version: [10.7.5, 10.8.5] }
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img 7zip zlib1g-dev libbz2-dev llvm > /dev/null
-      - run: |
-          set +e; top=$PWD; mkdir w; cd w
-          gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
-          "$top/intel-guests/recovery/fetch.sh" ${{ matrix.version }} base.dmg; ls -l base.dmg; file base.dmg
-          ./recovery base.dmg out; ls -l out; file out/boot.kc out/kernel; strings out/kernel | grep -m2 'Darwin Kernel Version'
-          llvm-otool -l out/boot.kc | grep -E 'cmd |segname|vmaddr|flags' | head -60
-          strings out/boot.kc | grep -oE '<string>com\.apple\.[A-Za-z0-9.]+</string>' | sort -u | tr '\n' ' ' | cut -c1-9000; echo
-          ./recovery programs out/disk.img | head -400 | cut -c1-150
-          fdisk -l out/disk.img
   installer:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -44,16 +26,19 @@ jobs:
           set +e; top=$PWD; sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w && cd /mnt/w; df -h . | cat
           gcc -O2 -D_GNU_SOURCE "$top/intel-guests/recovery/recovery.c" -lz -lbz2 -lm -o recovery
           curl -fsS --retry 3 -o in.dmg "${{ matrix.url }}"; ls -l in.dmg; sha256sum in.dmg
-          ./recovery disk in.dmg in.img; rm in.dmg; 7z l in.img | tail -30 | cut -c1-160
-          ./recovery file in.img InstallMacOSX.pkg in.pkg; ls -l in.pkg; python3 -I - in.pkg <<'END'
+          ./recovery disk in.dmg in.img; rm in.dmg; ./recovery file in.img InstallMacOSX.pkg in.pkg; rm in.img; ls -l in.pkg
+          ./recovery disk in.pkg esd.img; ls -l esd.img; rm in.pkg
+          7z l esd.img | awk 'NR > 15' | cut -c1-170 | grep -v ' D\.\.\.\.' | head -90
+          ./recovery file esd.img BaseSystem.dmg base.dmg; ls -l base.dmg; ./recovery base.dmg out; ls -l out
+          ./recovery file esd.img Packages/OSInstall.mpkg os.mpkg; 7z x -y -oos os.mpkg > /dev/null; grep -hoE '<pkg-ref[^>]*>[^<]*<' os/Distribution | sort -u | head -60
+          for p in Essentials BaseSystemBinaries BSD; do ./recovery file esd.img Packages/$p.pkg $p.pkg && { ls -l $p.pkg; 7z l $p.pkg | tail -8; python3 -I - $p.pkg <<'END'
           import re, struct, sys, zlib
           f = open(sys.argv[1], "rb"); h = f.read(28); long, _, packed, _ = struct.unpack(">HHQQ", h[4:24]); f.seek(long)
           t = zlib.decompress(f.read(packed)).decode()
-          print(re.findall(r"<signature.*?>|<name>.*?</name>|<size>\d+</size>|<encoding[^>]*>", t)[:80])
-          for c in re.findall(r"<X509Certificate>(.*?)</X509Certificate>", t, re.S)[:3]: print(len(c))
+          for n, x in re.findall(r"<file id=\"(\d+)\">(.*?)</file>", t, re.S)[:20]: print(re.findall(r"<name>.*?</name>|<size>\d+</size>|<encoding[^>]*>|<offset>\d+</offset>", x))
+          at = {n: int(o) for o, n in re.findall(r"<offset>(\d+)</offset>.*?<name>(.*?)</name>", t, re.S)}
+          print(at)
+          for n, o in at.items():
+              f.seek(long + packed + o); print(n, f.read(12).hex())
           END
-          7z x -y -opkg in.pkg > /dev/null; rm in.pkg; find pkg | head -30; f=$(find pkg -name '*.dmg' | head -1); ls -l "$f"
-          ./recovery disk "$f" esd.img; 7z l esd.img | awk 'NR > 15' | cut -c1-170 | head -90
-          for p in Essentials BaseSystemBinaries BSD; do ./recovery file esd.img Packages/$p.pkg $p.pkg; ls -l $p.pkg; 7z l $p.pkg | tail -8; done
-          ./recovery file esd.img Packages/OSInstall.mpkg os.mpkg; 7z x -y -oos os.mpkg > /dev/null; grep -hoE 'pkg-ref[^>]*>[^<]*<' os/Distribution | sort -u | head -60
-          ./recovery file esd.img BaseSystem.dmg base.dmg; ls -l base.dmg; ./recovery base.dmg out
+          }; done
