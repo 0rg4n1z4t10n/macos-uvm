@@ -34,8 +34,8 @@ def state(path, kind, opens, does, exists, cannot):
     if said not in ("runs", "left out"): return "fails: " + said
     if said == "left out": return "not tested" if exists else "not there"
     if does.get(path) == "does its job": return "works"
-    if does.get(path) in ("not testable", "no network") or (cannot and path not in does): return "opens, rest not testable"
-    return "opens" if path not in does or does[path] == "not checked" else "fails: " + does[path]
+    if does.get(path) == "not testable" or (cannot and path not in does): return "opens, rest not testable"
+    return "opens" if path not in does or does[path] in ("not checked", "no network") else "fails: " + does[path]
 
 
 for f in sorted(folder.glob("*.json"), key=lambda f: [-int(x) for x in f.stem.split(".")]):
@@ -46,9 +46,13 @@ for f in sorted(folder.glob("*.json"), key=lambda f: [-int(x) for x in f.stem.sp
             if where == "recovery" and any(b["id"] == a["id"] and b["path"] == a["path"] for b in d["full"]): continue
             e = {k: a[k] for k in ("name", "path", "id", "version", "build", "kind")}
             e.update(macos=d["version"], system="both" if where == "full" and a["id"] in rec else where)
-            e["state"] = {w: state(a["path"], a["kind"], *seen[w], e["system"] in ("both", w), any(a["name"] in v for v in NEEDS.values())) for w in ("full", "recovery")}
-            seen_by_us = SEEN.get(d["version"], {}).get(a["name"])
-            if seen_by_us and e["state"]["full"].startswith("fails"): e["state"]["full"], e["seen"] = seen_by_us
+            by_hand = SEEN.get(d["version"], {}).get(a["name"])
+            if by_hand and a["path"] in seen["full"][0]: seen["full"][0][a["path"]] = "runs"
+            cannot = any(a["name"] in v for v in NEEDS.values())
+            e["state"] = {w: state(a["path"], a["kind"], *seen[w], e["system"] in ("both", w), cannot) for w in ("full", "recovery")}
+            if by_hand:
+                e["seen"] = by_hand[1]
+                if e["state"]["full"] == "opens": e["state"]["full"] = by_hand[0]
             if "recovery lacks" in a: e["recovery lacks"] = [re.sub(r"^/System/Library/|\.framework/.*$", "", x) for x in a.get("recovery lacks", [])]
             if a.get("services recovery lacks"): e["services recovery lacks"] = a["services recovery lacks"]
             n = [k for k, v in NEEDS.items() if a["name"] in v]

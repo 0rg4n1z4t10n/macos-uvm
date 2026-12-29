@@ -9,7 +9,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens, rest not testable",
+"full": "opens",
 "recovery": "not there"
 },
 "test VM lacks": [
@@ -40,7 +40,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -54,7 +54,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -82,7 +82,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "works",
+"full": "opens",
 "recovery": "not there"
 }
 },
@@ -96,7 +96,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -189,7 +189,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -217,7 +217,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -248,7 +248,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -397,7 +397,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -601,7 +601,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -615,7 +615,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -657,7 +657,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -747,7 +747,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -789,7 +789,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -831,7 +831,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -901,7 +901,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -1055,7 +1055,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -1087,7 +1087,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -1101,7 +1101,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -1234,7 +1234,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 },
 "seen": "drawn right; its menus are off while the window waits"
@@ -1376,7 +1376,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -1463,7 +1463,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -1645,7 +1645,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "opens, rest not testable",
 "recovery": "not there"
 }
 },
@@ -1732,7 +1732,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -1872,7 +1872,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
@@ -2822,7 +2822,7 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "opens",
+"full": "works",
 "recovery": "not there"
 }
 },
