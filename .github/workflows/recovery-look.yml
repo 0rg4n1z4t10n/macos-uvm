@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 100
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 101
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -39,6 +39,8 @@ jobs:
               return (n, title, links)
           with cf.ThreadPoolExecutor(12) as ex: rows = [r for r in ex.map(one, range(106300, 107100)) if r]
           print(len(rows), 'pages'); n = 0
+          for r in rows[:3] + [r for r in rows if r[0] in (106383, 106387)]: print('ROW', r[0], r[1][:90], len(r[2]))
+          t = get('https://support.apple.com/en-us/106383') or ''; print('LEN', len(t)); print('\n'.join('SAW ' + x for x in sorted(set(re.findall('[^"<> ]{0,120}(?:\\.dmg|\\.pkg)', t)))[:12]))
           for k, title, links in rows:
               if re.search('OS ?X|macOS|Lion|Security Update|Recovery', title) and links:
                   for l in links:
