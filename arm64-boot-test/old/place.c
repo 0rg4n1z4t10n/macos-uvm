@@ -433,6 +433,59 @@ static int no_settings_store(char *k, size_t klen) {
     return found;
 }
 
+int old_no_cipher;
+
+/* The address in the file of a function of any driver, by its name, with at least LEN bytes. */
+static uint8_t *driver_code(uint8_t *k, size_t klen, const char *name, uint64_t len, uint64_t *va) {
+    uint64_t off = 32, at;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 32 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == 0x80000035 && (at = code_of(k, klen, rd64(k + off + 16), name, len, va))) return k + at;
+    return NULL;
+}
+
+/* Does the pair of instructions at P, whose address is VA, make the address of TEXT? */
+static bool points_at(const uint8_t *k, size_t klen, const uint8_t *p, uint64_t va, const char *text) {
+    uint32_t a = rd32(p), b = rd32(p + 4);
+    if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) return false;
+    uint64_t to = (va & ~0xfffull) + (uint64_t)((int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31) + (b >> 10 & 0xfff), off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t sva = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) == LC_SEGMENT_64 && to >= sva && to - sva < fs && fo + (to - sva) + 64 <= klen) return !strcmp((const char *)k + fo + (to - sva), text);
+    }
+    return false;
+}
+
+/* The chip's own cipher has a secret key that no software sees. This machine hasn't got one, and two drivers wait for it: the checker of Apple's tickets, which stops the kernel after 42 s, and the
+ * store of the key store's data, without which no password can be set. Each only makes a secret of its own unreadable with it, and in a VM there is no secret of a chip to keep.
+ * 1: the checker's start leaves out the waits for the cipher and for the settings store. 2: its seeds stay as they are. 3: when they can't be kept for the next start, it goes on
+ * with new ones, as it does for a full or broken store. 4: the store's key stays zero. */
+static int no_cipher(uint8_t *k, size_t klen) {
+    enum { START = 900, COMMIT = 580 };
+    uint64_t va;
+    uint8_t *f = driver_code(k, klen, "__ZN11AppleImage45startEP9IOService", START, &va);
+    uint64_t from = 0, store = 0, to = 0;
+    for (uint64_t p = 0, calls = 0; f && p < START - 4 && !to; p += 4) {
+        if (!from) { if (points_at(k, klen, f + p, va + p, "IOAESAccelerator")) from = p; }
+        else if (!store) { if (points_at(k, klen, f + p, va + p, "IONVRAM")) store = p; }
+        else if ((rd32(f + p) & 0xfffffc00) == 0xd73f0800 && ++calls == 2) to = p + 4;
+    }
+    uint64_t commit_va, refused = 0, unknown = 0;
+    uint8_t *seed = driver_code(k, klen, "__img4_entangle_seed_with_uid1", 16, &va), *key = driver_code(k, klen, "__ZN24AppleVirtualPlatformXART14initialize_keyEv", 8, &va);
+    uint8_t *commit = driver_code(k, klen, "__img4_nonce_commit", COMMIT, &commit_va);
+    for (uint64_t p = 0, block = 0, stored = 0; commit && p < COMMIT && !unknown; p += 4) {
+        uint32_t w = rd32(commit + p);
+        if (w >> 26 == 5) block = p + 4;
+        if (points_at(k, klen, commit + p, commit_va + p, "nonce-seeds")) stored = p;
+        if (stored && !refused && (w & 0xff00001f) == 0x35000000) refused = p;
+        if (points_at(k, klen, commit + p, commit_va + p, "unknown device error; personalizations will be invalidated at next boot")) unknown = block;
+    }
+    if (!to || !seed || !unknown || !refused || !key) return 0;
+    static const uint32_t same[] = {0xa9402408, 0xa9002428, 0x52800000, 0xd65f03c0}, nothing[] = {0x52800000, 0xd65f03c0}; /* ldp x8, x9, [x0]; stp x8, x9, [x1]; mov w0, #0; ret */
+    uint32_t over = 0x14000000 | (uint32_t)((to - from) / 4), on = 0x35000000 | (uint32_t)((unknown - refused) / 4) << 5;
+    memcpy(f + from, &over, 4), memcpy(seed, same, sizeof same), memcpy(commit + refused, &on, 4), memcpy(key, nothing, sizeof nothing);
+    return 1;
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -446,7 +499,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     if (!in->sites) {
         old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
         old_time = getenv("UVM_HOST_TIME") && !atoi(getenv("UVM_HOST_TIME")) ? 0 : host_answers_time(AT(out->kc_pa), out->kc_size);
-        if (getenv("UVM_FULL")) old_built_in = built_in_disk((char *)AT(out->kc_pa), out->kc_size, "0,2"), old_no_store = no_settings_store((char *)AT(out->kc_pa), out->kc_size);
+        if (getenv("UVM_FULL")) old_built_in = built_in_disk((char *)AT(out->kc_pa), out->kc_size, "0,2"), old_no_store = no_settings_store((char *)AT(out->kc_pa), out->kc_size), old_no_cipher = no_cipher(AT(out->kc_pa), out->kc_size);
         old_moved_register = old_spares[0] ? answer_inside(AT(out->kc_pa), out->kc_size) : 0;
         old_switch_answered = old_answer ? answer_switch(AT(out->kc_pa), out->kc_size, old_answer, 0) : 0;
         old_no_switch = old_switch_answered ? 0 : no_memory_switch(AT(out->kc_pa), out->kc_size);

@@ -6,7 +6,7 @@
 dt_node *old_tree(int cpus);
 /* Whether the tree has the PCI host of port.h. */
 extern bool old_port, old_card;
-extern int old_clocks, old_clock_waits, old_time, old_built_in, old_no_store, old_moved_register, old_no_switch, old_switch_answered, old_idle_left_out, old_swaps_taken; /* the last four are 1 when the change was made */
+extern int old_clocks, old_clock_waits, old_time, old_built_in, old_no_store, old_no_cipher, old_moved_register, old_no_switch, old_switch_answered, old_idle_left_out, old_swaps_taken; /* the last four are 1 when the change was made */
 /* Registers, as CHIP_REG names them, that keep 64 bits inside the VM on this Mac, or 0: for the rights of pages and for the switch of runnable memory. */
 extern bool old_quiet; /* the kernel gets no serial port that it knows */
 enum { OLD_SPARES = 6 };
