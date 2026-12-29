@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 105
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 106
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,142 +15,41 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }
+      matrix: { version: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, lion] }
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev libarchive-tools 7zip > /dev/null
-          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery; set +e +o pipefail; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          cat > pages.txt <<'P'
-          2019/cert/041-88765-20191011-4e63a603-1fe7-4e99-9f06-3cfafd020ed5/SecUpd2018-002Sierra.dmg
-          2019/cert/041-88766-20191011-cdba6b55-0244-4d87-8258-cf906d1249ef/macOSUpd10.14.1Supplemental.dmg
-          2019/cert/041-88768-20191011-a8ab2695-1c07-4bf3-ab90-09158b1fcff0/SecUpd2018-003HighSierra.dmg
-          2019/cert/041-88770-20191011-fd773ceb-edbe-4abe-9568-7a54262d010e/macOSUpdCombo10.14.2.dmg
-          2019/cert/041-88789-20191011-aab5d9fe-c865-4912-9b89-5891c4fe8934/SecUpd2019-001HighSierra.dmg
-          2019/cert/041-88790-20191011-d3bb11c0-b003-4243-b64e-490962a5d06c/macOSUpd10.14.3Supplemental.dmg
-          2019/cert/041-88792-20191011-7bcb488d-8b8f-4e49-a59f-b525f210ec85/macOSUpd10.14.3.dmg
-          2019/cert/041-88801-20191011-52e72dfa-8092-43ed-bd36-481f80eaee8b/macOSUpdCombo10.14.3.dmg
-          2019/cert/041-89076-20191011-c2dc4020-8934-4ad2-a4a1-e30d23cefddd/macOSUpd10.13.4.dmg
-          2019/cert/041-90435-20191011-46835378-ebea-40c8-b95a-db48f6b0be34/macOSUpd10.13Supplemental.dmg
-          2019/cert/041-90500-20191011-7fcf35e8-f99e-43f3-8174-ee081e3c22f3/macOSUpd10.13.3.dmg
-          2019/cert/041-90501-20191011-37f6fda1-2122-4396-9c64-4c2d2da9182e/macOSUpd10.13.2.dmg
-          2019/cert/041-90779-20191011-f1ec81e0-6d20-4420-b93e-18d2a706d8eb/macOSUpd10.13.1Supplemental.dmg
-          2019/cert/041-90782-20191011-05073080-36d1-4b69-8d29-1d01432255b3/macOSUpd10.13Supplemental.dmg
-          2019/cert/041-90788-20191011-20b43a9a-d924-432b-8c8a-483f08daecef/macOSUpd10.13.2Supplemental.dmg
-          2019/cert/041-90805-20191011-f9259426-466a-4426-b36f-771fb3161ff7/macOSUpd10.13.2iMacProSupplemental.dmg
-          2019/cert/041-90810-20191011-68435a16-e48f-4d45-9287-2bee950f77a6/macOSUpd10.13.3iMacProSupplemental.dmg
-          2019/cert/041-90811-20191011-d244f055-4dc8-4dd2-bb54-71393175fd37/macOSUpd10.13.3.dmg
-          2019/cert/041-90812-20191011-a5d7494c-93c4-44e0-8bb5-ffc172179cd8/macOSUpdCombo10.13.2.dmg
-          2019/cert/041-90814-20191011-e4cf7103-2824-4707-a36e-e2bed7601596/macOSUpd10.13.3Supplemental.dmg
-          2019/cert/041-90815-20191011-f9d0d39a-f0d0-48e9-94b9-fa116199ebe5/macOSUpdCombo10.13.3.dmg
-          2019/cert/041-90862-20191011-30f3f4b6-15f6-4712-ae09-3e741845c90b/macOSUpd10.13.4Supplemental.dmg
-          2019/cert/041-91666-20191011-aef87da6-b07f-48f7-84ab-c264eb7871bb/macOSUpd10.13.5.dmg
-          2019/cert/041-91667-20191011-483db31f-f16e-49e0-9617-78f55bec1180/macOSUpdCombo10.13.5.dmg
-          2019/cert/041-91745-20191011-4c999ea6-d705-46b2-aa24-6cea428443c9/macOSUpd10.13.6.dmg
-          2019/cert/041-91756-20191011-bb717b5f-bc20-4a24-8923-096f743c5681/macOSUpd10.14.2.dmg
-          2019/cert/041-91757-20191011-abdea9e8-77a1-49a5-abcf-694422262e77/macOSUpd10.13.6Supplemental.dmg
-          2019/cert/041-91759-20191011-01650bca-c2ef-42de-b8a8-63c3fd7d55bc/macOSUpdCombo10.13.6.dmg
-          2019/cert/041-92743-20191011-2f320831-c69c-46c1-aff3-b882d5cccdad/macOSUpd10.14.1.dmg
-          2019/cert/061-41408-20191024-e12bb1d6-b267-4836-9a00-2d3d3341646f/macOSUpd10.14.6Supplemental.dmg
-          2019/cert/061-41412-20191024-da84aefe-51e5-4548-99fb-b1f7e0a6455f/macOSUpdCombo10.14.6.dmg
-          2019/cert/061-41423-20191024-3b2d1639-dbcf-449d-b0cb-0f922f1bda8b/macOSUpd10.14.6.dmg
-          2019/cert/061-41807-20191024-e1f5cfe8-c906-4b7f-90b5-0ad98850cbd5/SecUpd2019-005HighSierra.dmg
-          2019/cert/061-41817-20191025-b4a83d86-e31a-415a-800d-35c365195f6e/macOSUpd10.14.5Supplemental.dmg
-          2019/cert/061-41819-20191025-872a117e-cba8-4723-aadf-3d636c0d0678/SecUpd2019-002HighSierra.dmg
-          2019/cert/061-41820-20191025-233f71a8-517c-4217-a4b5-9f01f7370040/SecUpd2019-003HighSierra.dmg
-          2019/cert/061-41821-20191025-a94dca04-679c-4c95-8965-1737c5c22d9c/macOSUpd10.14.5.dmg
-          2019/cert/061-41822-20191025-76dd95be-c0df-43c9-ba6c-2c2c470a08bf/macOSUpdCombo10.14.5.dmg
-          2019/cert/061-41824-20191025-13cecb5e-9521-48ba-89be-2f8c8125f99c/macOSUpdCombo10.14.4.dmg
-          2019/cert/061-41829-20191025-93e68605-ed90-412d-8f7b-da174c871a3c/macOSUpd10.14.4.dmg
-          2019/macos/041-83633-20191029-733f5df7-e13c-4218-9876-7e962c32c5bb/macOSUpd10.15.1.dmg
-          2019/macos/061-12718-20191210-545e2aeb-bf0e-4471-8351-29bbc0b8401b/SecUpd2019-002Mojave.dmg
-          2019/macos/061-27894-20191029-28a75d82-9ae7-4547-8f74-7d06df73f750/SecUpd2019-006HighSierra.dmg
-          2019/macos/061-27896-20191029-4810aeb4-94bd-4df0-85b1-548113a6d24e/SecUpd2019-001Mojave.dmg
-          2019/macos/061-45392-20191210-476e1750-d585-4e8c-babb-b2b9d04795c0/SecUpd2019-007HighSierra.dmg
-          2019/macos/061-62611-20191211-7a5f1f94-0475-4e48-8325-20a5ceaba7d8/macOSUpdCombo10.15.2.dmg
-          2020/macos/001-08573-20200714-0996400b-0c1a-4dc9-9510-274ba6163785/SecUpd2020-004HighSierra.dmg
-          2020/macos/001-12338-20200528-5f0098c4-6576-447e-a516-69fd32511f94/macOSUpd10.15.5.dmg
-          2020/macos/001-12340-20200528-adf82b4a-8080-4d8b-950c-6b4c2ea195a3/macOSUpd10.15.5Supplemental.dmg
-          2020/macos/001-12346-20200528-c8559404-82ce-4926-a8cf-a2ff6630fe44/macOSUpdCombo10.15.5.dmg
-          2020/macos/001-12353-20200601-b6f30bdc-0ca8-4c36-9737-82de5737bd96/SecUpd2020-003HighSierra.dmg
-          2020/macos/001-22636-20200810-1302b5ed-3d5a-41b3-b892-a0e4b4d197a6/macOSUpd10.15.6.dmg
-          2020/macos/001-26310-20200714-e6a25de7-33b9-46eb-bb7d-cbdacda4f7dc/SecUpd2020-004Mojave.dmg
-          2020/macos/001-36818-20200810-83639e51-9e1a-4266-806b-8dbb8b715777/macOSUpd10.15.6Supplemental.dmg
-          2020/macos/001-48329-20200924-122a4260-eb65-4492-b08e-f69dfa22c2dc/SecUpd2020-005Mojave.dmg
-          2020/macos/001-48383-20200924-dfcdb1e6-e5c7-47bf-883c-0808ac829113/SecUpd2020-005HighSierra.dmg
-          2020/macos/001-51034-20200922-d387b102-e417-4bac-a779-1a4c34632dfe/macOSUpd10.15.7.dmg
-          2020/macos/001-51036-20200922-5a779a62-abfc-47ae-96a0-f801a4e0d634/macOSUpdCombo10.15.7.dmg
-          2020/macos/001-57229-20201103-f4a6f7bd-6d4f-40b7-ad72-1e979b32b671/macOSUpd10.15.7.dmg
-          2020/macos/001-69961-20201103-fe1663ca-c874-4f17-b1ee-07b1dce871ab/macOSUpd10.15.7Supplemental.dmg
-          2020/macos/001-72527-20201102-6b739fd5-5685-4d8d-96ca-50f762cab6c3/SecUpd2020-006HighSierra.dmg
-          2020/macos/001-72535-20201103-4257080a-b809-41ac-9924-6e5d7ce73963/SecUpd2020-006Mojave.dmg
-          2020/macos/001-88087-20201214-9cd71c15-0fe9-4613-8b80-454fb5a5b4d0/SecUpd2020-007Mojave.dmg
-          2020/macos/001-88091-20201214-6a779724-e66e-4dff-b4af-93751f8a1f66/SecUpd2020-001Catalina.dmg
-          2020/macos/001-96200-20210120-c4ac3c47-65a8-4c0c-a74d-cc205e8bc824/SecUpd2021-001Mojave.dmg
-          2020/macos/001-96203-20210120-355ef80d-c55b-4e2a-804d-2e54cc7b411e/SecUpd2021-001Catalina.dmg
-          2020/macos/061-44388-20200128-3badc52c-6391-412c-86d9-fc2aaf9514e0/macOSUpd10.15.3.dmg
-          2020/macos/061-62373-20200128-6235e616-1894-403e-9676-c160d41e6c82/macOSUpdCombo10.15.3.dmg
-          2020/macos/061-64343-20200128-b5b1a16e-c06a-4ae2-9649-7b30d037e001/SecUpd2020-001Mojave.dmg
-          2020/macos/061-64350-20200128-138a02e9-d4ad-4a1f-80e3-a07fc10bef58/SecUpd2020-001HighSierra.dmg
-          2020/macos/061-78583-20200612-ffdd2fad-51fc-400f-9278-8bd8ff390cd6/macOSUpd10.15.5.dmg
-          2020/macos/061-90106-20200520-c30a1761-e8a5-4b86-af96-a09d892cac97/SecUpd2020-003Mojave.dmg
-          2020/macos/061-90746-20200319-43428f02-227d-4756-83dc-286bdae19732/SecUpd2020-002Mojave.dmg
-          2020/macos/061-90747-20200319-5ded2636-188e-428b-90e6-2ed1507f6f46/SecUpd2020-002HighSierra.dmg
-          2020/macos/061-96007-20200408-d0aa6c1c-fa5e-45b2-80c4-176f885e2d98/macOSUpd10.15.4.dmg
-          2020/macos/061-96010-20200408-af63d20e-61e1-4442-9dde-c577e9247b91/macOSUpdCombo10.15.4.dmg
-          2020/macos/061-96659-20200408-331f18ad-0639-47d7-acd1-bbf856e24192/macOSUpd10.15.4Supplemental.dmg
-          2021/macos/002-23746-20211020-C02DF784-3A8C-4D27-9C9F-79EF0010FE42/SecUpd2021-007Catalina.dmg
-          2021/macos/002-31089-20211207-DAABD443-A610-4522-A54D-3EEFCE16EA81/SecUpd2021-008CatalinaManual.dmg
-          2021/macos/071-05175-20210207-03280719-b9d8-45d1-ac9d-263b0db3d7f6/SecUpd2021-002Mojave.dmg
-          2021/macos/071-05427-20210207-b65aec0c-f253-4ffe-9f4b-315edb84de46/SecUpd2021-001Catalina.dmg
-          2021/macos/071-21341-20210414-2ef3edc1-cc0c-4035-85df-492211f7422a/SecUpd2021-003Mojave.dmg
-          2021/macos/071-28857-20210521-540e2feb-2bfc-474e-8679-258749df81ec/SecUpd2021-003Catalina.dmg
-          2021/macos/071-28862-20210521-6747a4b2-ac3c-42a3-8aa1-49f5f1024dfe/SecUpd2021-004Mojave.dmg
-          2021/macos/071-29319-20210426-1B6DFCFA-27FB-46FE-AD08-FA8F986FD805/SecUpd2021-002Catalina.dmg
-          2021/macos/071-41288-20210729-CEC04B4D-DF02-48DD-817A-8681306121E1/SecUpd2021-004Catalina.dmg
-          2021/macos/071-44388-20210729-E9ABD965-02E6-4DDB-B671-C9791D4F5006/SecUpd2021-005Mojave.dmg
-          2021/macos/071-97376-20210910-62B4C565-E6C8-4D0A-96B3-1BE5112E4C36/SecUpd2021-005Catalina.dmg
-          2022/macos/002-56999-20220125-DF55B049-F69C-429C-A119-C2E647FD97F5/SecUpd2022-001Catalina.dmg
-          2022/macos/002-64850-20220308-268A613D-8ACE-4602-A421-8C8EAD393CA9/SecUpd2022-003CatalinaManual.dmg
-          2022/macos/002-83066-20220517-CD03500E-5E39-4709-B6F9-80F2447B7282/SecUpd2022-004Catalina.dmg
-          2022/macos/012-08542-20220714-C1883E50-94A6-426E-94D3-DFB49BBC62BE/SecUpd2022-005Catalina.dmg
+          sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip > /dev/null
+          mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH
+          if [ ${{ matrix.version }} = lion ]; then
+            curl -fsSL --compressed https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog | grep -o "http[^<]*041-85207[^<]*pkg" | sort -u | tee urls | sed 's/^/GOT|/'
+            u=$(head -1 urls); curl -fsS -o x.pkg "${u/http:/https:}" && bsdtar -tvf x.pkg | head -20 | sed 's/^/GOT|/'; mkdir w; bsdtar -xf x.pkg -C w; for f in $(find w -name Payload); do (mkdir -p p; cd p; bsdtar -xf "../$f"); done; find p w -type f -size +20k -printf "GOT|%p|%s\n" | head -20
+            d=$(find p w -name "RecoveryHDMeta.dmg" | head -1); 7z x -y -om "$d" > /dev/null; find m -type f -printf "GOT|%p|%s\n" | head; b=$(find m p w -name BaseSystem.dmg | head -1); k/recovery "$b" out 2>&1 | tail -3 | sed 's/^/GOT|/'; sha256sum "$b" | sed 's/^/GOT|/'
+            exit 0
+          fi
+          python3 - ${{ matrix.version }} > work.txt <<'P'
+          import json, sys
+          r = [x for x in json.load(open('intel-guests/releases-intel.json'))['releases'] if x['recovery']['from'] == 'update']
+          for i, x in enumerate(r):
+              if i % 12 == int(sys.argv[1]): y = x['recovery']; print(x['version'] + '-' + x['build'], y['address'], y.get('package', '-'), y['member'], sep='|')
           P
-          sed -n '/^key=/,/^}/p' intel-guests/recovery/fetch.sh > pieces.sh
-          cat > work.py <<'P'
-          import plistlib, urllib.request, gzip, sys
-          def get(u):
-              r = urllib.request.urlopen(urllib.request.Request(u, headers={'Accept-Encoding': 'gzip'})).read()
-              return gzip.decompress(r) if r[:2] == b'\x1f\x8b' else r
-          c = plistlib.loads(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog'))
-          out = []
-          for k, p in sorted(c['Products'].items()):
-              f = {x['URL'].rsplit('/', 1)[1]: x for x in p['Packages']}
-              e = f.get('InstallESDDmg.pkg'); b = f.get('BaseSystem.dmg')
-              if b: out.append(('installer', k, b['URL'], b['Size'], e['URL'] if e else '-', e['Size'] if e else 0)); continue
-              for n, x in f.items():
-                  if n.endswith('RecoveryHDUpdate.pkg'): out.append(('package', k, x['URL'], x['Size'], '-', 0))
-          out += [('page', '-', 'https://updates.cdn-apple.com/' + l.strip(), 0, '-', 0) for l in open('pages.txt') if l.strip()]
-          for i, o in enumerate(out):
-              if o[0] == 'page' and i % 12 == int(sys.argv[1]): print(*o, sep='|')
+          while IFS='|' read -r v url package member; do
+            rm -rf w; mkdir w; at=
+            case $url in http*) ;; *)
+              curl -fsS --retry 3 -o w/x.dmg "https://updates.cdn-apple.com/$url"; size=$(stat -c %s w/x.dmg); (cd w && 7z x -y -oa x.dmg "*/$package" > /dev/null 2>&1); bsdtar -xOf "$(find w/a -name "$package" | head -1)" "$member" > w/meta; rm -rf w/a
+              k/recovery disk w/x.dmg w/raw > w/said 2>&1 || cat w/said; rm w/x.dmg
+              at=$(python3 -c "
+          import mmap
+          r = open('w/raw', 'rb'); m = mmap.mmap(r.fileno(), 0, prot=mmap.PROT_READ); w = open('w/meta', 'rb').read(); a = m.find(w[:65536])
+          print('AT|$url|%d|%d' % (a, len(w)) if a >= 0 and m[a:a + len(w)] == w else 'NOT in one piece: %d' % a)"); rm w/raw w/meta; echo "$at"
+              python3 - "$v" "$at" <<'P'
+          import json, sys
+          f = 'intel-guests/releases-intel.json'; d = json.load(open(f)); p = sys.argv[2].split('|')
+          for x in d['releases']:
+              if x['version'] + '-' + x['build'] == sys.argv[1] and len(p) == 4: x['recovery'].update(at=int(p[2]), length=int(p[3]))
+          json.dump(d, open(f, 'w'))
           P
-          python3 work.py ${{ matrix.version }} > work.txt; wc -l work.txt
-          while IFS='|' read -r kind product url size esd esdsize; do
-            rm -rf w; mkdir -p w/a w/b; u=${url/#http:/https:}; f=w/x.${url##*.}; package=-
-            curl -fsS --retry 3 -o $f "$u" || { echo "GOT|$kind|$product|$u|no download"; continue; }
-            size=$(stat -c %s $f)
-            case $kind in
-              installer) mv $f w/base.dmg; curl -fsS -o w/base.dmg.pieces "${u%.dmg}.chunklist" ;;
-              *)
-                p=$f
-                if [ $kind = page ]; then ours=$(./recovery disk $f w/raw 2>&1 | tail -1 | cut -c1-90); rm -f w/raw; 7z x -y -ow/a $f > /dev/null 2>&1; rm $f; package=$(cd w/a && find . -name "*.pkg" -size +100M | head -1); [ -n "$package" ] || { echo "GOT|$kind|$product|$u|no package|$ours|$(find w/a -type f | head -3 | tr '\n' ' ')"; continue; }; mv "w/a/$package" w/x.pkg; package="${package#./} ($ours)"; p=w/x.pkg; fi
-                sig=$(bash intel-guests/recovery/xarsig.sh $p > /dev/null 2>&1 && echo signed || echo unsigned)
-                m=$(bsdtar -tf $p | grep "RecoveryHDMeta.dmg$" | head -1); [ -n "$m" ] || { echo "GOT|$kind|$product|$u|$package|nothing inside: $(bsdtar -tf $p | tr '\n' ' ' | cut -c1-300)"; continue; }
-                bsdtar -xOf $p "$m" > w/meta.dmg; rm $p; ./recovery disk w/meta.dmg w/raw > /dev/null 2>&1; ./recovery file w/raw BaseSystem.dmg w/base.dmg; ./recovery file w/raw BaseSystem.chunklist w/base.dmg.pieces; rm -f w/raw w/meta.dmg; package="$package $m" ;;
-            esac
-            file=w/base.dmg; . ./pieces.sh; list=$(pieces > w/said 2>&1 && echo pieces-signed || echo "pieces: $(head -c 100 w/said)")
-            [ -s w/base.dmg ] || { echo "GOT|$kind|$product|$u|$package|$list"; continue; }
-            sum=$(sha256sum w/base.dmg | cut -d' ' -f1); b=$(stat -c %s w/base.dmg)
-            ./recovery w/base.dmg w/out > w/said 2>&1; ./recovery file w/out/disk.img System/Library/CoreServices/SystemVersion.plist w/v > /dev/null 2>&1
-            v=$(tr -d '\n\t' < w/v | sed 's/.*<key>ProductVersion<.key><string>\([^<]*\).*/\1/'); n=$(tr -d '\n\t' < w/v | sed 's/.*<key>ProductBuildVersion<.key><string>\([^<]*\).*/\1/')
-            echo "GOT|$kind|$product|$u|$size|$package|${sig:--}|$list|$b|$sum|$v|$n|$(strings -a w/out/kernel | grep -m1 -o "Darwin Kernel Version [^:]*: [^;]*")|$esd|$esdsize"
+              ;; esac
+            s=$(date +%s); UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json bash k/fetch.sh "$v" w/base.dmg > w/said 2>&1; echo "GOT|$v|fetched $?|$(tail -1 w/said | cut -c1-150)|$(stat -c %s w/base.dmg)|$(($(date +%s) - s)) s"
           done < work.txt

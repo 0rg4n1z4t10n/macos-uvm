@@ -31,7 +31,8 @@ BUILDS = """
 """
 
 # Builds that only the unpacked files named, with the date of the update that brings them; the other builds without a date are installers that Apple made anew later.
-LATER = {"18G8022": "2021-02-09", "18G9028": "2021-04-26", "18G9216": "2021-05-24", "18G9323": "2021-07-21", "19H2036": "2026-02-02"}
+LATER = {"18G1012": "2019-10-29", "18G2022": "2019-12-10", "18G3020": "2020-01-28", "18G4032": "2020-03-24", "18G5033": "2020-05-26", "18G6020": "2020-07-15", "18G6032": "2020-09-24", "18G6042": "2020-10-01",
+         "18G7016": "2020-11-12", "18G8012": "2021-02-01", "19C58": "2019-12-10", "17C2205": "2018-01-08", "17D2047": "2018-01-23", "18G8022": "2021-02-09", "18G9028": "2021-04-26", "18G9216": "2021-05-24", "18G9323": "2021-07-21", "19H2036": "2026-02-02"}
 NOTES = {"17F66a": "a test build of 10.13.5, the only whole installer of it in the catalog"}
 
 # The recovery service's one answer for each (compat/recoveries.json on the versions' branch): build, sum, bytes.
