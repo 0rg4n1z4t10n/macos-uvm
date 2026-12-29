@@ -58,7 +58,7 @@ if [ -s $paths ]; then
     echo "update_dyld_shared_cache: stops at $refused"
     [ -n "$refused" ] && [ -f "$refused" ] || break
     link=$(ls -l "$refused" | sed -n 's|.* -> ||p')
-    [ -z "$link" ] || refused=$(cd "${refused%/*}" && cd "$(dirname "$link")" && pwd -P)/${link##*/}
+    case $link in */*) refused=$(cd "${refused%/*}" && cd "${link%/*}" && pwd -P)/${link##*/} ;; ?*) refused=${refused%/*}/$link ;; esac
     mkdir -p "/private/var/root/aside${refused%/*}"
     mv "$refused" "/private/var/root/aside$refused"
     aside="$aside $refused"
