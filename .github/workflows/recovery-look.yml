@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 89
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 90
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,27 +22,11 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.7.5 10.9.5 10.10.5 10.11.6; do
+          for v in 10.7.5 10.8.5 10.9.5 10.10.5 10.11.6 10.12.6 10.13.6 10.15.7; do
             rm -rf base.dmg out root inner; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
             d=out/disk.img; [ $v != 10.7.5 ] || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }
             7z x -y -oroot "$d" -r CoreGraphics SkyLight 2>&1 | grep -iE "error|cannot" | head -5
-            f=$(find root \( -name CoreGraphics -o -name SkyLight \) -type f -size +3M -exec grep -l startupEnableUpdateTimeout {} + | head -1); echo "$f" | sed 's/.*Library//'
-            llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$f" > dis 2> /dev/null
-            python3 -I - <<'P'
-          import re
-          name = ''; body = {}
-          for l in open('dis', errors='replace'):
-              if not re.match(r'\s*[0-9a-f]+:?\s', l):
-                  if l.rstrip().endswith(':'): name = l.strip().rstrip(':'); body.setdefault(name, [])
-                  continue
-              body.setdefault(name, []).append(re.sub(r'^\s*[0-9a-f]+:?\s+', '', l.rstrip()).replace('\t', ' '))
-          for n, b in body.items():
-              if any(re.search(r'(callq|jmp|leaq).*CGXInitialEnableOfDisplayUpdates', l) for l in b):
-                  print('--', n[:110], len(b))
-                  k = [i for i, l in enumerate(b) if 'CGXInitialEnableOfDisplayUpdates' in l][0]
-                  for l in b[max(0, k - 14):k + 4]: print('    ', l[:120])
-                  up = [m for m, c in body.items() if any(re.search(r'(callq|jmp|leaq).*' + re.escape(n) + r'\\b', l) for l in c)]
-                  print('     called by', [u[:80] for u in up][:12])
-                  for u in up[:3]: print('       and that by', [m[:80] for m, c in body.items() if any(re.search(r'(callq|jmp|leaq).*' + re.escape(u) + r'\\b', l) for l in c)][:8])
-          P
+            find root \( -name CoreGraphics -o -name SkyLight \) -type f -size +1M | while read -r f; do echo "$f" | sed 's/.*Library//'; llvm-nm --arch=x86_64 -g --defined-only "$f" 2> /dev/null | grep -i "InitialEnable" | cut -c18-; done
+            [ $v = 10.9.5 ] || continue
+            llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$(find root -name CoreGraphics -type f -size +3M | head -1)" 2> /dev/null | grep -A42 '^_CGSInitialEnable' | cut -f2- | head -60
           done
