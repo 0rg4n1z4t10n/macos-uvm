@@ -38,7 +38,7 @@ static void join_try(int view, u32 asked, u32 which, const HostBlock *due) {
         const i64 off = cc_base + to->entry_word - branch, reach = plain ? 1 << 25 : 1 << 18;
         if (off < -reach || off >= reach)
             return;
-        *branch = plain ? (form & 0xFC000000u) | ((u32)off & 0x3ffffff) : (form & ~(0x7ffffu << 5)) | ((u32)off & 0x7ffff) << 5;
+        *branch = models_order && off == 1 && (form & 0xFC000000u) == 0x14000000u ? WORD_NOP : plain ? (form & 0xFC000000u) | ((u32)off & 0x3ffffff) : (form & ~(0x7ffffu << 5)) | ((u32)off & 0x7ffff) << 5;
         sys_icache_invalidate(branch, 4);
         joined_straight++;
         return;
