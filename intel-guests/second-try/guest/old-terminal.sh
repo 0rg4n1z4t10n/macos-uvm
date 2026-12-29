@@ -90,6 +90,8 @@ if [ -s $paths ]; then
 fi
 rm -f $paths
 pack_var
+# At its first start since the Mac's the window server keeps what the boot loader has drawn, the grey Apple, and shows no window for 3 s. It knows by this file.
+: > /private/var.copy/run/com.apple.WindowServer.didRunThisBoot
 ls -l /private/dyld
 df -m /
 rm /s
