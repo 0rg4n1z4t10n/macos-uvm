@@ -9,4 +9,6 @@
   A failed job now writes down what was on the screen instead, so that the second list is made from facts.
 - **What we can't test isn't passed:** 14 apps need an account, a camera, special hardware or an iPhone. The table says so.
 
+- **Three rounds of our list later, 44 apps do their own job,** from a sum in Calculator to an unpacked archive, on a VM without a network. The one that's left, Reminders, waits for our next correction. macOS itself was right each time.
+
 Table: `docs/apps/bundled.md`.
