@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 108
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 109
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [lion, two, u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15] }
+      matrix: { version: [u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -23,7 +23,7 @@ jobs:
           mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
           v=${{ matrix.version }}
-          if [ $v = lion ]; then
+          if [ $v = lion ]; then exit 0
             for u in 61/44/041-85207-A_OU0FWMNPJ2/5aa0pcncejxp2tgi6dntl2fsmtv39fpnj6 22/61/041-88043-A_U3JKFUBJRQ/sqlvr00cby13hmiju9ni8xsb1pyjr0hbfv; do
               rm -rf r; mkdir r; curl -fsS -o r/x.pkg "https://swcdn.apple.com/content/downloads/$u/RecoveryHDUpdate.pkg"; bash k/xarsig.sh r/x.pkg && echo "GOT|${u:6:9}|signed"; bsdtar -xf r/x.pkg -C r RecoveryHDMeta.dmg
               k/recovery disk r/RecoveryHDMeta.dmg r/raw > /dev/null; k/recovery file r/raw BaseSystem.dmg r/base.dmg; ls -l r/base.dmg | awk '{print "GOT|base", $5}'; sha256sum r/base.dmg | sed 's/^/GOT|/'
@@ -68,7 +68,7 @@ jobs:
               find t/a -name '*.pkg' -type f | while read -r p; do
                 bsdtar -xOf "$p" Distribution > t/d 2> /dev/null < /dev/null
                 inner=$(bsdtar -tf "$p" < /dev/null 2> /dev/null | grep 'Payload$' | grep -v 'Firmware\|FullBundle\|Recovery\|Patch\|Brain' | head -1)
-                echo "UPD|$n|$(python3 build.py "$p" "$inner" < /dev/null 2>&1 | tail -1)|$inner|$(tr -s ' \n\t' ' ' < t/d | grep -oE "[A-Za-z.\[\]]{0,30}(ersion|uild)[A-Za-z'\]]*, *'[0-9][0-9A-Za-z.]*'\)? *((&[lg]t;|[<>!=]=?)=? *-?[0-9]*)?" | awk '!s[$0]++' | tr '\n' ';' | cut -c1-1500)"
+                echo "UPD|$n|$(python3 build.py "$p" "$inner" < /dev/null 2>&1 | tail -1)|$inner|$(tr -s ' \n\t' ' ' < t/d | grep -oE "[]A-Za-z.[]{0,30}(ersion|uild)[]A-Za-z']*,? *'[0-9][0-9A-Za-z.]*'\)? *(&[lg]t;)?[<>!=]{0,3} *-?[0-9]*" | awk '!s[$0]++' | tr '\n' ';' | cut -c1-1500)"
               done
             done
             exit 0
