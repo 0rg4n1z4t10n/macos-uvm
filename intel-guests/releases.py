@@ -45,6 +45,8 @@ IMAGES = {
     "10.7.5": ("11G63", "2021/macos/041-7683-20210614-E610947E-C7CE-46EB-8860-D26D71F0D3EA/InstallMacOSX.dmg", 106383), "10.8.5": ("12F45", "2021/macos/031-0627-20210614-90D11F33-1A65-42DD-BBEA-E1D9F43A6B3F/InstallMacOSX.dmg", 106387),
     "10.10.5": ("14F27", "2019/cert/061-41343-20191023-02465f92-3ab5-4c92-bfe2-b725447a070d/InstallMacOSX.dmg", 102662), "10.11.6": ("15G31", "2019/cert/061-41424-20191024-218af9ec-cf50-4516-9011-228c78eda3d2/InstallMacOSX.dmg", 102662),
     "10.12.6": ("16G29", "2019/cert/061-39476-20191023-48f365f4-0015-4c41-9f44-39d3d2aca067/InstallOS.dmg", 102662)}
+# Apple's updates of a recovery system alone, in the catalog of 10.9 and older.
+ALONE = {"13A603": ("22/61/041-88043-A_U3JKFUBJRQ/sqlvr00cby13hmiju9ni8xsb1pyjr0hbfv", "427e16fdb46c98d0c1c9a806b8c73c939213545aba75349dc4fb404618e71f64", 481067537)}
 NO_RECOVERY = "Apple's servers have no recovery system of it that we found: not in the update catalog, on the support pages or from the recovery service"
 NO_FULL = "Apple's servers have no whole installer of it that we found; an update alone needs an installed system of the same line below it"
 
@@ -93,6 +95,8 @@ def main(look, out):
             r["recovery"] = new
     for r in all_.values():
         r.get("recovery", {}).update(places.get(r.get("recovery", {}).get("address"), {}))
+    for build, (address, sha, size) in ALONE.items():
+        all_[build]["recovery"] = {"from": "update", "address": "https://swcdn.apple.com/content/downloads/%s/RecoveryHDUpdate.pkg" % address, "bytes": size, "hash": sha, "member": "RecoveryHDMeta.dmg"}
     for version, (build, sha, size) in SERVICE.items():
         all_[build]["recovery"] = {"from": "service", **({"hash": sha, "bytes": size} if sha else {})}
     for version, (build, address, page) in IMAGES.items():
