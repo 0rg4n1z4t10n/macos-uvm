@@ -330,9 +330,17 @@ What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` ru
 
 ## All of an Intel macOS, not only its recovery
 
-**All of 10.15.7 shows its desktop on an M5 Max** (29 December 2026, first run). The recovery in the VM put 489,250 files on the new disk in 108 s, library cache included. The first start made the test user and took about 40 s to the desktop. The second logged in by itself: first command answered after 2.8 s from the VM's start, the Dock's process there after 5.7 s, the whole desktop in the picture taken at second 10, not in the one at second 5 [M, one start each].
+**All of 10.15.7 runs on an M5 Max, with its desktop and Terminal** (29 December 2026). The recovery in the VM put 489,250 files on the new disk in 108 s, library cache included. The first start makes the test user; the others log in by themselves. From the VM's start, with Apple's own kernel file, four processors and 4 GB:
 
-Two faults of that run, cured since: macOS asked what to do with "an unreadable disk", which was the small one that carries our agent's commands (it now has a partition of the kind `Apple_Boot`, which Apple's disk service leaves alone by its public source), and our test opened Terminal in the session of user 501 when the user was 502.
+| Start | Agent | First command answered | Dock's process there | Terminal's window there, asked for right after the Dock |
+|---|---|---|---|---|
+| second | 1.6 s | 2.7 s | 5.9 s | 10.2 s |
+| third | 2.2 s | 2.8 s | 6.0 s | 8.9 s |
+| fourth | 1.8 s | 2.8 s | 5.7 s | 9.1 s |
+
+The desktop itself is drawn between second 5.6 and 9.5. A command typed into Terminal by our agent answers in its window [M, one round]. 221 programs run by then.
+
+Two faults of the round before, cured: macOS asked what to do with "an unreadable disk", which was the small one that carries our agent's commands (it now has a partition of the kind `Apple_Boot`, which Apple's disk service leaves alone by its public source), and our test opened Terminal in the session of user 501 when the user was 502.
 
 | Release | Download | Apple's package of the system | Unpacked | Files and folders |
 |---|---|---|---|---|
@@ -363,6 +371,8 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
 - 10.9.5 needs 5 s more to its shell. Read in Apple's `launchctl.c`: before a single-user shell it waits until no driver is busy, 5 s at most, and some driver stays busy here. Which one isn't known; a usual start doesn't have this wait.
 - Windows are tried in 10.15.7 only.
+- In the full 10.15.7 only Terminal, Finder and the Dock have been looked at. No other program was opened.
+- The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM.
 
 ## Shared with the Apple silicon monitor
 
