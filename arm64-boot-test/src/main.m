@@ -976,6 +976,7 @@ static int open_app(const char *name) {
     int listener = ask_listen(app_socket, 7071);
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
     for (NSString *d in full ? SAFARI_DISKS : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
+    if (getenv("UVM_LAB_DISKS")) disks = [disks stringByAppendingFormat:@",%s", getenv("UVM_LAB_DISKS")];
     NSTask *vm = [NSTask new];
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
