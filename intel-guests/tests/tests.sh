@@ -112,10 +112,12 @@ full_ready() {
 }
 
 main() {
-  local need why made= from= try=0 n left tail
+  local need below why made= from= try=0 n left tail
   place
   case $system$number in recovery*) need=6 ;; full10.[789].* | full10.1[0-2].*) need=25 ;; *) need=36 ;; esac
-  [ "$system" = recovery ] || [ -z "$(collect updates "$here/releases-intel.json")" ] || need=$((need + 14))
+  below=; [ "$system" = recovery ] || below=$(collect updates "$here/releases-intel.json"); below=${below%% *}
+  [ -z "$below" ] || need=$((need + 14))
+  [ -z "$below" ] || [ ! -s "apple/$below/full/boot-uuid" ] || need=14
   [ -s "apple/$version/full/boot-uuid" ] && need=6
   keep=${UVM_TESTS_KEEP_GB:-16}
   [ "$(gb_free)" -ge $((need + keep)) ] || cannot "needs $need GB on the Mac's disk besides the $keep GB that stay free, $(gb_free) GB are free"
