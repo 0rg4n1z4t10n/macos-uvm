@@ -20,7 +20,7 @@ First command: from the program's start to the answer of the first command, in t
 | 13.0 | 161 | 1384 | 739 (649 to 758) | 591 (496 to 613) | 826 (731 to 848) |
 | 12.6.1 | 140 | 744, not quite a first start | **690** (637 to 714) | 525 (447 to 542) | 820 (815 to 920) |
 | 12.0.1 | 128 | 968 | 709 (655 to 714) | 538 (450 to 625) | 869 (782 to 872) |
-| 11.7.11 | – | – | 1036 (1024 to 1115) | 647, one start | 1566, one start |
+| 11.7.11 | – | 1596 | 1041 (1024 to 1061) | 672 (665 to 684) | 1596 (1586 to 1610) |
 | 11.6 | 143 | – | 2436 to 2616, older build | – | – |
 | 11.3 | 112 to 122 | – | 1031, one start | 625, one start | 1516, one start |
 | 11.2.3 | 143 | 3091, older build | 2441, older build, one start | – | – |
@@ -29,7 +29,7 @@ First command: from the program's start to the answer of the first command, in t
 
 - Bold: with translated sandbox rules (0.0.42 and later), 27.3.1 seven starts, the others five ([kept.md](kept.md)). The rest of 12 to 27 is from 0.0.40, five starts ([measured.md](measured.md)). A first start of 27.3.1 with 0.0.45 took 3734 ms, 27.0 2726, 26.0 2770, 15.0 1440, 14.0 1310, 13.0 1196, 12.0.1 1144 ([window-tests.md](window-tests.md)).
 - Load of the Mac: 2 to 5 for the first command and 0.0.40, 3 to 7 for the bold ones, of 18 processors.
-- 11.0.1 and 11.7.11: four and six starts with the A12Z's registers answered inside the VM. "Older build": before that change.
+- 11.0.1: four starts with the A12Z's registers answered inside the VM. "Older build": before that change. 11.7.11: Boot Test 0.0.60's program, five starts each after a first one, load 4 to 6, pictures looked at.
 
 ## All of macOS
 
