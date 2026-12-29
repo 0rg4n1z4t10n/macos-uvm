@@ -31,7 +31,7 @@ touch private/var/db/.AppleSetupDone
 # As in old-terminal.sh: two drivers that the window server would wait for, and one that 10.8 stops at.
 e=System/Library/Extensions
 for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext $e/AppleGraphicsControl.kext/Contents/PlugIns/ApplePolicyControl.kext; do
-  [ ! -e $f ] || sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' $f/Contents/Info.plist
+  [ ! -e $f ] || sed -i.apple -e 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' $f/Contents/Info.plist
 done
 touch $e
 job() { # FOLDER NAME COMMAND...
