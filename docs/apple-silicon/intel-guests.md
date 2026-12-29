@@ -474,6 +474,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - 10.11.6's and 10.12.6's Recovery: the bar of Apple's start picture stays on the screen beside Terminal's window.
 - The list of fonts is made once for a base. Fonts that are added to the base later need a new one; nothing checks that yet.
 - The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself now looks at `is_ram` there and goes again (`patches/kept.patch`), from the next build of it for the Mac on; our side's second try goes then.
+- 10.8.5's Recovery: the language window (LCA) ends with signal 6 when it is opened after the start ("Could not write domain /Library/Preferences/.GlobalPreferences"). Apple starts it before all others; whether our one memory disk in place of its twelve is why isn't looked at yet.
 - One first start on a new disk took 36 s and not 10; not explained.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
 - 10.9.5 and older need 5 s more to a single-user shell: Apple's own wait there, see above. A usual start doesn't have it.

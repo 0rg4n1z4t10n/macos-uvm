@@ -6,6 +6,7 @@
 #   next DONE FILE...         writes the paths of all tested apps to DONE; ends with 0 if the last start came to its end
 #   again ONLY FILE...        writes the paths of all apps that failed to ONLY; ends with 1 if there are none
 #   results PICTURES FILE...  adds all lines to RESULTS_DIR/results.jsonl, with pictures and logs of what failed; ends with 1 if something failed
+# A VM ends with 0 when it is switched off and 2 when it restarts.
 # FILE is test-N.txt, the first tries, or again-N.txt.
 use strict; use warnings; use JSON::PP; use File::Basename;
 my ($to, $version, $build, $system, $what, @rest) = @ARGV;
@@ -60,7 +61,7 @@ for my $file (@rest) {
 		}
 		push @items, { test => 'start', name => 'macOS', try => $try, at => 0, verdict => defined $first ? 'answers' : 'no answer', ms => $first // 0, ok => defined $first, log => [@log] };
 		push @items, { test => 'screen', name => 'macOS', try => $try, at => 0, verdict => defined $drawn ? 'draws' : 'no app drew a window', ms => $drawn // 0, ok => defined $drawn, log => [@log] } if defined $first;
-		push @items, { test => 'shutdown', name => 'macOS', try => $try, at => 0, verdict => ($result // '') eq 'exit 0' && !defined $how ? 'ends' : "didn't end by itself, " . ($result // 'no end'), ok => ($result // '') eq 'exit 0' && !defined $how, log => [@log] }
+		push @items, { test => 'shutdown', name => 'macOS', try => $try, at => 0, verdict => ($result // '') =~ /^exit [02]$/ && !defined $how ? 'ends' : "didn't end by itself, " . ($result // 'no end'), ok => ($result // '') =~ /^exit [02]$/ && !defined $how, log => [@log] }
 			if defined $end;
 		$ended = defined $end;
 		$_->{start} = $start for @items[$from .. $#items];

@@ -389,13 +389,23 @@ to_front(pid_t p)
 
 /* What the window server itself says of a program that doesn't take its events, as the list for ending programs shows it. */
 static bool
-stuck(pid_t p)
+stuck_now(pid_t p)
 {
 	bool (*unresponsive)(int, const struct psn *) = (bool (*)(int, const struct psn *))call("CGSEventIsAppUnresponsive");
 	int (*connection)(void) = (int (*)(void))call("_CGSDefaultConnection");
 	struct psn n;
 
 	return (unresponsive != NULL && connection != NULL && psn_of(p, &n) && unresponsive(connection(), &n));
+}
+
+/* A slow start isn't a hang: only what stays so for 10 s. */
+static bool
+stuck(pid_t p)
+{
+	for (int i = 0; i < 20; i++, rest(0.5))
+		if (!stuck_now(p))
+			return (false);
+	return (true);
 }
 
 static bool
