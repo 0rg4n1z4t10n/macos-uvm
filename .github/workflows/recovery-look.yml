@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 87
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 88
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,33 +22,23 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.9.5; do
-            rm -rf base.dmg out root; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
-            7z x -y -oroot out/disk.img -r CoreGraphics 2>&1 | grep -iE "error|cannot" | head -5
-            f=$(find root -name CoreGraphics -type f -size +3M | head -1); ls -l "$f" | cut -c1-60
-            which llvm-lipo > /dev/null && llvm-lipo "$f" -thin x86_64 -output thin 2> /dev/null || cp "$f" thin
-            strings -a thin | grep -iE "forcibly|re-enabled|timeout|first ?run|update.*disabled" | cut -c1-160 | head -30
+          for v in 10.7.5 10.9.5 10.10.5 10.11.6; do
+            rm -rf base.dmg out root inner; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
+            d=out/disk.img; [ $v != 10.7.5 ] || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }
+            7z x -y -oroot "$d" -r CoreGraphics SkyLight 2>&1 | grep -iE "error|cannot" | head -5
+            f=$(find root \( -name CoreGraphics -o -name SkyLight \) -type f -size +3M -exec grep -l startupEnableUpdateTimeout {} + | head -1); echo "$f" | sed 's/.*Library//'
             llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$f" > dis 2> /dev/null
             python3 -I - <<'P'
-          import re, struct
-          data = open('thin', 'rb').read()
-          name = ''; rows = []
+          import re
+          name = ''; body = {}
           for l in open('dis', errors='replace'):
-              m = re.match(r'\s*([0-9a-f]+):?\s+(.*)', l)
-              if not m:
-                  if l.rstrip().endswith(':'): name = l.strip().rstrip(':')
+              if not re.match(r'\s*[0-9a-f]+:?\s', l):
+                  if l.rstrip().endswith(':'): name = l.strip().rstrip(':'); body.setdefault(name, [])
                   continue
-              rows.append((int(m[1], 16), name, m[2].replace('\t', ' ')))
-          hit = {}
-          for k, (a, n, t) in enumerate(rows[:-1]):
-              m = re.search(r'(-?0x[0-9a-f]+)\(%rip\)', t)
-              if m and 'xmm' in t:
-                  o = rows[k + 1][0] + int(m[1], 16)
-                  if 0 < o < len(data) - 8 and struct.unpack_from('<d', data, o)[0] in (3.0, 3.1, 3.25, 3000.0, 3e9, 3e6): hit.setdefault(n, []).append((k, t))
-              if re.search(r'\$(0xbb8|0x2dc6c0|0xb2d05e00|0x4008000000000000)\b', t): hit.setdefault(n, []).append((k, t))
-          for n, l in hit.items():
-              print('--', n[:110], len(l))
-              for k, t in l[:3]:
-                  print('     ', ' | '.join(r[2][:90] for r in rows[max(0, k - 1):k + 7] if re.search('call|xmm|\\$0x', r[2]))[:420])
+              body.setdefault(name, []).append(re.sub(r'^\s*[0-9a-f]+:?\s+', '', l.rstrip()).replace('\t', ' '))
+          for n, b in body.items():
+              if any('startupEnableUpdateTimeout' in l or 'CGXUpdaterEnableOnTimeout' in l for l in b) or n == '_CGXUpdaterEnableOnTimeout':
+                  print('--', n[:110], len(b))
+                  for l in [l for l in b if re.search(r'call|"|xmm|^j|test|cmp', l)][:60]: print('    ', l[:130])
           P
           done
