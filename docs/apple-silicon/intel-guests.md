@@ -330,7 +330,9 @@ What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` ru
 
 ## All of an Intel macOS, not only its recovery
 
-28 December 2026, read on Linux in Apple's full installers; nothing started yet.
+**All of 10.15.7 shows its desktop on an M5 Max** (29 December 2026, first run). The recovery in the VM put 489,250 files on the new disk in 108 s, library cache included. The first start made the test user and took about 40 s to the desktop. The second logged in by itself: first command answered after 2.8 s from the VM's start, the Dock's process there after 5.7 s, the whole desktop in the picture taken at second 10, not in the one at second 5 [M, one start each].
+
+Two faults of that run, cured since: macOS asked what to do with "an unreadable disk", which was the small one that carries our agent's commands (it now has a partition of the kind `Apple_Boot`, which Apple's disk service leaves alone by its public source), and our test opened Terminal in the session of user 501 when the user was 502.
 
 | Release | Download | Apple's package of the system | Unpacked | Files and folders |
 |---|---|---|---|---|
@@ -348,6 +350,8 @@ What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` ru
 **What differs from a Mac's own 10.15.7:** HFS+ in place of APFS, one volume in place of two, and no recovery beside it. Apple's own recovery of that release runs from HFS+ too, on the same kernel.
 
 **The check:** Apple's signature on the package around it all, by `pkgutil`, and the sum in it for the disk image. Apple's list of the installer's pieces (`InstallESDDmg.chunklist`) fits neither the package nor the image in it, in 10.15.7 and 10.13.6.
+
+**10.7.5 and 10.8.5** (read on Linux, not started yet). Apple offers both installers on its support pages (106383 and 106387), 4.7 and 4.4 GB. They hold 40 to 60 packages and a list with conditions in place of one package. So there Apple's own `installer`, which their recoveries have, puts them on the new disk. It starts by a hook that Apple left in `/etc/rc.install` for its own network installations: a script named `/etc/rc.cdrom.preWS` or `/etc/rc.cdrom.postWS`, before and after the window server. The same hook opens Terminal alone in the recoveries of 10.7.5 to 10.12.6, in place of the language window. The packages' signature is good; Apple's certificate on them ran out in 2019, so it's checked for the day it was made.
 
 ## What is broken, to fix before this goes to master
 
