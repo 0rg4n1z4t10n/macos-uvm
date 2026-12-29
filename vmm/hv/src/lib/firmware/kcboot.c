@@ -103,6 +103,23 @@ struct boot_args {
 	uint32_t reserved[692];
 };
 
+/* What a kernel of 10.6 takes, the last one with version 1 (pexpert/i386/boot.h). */
+struct boot_args_1 {
+	uint16_t Revision, Version;
+	char CommandLine[1024];
+	uint32_t MemoryMap, MemoryMapSize, MemoryMapDescriptorSize, MemoryMapDescriptorVersion;
+	uint32_t Video[6];
+	uint32_t deviceTreeP, deviceTreeLength;
+	uint32_t kaddr, ksize;
+	uint32_t efiRuntimeServicesPageStart, efiRuntimeServicesPageCount, efiSystemTable;
+	uint8_t efiMode, reserved_1[3];
+	uint32_t reserved_2;
+	uint32_t performanceDataStart, performanceDataSize;
+	uint64_t efiRuntimeServicesVirtualPageStart;
+	uint32_t reserved_3[2];
+};
+
+_Static_assert(__builtin_offsetof(struct boot_args_1, efiMode) == 1096 && sizeof(struct boot_args_1) == 1128, "boot_args of version 1");
 _Static_assert(__builtin_offsetof(struct boot_args, kslide) == 1108, "boot_args layout");
 _Static_assert(__builtin_offsetof(struct boot_args, KC_hdrs_vaddr) == 1256, "boot_args layout");
 
@@ -502,6 +519,7 @@ fixed_addresses(const uint8_t *kc, size_t kc_size)
 static volatile uint32_t *cache_check;
 
 bool kcboot_clock_by_ratio;
+static int darwin;	/* the kernel's major version, 0 if it doesn't say */
 
 static void
 cache_check_off(const uint8_t *kc, size_t kc_size)
@@ -1615,10 +1633,6 @@ kcboot(void)
 		kept.commands_first = 1;
 		commands_first();
 	}
-	uint64_t text, text_end;
-	if (symbol_range(kc, (size_t)st.st_size, "_version", &text, &text_end) && text >= KERNEL_BASE && text + 32 - KERNEL_BASE <= lowmem &&
-	    memcmp(gpa(text - KERNEL_BASE), "Darwin Kernel Version ", 22) == 0)
-		kcboot_clock_by_ratio = atoi((const char *)gpa(text - KERNEL_BASE) + 22) < 12;
 	if (weakens("UVM_VMM_FIXED_ADDRESSES"))
 		fixed_addresses(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
@@ -1633,6 +1647,10 @@ kcboot(void)
 	}
 prepared:
 	free(key);
+	uint64_t text, text_end;
+	if (symbol_range(kc, (size_t)st.st_size, "_version", &text, &text_end) && text >= KERNEL_BASE && text + 32 - KERNEL_BASE <= lowmem &&
+	    memcmp(gpa(text - KERNEL_BASE), "Darwin Kernel Version ", 22) == 0)
+		darwin = atoi((const char *)gpa(text - KERNEL_BASE) + 22), kcboot_clock_by_ratio = darwin < 12;
 	if (kept.clock_later)
 		tell_the_time();
 	uvm_mark("kernel prepared");
@@ -1837,6 +1855,19 @@ prepared:
 		memcpy(ba->VideoV1, before_10_11, sizeof(before_10_11));
 	}
 	ba->KC_hdrs_vaddr = fileset ? mh_vm : 0;
+
+	if (darwin != 0 && darwin < 11) {
+		struct boot_args_1 old = {
+			.Revision = 6, .Version = 1, .efiMode = ba->efiMode, .deviceTreeP = ba->deviceTreeP, .deviceTreeLength = ba->deviceTreeLength,
+			.MemoryMap = ba->MemoryMap, .MemoryMapSize = ba->MemoryMapSize, .MemoryMapDescriptorSize = ba->MemoryMapDescriptorSize, .MemoryMapDescriptorVersion = 1,
+			.kaddr = ba->kaddr, .ksize = ba->ksize, .efiSystemTable = ba->efiSystemTable, .efiRuntimeServicesPageStart = ba->efiRuntimeServicesPageStart,
+			.efiRuntimeServicesPageCount = ba->efiRuntimeServicesPageCount, .efiRuntimeServicesVirtualPageStart = ba->efiRuntimeServicesVirtualPageStart,
+		};
+		memcpy(old.CommandLine, ba->CommandLine, sizeof(old.CommandLine));
+		memcpy(old.Video, ba->VideoV1, sizeof(old.Video));
+		memset(ba, 0, sizeof(*ba));
+		memcpy(ba, &old, sizeof(old));
+	}
 
 	uint64_t *gdt = gpa(gdt_pa);
 	gdt[1] = 0x00cf9a000000ffffull;
