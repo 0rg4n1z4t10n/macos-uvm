@@ -47,7 +47,7 @@ xnu() { # NAME PROCESSORS ROUND
 
 base() {
   version=${VERSION:-10.15.7}
-  # The window server waits until no driver is busy. Up to 10.12 Bluetooth's is for 30 s, looking for its chip, and a power driver for 5 s, waiting for another.
+  # The window server waits until no driver is busy. Up to 10.13 Bluetooth's is for 30 s, looking for its chip, and a power driver for 5 s, waiting for another (10.13: in agent).
   # 10.8's ApplePolicyControl, for Macs with two graphics cards, reads through a null pointer here.
   # 10.7's driver for the processor's power states uses MONITOR without asking whether there is one.
   unset UVM_VMM_NOT_LOADED
@@ -193,13 +193,14 @@ what_came() { grep -aE 'applesmc:|DSMOS|panic\(|LCA\+BT|language hint|prev-lang|
 # A start of DISK that runs the commands of guest/STEPS. gvproxy is the other end of the network card: its answers come from its own table, and it opens no
 # port on the Mac.
 agent() { # NAME PROCESSORS MB SECONDS STEPS DISK OPTIONS..., with more for the kernel's command line in ARGUMENTS
-  local name=$1 cpus=$2 mb=$3 seconds=$4 steps=$5 disk=$6 net=${TMPDIR:-/tmp} card=() switch start n; shift 6
+  local name=$1 cpus=$2 mb=$3 seconds=$4 steps=$5 disk=$6 net=${TMPDIR:-/tmp} card=() more= switch start n; shift 6
   net=${net%/}/uvm-n
   rm -f "$net" "$net.vm"; rm -rf results/line; ./agent make results/line
   ./gvproxy -config guest/net.yaml -listen-vfkit "unixgram://$net" > "results/$name-net.txt" 2>&1 & switch=$!
   for ((n = 0; n < 50; n++)); do [ -S "$net" ] && { card=(-s "6,virtio-tap,unixgram=$net"); break; }; sleep 0.1; done
+  case $version in 10.13*) more=,com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
   [ ${#card[@]} -gt 0 ] || echo "$name: no network, results/$name-net.txt says why"
-  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall UVM_VMM_ENGINE_KEPT=results/$version-${SYSTEM:+full-}${KERNEL:-agent}.kept \
+  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall$more UVM_VMM_ENGINE_KEPT=results/$version-${SYSTEM:+full-}${KERNEL:-agent}.kept \
     vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,ahci-hd,$disk" -s 5,ahci-hd,results/line/line.img ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
     -f "kcboot,${SYSTEM:-apple/$version}/${KERNEL:-boot}.kc,$(cat "${SYSTEM:-apple/$version}/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk${ARGUMENTS:+ $ARGUMENTS}" > /dev/null & start=$!
   ./agent run results/line "$seconds" "guest/$steps" > "results/$name-steps.txt" 2>&1
