@@ -54,11 +54,36 @@ dd if=/s bs=1048576 skip=4 count=1 of=/uvm-stacks 2> /dev/null
 cat > /var/root/.bash_profile << 'END'
 echo UVM-SHELL in Terminal > /dev/console
 sw_vers; ls /
-# What the first start has worked out, as the list of all fonts, waits for the next ones in the copy that they begin with.
-kept=/private/var.copy/uvm-kept
-[ -e /var/tmp/uvm-end ] || { touch /var/tmp/uvm-end; (sleep 15; mount; ps -axo pid,time,comm | sort -k2 -r | head -40; df -k
-  [ -e $kept ] || { mount -uw / && rm -rf /private/var.copy/folders && cp -pR /private/var/folders /private/var.copy/folders && : > $kept && du -sk /private/var/folders && find /private/var/folders -type f | head -30; }
-  echo UVM-END; sync; reboot -q) > /dev/console 2>&1 & }
+# What the first start has worked out, as the list of all fonts, waits for the next ones in the copy that they begin with. From 10.11 on the font service keeps none if
+# the system's disk can't be written, but takes a finished one that lies beside it: here it makes one, for a second Terminal, while the disk can be.
+[ -e /var/tmp/uvm-end ] || { touch /var/tmp/uvm-end; (sleep 15; mount; ps -axo pid,time,comm | sort -k2 -r | head -40; df -k; . /etc/uvm-kept.sh; echo UVM-END; sync; reboot -q) > /dev/console 2>&1 & }
+END
+cat > /etc/uvm-kept.sh << 'END'
+kept=/private/var.copy/uvm-kept r=/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/ReadOnlyDB
+fonts() { find /private/var/folders /private/tmp -name fontregistry.user 2> /dev/null | tail -1; }
+service() { ps -axo pid,comm | sed -n 's|^ *\([0-9]*\) .*/fontd$|\1|p' | xargs kill; }
+if [ ! -e $kept ] && mount -uw /; then
+  if [ -z "$(fonts)" ]; then
+    service
+    /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal &
+    sleep 15
+    service
+    sleep 1
+    f=$(fonts)
+    if [ -s "$f" ]; then
+      ls -l "${f%/*}"
+      mkdir -p $r
+      for x in "${f%/*}"/*.user*; do n=${x##*/}; cp -p "$x" "$r/${n/.user/.readonly}"; done
+      # Its journal is empty now, and one that lies beside it couldn't be written.
+      [ -s $r/fontregistry.readonly-wal ] || { rm -f $r/*-wal $r/*-shm; printf '\001\001' | dd of=$r/fontregistry.readonly bs=1 seek=18 conv=notrunc 2> /dev/null; }
+      chmod -R a+rX $r
+      ls -l $r
+    fi
+  fi
+  find /private/var/folders -type f | head -30
+  rm -rf /private/var.copy/folders
+  cp -pR /private/var/folders /private/var.copy/folders && : > $kept
+fi
 END
 cp /var/root/.bash_profile /var/root/.profile
 # With a list of programs behind this script: a cache of the libraries that they use, as a full macOS has one and recoveries don't.

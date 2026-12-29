@@ -21,10 +21,12 @@
 typedef struct {
     u64 home, span;
     u32 place, places;
-    u32 header; // its frame
+    u32 header; // its frame, or ~0 for one of the last start that this one hasn't met yet
+    u32 once; // seen at one address only: its pages are at home from the next start on
+    u64 sum; // of the header, which tells it from others at the next start
 } Image;
 static Image images[ANY_PLACES + 1]; // from 1
-static u32 image_count, image_places;
+static u32 image_count, image_places, images_read, images_met;
 static u16 place_image[ANY_PLACES];
 static u16 *header_image; // by frame
 
@@ -76,7 +78,7 @@ static void anywhere_init(void) {
     free(view_images);
     header_image = NULL;
     view_images = NULL;
-    image_count = image_places = 0;
+    image_count = image_places = images_read = images_met = 0;
     memset(place_image, 0, sizeof place_image);
     tr_image = 0;
     tr_moved = 0;
@@ -216,7 +218,18 @@ static u64 image_header(u64 page, u64 *span) {
     return 0;
 }
 
-static u32 image_new(u32 frame, u64 span) {
+static u64 kept_sum(u64 h, const void *data, size_t n);
+static u32 image_new(u32 frame, u64 span, bool once) {
+    const u8 *header = ram_at((u64)frame << 12);
+    const u32 commands = *(const u32 *)(header + 20);
+    const u64 sum = kept_sum(0xcbf29ce484222325ULL, header, commands < 4096 - 32 ? commands + 32 : 4096);
+    for (u32 i = 1; i <= images_read; i++)
+        if (images[i].header == ~0u && images[i].sum == sum && images[i].span == span) {
+            images[i].header = frame;
+            header_image[frame] = (u16)i;
+            images_met++;
+            return i;
+        }
     const u32 places = (u32)((span + 0xffffff) >> 24), n = image_count + 1;
     if (image_places + places > ANY_PLACES) {
         anywhere_full++;
@@ -224,7 +237,7 @@ static u32 image_new(u32 frame, u64 span) {
     }
     // Small ones don't all begin at the same place of what goes by an address's lower bits.
     const u64 room = (((u64)places << 24) - span) >> 12, off = (n * 0x9E3779B1u >> 8) % (room + 1);
-    images[n] = (Image){.home = ANY_ORIGIN + ((u64)image_places << 24) + (off << 12), .span = span, .place = image_places, .places = places, .header = frame};
+    images[n] = (Image){.home = ANY_ORIGIN + ((u64)image_places << 24) + (off << 12), .span = span, .place = image_places, .places = places, .header = frame, .once = once, .sum = sum};
     for (u32 i = 0; i < places; i++)
         place_image[image_places + i] = (u16)n;
     image_places += places;
@@ -256,14 +269,18 @@ static bool any_expected(int view, u64 page) {
     const int n = header_image ? any_head(view, page) : -1;
     fetch_cache_valid = 0;
     fetch_cache_next = 0;
-    return n >= 0 && header_image[view_images[view].head[n].frame];
+    if (n < 0)
+        return false;
+    const u32 frame = view_images[view].head[n].frame, image = header_image[frame] ? header_image[frame] : image_new(frame, view_images[view].head[n].span, true);
+    return image && !images[image].once;
 }
 
 static u64 any_home(int view, u64 page) {
     const int n = any_head(view, page);
     if (n < 0)
         return 0;
-    const u32 frame = view_images[view].head[n].frame, image = header_image[frame] ? header_image[frame] : image_new(frame, view_images[view].head[n].span);
+    const u32 frame = view_images[view].head[n].frame, image = header_image[frame] ? header_image[frame] : image_new(frame, view_images[view].head[n].span, false);
+    images[image].once = false;
     const u64 off = page - view_images[view].head[n].at;
     return image && off < images[image].span ? images[image].home + off : 0;
 }
@@ -301,6 +318,19 @@ static u32 any_key(int view, u64 frame, u64 page) {
     tr_moved = moved;
     anywhere_given++;
     return KEY_PAGE | ANY_WAY << PAGE_WAY_SHIFT | (u32)(frame >> 12);
+}
+
+// The images of the last start, for kept.h. Not once they have used up most of the places: the homes are given out anew then.
+static u32 images_to_keep(void) { return header_image && image_places <= ANY_PLACES / 4 * 3 ? image_count : 0; }
+static void images_back(u32 count) {
+    image_count = images_read = count;
+    for (u32 n = 1; n <= count; n++) {
+        images[n].header = ~0u;
+        images[n].once = false;
+        for (u32 i = 0; i < images[n].places; i++)
+            place_image[images[n].place + i] = (u16)n;
+        image_places = images[n].place + images[n].places;
+    }
 }
 
 // An address of the program in a word that the monitor reads: it adds the distance of the place named in the highest bits.

@@ -23,7 +23,8 @@
 # old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
 # old-terminal: only when asked for. The same (OLD="10.12.6 ... 10.7.5") without Apple's language window: Terminal alone, three starts each, about 4 min for each version.
 # old-cached: only when asked for. As old-terminal, on a disk 1 GB larger, with a cache of the system's libraries as a full macOS has one, made once by Apple's own
-# update_dyld_shared_cache in the VM: some minutes more for each version. With STACKS=1 what Terminal and the window server wait for, five times a second (uvm-stacks).
+# update_dyld_shared_cache in the VM: some minutes more for each version. With STACKS=1 what Terminal and the window server wait for, five times a second (uvm-stacks);
+# the same for quick, small, cached and linked.
 # snow: only when asked for. The kernel of 10.6.8 from Apple's update, 337 MB once, without drivers, up to our own first program.
 # old-full: only when asked for. All of 10.8.5 and 10.7.5, or with OLD also 10.12.6, 10.11.6 and 10.10.5, 4.4 to 5.7 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
 # the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
@@ -479,6 +480,11 @@ for step in $steps; do
         [ -z "$KERNEL" ] || [ -s "apple/$version/$KERNEL.kc" ] || { echo "$name: no $KERNEL.kc"; continue; }
         with_screen results/$name
         [ "$n" = 0 ] || export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
+        [ -z "${STACKS:-}" ] || { # uvm-stacks on a disk of its own, so that a disk that was made before does
+          dd if=guest/uvm-stacks of=results/stacks.img bs=1048576 conv=sync 2> /dev/null
+          { echo 't=/private/var/tmp/st; for d in 0 1 2 3 4 5; do dd if=/dev/rdisk$d bs=1048576 count=1 of=$t 2> /dev/null && grep -q "uvm-stacks:" $t && break; done; chmod 755 $t; for p in Terminal:60 fontd:60 WindowServer:30; do $t ${p%:*} ${p#*:} 100 > /dev/console 2>&1 & done'; cat guest/$steps_file; } > guest/with-stacks
+          steps_file=with-stacks; disks+=(-s 9,ahci-hd,results/stacks.img)
+        }
         ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
         [ $step-$n != linked-1 ] || kernels_out
         what_came results/$name.txt

@@ -23,7 +23,7 @@
 typedef struct {
     u64 magic, settings;
     u64 blocks, code_words, maps, copies, islands[2], reasons, reason_bytes;
-    u32 block_size, unused;
+    u32 block_size, images;
 } KeptHeader;
 
 static u32 kept_count; // blocks that came from the file: the first ones of the first part
@@ -48,7 +48,7 @@ static u64 kept_settings(void) {
     const u8 set[] = {
         cfg.precise_flags, cfg.has_tzcnt_lzcnt, cfg.hybrid, cfg.keep_kernel_tables, cfg.no_bulk_rep, cfg.no_return_prediction, cfg.all_flags_live,
         cfg.profile_shift_helpers, cfg.inline_shr8, cfg.page_rep, cfg.recip_tables, ctx_ptr->vcpu_count > 1, ctx_ptr->clts_on_host != 0,
-        ctx_ptr->fpcr_merges_scalar != 0, (u8)tr_dense,
+        ctx_ptr->fpcr_merges_scalar != 0, (u8)tr_dense, header_image != NULL,
     };
     u64 h = kept_sum(0xcbf29ce484222325ULL, TR_BUILD, sizeof TR_BUILD);
     h = kept_sum(h, set, sizeof set);
@@ -130,6 +130,7 @@ static int kept_parts(const KeptHeader *h, KeptPart *part) {
     part[n++] = (KeptPart){block_table, h->blocks * sizeof(BlockEntry)};
     part[n++] = (KeptPart){pc_map, h->maps * sizeof(PcMap)};
     part[n++] = (KeptPart){read_copies, h->copies};
+    part[n++] = (KeptPart){images + 1, h->images * sizeof *images};
     return n;
 }
 
@@ -163,7 +164,7 @@ static bool kept_load(void) {
     if (fd < 0)
         return false;
     bool good = kept_io(fd, false, &h, sizeof h, &offset) && h.magic == KEPT_MAGIC && h.settings == kept_settings() && h.block_size == sizeof(HostBlock) &&
-                kept_fits(&h) && h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.reason_bytes <= 1 << 20 &&
+                kept_fits(&h) && h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.images <= ANY_PLACES && h.reason_bytes <= 1 << 20 &&
                 !hblock_count[0] && !fstat(fd, &st) && !cfg.no_reuse;
     char *reasons = good ? malloc(h.reason_bytes + 1) : NULL;
     int parts = good ? kept_parts(&h, part) : 0;
@@ -180,6 +181,7 @@ static bool kept_load(void) {
         return false;
     }
     reasons[h.reason_bytes] = 0;
+    images_back(h.images);
     for (char *r = reasons; stop_reason_count < h.reasons; r += strlen(r) + 1)
         stop_reasons[stop_reason_count++] = r;
 
@@ -281,8 +283,6 @@ static bool kept_reuse_page(u32 key, int cpl, u64 rip, TrResult *res) {
 
 // A block of the file for this address, and with it the others of its page that still hold.
 static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
-    if (KEY_MOVES(key))
-        return false;
     if (kept_count && KEY_IS_PAGE(key))
         return kept_reuse_page(key, cpl, rip, res);
     if (!kept_count || !(key & KEY_DOMAIN))
@@ -417,7 +417,7 @@ bool tr_kept_save(const char *path) {
     const char *code = getenv("UVM_VMM_ENGINE_CODE");
     KeptHeader h = {
         .magic = KEPT_MAGIC, .settings = kept_settings(), .block_size = sizeof(HostBlock), .blocks = hblock_count[0], .code_words = (u64)(way_end[0] - cc_base),
-        .maps = pc_map_used[0], .copies = read_copied[0], .reasons = stop_reason_count,
+        .maps = pc_map_used[0], .copies = read_copied[0], .reasons = stop_reason_count, .images = images_to_keep(),
         .islands = {(u64)(island_cursor[0] - cc_base) - (OFF_STUBS - OFF_CC + 4096) / 4, (u64)(island_cursor[1] - cc_base) - (OFF_STUBS_0B - OFF_CC + 4096) / 4},
     };
     KeptPart part[12];
@@ -435,7 +435,7 @@ bool tr_kept_save(const char *path) {
             *entry = WORD_DEAD;
         else if (*entry != WORD_DEAD)
             hb->read_bytes = 0;
-        if (KEY_MOVES(hb->view))
+        if (KEY_MOVES(hb->view) && !h.images)
             hb->read_bytes = 0;
         hb->dead = true;
         hb->on_frame = hb->on_page = hb->on_view = false;
@@ -486,7 +486,7 @@ void tr_census(void) {
     fprintf(stderr, "engine: %llu returns from a fault or an interrupt went on in the middle of a block\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->resumed);
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
     fprintf(stderr, "engine: %llu calls and %llu jumps to another page looked up or checked on their way, %u words lead to a check\n", (unsigned long long)stats.call_tails, (unsigned long long)stats.jump_tails, tag_way_count);
-    fprintf(stderr, "engine: pages asked for that others have elsewhere: %llu found at home, %llu not, %llu of no program that was found, %llu without room; %u programs, %llu distances noted, %llu times after another program\n", (unsigned long long)anywhere_given, (unsigned long long)anywhere_not, (unsigned long long)anywhere_unknown, (unsigned long long)anywhere_full, image_count,
+    fprintf(stderr, "engine: pages asked for that others have elsewhere: %llu found at home, %llu not, %llu of no program that was found, %llu without room; %u programs, %u of them met again from the last start, %llu distances noted, %llu times after another program\n", (unsigned long long)anywhere_given, (unsigned long long)anywhere_not, (unsigned long long)anywhere_unknown, (unsigned long long)anywhere_full, image_count, images_met,
             (unsigned long long)anywhere_distances, (unsigned long long)anywhere_again);
     fprintf(stderr, "engine: ways joined ahead of their first use: %llu within a page or program, %llu to another page\n", (unsigned long long)joined_straight, (unsigned long long)joined_pages);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu with another of their page, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
