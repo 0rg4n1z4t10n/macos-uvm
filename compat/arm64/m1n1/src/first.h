@@ -7,7 +7,7 @@ typedef struct {
     int width, height;
 } first_layout;
 
-/* Puts IMAGE (m1n1.bin) into the free memory behind what boot_place left, with a copy of the kernel's arguments. 0 on success. */
+/* Puts IMAGE (m1n1.bin) into the free memory behind what boot_place left, with a copy of the kernel's arguments and device tree. 0 on success. */
 int first_place(const machine *m, const boot_layout *l, uint8_t *ram, blob image, first_layout *out);
 
 /* Its serial port, a Samsung one, whose registers lie where the PL011 that the VM's kernel uses has none of its own in use. The kernel's writes to 0 aren't for us. */

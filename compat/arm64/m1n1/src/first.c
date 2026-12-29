@@ -1,4 +1,5 @@
 #include "first.h"
+#include "dt.h"
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,18 +9,37 @@
 #define WIDTH 1024
 #define HEIGHT 768
 
+/* m1n1 gets a tree of its own, since it reads two things that the kernel's hasn't got or says otherwise: how long the addresses are, and a boot loader's version of Apple's, from which
+ * it tells where the kernel's arguments say how much memory there is. */
+static dt_node *own_tree(const boot_layout *l, const machine *m, const uint8_t *ram) {
+    dt_node *root = dt_parse(ram + (l->dt_pa - m->ram_base), l->dt_size), *io = root ? dt_child(root, "arm-io") : NULL;
+    if (!io) return NULL;
+    dt_setstr(dt_ensure(root, "chosen"), "firmware-version", "iBoot-13822.61.10");
+    if (!dt_get(root, "#address-cells")) dt_set32(root, "#address-cells", 2), dt_set32(root, "#size-cells", 2);
+    if (!dt_get(io, "#address-cells")) dt_set32(io, "#address-cells", 2), dt_set32(io, "#size-cells", 2);
+    return root;
+}
+
 int first_place(const machine *m, const boot_layout *l, uint8_t *ram, blob image, first_layout *out) {
     if (image.len < 0x1000 || l->top_pa + ALIGN(image.len, PAGE) + 0x10000000 > m->ram_base + m->ram_size) return -1;
+    dt_node *tree = own_tree(l, m, ram);
+    if (!tree) return -1;
     memset(out, 0, sizeof *out);
     out->width = WIDTH, out->height = HEIGHT;
     out->frame_pa = ALIGN(l->top_pa, 0x200000);
-    out->bootargs_pa = ALIGN(out->frame_pa + WIDTH * HEIGHT * 4, PAGE);
-    uint64_t base = out->bootargs_pa + PAGE, top = base + ALIGN(image.len, PAGE) + PAGE;
+    uint64_t tree_pa = ALIGN(out->frame_pa + WIDTH * HEIGHT * 4, PAGE);
+    out->bootargs_pa = tree_pa + ALIGN(dt_size(tree), PAGE);
+    uint64_t base = out->bootargs_pa + PAGE, top = base + ALIGN(image.len, PAGE) + PAGE, tree_va = tree_pa - m->ram_base + l->virt_base;
+    uint32_t tree_len = (uint32_t)dt_size(tree);
+    dt_write(tree, ram + (tree_pa - m->ram_base));
+    dt_free(tree);
     uint8_t *args = ram + (out->bootargs_pa - m->ram_base);
     memcpy(args, ram + (l->bootargs_pa - m->ram_base), PAGE);
     memcpy(args + 32, &top, 8);
     uint64_t video[6] = {out->frame_pa, 1, WIDTH * 4, WIDTH, HEIGHT, 32};
     memcpy(args + 40, video, sizeof video);
+    memcpy(args + 96, &tree_va, 8);
+    memcpy(args + 104, &tree_len, 4);
     memcpy(ram + (base - m->ram_base), image.data, image.len);
     out->entry_pa = base + 0x800;
     return 0;

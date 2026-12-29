@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 t=$(mktemp -d); u=${UNICORN:-$(python3 -c 'import os, unicorn; print(os.path.dirname(unicorn.__file__))')}
 cp "$u"/lib/libunicorn.so.2 "$t/libunicorn.so.2"; ln -s libunicorn.so.2 "$t/libunicorn.so"
-clang -O1 -Wall -o "$t/port" test/test_first.c src/first.c -lpthread; "$t/port"
+clang -O1 -Wall -o "$t/port" test/test_first.c src/first.c src/dt.c -lpthread; "$t/port"
 clang -O1 -w -I"$u/include" -o "$t/run" test/first/run.c src/first.c src/loader.c src/dt.c -L"$t" -lunicorn -Wl,-rpath,"$t" -lpthread
 for p in kernel stand-in; do
   clang --target=aarch64-none-elf -Os -ffreestanding -fno-builtin -mcmodel=tiny -mgeneral-regs-only -Wno-empty-body -c -o "$t/$p.o" test/first/$p.c

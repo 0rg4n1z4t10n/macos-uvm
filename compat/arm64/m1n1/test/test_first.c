@@ -1,4 +1,5 @@
 #include "../src/first.h"
+#include "../src/dt.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,7 +68,12 @@ int main(void) {
 
     machine m = {.ram_base = 0x100000000, .ram_size = 512ull << 20};
     uint8_t *ram = calloc(1, m.ram_size);
-    boot_layout l = {.bootargs_pa = m.ram_base + 0x100000, .top_pa = m.ram_base + 0x1234000};
+    boot_layout l = {.bootargs_pa = m.ram_base + 0x100000, .top_pa = m.ram_base + 0x1234000, .dt_pa = m.ram_base + 0x200000, .virt_base = 0xfffffe0010000000};
+    dt_node *t = calloc(1, sizeof *t), *back;
+    dt_setstr(dt_ensure(t, "chosen"), "firmware-version", "uvm");
+    dt_ensure(t, "arm-io/uart0");
+    l.dt_size = dt_size(t);
+    dt_write(t, ram + 0x200000);
     memset(ram + 0x100000, 0x11, 0x4000);
     blob image = {calloc(1, 0x9000), 0x9000};
     memset(image.data, 0x22, image.len);
@@ -77,6 +83,10 @@ int main(void) {
     const uint8_t *a = ram + (f.bootargs_pa - m.ram_base);
     memcpy(&v, a + 32, 8);
     assert(v >= f.entry_pa - 0x800 + image.len && v % 0x4000 == 0 && a[0] == 0x11 && a[88] == 0x11 && !memcmp(ram + (f.entry_pa - m.ram_base), image.data, 0x100));
+    uint32_t len;
+    memcpy(&v, a + 96, 8), memcpy(&len, a + 104, 4);
+    back = dt_parse(ram + (v - l.virt_base), len);
+    assert(back && !memcmp(dt_get(dt_path(back, "chosen"), "firmware-version")->data, "iBoot-", 6) && dt_get(dt_path(back, "arm-io"), "#size-cells"));
     m.ram_size = 0x2000000;
     assert(first_place(&m, &l, ram, image, &f));
     puts("m1n1's place and port: right");

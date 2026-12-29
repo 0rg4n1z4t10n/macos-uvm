@@ -1,4 +1,4 @@
-/* run M1N1.bin KERNEL.bin [MIDR]: m1n1 unchanged, put in place by src/first.c and answered by its port, under emulation (Unicorn), up to a stand-in for the kernel. */
+/* run M1N1.bin KERNEL.bin [MIDR [TREE]]: m1n1 unchanged, put in place by src/first.c and answered by its port, under emulation (Unicorn), up to a stand-in for the kernel. */
 #define main loader_main
 #include "../test_loader.c"
 #undef main
@@ -77,8 +77,12 @@ int main(int argc, char **argv) {
     blob image = load(argv[1]), kernel = load(argv[2]);
     uint8_t tc[100] = {0}, rd_image[5000] = {0};
     boot_inputs in = {.kernel = make_kernel(), .devicetree = make_tree(), .trustcache = {tc, sizeof tc}, .ramdisk = {rd_image, sizeof rd_image}, .bootargs = "-v", .slide_blocks = 5};
+    if (argc > 4) in.devicetree = load(argv[4]);
     dt_node *t = dt_parse(in.devicetree.data, in.devicetree.len);
+    if (!t) return puts("the device tree can't be read"), 1;
+    if (argc > 4) goto real;
     dt_ensure(t, "arm-io/uart0");
+real:
     free(in.devicetree.data);
     in.devicetree = (blob){calloc(1, dt_size(t)), dt_size(t)};
     dt_write(t, in.devicetree.data);
