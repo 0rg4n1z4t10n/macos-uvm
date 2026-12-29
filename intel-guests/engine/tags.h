@@ -17,7 +17,7 @@ static struct { u32 at, was; } *tag_ways; // words that lead to such a way now, 
 static u32 tag_way_count;
 static int tags_on = -1;
 
-static u32 shared_key_there(u64 frame, u64 page, int kind);
+static u32 shared_key_there(u64 frame, u64 page, bool moves);
 
 static u64 *tag_place(int view, u64 rip) { return (u64 *)(cfg.priv + OFF_PAGE_TAGS + (u64)view * PAGE_TAGS_BYTES) + engine_page_tag_at(rip); }
 
@@ -32,8 +32,8 @@ static void tag_drop(int view, u64 rip) {
         return;
     __atomic_store_n(tag_place(view, rip), 0, __ATOMIC_RELEASE);
     u64 moved;
-    for (u32 kind = 0; page_home && kind < ANY_KINDS; kind++)
-        if (any_distance(view, kind, &moved))
+    for (u32 i = 0; view_images && i < view_images[view].count; i++)
+        if (any_distance(view, view_images[view].image[i], &moved) && rip - moved - images[view_images[view].image[i]].home < images[view_images[view].image[i]].span)
             __atomic_store_n(tag_place(view, rip - moved), 0, __ATOMIC_RELEASE);
 }
 
@@ -57,7 +57,7 @@ static bool tag_needed(const HostBlock *from, const HostBlock *to, TagNeed *need
         need->key = 0;
     else {
         need->rip = (to->rip | 0xfff) + 1;
-        need->key = shared_key_there(to->frame[1], need->rip, KEY_KIND(to->view));
+        need->key = shared_key_there(to->frame[1], need->rip, KEY_MOVES(to->view));
     }
     return to->frame[1] == ~0ULL || need->key;
 }
@@ -69,7 +69,7 @@ static bool tag_way_fits(const HostBlock *from, const HostBlock *to, TagNeed *ne
     }
     if (tags_on && !tag_ways)
         tag_ways = mmap(NULL, TAG_WAYS_MAX * sizeof *tag_ways, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    if (!tags_on || !to || KEY_KIND(to->view) != (from ? KEY_KIND(from->view) : -1) || !KEY_IS_PAGE(to->view) || tag_way_count + 2 > TAG_WAYS_MAX || !tag_needed(from, to, need))
+    if (!tags_on || !to || image_of(to->view, to->rip) != (from ? image_of(from->view, from->rip) : 0) || !KEY_IS_PAGE(to->view) || tag_way_count + 2 > TAG_WAYS_MAX || !tag_needed(from, to, need))
         return false;
     const i64 reach = cc_base + to->entry_word - tr_cc;
     return reach > -(1 << 25) + 16 && reach < (1 << 25);

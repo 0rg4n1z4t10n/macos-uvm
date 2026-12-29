@@ -91,8 +91,8 @@ static inline bool rip_good(u64 v) { return v >> 47 == 0 || v >> 47 == 0x1ffff; 
 
 // movz, movk, movk from the lowest part up, or in the kernel's half movn, movk, movk from the highest down; the register stays.
 static void words_rip(u32 *at, u64 v) {
-    if (tr_kind >= 0) {
-        any_words(at, tr_kind, v);
+    if (tr_image) {
+        any_words(at, v);
         return;
     }
     const bool high = v >> 63;
@@ -104,12 +104,12 @@ static void words_rip(u32 *at, u64 v) {
 }
 
 void movimm_rip(int rd, u64 v) {
-    if (tr_kind >= 0 && !any_fits(v)) {
+    if (tr_image && !any_fits(v)) {
         places_bad = true;
         any_far(rd, v);
         return;
     }
-    if (tr_kind < 0 && (!places_on || !rip_good(v))) {
+    if (!tr_image && (!places_on || !rip_good(v))) {
         places_bad = true;
         movimm(rd, v);
         return;
@@ -182,7 +182,7 @@ static const Model *model_at(u32 it, u64 begins, u64 gpa, u64 rip, int cpl) {
     if (m->begins != begins || m->avx != tr_has_avx || m->cpl != cpl || (rip ^ m->rip) & 0xfff || memcmp(ram_at((gpa & ~0xfffULL) + m->read_off), model_bytes + m->bytes_at, m->bytes))
         return NULL;
     for (const Place *p = model_places + m->places_at, *end = p + m->places; p < end; p++)
-        if ((p->kind <= PLACE_WORDS && (p->value ^ (p->value + (rip - m->rip))) >> 47) || (p->kind == PLACE_RIP && tr_kind >= 0 && !any_fits(p->value + (rip - m->rip))))
+        if ((p->kind <= PLACE_WORDS && (p->value ^ (p->value + (rip - m->rip))) >> 47) || (p->kind == PLACE_RIP && tr_image && !any_fits(p->value + (rip - m->rip))))
             return NULL;
     return m;
 }

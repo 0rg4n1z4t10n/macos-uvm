@@ -1,5 +1,5 @@
 /*
- * Two programs of apart.py that several processes have at the same time, each at other addresses, as macOS gives them out: what they compute must not depend on it. On an
+ * Programs of apart.py that several processes have at the same time, each at other addresses, as macOS gives them out: what they compute must not depend on it. On an
  * Intel Linux this prints what each seed gives, for apart-expected.h; as process 1 it compares.
  */
 #ifdef __linux__
@@ -62,11 +62,10 @@ lies_at(char *to, const char *from, long size)
 #endif
 
 enum { SEEDS = 24, DATA = 8192, PROCESSES = 24, AT_ONCE = 6, MOVES = 3 };
-/* Both programs as the Linux tools have made them, with where their code, their data and their functions begin. */
+/* The programs as the Linux tools have made them, with where their code, their data and their functions begin. */
 __asm__(".text\n.p2align 12\n_programs:\n.incbin \"apart.bin\"\n.p2align 12\n");
 extern const char programs[] __asm__("_programs");
 #include "apart-places.h"
-static const int blob[] = { BLOBA, BLOBB }, written[] = { WRITTENA, WRITTENB }, entries[] = { ENTRIESA, ENTRIESB };
 
 static uint64_t
 runs(int program, char *code, uint64_t *data, int seed)
@@ -92,7 +91,7 @@ runs(int program, char *code, uint64_t *data, int seed)
 int
 main(void)
 {
-	for (int k = 0; k < 2; k++) {
+	for (int k = 0; k < PROGRAMS; k++) {
 		const long size = written[k] - blob[k];
 		char *code = mmap(NULL, size + DATA, 7, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 		memcpy(code, programs + blob[k], size);
@@ -108,21 +107,25 @@ child(uint32_t number, uint32_t draw)
 	long wrong = 0;
 
 	for (int move = 0; move < MOVES; move++) {
-		char *at[2];
-		for (int i = 0; i < 2; i++) {
+		char *at[PROGRAMS] = { 0 }, *room = (char *)0x110000000 + (draw >> 8 & 0x7fff) * 4096L;
+		for (int n = 0; n < PROGRAMS; n++) { /* some of them, each a few pages behind the one before */
+			const int i = (n * 3 + number) % PROGRAMS;
 			const long size = written[i] - blob[i];
 			draw = draw * 1664525 + 1013904223;
-			at[i] = (char *)(0x110000000 + i * 0x8000000L + (draw >> 8 & 0x7fff) * 4096L % 0x7000000);
+			if (n > 1 && draw >> 30 == 0)
+				continue;
+			at[i] = room + (draw >> 8 & 7) * 4096L;
+			room = at[i] + size + DATA;
 			if (lies_at(at[i], programs + blob[i], size) || call(SYS_mmap, (long)at[i] + size, DATA, 3, PRIVATE | FIXED | ANON, -1, 0) != (long)at[i] + size)
 				return 150;
 		}
-		for (int turn = 0; turn < 4; turn++) {
-			const int seed = (number + move * 5 + turn) % SEEDS;
-			wrong += runs(turn & 1, at[turn & 1], (uint64_t *)(at[turn & 1] + (written[turn & 1] - blob[turn & 1])), seed) != expected[(turn & 1) * SEEDS + seed];
+		for (int turn = 0; turn < 2 * PROGRAMS; turn++) {
+			const int seed = (number + move * 5 + turn) % SEEDS, i = turn % PROGRAMS;
+			wrong += at[i] && runs(i, at[i], (uint64_t *)(at[i] + (written[i] - blob[i])), seed) != expected[i * SEEDS + seed];
 		}
 		if (number % 3 == 0)
-			for (int i = 0; i < 2; i++)
-				call(SYS_munmap, (long)at[i], written[i] - blob[i] + DATA, 0, 0, 0, 0);
+			for (int i = 0; i < PROGRAMS; i++)
+				at[i] && call(SYS_munmap, (long)at[i], written[i] - blob[i] + DATA, 0, 0, 0, 0);
 	}
 	return wrong;
 }

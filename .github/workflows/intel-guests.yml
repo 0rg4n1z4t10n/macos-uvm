@@ -52,7 +52,7 @@ jobs:
             "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld -static -platform_version macos 10.9 10.9 -e start "$RUNNER_TEMP/$p.o" -o kernels/$p
           done
           intel-guests/engine/test/flags.sh 2500 "$GITHUB_RUN_ID" "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld kernels/flags
-          intel-guests/engine/test/apart.sh 300 "$GITHUB_RUN_ID" "$(ls "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld)" kernels/apart
+          intel-guests/engine/test/apart.sh 90 "$GITHUB_RUN_ID" "$(ls "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld)" kernels/apart
           get() { curl -fsSL --retry 3 -o "$RUNNER_TEMP/x.deb" "http://ports.ubuntu.com/pool/main/$1" && echo "$2 $RUNNER_TEMP/x.deb" | sha256sum -c --quiet && dpkg-deb -x "$RUNNER_TEMP/x.deb" "$RUNNER_TEMP/deb"; }
           get l/linux-signed/linux-image-6.8.0-31-generic_6.8.0-31.31_arm64.deb 7d0168a6ea0ebc7263fed3cce3dc45153ddd4e0e4a4b2737f74f0bd72cbaa292
           gzip -dc "$RUNNER_TEMP"/deb/boot/vmlinuz* > kernels/Image

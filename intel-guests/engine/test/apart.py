@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""apart.py FUNCTIONS SEED: x86-64 code that reads, writes, calls and jumps relative to where it lies, for apart.c. All of it gives the same at any address."""
+"""apart.py FUNCTIONS SEED PROGRAMS: x86-64 code that reads, writes, calls and jumps relative to where it lies, for apart.c. All of it gives the same at any address."""
 import random
 import sys
 
-count, seed = int(sys.argv[1]), int(sys.argv[2])
+count, seed, programs = (int(a) for a in sys.argv[1:4])
 draw = random.Random(seed)
 regs = ["%rax", "%rcx", "%rdx", "%rsi", "%r8", "%r9", "%r10", "%r11"]
 out, later = [], []
@@ -51,8 +51,10 @@ def step(n, depth=0):
     return [draw.choice([f"addq {a}, {b}", f"xorq {a}, {b}", f"rolq ${draw.randrange(1, 63)}, {a}", f"imulq ${draw.randrange(3, 99999) | 1}, {a}, {b}", f"subq {a}, {b}"])]
 
 
-for which in "ab":
+for which in "abcdefgh"[:programs]:
     out.append(f".text\n.p2align 12\n.globl _blob{which}\n_blob{which}:")
+    # A header like any program's or library's, which says how long it is.
+    out += [".long 0xfeedfacf, 0x01000007, 3, 6, 1, 72, 0, 0, 0x19, 72, 0, 0, 0, 0", f".quad 0, _written{which} + 8192 - _blob{which}, 0, _written{which} - _blob{which}, 0, 0"]
     for n in range(count):
         calls = 0
         out.append(f"Lc{which}{n}: .quad {draw.getrandbits(64):#x}")

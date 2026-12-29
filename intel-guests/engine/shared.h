@@ -45,9 +45,9 @@ static void shared_init(void) {
 }
 
 // The key of a page that is shared at this address, or 0.
-static u32 shared_key_there(u64 frame, u64 page, int kind) {
-    if (kind >= 0)
-        return page_home && page_home[frame >> 12].kind == (u32)kind + 1 && page_home[frame >> 12].home == page ? KEY_PAGE | (ANY_WAY + (u32)kind) << PAGE_WAY_SHIFT | (u32)(frame >> 12) : 0;
+static u32 shared_key_there(u64 frame, u64 page, bool moves) {
+    if (moves)
+        return header_image && page_homes()[frame >> 12] == (page | 1) ? KEY_PAGE | ANY_WAY << PAGE_WAY_SHIFT | (u32)(frame >> 12) : 0;
     for (u32 way = 0; page_seen && way < ANY_WAY; way++)
         if (page_seen[frame >> 12][way].page == (page | 1))
             return KEY_PAGE | way << PAGE_WAY_SHIFT | (u32)(frame >> 12);
@@ -105,12 +105,11 @@ static int shared_page_key(int view, u64 cr3, int cpl, u64 rip) {
         if (end)
             return end;
         if (key) {
-            tr_kind = -1;
+            tr_image = 0;
             tr_moved = 0;
             return 0;
         }
-    } else
-        any_first(view, page_frame, page);
+    }
     if (!room) {
         alone_why[4]++;
         return 0;
@@ -185,8 +184,10 @@ static void shared_left(const HostBlock *hb) {
 static void shared_frame_gone(u64 gpa) {
     if (page_seen)
         memset(page_seen[gpa >> 12], 0, sizeof *page_seen);
-    if (page_home)
-        page_home[gpa >> 12] = (PageHome){0};
+    if (header_image) {
+        __atomic_store_n(page_homes() + (gpa >> 12), 0, __ATOMIC_RELEASE);
+        header_image[gpa >> 12] = 0;
+    }
 }
 
 // ---- Entries made in the monitor ----
@@ -220,7 +221,10 @@ static void shared_inside(void) {
 // times in each run, and each came back by a way out of the VM. A table that fills now moves into a larger one, lent until the address space ends.
 
 static void hash_clear(int view) {
-    memset(hash_table(view) + 2 * ANY_PLACES, 0, (hash_entries(view) - ANY_PLACES) * 16);
+    u64 *t = hash_table(view);
+    memset(t + ANY_PLACES * 4, 0, (hash_entries(view) - ANY_PLACES * 2) * 16);
+    for (u32 place = 0; place < ANY_PLACES; place++)
+        t[place * 4 + 2] = t[place * 4 + 3] = 0;
     tags_clear(view);
 }
 
@@ -236,8 +240,12 @@ static bool hash_grow(int view) {
         return false;
     u32 n = (u32)__builtin_ctzll(~hash_big_lent), used = 0, mask = HASH_BIG_ENTRIES - 1;
     u64 *from = hash_table(view), *to = (u64 *)(cfg.priv + OFF_HASH_BIG + n * HASH_BIG_BYTES);
-    memcpy(to, from, ANY_PLACES * 16);
-    for (u32 i = ANY_PLACES; i < HASH_ENTRIES; i++) {
+    any_table_new(to);
+    for (u32 i = 0; i < HASH_ENTRIES; i++) {
+        if (any_reserved(i)) {
+            to[i * 2 + 1] = from[i * 2 + 1];
+            continue;
+        }
         u64 rip = from[i * 2];
         if (rip <= 1)
             continue;
@@ -251,8 +259,9 @@ static bool hash_grow(int view) {
     hash_big_lent |= 1ULL << n;
     __atomic_store_n(hash_lent(view), n + 1, __ATOMIC_RELEASE);
     // Another processor may still look here until its next miss, which sends it to the monitor and on to the new one. It must find nothing that a kill would miss.
-    for (u32 i = ANY_PLACES; i < HASH_ENTRIES; i++)
-        __atomic_store_n(&from[i * 2], 0, __ATOMIC_RELAXED);
+    for (u32 i = 0; i < HASH_ENTRIES; i++)
+        if (!any_reserved(i))
+            __atomic_store_n(&from[i * 2], 0, __ATOMIC_RELAXED);
     hash_slots_used[view] = used;
     return true;
 }
