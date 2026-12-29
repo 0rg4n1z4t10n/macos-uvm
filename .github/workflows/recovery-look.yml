@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 76
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 77
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -28,7 +28,7 @@ jobs:
             t=$r/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox; c=$r/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
             ls -l $t $c $r/usr/sbin/coreaudiod 2>&1 | cut -c1-160
             python3 -I -c 'import plistlib, sys; d = plistlib.load(open(sys.argv[1], "rb")); print({k: v for k, v in d.items()})' $r/System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist
-            for w in "$t __Z26InitializeSystemSoundPortsb" "$c _Client_CAD_FindSubServer" "$t _AudioServicesCreateSystemSoundID"; do set -- $w; echo "-- $2"
-              llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d --disassemble-symbols=$2 $1 | grep -E 'call|cmp|test|	j|sleep' | cut -c1-110 | head -60
+            for w in "$t __Z26InitializeSystemSoundPortsb" "$t __ZL27InitializeSystemSoundClientv" "$t __ZL20IsCurrentUserSessionv" "$c _Client_CAD_FindSubServer" "$t _AudioServicesCreateSystemSoundID"; do set -- $w; echo "-- $2"
+              llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d --disassemble-symbols=$2 $1 | awk -v n="$2:" '/^_/ { on = $0 == n } on' | grep -E 'call|cmp|test|	j|leaq.*##|mov[lq]	[$]' | cut -c1-120 | head -110
             done
           done
