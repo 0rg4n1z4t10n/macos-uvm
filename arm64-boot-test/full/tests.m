@@ -182,7 +182,7 @@ static NSString *last_words(NSString *log) {
 static NSString *work(part p) { return [p.kind isEqual:@"full"] ? @"/Users/Shared/uvm-tests" : @"/private/tmp/uvm-tests"; }
 static NSString *apps_line(part p, NSString *args) {
     if ([p.kind isEqual:@"full"]) return [NSString stringWithFormat:@"cd /Users/Shared; exec launchctl asuser 501 sudo -H -u tester /private/tmp/uvm-apps %@ 2>&1", args];
-    return [NSString stringWithFormat:@"cd /private/tmp; HOME=/var/root; export HOME; exec ./uvm-apps %@ 2>&1", args];
+    return [NSString stringWithFormat:@"cd /private/tmp; export HOME=/var/root __OSINSTALL_ENVIRONMENT=1; exec ./uvm-apps %@ 2>&1", args];
 }
 static bool bring(part p) {
     return put(vm_dir, [NSData dataWithContentsOfFile:beside(@"uvm-apps")], @"/private/tmp/uvm-apps", @"755") && put(vm_dir, [jobs dataUsingEncoding:NSUTF8StringEncoding], @"/private/tmp/bundled.txt", @"644");
@@ -226,7 +226,9 @@ static Line *one_try(part p, NSDictionary *app, bool job, bool again) {
 static void take_picture(part p, NSDictionary *app, bool job, NSString *to) {
     NSMutableData *d = [NSMutableData data];
     NSString *of = [NSString stringWithFormat:@"%@/pictures/%@%@.jpg", work(p), text(app[@"name"]), job ? @"-task" : @""];
-    if (vm_dir && !inside(vm_dir, [@"cat " stringByAppendingString:quoted(of)], nil, 20, d) && d.length > 100) [d writeToFile:to atomically:YES];
+    int is = vm_dir ? inside(vm_dir, [@"cat " stringByAppendingString:quoted(of)], nil, 20, d) : LOST;
+    if (!is && d.length > 100) [d writeToFile:to atomically:YES];
+    else printf("no picture of %s: %d, %lu bytes\n", text(app[@"name"]).UTF8String, is, (unsigned long)d.length);
 }
 
 static NSString *seen_in(NSDictionary *l) {
@@ -301,7 +303,9 @@ static NSArray<NSDictionary *> *apps_in(part p) {
         [out writeToFile:file atomically:YES];
     }
     NSMutableArray *all = [NSMutableArray array];
-    for (NSDictionary *a in lines_of(file)) if ([a[@"kind"] isEqual:@"app"]) [all addObject:a];
+    const char *only = getenv("UVM_TESTS_ONLY");
+    NSArray *names = only ? [@(only) componentsSeparatedByString:@"|"] : nil;
+    for (NSDictionary *a in lines_of(file)) if ([a[@"kind"] isEqual:@"app"] && (!names || [names containsObject:text(a[@"name"])])) [all addObject:a];
     return all;
 }
 
