@@ -26,11 +26,16 @@ Recovery's kernel, our process 1 and the few jobs of Recovery that we keep, but 
 
 ## What it takes
 
-27.3.1 on an M5 Max, load 3 to 5, single starts, from the VM's start: the first command after 0.45 s, about 700 jobs known.
+27.3.1 on an M5 Max, one VM at a time, load 5, in turns, from the VM's start in seconds. The first command answers after 0.45 s, about 700 jobs are known.
 
-| | first answer | window server ready | window | picture |
+| | window server ready | window | picture | starts |
 |---|---|---|---|---|
-| Terminal | 0.57 | 1.12 | 2.6 | 2.7 |
-| Calculator | 0.58 | 1.15 | 2.3 | 2.3 |
+| Calculator | 1.29 | 2.19 | 2.21 to 2.22 | 2 |
+| Notes | 1.23 | 2.39 to 2.43 | 2.47 to 2.53 | 2 |
+| Terminal | 1.23 to 1.27 | 2.64 to 2.82 | 2.66 to 2.85 | 3 |
+
+The data volume's folders and the user records (the newest step) cost about 0.06 s of that.
+
+Fourth round of all 57 apps in Applications and Utilities, 29 December: 46 open, draw and answer. Migration Assistant wasn't tried. Messages, Preview and QuickTime Player show no window, as after a login. The other seven are in [broken.md](../../../docs/apple-silicon/broken.md).
 
 How the crash reports were found: an app that starts 6 s later opens its window after 0.5 s instead of 1.6. `dtrace`, started by `folders.sh` before launchd, then showed what each processor did in every 0.2 s and what the app waited for, the pasteboard's service (0.6 s) and Apple events' (0.4 s). Both were only slow to start on busy processors.

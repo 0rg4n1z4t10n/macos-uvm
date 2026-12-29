@@ -22,13 +22,13 @@ rm /usr/libexec/init_featureflags; cp $R/usr/libexec/init_featureflags /usr/libe
 A=PrivateFrameworks/MobileAccessoryUpdater.framework/Versions/A/Support; [ -d /System/Library/$A ] || A=PrivateFrameworks/MobileAccessoryUpdater.framework/Support
 mount_tmpfs /System/Library/$A; ln -s $V/FieldServiceDiagnostic/d/Library/$A/* /System/Library/$A/; never /System/Library/$A/auearlyboot
 $R/usr/libexec/rc.temporaryDataVolume
+cd /Library; put=() old=()
 for x in $V/Hardware/d/Library/*; do
 	n=${x##*/}
 	case $n in Preferences | Caches | Logs | Keychains | "Application Support" | Updates | Receipts | InstallerSandboxes | Launch* | Security | SystemMigration | Staged* | *Collections | System*Extensions) continue ;; esac
-	set -- "$x"/*; [ -e "$1" ] || continue
-	[ -d "/Library/$n" ] && rm -r "/Library/$n"
-	ln -s "$x" "/Library/$n"
+	for y in "$x"/*; do [ -e "$y" ] && put+=("$x") && [ -d "$n" ] && old+=("$n"); break; done
 done
+rm -r "${old[@]}"; ln -s "${put[@]}" .; cd /
 rm -r /private/var/db/dslocal; cp -Rp $V/iSCPreboot/d/private/var/db/dslocal /private/var/db/
 [ -e $U/system/kept.tar ] && tar xpf $U/system/kept.tar -C /
 mkdir -p /private/var/db/timezone; ln -s /usr/share/zoneinfo.default /private/var/db/timezone/zoneinfo
