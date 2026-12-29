@@ -39,14 +39,14 @@ From the VM's start, with a user who had logged in before. Seconds, middle of th
 |---|---|---|---|---|---|---|---|
 | 27.3.1 since 28 December, eight processors, agent in Apple's folder, no clock wait, 8 starts | **1.0** | **3.8** | 4.4 | **5.8** first picture, 6.3 whole | – | **3.1** (3.0 to 3.1, 5 starts) | 6 to 8 |
 | 27.3.1 before, 8 starts | 2.0 | 5.4 | – | 7.4, or 6.6 with the card's compiled programs kept | – | – | 4 to 6 |
-| 26.6.2, 6 starts | 2.2 | 4.2 | 5.1 | 7.7 (6.3 to 8.8) | – | – | 4.7 to 7.0 |
-| 15.6.1, 5 starts | 2.4 | 3.7 | 3.8 | 5.8 (5.1 to 6.3) | – | – | 4.7 to 8.5 |
-| 14.6.1, 5 starts | 2.3 | 3.2 | 3.6 | 6.0 (5.6 to 6.3) | – | – | 5.2 to 6.4 |
-| 13.6, 5 starts | 2.7 | 3.1 | 3.2 | 5.3 (5.1 to 8.1) | – | – | 3.0 to 3.6 |
+| 26.6.2, 6 starts | **0.94** since 29 December, 2.2 before | 4.2 | 5.1 | 7.7 (6.3 to 8.8) | – | – | 4.7 to 7.0 |
+| 15.6.1, 5 starts | **0.88** since 29 December, 2.4 before | 3.7 | 3.8 | 5.8 (5.1 to 6.3) | – | – | 4.7 to 8.5 |
+| 14.6.1, 5 starts | **0.80** since 29 December, 2.3 before | 3.2 | 3.6 | 6.0 (5.6 to 6.3) | – | – | 5.2 to 6.4 |
+| 13.6, 5 starts | **0.63** since 29 December, 2.7 before | 3.1 | 3.2 | 5.3 (5.1 to 8.1) | – | – | 3.0 to 3.6 |
 | 12.6.1, 5 starts | 0.64 | 2.6 | 2.7 | 4.3 (4.3 to 4.8) | – | – | 5.2 to 6.7 |
 | 11.7.11, 5 starts | 1.1 | 2.8 | 2.9 | **3.0** (2.9 to 3.7) | – | – | 7 to 8.5 |
 
-- Four processors, 8 GB, nothing trimmed, from [full-macos.md](full-macos.md). 11.7.11 ran with the engine of 29 December, the versions from 12.6.1 to 26.6.2 with that of 28 December. A start on a fresh disk hasn't been timed apart in any version.
+- Four processors, 8 GB, nothing trimmed, from [full-macos.md](full-macos.md). The first command since 29 December: the agent's file lies in Apple's folder, which launchd doesn't hold back, three starts each, load 2.7 to 3.6. The other columns are from before that. 11.7.11 ran with the engine of 29 December, the versions from 12.6.1 to 26.6.2 with that of 28 December. A start on a fresh disk hasn't been timed apart in any version.
 - In about one start of four of 27.3.1 the Apple logo stays several seconds longer (see [broken.md](broken.md)).
 
 ## One app of the full 27.3.1 on Recovery's start

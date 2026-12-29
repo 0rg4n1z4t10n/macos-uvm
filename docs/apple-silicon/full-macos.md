@@ -170,8 +170,16 @@ The driver's service is there 0.96 s after the kernel's start instead of 1.93 s 
 | | in `/Library/LaunchDaemons` | in Apple's folder | the same, eight processors |
 |---|---|---|---|
 | 27.3.1, first command | 2.0 s (10 starts) | – | **1.01 s** (0.93 to 1.05, 16 starts) |
+| 26.6.2, first command | 2.2 s (2 starts) | 0.94 s (3 starts) | **0.93 s** (0.92 to 0.94, 4 starts) |
+| 26.6.2, the login window's program runs | 2.3 s | 1.99 s | **1.14 s** |
+| 15.6.1, first command | 2.19 s (1.82 to 2.25, 3 starts) | 0.88 s (0.88 to 0.89, 3 starts) | **0.87 s** (4 starts) |
+| 15.6.1, the login window's program runs | 2.26 s | 1.27 s | **1.11 s** (1.09 to 1.19) |
+| 14.6.1, first command | 2.18 s (2.09 to 2.28, 3 starts) | 0.81 s (0.80 to 0.87, 3 starts) | **0.79 s** (0.78 to 0.80, 4 starts) |
+| 14.6.1, the login window's program runs | 2.25 s | 1.13 s | **0.95 s** (0.91 to 0.98) |
 | 13.6, first command | 2.42 s (2.27 to 2.84, 3 starts) | 0.63 s (0.62 to 0.64, 3 starts) | **0.63 s** (3 starts) |
 | 13.6, the Dock runs | 2.78 s (2.77 to 3.12) | 2.88 s (2.84 to 3.05) | **2.43 s** (2.35 to 2.59) |
+
+The three versions in the middle were measured on 29 December on disks made again from Apple's download, before anybody had logged in, load 2.7 to 3.6. Their login windows were looked at. 12.6.1 and 11.7.11 have no such list: 0.64 and 1.1 s with the agent where it was.
 
 **An open fault: the logo that stays.** In about a quarter of the starts the Apple logo stays for more than 14 s, up to 22. The login window then waits for the window server, and that for a job on the graphics card (`desktop_window_effects_update`, 150 to 430 ms each). It isn't the kept programs (2 of 8 with them, 2 of 8 without), nor a VM that has been idle, and the Mac's own graphics card was quick at the same time.
 
