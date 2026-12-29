@@ -20,6 +20,7 @@
 enum { MAGIC = 0xfeedfacf, FAT = 0xcafebabe, X86_64 = 0x01000007, DYLIB = 6, LOAD_WEAK = 0x80000018, ID = 13, DYLD_INFO = 0x22, REQUIRED = 0x80000000, HASWELL = 8 };
 
 static const char *to;
+static unsigned flags; // of the system's own libraries: 10.12's tool passes over a library that System Integrity Protection doesn't cover
 static unsigned made, seen;
 
 static uint32_t
@@ -32,6 +33,17 @@ static uint32_t
 be(const unsigned char *p)
 {
 	return ((uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]);
+}
+
+static void
+as_system(int fd)
+{
+#ifdef __APPLE__
+	if (flags != 0 && fchflags(fd, flags) != 0)
+		perror("uvm-stubs: flags");
+#else
+	(void)fd;
+#endif
 }
 
 static void
@@ -66,7 +78,10 @@ make(const char *name)
 			memset(own, 0, room);
 			strcpy(own, name);
 		}
-	if ((fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0755)) < 0 || write(fd, empty, empty_len) != (ssize_t)empty_len || close(fd) != 0)
+	if ((fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0755)) < 0 || write(fd, empty, empty_len) != (ssize_t)empty_len)
+		end(path);
+	as_system(fd);
+	if (close(fd) != 0)
 		end(path);
 	made++;
 }
@@ -156,6 +171,7 @@ still_copy(const char *library, const char *copy)
 			end(copy);
 		done += (uint64_t)n;
 	}
+	as_system(out);
 	if (close(out) != 0)
 		end(copy);
 	printf("uvm-stubs: a still copy of %s, %u lists\n", library, made);
@@ -165,6 +181,12 @@ still_copy(const char *library, const char *copy)
 int
 main(int argc, char **argv)
 {
+#ifdef __APPLE__
+	struct stat system;
+	flags = stat("/usr/lib/dyld", &system) == 0 ? system.st_flags & SF_RESTRICTED : 0;
+	printf("uvm-stubs: the system's libraries are %s\n", flags ? "protected" : "not protected");
+	fflush(stdout);
+#endif
 	if (argc == 4 && strcmp(argv[1], "-still") == 0)
 		return (still_copy(argv[2], argv[3]));
 	if (argc < 3)

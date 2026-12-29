@@ -28,11 +28,15 @@ touch $e
 cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console
+[ ! -x /uvm-stacks ] || { /uvm-stacks Terminal 28 200 & /uvm-stacks WindowServer 14 400 & }
 (for t in 2 2 4 5 6; do sleep $t; echo UVM-BUSY; ioreg -w 0 | grep -E 'busy [1-9]' | cut -c1-150 | head -12; done) > /dev/console 2>&1 &
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
 exec /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /dev/console 2>&1
 END
 chmod 755 /etc/rc.cdrom.postWS
+# Only for a look: what Terminal and the window server wait for.
+dd if=/s bs=1048576 skip=4 count=1 of=/uvm-stacks 2> /dev/null
+[ -n "$(head -c 4 /uvm-stacks | tr -d '\000')" ] && chmod 755 /uvm-stacks || rm -f /uvm-stacks
 cat > /var/root/.bash_profile << 'END'
 echo UVM-SHELL in Terminal > /dev/console
 sw_vers; ls /

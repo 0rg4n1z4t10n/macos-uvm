@@ -23,7 +23,7 @@
 # old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
 # old-terminal: only when asked for. The same (OLD="10.12.6 ... 10.7.5") without Apple's language window: Terminal alone, three starts each, about 4 min for each version.
 # old-cached: only when asked for. As old-terminal, on a disk 1 GB larger, with a cache of the system's libraries as a full macOS has one, made once by Apple's own
-# update_dyld_shared_cache in the VM: some minutes more for each version.
+# update_dyld_shared_cache in the VM: some minutes more for each version. With STACKS=1 what Terminal and the window server wait for, five times a second (uvm-stacks).
 # snow: only when asked for. The kernel of 10.6.8 from Apple's update, 337 MB once, without drivers, up to our own first program.
 # old-full: only when asked for. All of 10.8.5 and 10.7.5, or with OLD also 10.12.6, 10.11.6 and 10.10.5, 4.4 to 5.7 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
 # the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
@@ -365,9 +365,10 @@ for step in $steps; do
     old-terminal | old-cached)
       for version in ${OLD:-10.12.6 10.11.6 10.10.5 10.9.5 10.8.5 10.7.5}; do
         export UVM_VMM_CPU_MODEL=306a9
+        : > guest/none
         disk=terminal; [ $step = old-terminal ] || { disk=old-cached; export GROW=1024 MAKING=900 MAKERS=4 MAKING_MB=4096; }
         VERSION=$version base && { [ $step = old-terminal ] || ./recovery programs "apple/$version/disk.img" | grep -E '^/(bin|sbin|usr|System|Applications)/' | grep -v '/share/\|/Extensions/\|/introspection/\|\.mono\.dylib$' > guest/programs.txt; } &&
-          made_base $disk old-terminal.sh var-in-memory $([ $step = old-terminal ] || echo programs.txt; [ $step$version != old-cached10.12.6 ] || echo uvm-stubs)
+          made_base $disk old-terminal.sh var-in-memory $([ $step = old-terminal ] && echo none || echo programs.txt; [ $step$version = old-cached10.12.6 ] && echo uvm-stubs || echo none; [ -z "${STACKS:-}" ] || echo uvm-stacks)
         there=$?; unset GROW MAKING MAKERS MAKING_MB; rm -f guest/programs.txt
         cp results/$disk-base.txt "results/$step-$version-base.txt" 2> /dev/null
         [ $there = 0 ] || { echo "$step: no base of $version, $(tail -1 results/$disk-base.txt)"; continue; }

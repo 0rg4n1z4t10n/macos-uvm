@@ -49,6 +49,7 @@ intel System /usr/lib/libSystem.B.dylib dyld_stub_binder $(grep -v '^_C[FG]\|^_O
 "$top/packaging/linux/bin/codesign" -s - --force --identifier uvm-hand --entitlements "$top/arm64-boot-test/guest/window-entitlements.plist" "$out/guest/uvm-hand"
 
 mkdir "$work/stubs"; ZIG=$zig LD64=$ld "$top/intel-guests/stubs/build.sh" "$out/guest/uvm-stubs" "$work/stubs"
+$zig -target x86_64-macos.10.13 -O2 -Wall -Wextra -o "$out/guest/uvm-stacks" "$top/intel-guests/tools/stacks.c"
 
 GOOS=darwin GOARCH=arm64 "$top/vmm/net/gvproxy/build.sh" "$out/gvproxy" "$out/LICENSES.gvproxy"
 cp "$here"/guest/{install.sh,install-window.sh,install-full.sh,full-first,full,old-terminal.sh,install-old.sh,desktop.sh,steps,window,alone,quick,small,changes-window,changes-alone,changes-quick,changes-small,changes-cache,var-in-memory,linked-first,tools,build,net.yaml} "$out/guest/"
