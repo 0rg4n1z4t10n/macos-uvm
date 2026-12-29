@@ -1,0 +1,90 @@
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -385,6 +385,66 @@
+ 	}
+ }
+ 
++static int run_script(const char *path)
++{
++	char *argv[] = {"/bin/sh", (char *)path, NULL};
++	posix_spawnattr_t attr;
++	sigset_t none;
++	pid_t pid;
++	int status = -1;
++	sigemptyset(&none);
++	posix_spawnattr_init(&attr);
++	posix_spawnattr_setsigmask(&attr, &none);
++	posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK);
++	if (access(path, R_OK) || posix_spawn(&pid, argv[0], NULL, &attr, argv, environ))
++		return -1;
++	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
++		;
++	return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
++}
++
++/*
++ * uvm.system=1 puts another macOS's system volume in the place of the disk that
++ * the kernel started from, before launchd starts. Apple's own first process does
++ * the same with pivot_root, which the kernel allows to process 1 alone. A script
++ * on the first disk mounts the volume, a second one gets its folders ready.
++ */
++#define OTHER "/System/Volumes/FieldService"
++#define FIRST "System/Volumes/FieldService"
++#define SCRIPTS "/usr/local/uvm/system"
++static const char *launchd = LAUNCHD;
++static bool other;
++
++static void other_system(void)
++{
++	int r = run_script(SCRIPTS "/mount.sh");
++	if (r) {
++		say("UVM-PID1 no other system: %d\n", r);
++		return;
++	}
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wdeprecated-declarations"
++	if (syscall(537, OTHER, FIRST)) {
++#pragma clang diagnostic pop
++		say("UVM-PID1 pivot_root: %s\n", strerror(errno));
++		return;
++	}
++	chdir("/");
++	launchd = "/sbin/launchd";
++	other = true;
++	mark("other");
++}
++
++static void other_folders(void)
++{
++	int one = 1, r = run_script("/" FIRST SCRIPTS "/folders.sh");
++	if (r)
++		say("UVM-PID1 the other system's folders: %d\n", r);
++	if (sysctlbyname("vm.shared_region_pivot", NULL, NULL, &one, sizeof one))
++		say("UVM-PID1 the other system's libraries: %s\n", strerror(errno));
++	mark("folders");
++}
++
+ static void mount_data(void)
+ {
+ 	char v[16];
+@@ -668,7 +728,7 @@
+ 	chdir("/");
+ 	for (int fd = 0; fd < 3; fd++)
+ 		close(fd);
+-	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, (char *[]){NULL});
++	execve(launchd, (char *[]){"/sbin/launchd", NULL}, (char *[]){NULL});
+ 	hold_low_fds();
+ 	say("UVM-PID1 can't start launchd: %s\n", strerror(errno));
+ }
+@@ -783,7 +843,11 @@
+ 	set_clock();
+ 	keep_limit();
+ 	raise_buffers();
++	if (on("uvm.system", false))
++		other_system();
+ 	mount_data();
++	if (other)
++		other_folders();
+ 	if (on("uvm.check", false)) {
+ 		bool good = system_disk_check();
+ 		if (!good)
