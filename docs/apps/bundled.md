@@ -33,18 +33,16 @@ while it was tested.** A second pass then gives an app its own job. "Works" mean
 | State of the 98 apps | | |
 |---|---|---|
 | works | 22 | Audio MIDI Setup, Calculator, Calendar, Clock, Console, Contacts, Disk Utility, Freeform, Grapher, Music, Photos, Podcasts, Preview, Print Center, QuickTime Player, Safari, Safari, Script Editor, Shortcuts, System Settings, Terminal, Tips |
-| opens | 40 | Accessibility Reader, Activity Monitor, Automator, Batteries, Books, Certificate Assistant, Chess, ColorSync Utility, Dictionary, Digital Color Meter, Directory Utility, Enhanced Logging, Feedback Assistant, Finder, Folder Actions Setup, Font Book, Games, Image Capture, Installer, Journal, Language Chooser, Magnifier, Maps, News, Notes, Passwords, Reminders, Screen Sharing, Screen Time, SettingsPlaceholder, ShortcutsActions, Stickies, Stocks, SystemIntents, TextEdit, Ticket Viewer, TV, VoiceOver Utility, Weather, WidgetKit Simulator |
-| opens, rest not testable | 14 | AirPort Utility, App Store, Bluetooth File Exchange, FamilyExtensionHost, FindMy, Home, Image Playground, iPhone Mirroring, Mail, Medical Imaging Calibrator, Paired Devices, Photo Booth, Pro Display Calibrator, VoiceMemos |
+| opens | 42 | Accessibility Reader, Activity Monitor, AddPrinter, Automator, Batteries, Books, Certificate Assistant, Chess, ColorSync Utility, Dictionary, Digital Color Meter, Directory Utility, Enhanced Logging, Feedback Assistant, Finder, Folder Actions Setup, Font Book, Games, Image Capture, Installer, Journal, Keychain Access, Language Chooser, Magnifier, Maps, News, Notes, Passwords, Reminders, Screen Sharing, Screen Time, SettingsPlaceholder, ShortcutsActions, Stickies, Stocks, SystemIntents, TextEdit, Ticket Viewer, TV, VoiceOver Utility, Weather, WidgetKit Simulator |
+| opens, rest not testable | 19 | AirPort Utility, App Store, Apple Diagnostics, Bluetooth File Exchange, Desk View, Expansion Slot Utility, FaceTime, FamilyExtensionHost, FindMy, Home, Image Playground, iPhone Mirroring, Mail, Medical Imaging Calibrator, Paired Devices, Phone, Photo Booth, Pro Display Calibrator, VoiceMemos |
 | fails: no window | 6 | Archive Utility, AVB Configuration, BluetoothSetupAssistant, Messages, PeopleMessageService, PIPAgent |
-| fails: doesn't quit | 5 | Apple Diagnostics, Expansion Slot Utility, FaceTime, Keychain Access, Phone |
-| fails: draws nothing | 2 | Desk View, DVD Player |
+| fails: draws nothing | 1 | DVD Player |
 | fails: ended by itself | 2 | UserNotificationCenter, Wireless Diagnostics |
 | fails: hangs | 2 | AuthorizationPromptService, rcd |
-| fails: no menu | 1 | AddPrinter |
 | not tested | 4 | Erase Assistant, Migration Assistant, Rosetta 2 Updater, Setup Assistant |
 
 - **Time:** half of the 82 apps that drew a window had it drawn within 477 ms of being opened, all within 3.9 s.
-- **A sheet isn't a fault:** a welcome or a sign-in sheet keeps an app from quitting. Such apps count as opened.
+- **An open question isn't a fault:** a welcome, a sign-in or an alert keeps an app from quitting. Such apps count as opened. Seven were looked at by hand (picture and words); `seen` in `bundled.json` says what was there.
 - **No window can be right:** Preview and QuickTime Player show none without a document in this test, and did their job when they were given one. The others under "no window" are still to be looked at one by one.
 - **Jobs to be repeated:** 16 jobs stopped at a step that was wrong in our list (the name of a button, a sheet in front, no network). Those apps stand with what the first pass said until the corrected jobs have run.
 - **Agents and helpers:** 83 of the 106 showed no window or ended by themselves, as most are made for; that isn't counted as a success. 17 stood out: they hang, don't start, don't quit, draw nothing or have no menu.
@@ -59,7 +57,7 @@ One entry per app and version, newest macOS first. Other programs read it, so th
 | `name`, `path`, `id`, `version`, `build` | From the app itself |
 | `kind` | `app`, `agent` or `background` |
 | `macos`, `system` | The version; `full`, `recovery` or `both` |
-| `state` | `{"full": ..., "recovery": ...}`: `works`, `opens` (its job unchecked), `opens, rest not testable`, `fails: ` and how, `helper: ` and what it did (agents without a window), `not tested`, `not there` |
+| `state` | `{"full": ..., "recovery": ...}`: `works`, `opens` (its job unchecked), `opens, rest not testable`, `fails: ` and how, `helper: ` and what it did (agents without a window), `helper: ` and what it did (agents without a window), `not tested`, `not there` |
 | `recovery lacks`, `services recovery lacks`, `test VM lacks`, `may use` | Only where there's something to say |
 
 An app of the full system that recovery hasn't is `not there` in recovery until the second half gives it to recovery.

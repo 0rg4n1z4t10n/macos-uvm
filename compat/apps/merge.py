@@ -11,6 +11,13 @@ NEEDS = {
     "Wi-Fi card": ["Wireless Diagnostics", "AirPort Utility"], "DVD drive": ["DVD Player"], "an Intel Mac": ["Boot Camp Assistant", "Expansion Slot Utility"],
     "Apple's own display": ["Pro Display Calibrator", "Medical Imaging Calibrator"], "Apple Intelligence": ["Image Playground"], "an account with a mail service": ["Mail"], "AVB network card": ["AVB Configuration", "AVB Audio Configuration"],
 }
+# Apps whose first pass a person has looked at (picture and words), where the program's verdict says less than what was seen.
+SEEN = {"27.3.1": {
+    "FaceTime": ("opens, rest not testable", "shows its sign-in window and waits"), "Phone": ("opens, rest not testable", "shows FaceTime's sign-in window and waits"),
+    "Keychain Access": ("opens", "asks first whether to open Passwords instead"), "Expansion Slot Utility": ("opens, rest not testable", "says that it isn't meant for this Mac"),
+    "Desk View": ("opens, rest not testable", "says that no camera is connected; few colors, but drawn"), "AddPrinter": ("opens", "drawn right; its menus are off while the window waits"),
+    "Apple Diagnostics": ("opens, rest not testable", "tries to reach Apple's support"),
+}}
 folder = pathlib.Path(sys.argv[1]); out = []
 
 
@@ -40,6 +47,8 @@ for f in sorted(folder.glob("*.json"), key=lambda f: [-int(x) for x in f.stem.sp
             e = {k: a[k] for k in ("name", "path", "id", "version", "build", "kind")}
             e.update(macos=d["version"], system="both" if where == "full" and a["id"] in rec else where)
             e["state"] = {w: state(a["path"], a["kind"], *seen[w], e["system"] in ("both", w), any(a["name"] in v for v in NEEDS.values())) for w in ("full", "recovery")}
+            seen_by_us = SEEN.get(d["version"], {}).get(a["name"])
+            if seen_by_us and e["state"]["full"].startswith("fails"): e["state"]["full"], e["seen"] = seen_by_us
             if "recovery lacks" in a: e["recovery lacks"] = [re.sub(r"^/System/Library/|\.framework/.*$", "", x) for x in a.get("recovery lacks", [])]
             if a.get("services recovery lacks"): e["services recovery lacks"] = a["services recovery lacks"]
             n = [k for k, v in NEEDS.items() if a["name"] in v]

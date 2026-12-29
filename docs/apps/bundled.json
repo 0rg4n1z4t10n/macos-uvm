@@ -152,9 +152,10 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "fails: doesn't quit",
+"full": "opens, rest not testable",
 "recovery": "not there"
 },
+"seen": "shows its sign-in window and waits",
 "test VM lacks": [
 "Apple Account",
 "camera",
@@ -410,9 +411,10 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "fails: doesn't quit",
+"full": "opens, rest not testable",
 "recovery": "not there"
 },
+"seen": "shows FaceTime's sign-in window and waits",
 "test VM lacks": [
 "Apple Account",
 "iPhone"
@@ -1034,9 +1036,10 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "fails: draws nothing",
+"full": "opens, rest not testable",
 "recovery": "not there"
 },
+"seen": "says that no camera is connected; few colors, but drawn",
 "test VM lacks": [
 "camera",
 "iPhone"
@@ -1066,9 +1069,10 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "fails: doesn't quit",
+"full": "opens, rest not testable",
 "recovery": "not there"
 },
+"seen": "says that it isn't meant for this Mac",
 "test VM lacks": [
 "an Intel Mac"
 ]
@@ -1111,9 +1115,10 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "fails: doesn't quit",
+"full": "opens",
 "recovery": "not there"
-}
+},
+"seen": "asks first whether to open Passwords instead"
 },
 {
 "name": "Ticket Viewer",
@@ -1229,9 +1234,10 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "fails: no menu",
+"full": "opens",
 "recovery": "not there"
-}
+},
+"seen": "drawn right; its menus are off while the window waits"
 },
 {
 "name": "AddressBookUrlForwarder",
@@ -1299,9 +1305,10 @@
 "macos": "27.3.1",
 "system": "full",
 "state": {
-"full": "fails: doesn't quit",
+"full": "opens, rest not testable",
 "recovery": "not there"
-}
+},
+"seen": "tries to reach Apple's support"
 },
 {
 "name": "AppleScript Utility",
