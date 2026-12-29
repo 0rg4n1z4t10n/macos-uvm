@@ -54,6 +54,7 @@ jobs:
           ./APP/Contents/Helpers/uvm-remote
           ./APP/Contents/Helpers/uvm-rules.dylib
           ./APP/Contents/Helpers/uvm-task
+          ./APP/Contents/Helpers/uvm-ticket
           ./APP/Contents/Helpers/uvm-where
           ./APP/Contents/Helpers/uvm-window
           ./APP/Contents/Helpers/uvm-windows
@@ -66,7 +67,7 @@ jobs:
           [ -z "$PREVIEW" ] || sed -i '/remote\|ios-hello/d' /tmp/expected.txt
           sed -i "s#/APP/#/$name.app/#" /tmp/expected.txt
           cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - <(LC_ALL=C sort /tmp/expected.txt)
-          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 20000000
+          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 23000000
           if [ -n "$PREVIEW" ] && grep -rlaiE 'cloudflared|ssh-ed25519 |api\.trycloudflare' .; then echo "the remote session is in it"; exit 1; fi
           sha256sum "$GITHUB_WORKSPACE"/arm64-boot-test/build/*.dmg
       - uses: actions/upload-artifact@v4

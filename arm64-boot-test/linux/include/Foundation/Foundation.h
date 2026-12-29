@@ -218,6 +218,9 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (NSUInteger)countForObject:(T)o;
 @end
 
+@interface NSIndexSet : NSObject
++ (instancetype)indexSetWithIndex:(NSUInteger)i;
+@end
 @interface NSData : NSObject
 @property (readonly) NSUInteger length;
 @property (readonly) const void *bytes __attribute__((objc_returns_inner_pointer));
@@ -239,6 +242,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (void)appendData:(NSData *)d;
 - (void)appendBytes:(const void *)b length:(NSUInteger)n;
 - (void)replaceBytesInRange:(NSRange)r withBytes:(const void *)b length:(NSUInteger)n;
+- (void)increaseLengthBy:(NSUInteger)n;
 @end
 
 @interface NSCharacterSet : NSObject
@@ -271,7 +275,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 @interface NSURL : NSObject
 @property (readonly, strong) NSNumber *port;
-@property (readonly, copy) NSString *scheme, *host, *path;
+@property (readonly, copy) NSString *scheme, *host, *path, *absoluteString;
 + (NSURL *)URLWithString:(NSString *)s;
 + (NSURL *)fileURLWithPath:(NSString *)p;
 @end

@@ -15,6 +15,8 @@ int fetch_safari(void);
 /* From Apple's download server since this program started. */
 uint64_t fetched_bytes(void);
 int fetch_list(void);
+/* Where Apple has the image of a version. */
+NSString *image_address(NSString *version);
 /* Leaves one small part of the build manifest there under another name. */
 int fetch_part(NSString *part, NSString *name);
 int fetch_large(NSString *part, NSString *name);

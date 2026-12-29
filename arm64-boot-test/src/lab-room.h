@@ -37,3 +37,38 @@ static inline int room_count_due(long long free_now, long long free_then, long l
     long long by = free_now > free_then ? free_now - free_then : free_then - free_now;
     return since < 0 || since >= 60 || by > most / 100;
 }
+
+/* The Mac's disk has less than KEEP free, or nearly: the user may be downloading. The session gets ROOM_SECONDS to delete files of its own. Whatever makes its folder grow meanwhile ends at once, and
+ * after that time all that runs in it, but the session stays open for deletions. */
+typedef struct { int is, late; double since; long long size; } lab_low;
+enum { LOW_NO, LOW_BEGINS, LOW_GOES_ON, LOW_GROWS, LOW_LATE, LOW_OVER };
+#define LOW_NEARLY (256ll << 20)
+
+/* SIZE_THEN is what the folder held at the last count, or -1. */
+static inline int room_low(lab_low *l, long long free_now, long long keep, long long size, long long size_then, double seconds) {
+    if (free_now >= keep + LOW_NEARLY) {
+        int was = l->is;
+        *l = (lab_low){0};
+        return was ? LOW_OVER : LOW_NO;
+    }
+    if (!l->is) {
+        *l = (lab_low){1, 0, seconds, size};
+        return size_then >= 0 && size > size_then + ROOM_LOGS ? LOW_GROWS : LOW_BEGINS;
+    }
+    if (size > l->size + ROOM_LOGS) return l->size = size, LOW_GROWS;
+    if (size < l->size) l->size = size;
+    if (!l->late && seconds >= l->since + ROOM_SECONDS) return l->late = 1, LOW_LATE;
+    return LOW_GOES_ON;
+}
+
+/* The session's programs use more memory together than MOST: they end, and the session stays. If they are over it again within MEMORY_SECONDS, which they also are when ending them didn't help, the session ends too. */
+typedef struct { int ended; double at; } lab_memory;
+enum { MEMORY_FINE, MEMORY_ENDS_PROGRAMS, MEMORY_ENDS_SESSION };
+#define MEMORY_SECONDS 60
+
+static inline int memory_check(lab_memory *m, long long used, long long most, double seconds) {
+    if (used <= most) return MEMORY_FINE;
+    if (m->ended && seconds < m->at + MEMORY_SECONDS) return MEMORY_ENDS_SESSION;
+    *m = (lab_memory){1, seconds};
+    return MEMORY_ENDS_PROGRAMS;
+}

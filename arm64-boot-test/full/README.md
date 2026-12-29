@@ -23,3 +23,17 @@ The words, by build. An address counts only for that build.
 | 13.6 (22G120) | `0xfffffe0008746a14:aa1f03e1,0xfffffe0008746a18:97ec6305` | `AppleImage4` publishes the resource `IONVRAM` itself, since no driver of a settings store does here. Without it apfs gives up on `AppleImage4` and setting a password hangs |
 | 12.6.1 (21G217) | `0xfffffe00081e79cc:aa1f03e1,0xfffffe00081e79d0:97ed2ff8,0xfffffe00081e79ec:92800001` | the same. The kernel's text also needs `AppleImage4`'s `IOResourceMatch` as `IOKit` in place of `IONVRAM` (same length, two spaces after the tag) |
 | 12.6.1 (21G217) | `0xfffffe0007cd421c:1400004b` | disks other than the root's stay visible to programs (`IOService::doServiceMatch`). Without it launchd's first step doesn't find the helper volumes |
+
+## What makes the start faster
+
+Measured on an M5 Max, 28 December 2026.
+
+| Change | Before | After |
+|---|---|---|
+| Our agent's job file lies in `/Library/Apple/System/Library/LaunchDaemons`. Since macOS 13 what lies in `/Library/LaunchDaemons` waits for the list of background items | first command on 13.6 after 2.27 to 3.19 s, on 27.3.1 after about 2 s | 0.62 to 0.64 s (3 starts), 1.0 s (16 starts) |
+| Eight processors, where the Mac has as many | Dock on 13.6 after 2.84 to 3.05 s | 2.35 to 2.59 s |
+| The clock driver finds its device and gives further network cards no second to come. `CLOCK_WAIT=on` or `UVM_VMM_SECURE=1` brings the wait back | Dock on 27.3.1 after 5.0 s, the desktop's first picture after 6.8 s (medians of 8) | 3.8 s and 5.8 s |
+
+## A single app
+
+`full open VERSION APP` opens the app alone, without the desktop, where the version's row in `full.m` says so (27.3.1), and on the desktop elsewhere. The first time makes `alone-4.img` out of the desktop's disk with [one-app](one-app/README.md); the desktop's own disk stays as it is.

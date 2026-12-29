@@ -214,6 +214,7 @@ static void take_bar(NSString *line) {
         ready = true;
         said_at(wall_ms(), false, @"the VM's window server is there");
         if (windows_ready) windows_ready();
+        if (whole_always) dispatch_async(dispatch_get_main_queue(), ^{ set_whole(true); });
     }
     if (![line isEqual:@"shows"]) guest_bar = line.doubleValue;
     else guest_draws_bar = true;

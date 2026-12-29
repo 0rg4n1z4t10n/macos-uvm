@@ -46,5 +46,7 @@ if [ -z "${NO_REMOTE:-}" ]; then
 fi
 [ -n "${NO_REMOTE:-}" ] || (cd "$here/remote" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -B gobuildid" -o "$out/uvm-remote" .)
 [ -n "${NO_REMOTE:-}" ] || codesign -s - --force "$out/uvm-remote"
+[ -n "${NO_TICKET:-}" ] || (cd "$here/ticket" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -B gobuildid" -o "$out/uvm-ticket" .)
+[ -n "${NO_TICKET:-}" ] || codesign -s - --force "$out/uvm-ticket"
 clang -O2 -Wall -arch "${2:-$(uname -m)}" -mmacosx-version-min=15.0 -o "$out/hostfs" hostbase/hostfs.c
 codesign -s - --force --options runtime "$out/hostfs"

@@ -1,0 +1,203 @@
+{"name": "App Store", "path": "/System/Applications/App Store.app", "kind": "app", "id": "com.apple.AppStore"}
+{"name": "Apps", "path": "/System/Applications/Apps.app", "kind": "agent", "id": "com.apple.apps.launcher"}
+{"name": "Automator", "path": "/System/Applications/Automator.app", "kind": "app", "id": "com.apple.Automator"}
+{"name": "Books", "path": "/System/Applications/Books.app", "kind": "app", "id": "com.apple.iBooksX"}
+{"name": "Calculator", "path": "/System/Applications/Calculator.app", "kind": "app", "id": "com.apple.calculator"}
+{"name": "Calendar", "path": "/System/Applications/Calendar.app", "kind": "app", "id": "com.apple.iCal"}
+{"name": "Chess", "path": "/System/Applications/Chess.app", "kind": "app", "id": "com.apple.Chess"}
+{"name": "Clock", "path": "/System/Applications/Clock.app", "kind": "app", "id": "com.apple.clock"}
+{"name": "Contacts", "path": "/System/Applications/Contacts.app", "kind": "app", "id": "com.apple.AddressBook"}
+{"name": "Dictionary", "path": "/System/Applications/Dictionary.app", "kind": "app", "id": "com.apple.Dictionary"}
+{"name": "FaceTime", "path": "/System/Applications/FaceTime.app", "kind": "app", "id": "com.apple.FaceTime"}
+{"name": "FindMy", "path": "/System/Applications/FindMy.app", "kind": "app", "id": "com.apple.findmy"}
+{"name": "Font Book", "path": "/System/Applications/Font Book.app", "kind": "app", "id": "com.apple.FontBook"}
+{"name": "Freeform", "path": "/System/Applications/Freeform.app", "kind": "app", "id": "com.apple.freeform"}
+{"name": "Games", "path": "/System/Applications/Games.app", "kind": "app", "id": "com.apple.games"}
+{"name": "Home", "path": "/System/Applications/Home.app", "kind": "app", "id": "com.apple.Home"}
+{"name": "Image Capture", "path": "/System/Applications/Image Capture.app", "kind": "app", "id": "com.apple.Image_Capture"}
+{"name": "Image Playground", "path": "/System/Applications/Image Playground.app", "kind": "app", "id": "com.apple.GenerativePlaygroundApp"}
+{"name": "Journal", "path": "/System/Applications/Journal.app", "kind": "app", "id": "com.apple.journal"}
+{"name": "Mail", "path": "/System/Applications/Mail.app", "kind": "app", "id": "com.apple.mail"}
+{"name": "Maps", "path": "/System/Applications/Maps.app", "kind": "app", "id": "com.apple.Maps"}
+{"name": "Messages", "path": "/System/Applications/Messages.app", "kind": "app", "id": "com.apple.MobileSMS"}
+{"name": "Mission Control", "path": "/System/Applications/Mission Control.app", "kind": "agent", "id": "com.apple.exposelauncher"}
+{"name": "Music", "path": "/System/Applications/Music.app", "kind": "app", "id": "com.apple.Music"}
+{"name": "News", "path": "/System/Applications/News.app", "kind": "app", "id": "com.apple.news"}
+{"name": "Notes", "path": "/System/Applications/Notes.app", "kind": "app", "id": "com.apple.Notes"}
+{"name": "Passwords", "path": "/System/Applications/Passwords.app", "kind": "app", "id": "com.apple.Passwords"}
+{"name": "Phone", "path": "/System/Applications/Phone.app", "kind": "app", "id": "com.apple.mobilephone"}
+{"name": "Photo Booth", "path": "/System/Applications/Photo Booth.app", "kind": "app", "id": "com.apple.PhotoBooth"}
+{"name": "Photos", "path": "/System/Applications/Photos.app", "kind": "app", "id": "com.apple.Photos"}
+{"name": "Podcasts", "path": "/System/Applications/Podcasts.app", "kind": "app", "id": "com.apple.podcasts"}
+{"name": "Preview", "path": "/System/Applications/Preview.app", "kind": "app", "id": "com.apple.Preview"}
+{"name": "QuickTime Player", "path": "/System/Applications/QuickTime Player.app", "kind": "app", "id": "com.apple.QuickTimePlayerX"}
+{"name": "Reminders", "path": "/System/Applications/Reminders.app", "kind": "app", "id": "com.apple.reminders"}
+{"name": "Shortcuts", "path": "/System/Applications/Shortcuts.app", "kind": "app", "id": "com.apple.shortcuts"}
+{"name": "Siri AI", "path": "/System/Applications/Siri AI.app", "kind": "agent", "id": "com.apple.campo"}
+{"name": "Siri", "path": "/System/Applications/Siri.app", "kind": "agent", "id": "com.apple.siri.launcher"}
+{"name": "Stickies", "path": "/System/Applications/Stickies.app", "kind": "app", "id": "com.apple.Stickies"}
+{"name": "Stocks", "path": "/System/Applications/Stocks.app", "kind": "app", "id": "com.apple.stocks"}
+{"name": "System Settings", "path": "/System/Applications/System Settings.app", "kind": "app", "id": "com.apple.systempreferences"}
+{"name": "TV", "path": "/System/Applications/TV.app", "kind": "app", "id": "com.apple.TV"}
+{"name": "TextEdit", "path": "/System/Applications/TextEdit.app", "kind": "app", "id": "com.apple.TextEdit"}
+{"name": "Time Machine", "path": "/System/Applications/Time Machine.app", "kind": "agent", "id": "com.apple.backup.launcher"}
+{"name": "Tips", "path": "/System/Applications/Tips.app", "kind": "app", "id": "com.apple.helpviewer"}
+{"name": "Activity Monitor", "path": "/System/Applications/Utilities/Activity Monitor.app", "kind": "app", "id": "com.apple.ActivityMonitor"}
+{"name": "AirPort Utility", "path": "/System/Applications/Utilities/AirPort Utility.app", "kind": "app", "id": "com.apple.airport.airportutility"}
+{"name": "Audio MIDI Setup", "path": "/System/Applications/Utilities/Audio MIDI Setup.app", "kind": "app", "id": "com.apple.audio.AudioMIDISetup"}
+{"name": "Bluetooth File Exchange", "path": "/System/Applications/Utilities/Bluetooth File Exchange.app", "kind": "app", "id": "com.apple.BluetoothFileExchange"}
+{"name": "ColorSync Utility", "path": "/System/Applications/Utilities/ColorSync Utility.app", "kind": "app", "id": "com.apple.ColorSyncUtility"}
+{"name": "Console", "path": "/System/Applications/Utilities/Console.app", "kind": "app", "id": "com.apple.Console"}
+{"name": "Digital Color Meter", "path": "/System/Applications/Utilities/Digital Color Meter.app", "kind": "app", "id": "com.apple.DigitalColorMeter"}
+{"name": "Disk Utility", "path": "/System/Applications/Utilities/Disk Utility.app", "kind": "app", "id": "com.apple.DiskUtility"}
+{"name": "Grapher", "path": "/System/Applications/Utilities/Grapher.app", "kind": "app", "id": "com.apple.grapher"}
+{"name": "Magnifier", "path": "/System/Applications/Utilities/Magnifier.app", "kind": "app", "id": "com.apple.Magnifier"}
+{"name": "Migration Assistant", "path": "/System/Applications/Utilities/Migration Assistant.app", "kind": "app", "id": "com.apple.MigrateAssistant"}
+{"name": "Print Center", "path": "/System/Applications/Utilities/Print Center.app", "kind": "app", "id": "com.apple.printcenter"}
+{"name": "Screen Sharing", "path": "/System/Applications/Utilities/Screen Sharing.app", "kind": "app", "id": "com.apple.ScreenSharing"}
+{"name": "Screenshot", "path": "/System/Applications/Utilities/Screenshot.app", "kind": "agent", "id": "com.apple.screenshot.launcher"}
+{"name": "Script Editor", "path": "/System/Applications/Utilities/Script Editor.app", "kind": "app", "id": "com.apple.ScriptEditor2"}
+{"name": "System Information", "path": "/System/Applications/Utilities/System Information.app", "kind": "agent", "id": "com.apple.SystemProfiler"}
+{"name": "Terminal", "path": "/System/Applications/Utilities/Terminal.app", "kind": "app", "id": "com.apple.Terminal"}
+{"name": "VoiceOver Utility", "path": "/System/Applications/Utilities/VoiceOver Utility.app", "kind": "app", "id": "com.apple.VoiceOverUtility"}
+{"name": "VoiceMemos", "path": "/System/Applications/VoiceMemos.app", "kind": "app", "id": "com.apple.VoiceMemos"}
+{"name": "Weather", "path": "/System/Applications/Weather.app", "kind": "app", "id": "com.apple.weather"}
+{"name": "iPhone Mirroring", "path": "/System/Applications/iPhone Mirroring.app", "kind": "app", "id": "com.apple.ScreenContinuity"}
+{"name": "Safari", "path": "/Applications/Safari.app", "kind": "app", "id": "com.apple.Safari"}
+{"name": "About This Mac", "path": "/System/Library/CoreServices/Applications/About This Mac.app", "kind": "agent", "id": "com.apple.AboutThisMacLauncher"}
+{"name": "Archive Utility", "path": "/System/Library/CoreServices/Applications/Archive Utility.app", "kind": "app", "id": "com.apple.archiveutility"}
+{"name": "DVD Player", "path": "/System/Library/CoreServices/Applications/DVD Player.app", "kind": "app", "id": "com.apple.DVDPlayer"}
+{"name": "Desk View", "path": "/System/Library/CoreServices/Applications/Desk View.app", "kind": "app", "id": "com.apple.DeskCam"}
+{"name": "Directory Utility", "path": "/System/Library/CoreServices/Applications/Directory Utility.app", "kind": "app", "id": "com.apple.DirectoryUtility"}
+{"name": "Expansion Slot Utility", "path": "/System/Library/CoreServices/Applications/Expansion Slot Utility.app", "kind": "app", "id": "com.apple.ExpansionSlotUtility"}
+{"name": "Feedback Assistant", "path": "/System/Library/CoreServices/Applications/Feedback Assistant.app", "kind": "app", "id": "com.apple.appleseed.FeedbackAssistant"}
+{"name": "Folder Actions Setup", "path": "/System/Library/CoreServices/Applications/Folder Actions Setup.app", "kind": "app", "id": "com.apple.FolderActionsSetup"}
+{"name": "Keychain Access", "path": "/System/Library/CoreServices/Applications/Keychain Access.app", "kind": "app", "id": "com.apple.keychainaccess"}
+{"name": "Ticket Viewer", "path": "/System/Library/CoreServices/Applications/Ticket Viewer.app", "kind": "app", "id": "com.apple.Ticket-Viewer"}
+{"name": "Wireless Diagnostics", "path": "/System/Library/CoreServices/Applications/Wireless Diagnostics.app", "kind": "app", "id": "com.apple.wifi.diagnostics"}
+{"name": "iOS App Installer", "path": "/System/Library/CoreServices/Applications/iOS App Installer.app", "kind": "agent", "id": "com.apple.IPAInstaller"}
+{"name": "AOSUIPrefPaneLauncher", "path": "/System/Library/CoreServices/AOSUIPrefPaneLauncher.app", "kind": "agent", "id": "com.apple.AOSUIPrefPaneLauncher"}
+{"name": "AVB Configuration", "path": "/System/Library/CoreServices/AVB Configuration.app", "kind": "app", "id": "com.apple.AVB-Audio-Configuration"}
+{"name": "Accessibility Reader", "path": "/System/Library/CoreServices/Accessibility Reader.app", "kind": "app", "id": "com.apple.accessibility.AccessibilityReader"}
+{"name": "AccessibilityUIServer", "path": "/System/Library/CoreServices/AccessibilityUIServer.app", "kind": "agent", "id": "com.apple.AccessibilityUIServer"}
+{"name": "AddPrinter", "path": "/System/Library/CoreServices/AddPrinter.app", "kind": "app", "id": "com.apple.print.add"}
+{"name": "AddressBookUrlForwarder", "path": "/System/Library/CoreServices/AddressBookUrlForwarder.app", "kind": "background", "id": "com.apple.AddressBook.UrlForwarder"}
+{"name": "AirDropUI", "path": "/System/Library/CoreServices/AirDropUI.app", "kind": "agent", "id": "com.apple.Sharing.AirDropUI"}
+{"name": "AirPlay Receiver", "path": "/System/Library/CoreServices/AirPlay Receiver.app", "kind": "agent", "id": "com.apple.airplay.receiver"}
+{"name": "AirPlayUIAgent", "path": "/System/Library/CoreServices/AirPlayUIAgent.app", "kind": "agent", "id": "com.apple.AirPlayUIAgent"}
+{"name": "Apple Diagnostics", "path": "/System/Library/CoreServices/Apple Diagnostics.app", "kind": "app", "id": "com.apple.DiagnosticsModeAssistant"}
+{"name": "AppleScript Utility", "path": "/System/Library/CoreServices/AppleScript Utility.app", "kind": "background", "id": "com.apple.AppleScriptUtility"}
+{"name": "AuthorizationPromptService", "path": "/System/Library/CoreServices/AuthorizationPromptService.app", "kind": "app", "id": "com.apple.tcc.AuthorizationPromptService"}
+{"name": "Automator Application Stub", "path": "/System/Library/CoreServices/Automator Application Stub.app", "kind": "agent", "id": "com.apple.Automator.Automator-Application-Stub"}
+{"name": "Automator Installer", "path": "/System/Library/CoreServices/Automator Installer.app", "kind": "agent", "id": "com.apple.AutomatorInstaller"}
+{"name": "Batteries", "path": "/System/Library/CoreServices/Batteries.app", "kind": "app", "id": "com.apple.Batteries"}
+{"name": "BluetoothSetupAssistant", "path": "/System/Library/CoreServices/BluetoothSetupAssistant.app", "kind": "app", "id": "com.apple.BluetoothSetupAssistant"}
+{"name": "BluetoothUIServer", "path": "/System/Library/CoreServices/BluetoothUIServer.app", "kind": "agent", "id": "com.apple.BluetoothUIServer"}
+{"name": "BluetoothUIService", "path": "/System/Library/CoreServices/BluetoothUIService.app", "kind": "agent", "id": "com.apple.BluetoothUIService"}
+{"name": "CalendarFileHandler", "path": "/System/Library/CoreServices/CalendarFileHandler.app", "kind": "agent", "id": "com.apple.CalendarFileHandler"}
+{"name": "Captive Network Assistant", "path": "/System/Library/CoreServices/Captive Network Assistant.app", "kind": "agent", "id": "com.apple.CaptiveNetworkAssistant"}
+{"name": "Certificate Assistant", "path": "/System/Library/CoreServices/Certificate Assistant.app", "kind": "app", "id": "com.apple.CertificateAssistant"}
+{"name": "ClockAngel", "path": "/System/Library/CoreServices/ClockAngel.app", "kind": "agent", "id": "com.apple.ClockAngel"}
+{"name": "ControlCenter", "path": "/System/Library/CoreServices/ControlCenter.app", "kind": "agent", "id": "com.apple.controlcenter"}
+{"name": "ControlStrip", "path": "/System/Library/CoreServices/ControlStrip.app", "kind": "background", "id": "com.apple.controlstrip"}
+{"name": "CoreLocationAgent", "path": "/System/Library/CoreServices/CoreLocationAgent.app", "kind": "agent", "id": "com.apple.CoreLocationAgent"}
+{"name": "CoreServicesUIAgent", "path": "/System/Library/CoreServices/CoreServicesUIAgent.app", "kind": "agent", "id": "com.apple.coreservices.uiagent"}
+{"name": "Coverage Details", "path": "/System/Library/CoreServices/Coverage Details.app", "kind": "agent", "id": "com.apple.NewDeviceOutreachApp"}
+{"name": "Database Events", "path": "/System/Library/CoreServices/Database Events.app", "kind": "background", "id": "com.apple.databaseevents"}
+{"name": "Diagnostics Reporter", "path": "/System/Library/CoreServices/Diagnostics Reporter.app", "kind": "agent", "id": "com.apple.DiagnosticsReporter"}
+{"name": "DiscHelper", "path": "/System/Library/CoreServices/DiscHelper.app", "kind": "agent", "id": "com.apple.DiscHelper"}
+{"name": "DiskImageMounter", "path": "/System/Library/CoreServices/DiskImageMounter.app", "kind": "agent", "id": "com.apple.DiskImageMounter"}
+{"name": "Dock", "path": "/System/Library/CoreServices/Dock.app", "kind": "agent", "id": "com.apple.dock"}
+{"name": "Dwell Control", "path": "/System/Library/CoreServices/Dwell Control.app", "kind": "background", "id": "com.apple.DwellControl"}
+{"name": "Enhanced Logging", "path": "/System/Library/CoreServices/Enhanced Logging.app", "kind": "app", "id": "com.apple.EnhancedLogging"}
+{"name": "Erase Assistant", "path": "/System/Library/CoreServices/Erase Assistant.app", "kind": "app", "id": "com.apple.EraseAssistant"}
+{"name": "EscrowSecurityAlert", "path": "/System/Library/CoreServices/EscrowSecurityAlert.app", "kind": "agent", "id": "com.apple.EscrowSecurityAlert"}
+{"name": "Family", "path": "/System/Library/CoreServices/Family.app", "kind": "agent", "id": "com.apple.Family"}
+{"name": "FamilyExtensionHost", "path": "/System/Library/CoreServices/FamilyExtensionHost.app", "kind": "app", "id": "com.apple.FamilyExtensionHost"}
+{"name": "FileProvider-Feedback", "path": "/System/Library/CoreServices/FileProvider-Feedback.app", "kind": "agent", "id": "com.apple.FileProvider-Feedback"}
+{"name": "Finder", "path": "/System/Library/CoreServices/Finder.app", "kind": "app", "id": "com.apple.finder"}
+{"name": "FolderActionsDispatcher", "path": "/System/Library/CoreServices/FolderActionsDispatcher.app", "kind": "background", "id": "com.apple.FolderActionsDispatcher"}
+{"name": "Game Center", "path": "/System/Library/CoreServices/Game Center.app", "kind": "agent", "id": "com.apple.gamecenter"}
+{"name": "GameOverlayUI", "path": "/System/Library/CoreServices/GameOverlayUI.app", "kind": "agent", "id": "com.apple.GameOverlayUI"}
+{"name": "GameTrampoline", "path": "/System/Library/CoreServices/GameTrampoline.app", "kind": "background", "id": "com.apple.GameTrampoline"}
+{"name": "IOUIAgent", "path": "/System/Library/CoreServices/IOUIAgent.app", "kind": "agent", "id": "com.apple.IOUIAgent"}
+{"name": "Image Events", "path": "/System/Library/CoreServices/Image Events.app", "kind": "background", "id": "com.apple.imageevents"}
+{"name": "Install Command Line Developer Tools", "path": "/System/Library/CoreServices/Install Command Line Developer Tools.app", "kind": "agent", "id": "com.apple.dt.CommandLineTools.installondemand"}
+{"name": "Install in Progress", "path": "/System/Library/CoreServices/Install in Progress.app", "kind": "agent", "id": "com.apple.PackageUIKit.Install-in-Progress"}
+{"name": "Installer Progress", "path": "/System/Library/CoreServices/Installer Progress.app", "kind": "agent", "id": "com.apple.Installer-Progress"}
+{"name": "Installer", "path": "/System/Library/CoreServices/Installer.app", "kind": "app", "id": "com.apple.installer"}
+{"name": "JavaLauncher", "path": "/System/Library/CoreServices/JavaLauncher.app", "kind": "agent", "id": "com.apple.JavaLauncher"}
+{"name": "KeyboardAccessAgent", "path": "/System/Library/CoreServices/KeyboardAccessAgent.app", "kind": "background", "id": "com.apple.KeyboardAccessAgent"}
+{"name": "KeyboardSetupAssistant", "path": "/System/Library/CoreServices/KeyboardSetupAssistant.app", "kind": "agent", "id": "com.apple.KeyboardSetupAssistant"}
+{"name": "Keychain Circle Notification", "path": "/System/Library/CoreServices/Keychain Circle Notification.app", "kind": "agent", "id": "com.apple.security.Keychain-Circle-Notification"}
+{"name": "Language Chooser", "path": "/System/Library/CoreServices/Language Chooser.app", "kind": "app", "id": "com.apple.Language-Chooser"}
+{"name": "MDMMigrationTrampoline", "path": "/System/Library/CoreServices/MDMMigrationTrampoline.app", "kind": "agent", "id": "com.apple.MDMMigrationTrampoline"}
+{"name": "MTLReplayer", "path": "/System/Library/CoreServices/MTLReplayer.app", "kind": "agent", "id": "com.apple.MTLReplayer"}
+{"name": "MacInCallService", "path": "/System/Library/CoreServices/MacInCallService.app", "kind": "agent", "id": "com.apple.InCallService"}
+{"name": "ManagedClient", "path": "/System/Library/CoreServices/ManagedClient.app", "kind": "agent", "id": "com.apple.ManagedClient"}
+{"name": "MediaRemoteUI", "path": "/System/Library/CoreServices/MediaRemoteUI.app", "kind": "agent", "id": "com.apple.MediaRemoteUI"}
+{"name": "MediaRemoteUIService", "path": "/System/Library/CoreServices/MediaRemoteUIService.app", "kind": "agent", "id": "com.apple.MediaRemoteUIService"}
+{"name": "Medical Imaging Calibrator", "path": "/System/Library/CoreServices/Medical Imaging Calibrator.app", "kind": "app", "id": "com.apple.MedicalImagingCalibrator"}
+{"name": "Memory Slot Utility", "path": "/System/Library/CoreServices/Memory Slot Utility.app", "kind": "agent", "id": "com.apple.MemorySlotUtility"}
+{"name": "MenuBarAgent", "path": "/System/Library/CoreServices/MenuBarAgent.app", "kind": "agent", "id": "com.apple.MenuBarAgent"}
+{"name": "MusicRecognitionMac", "path": "/System/Library/CoreServices/MusicRecognitionMac.app", "kind": "agent", "id": "com.apple.musicrecognition.mac"}
+{"name": "NetAuthAgent", "path": "/System/Library/CoreServices/NetAuthAgent.app", "kind": "agent", "id": "com.apple.NetAuthAgent"}
+{"name": "NotificationCenter", "path": "/System/Library/CoreServices/NotificationCenter.app", "kind": "agent", "id": "com.apple.notificationcenterui"}
+{"name": "NowPlayingTouchUI", "path": "/System/Library/CoreServices/NowPlayingTouchUI.app", "kind": "agent", "id": "com.apple.NowPlayingTouchUI"}
+{"name": "OBEXAgent", "path": "/System/Library/CoreServices/OBEXAgent.app", "kind": "agent", "id": "com.apple.OBEXAgent"}
+{"name": "OSDUIHelper", "path": "/System/Library/CoreServices/OSDUIHelper.app", "kind": "agent", "id": "com.apple.OSDUIHelper"}
+{"name": "PIPAgent", "path": "/System/Library/CoreServices/PIPAgent.app", "kind": "app", "id": "com.apple.PIPAgent"}
+{"name": "Paired Devices", "path": "/System/Library/CoreServices/Paired Devices.app", "kind": "app", "id": "com.apple.PairedDevices"}
+{"name": "Pass Viewer", "path": "/System/Library/CoreServices/Pass Viewer.app", "kind": "agent", "id": "com.apple.Pass-Viewer"}
+{"name": "PeopleMessageService", "path": "/System/Library/CoreServices/PeopleMessageService.app", "kind": "app", "id": "com.apple.PeopleMessageService"}
+{"name": "PeopleViewService", "path": "/System/Library/CoreServices/PeopleViewService.app", "kind": "agent", "id": "com.apple.PeopleViewService"}
+{"name": "PowerChime", "path": "/System/Library/CoreServices/PowerChime.app", "kind": "agent", "id": "com.apple.PowerChime"}
+{"name": "PreloginSystemBannerRenderer", "path": "/System/Library/CoreServices/PreloginSystemBannerRenderer.app", "kind": "agent", "id": "com.apple.controlcenter.PreloginSystemBannerRenderer"}
+{"name": "PreviewShell", "path": "/System/Library/CoreServices/PreviewShell.app", "kind": "background", "id": "com.apple.PreviewShell"}
+{"name": "PreviewShellMac", "path": "/System/Library/CoreServices/PreviewShellMac.app", "kind": "agent", "id": "com.apple.PreviewShellMac"}
+{"name": "Pro Display Calibrator", "path": "/System/Library/CoreServices/Pro Display Calibrator.app", "kind": "app", "id": "com.apple.displaycalibrator"}
+{"name": "Problem Reporter", "path": "/System/Library/CoreServices/Problem Reporter.app", "kind": "agent", "id": "com.apple.ProblemReporter"}
+{"name": "ProfileHelper", "path": "/System/Library/CoreServices/ProfileHelper.app", "kind": "agent", "id": "com.apple.mcx.ProfileHelper"}
+{"name": "RapportUIAgent", "path": "/System/Library/CoreServices/RapportUIAgent.app", "kind": "agent", "id": "com.apple.RapportUIAgent"}
+{"name": "RegisterPluginIMApp", "path": "/System/Library/CoreServices/RegisterPluginIMApp.app", "kind": "agent", "id": "com.apple.pluginIM.pluginIMRegistrator"}
+{"name": "Rosetta 2 Updater", "path": "/System/Library/CoreServices/Rosetta 2 Updater.app", "kind": "app", "id": "com.apple.OAHSoftwareUpdateApp"}
+{"name": "Screen Time", "path": "/System/Library/CoreServices/Screen Time.app", "kind": "app", "id": "com.apple.ScreenTimeWidgetApplication"}
+{"name": "ScreenSaverEngine", "path": "/System/Library/CoreServices/ScreenSaverEngine.app", "kind": "agent", "id": "com.apple.ScreenSaver.Engine"}
+{"name": "Script Menu", "path": "/System/Library/CoreServices/Script Menu.app", "kind": "agent", "id": "com.apple.ScriptMenuApp"}
+{"name": "ScriptMonitor", "path": "/System/Library/CoreServices/ScriptMonitor.app", "kind": "agent", "id": "com.apple.ScriptMonitor"}
+{"name": "ServicesPaymentAngel", "path": "/System/Library/CoreServices/ServicesPaymentAngel.app", "kind": "agent", "id": "com.apple.ServicesPaymentAngel"}
+{"name": "SettingsPlaceholder", "path": "/System/Library/CoreServices/SettingsPlaceholder.app", "kind": "app", "id": "com.apple.Settings"}
+{"name": "Setup Assistant", "path": "/System/Library/CoreServices/Setup Assistant.app", "kind": "app", "id": "com.apple.SetupAssistant"}
+{"name": "ShortcutDroplet", "path": "/System/Library/CoreServices/ShortcutDroplet.app", "kind": "agent", "id": "com.apple.shortcuts.droplet"}
+{"name": "Shortcuts Events", "path": "/System/Library/CoreServices/Shortcuts Events.app", "kind": "agent", "id": "com.apple.shortcuts.events"}
+{"name": "ShortcutsActions", "path": "/System/Library/CoreServices/ShortcutsActions.app", "kind": "app", "id": "com.apple.ShortcutsActions"}
+{"name": "Siri", "path": "/System/Library/CoreServices/Siri.app", "kind": "agent", "id": "com.apple.Siri"}
+{"name": "Software Update", "path": "/System/Library/CoreServices/Software Update.app", "kind": "agent", "id": "com.apple.SoftwareUpdate"}
+{"name": "SpacesTouchBarAgent", "path": "/System/Library/CoreServices/SpacesTouchBarAgent.app", "kind": "agent", "id": "com.apple.SpacesTouchBarAgent"}
+{"name": "Spotlight", "path": "/System/Library/CoreServices/Spotlight.app", "kind": "agent", "id": "com.apple.Spotlight"}
+{"name": "StageManagerOnboarding", "path": "/System/Library/CoreServices/StageManagerOnboarding.app", "kind": "agent", "id": "com.apple.windowmanager.StageManagerOnboarding"}
+{"name": "System Events", "path": "/System/Library/CoreServices/System Events.app", "kind": "agent", "id": "com.apple.systemevents"}
+{"name": "SystemIntents", "path": "/System/Library/CoreServices/SystemIntents.app", "kind": "app", "id": "com.apple.SystemIntents"}
+{"name": "SystemUIServer", "path": "/System/Library/CoreServices/SystemUIServer.app", "kind": "agent", "id": "com.apple.systemuiserver"}
+{"name": "TextInputMenuAgent", "path": "/System/Library/CoreServices/TextInputMenuAgent.app", "kind": "agent", "id": "com.apple.TextInputMenuAgent"}
+{"name": "TextInputSwitcher", "path": "/System/Library/CoreServices/TextInputSwitcher.app", "kind": "agent", "id": "com.apple.TextInputSwitcher"}
+{"name": "ThermalTrap", "path": "/System/Library/CoreServices/ThermalTrap.app", "kind": "agent", "id": "com.apple.ThermalTrap"}
+{"name": "TipsSpotlightHandler", "path": "/System/Library/CoreServices/TipsSpotlightHandler.app", "kind": "agent", "id": "com.apple.tips"}
+{"name": "UIKitSystem", "path": "/System/Library/CoreServices/UIKitSystem.app", "kind": "background", "id": "com.apple.UIKitSystemApp"}
+{"name": "UniversalAccessControl", "path": "/System/Library/CoreServices/UniversalAccessControl.app", "kind": "agent", "id": "com.apple.UniversalAccessControl"}
+{"name": "UniversalControl", "path": "/System/Library/CoreServices/UniversalControl.app", "kind": "agent", "id": "com.apple.universalcontrol"}
+{"name": "UnmountAssistantAgent", "path": "/System/Library/CoreServices/UnmountAssistantAgent.app", "kind": "agent", "id": "com.apple.UnmountAssistantAgent"}
+{"name": "UserNotificationCenter", "path": "/System/Library/CoreServices/UserNotificationCenter.app", "kind": "app", "id": "com.apple.UserNotificationCenter"}
+{"name": "VoiceOver", "path": "/System/Library/CoreServices/VoiceOver.app", "kind": "background", "id": "com.apple.VoiceOver"}
+{"name": "WallpaperAgent", "path": "/System/Library/CoreServices/WallpaperAgent.app", "kind": "agent", "id": "com.apple.wallpaper.agent"}
+{"name": "WatchFaceAlert", "path": "/System/Library/CoreServices/WatchFaceAlert.app", "kind": "agent", "id": "com.apple.WatchFaceAlert"}
+{"name": "WiFiAgent", "path": "/System/Library/CoreServices/WiFiAgent.app", "kind": "agent", "id": "com.apple.wifi.WiFiAgent"}
+{"name": "WidgetKit Simulator", "path": "/System/Library/CoreServices/WidgetKit Simulator.app", "kind": "app", "id": "com.apple.widgetkit.simulator"}
+{"name": "WidgetRenderer_Activities", "path": "/System/Library/CoreServices/WidgetRenderer_Activities.app", "kind": "agent", "id": "com.apple.chrono.WidgetRenderer-Activities"}
+{"name": "WindowManager", "path": "/System/Library/CoreServices/WindowManager.app", "kind": "agent", "id": "com.apple.WindowManager"}
+{"name": "WorkoutAlert-Mac", "path": "/System/Library/CoreServices/WorkoutAlert-Mac.app", "kind": "background", "id": "com.apple.WorkoutAlert-Mac"}
+{"name": "iCloud+", "path": "/System/Library/CoreServices/iCloud+.app", "kind": "agent", "id": "com.apple.icq"}
+{"name": "iCloud", "path": "/System/Library/CoreServices/iCloud.app", "kind": "agent", "id": "com.apple.CloudKit.ShareBear"}
+{"name": "loginwindow", "path": "/System/Library/CoreServices/loginwindow.app", "kind": "agent", "id": "com.apple.loginwindow"}
+{"name": "rcd", "path": "/System/Library/CoreServices/rcd.app", "kind": "app", "id": "com.apple.rcd"}
+{"name": "screencaptureui", "path": "/System/Library/CoreServices/screencaptureui.app", "kind": "agent", "id": "com.apple.screencaptureui"}

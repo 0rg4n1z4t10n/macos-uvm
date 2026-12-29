@@ -1,0 +1,100 @@
+name: Boot test with its picker
+
+# The branch of the window that picks a version and an app. app/release builds the app, app/mac-check has a Mac look at it too, rig/sizes.py reads the sizes of the downloads.
+on:
+  push:
+    branches: [claude/boot-test-picker-qzg96u]
+    paths: [arm64-boot-test/**, .github/workflows/boot-test-picker.yml]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  what:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.c.outputs.app }}
+      check: ${{ steps.c.outputs.check }}
+      sizes: ${{ steps.c.outputs.sizes }}
+      facts: ${{ steps.c.outputs.facts }}
+      version: ${{ steps.c.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' || git ls-files)
+          { echo "app=$(grep -cxE 'arm64-boot-test/app/(release|mac-check)' <<< "$f")"; echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")"
+            echo "sizes=$(grep -cx arm64-boot-test/rig/sizes.py <<< "$f")"; echo "facts=$(grep -cx arm64-boot-test/rig/recovery-facts.py <<< "$f")"; echo "version=$(cat arm64-boot-test/app/release)"; } >> "$GITHUB_OUTPUT"
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd arm64-boot-test
+          for t in use:src/use.c lab_room: lab_count: place:-lm keys: name: "own:src/own.c -lcrypto" "full_disk:full/disk.c -lcrypto" "loader:src/loader.c src/dt.c" "stamp:src/stamp.c -lm"; do
+            n=${t%%:*}; clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/$n test/test_$n.c ${t#*:} && ASAN_OPTIONS=detect_leaks=0 /tmp/$n
+          done
+          bash -n full/inside.sh; test/one-app.sh; (cd guest/ticket && go vet . && go test .)
+          guest/get.sh; clang -O2 -o /tmp/hostfs build/guest/vmm/hostbase/hostfs.c -lpthread && sudo apt-get install -yqq hfsprogs > /dev/null && test/room.sh /tmp/hostfs
+
+  sizes:
+    needs: what
+    if: needs.what.outputs.sizes != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir /tmp/o; python3 arm64-boot-test/rig/sizes.py | tee /tmp/o/sizes.txt; cd /tmp/o; git init -q; git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm sizes; git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-sizes"
+        env: {T: "${{ github.token }}"}
+
+  facts:
+    needs: what
+    if: needs.what.outputs.facts != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {version: [27.3.1]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -yqq lzfse 7zip python3-cryptography python3-numpy > /dev/null; python3 -m pip install -q --break-system-packages capstone
+          for b in 2fb9xf yqp5jv; do git fetch -q --depth 1 origin claude/project-thread-$b; git worktree add -q /tmp/$b FETCH_HEAD; done
+          git fetch -q --depth 1 origin claude/apple-silicon-boot-wmwqgu
+          cd /tmp/2fb9xf/compat/virtualmac1; from=/tmp/yqp5jv/compat; mkdir -p ../arm64; cp $from/arm64/*11.py $from/arm64/{catalogue,recovery}.py .; cp $from/arm64/{*.py,images.json} ../arm64/; cp -r $from/whole $from/ci $from/recoveries.json ..
+          sed -i 's#archive FETCH_HEAD arm64-boot-test/src#archive FETCH_HEAD arm64-boot-test/src arm64-boot-test/old/fetch/lzvn.c#; s#"aes_linux.c"#"aes_linux.c", "/tmp/pieces/arm64-boot-test/old/fetch/lzvn.c"#' aea.py
+          python3 -u "$GITHUB_WORKSPACE/arm64-boot-test/rig/recovery-facts.py" ${{ matrix.version }}
+
+  app:
+    needs: what
+    if: needs.what.outputs.app != '0'
+    uses: ./.github/workflows/apple-silicon-app.yml
+    with:
+      version: ${{ needs.what.outputs.version }}
+
+  check:
+    needs: [what, app]
+    if: needs.what.outputs.check != '0'
+    uses: ./.github/workflows/apple-silicon-check.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      version: ${{ needs.what.outputs.version }}
+
+  seen:
+    needs: [what, check]
+    if: always() && needs.what.outputs.check != '0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: mac-check, path: /tmp/o}
+      - run: |
+          cd /tmp/o; git init -q; git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "the Mac check"; git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-check"
+        env: {T: "${{ github.token }}"}

@@ -110,6 +110,7 @@ static void present(GuestView *v), wear_icon(void), arrange(void), tell_dock(voi
 
 void (*windows_resize)(int, int);
 static bool guest_draws_bar; /* the guest's own menu bar is on its screen */
+static bool whole_always; /* the whole screen from the start, for a whole system and not one app */
 static bool whole_on; /* the guest's whole screen shows, as window/whole.h has it */
 static NSWindow *whole;
 static NSMenu *guest_menu;
@@ -1346,7 +1347,9 @@ void windows_run(const char *vsock_dir, const char *helper) {
     if (windows_apart) own_app = -1;
     if (windows_apart && windows_first) first_beside(@(windows_first));
     /* For a try with nobody at the Mac: the whole screen for half a minute, then the windows again. */
-    if (getenv("UVM_WHOLE")) for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (i ? 60 : 30) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ set_whole(!i); });
+    const char *whole_screen = getenv("UVM_WHOLE");
+    whole_always = whole_screen && !strcmp(whole_screen, "always");
+    if (whole_screen && !whole_always) for (int i = 0; i < 2; i++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (i ? 60 : 30) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ set_whole(!i); });
     pthread_create(&t, NULL, talk, args);
     [NSApp run];
 }

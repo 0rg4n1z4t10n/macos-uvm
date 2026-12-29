@@ -17,9 +17,12 @@ arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out -I$out/guest/vmm/hv/src/include -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
 # The names of macOS 11's drivers and of the parts to fetch, as text in the program.
 for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "$f"; echo '},'; done > $out/old-lists.inc
-src=(src/main.m src/stamp.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
+# What runs inside of a full system's VMs, as text in the program.
+{ echo 'one_app() {'; for f in full/quick-login.sh full/one-app/*.sh full/one-app/*.txt; do echo "cat > ${f##*/} << 'END OF FILE'"; cat "$f"; echo 'END OF FILE'; done; echo '}'; cat full/inside.sh; } |
+  sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' > $out/full-inside.inc
+src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
-[ "$arch" = arm64 ] && src+=(old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+[ "$arch" = arm64 ] && src+=(full/full.m full/disk.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c src/lab-count.c src/awake.m} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
@@ -31,7 +34,7 @@ if [ "${1:-}" = parts ]; then
   to=${2:?the folder for the parts}; mkdir -p "$to/licenses"; to=$(cd "$to" && pwd)
   cp $out/uvm-boot-test "$to/uvm-start"
   cp $out/uvm-base-key "$to/"
-  NO_REMOTE=1 guest/build.sh "$to" arm64
+  NO_REMOTE=1 NO_TICKET=1 guest/build.sh "$to" arm64
   guest/gvproxy.sh "$to" "$to/licenses/gvproxy.txt"
   codesign -s - --force --options runtime "$to/gvproxy"
   codesign -s - --force --options runtime "$to/uvm-base-key"
@@ -43,9 +46,10 @@ fi
 app="$out/dmg/$name.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 1.7 GB}/" -e "s/@DISK@/${DISK:-About 5.5 GB}/" -e "s/@SAFARI@/${SAFARI:-7.9 GB}/" -e "s/@VERSION@/$VERSION/g" -e "s/macOS Boot Test/$name/g" app/App.m > $out/App.m
-clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} ${LAB:+-DLAB} -Isrc -o "$app/Contents/MacOS/BootTest" $out/App.m src/stamp.c -framework AppKit
+clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -Wall ${PREVIEW:+-DPREVIEW} ${LAB:+-DLAB} -Isrc -Iapp -o "$app/Contents/MacOS/BootTest" $out/App.m src/stamp.c -framework AppKit
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
+[ ! -e "$app/Contents/Helpers/uvm-apps" ] || mv "$app/Contents/Helpers/uvm-apps" $out/ # for the lab only
 clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit -framework QuartzCore
 guest/gvproxy.sh "$app/Contents/Helpers" "$PWD/$out/dmg/gvproxy-licenses.txt"
 ln -s uvm-boot-test "$app/Contents/Helpers/uvm-start"

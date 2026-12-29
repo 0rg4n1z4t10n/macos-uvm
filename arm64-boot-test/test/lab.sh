@@ -51,7 +51,7 @@ check "another key gets nothing" test -z "$(way /tmp/other 'echo in' 2> /dev/nul
 check "a shell isn't given" test -z "$(echo echo in | on -T 2> /dev/null)"
 echo "some data" | on 'cat > file'; check "a file arrives" grep -q "some data" "$t/lab/file"
 check "the command is in the log" grep -q "cat > file" /tmp/lab.log
-cp "$t/test_count" "$t/lab/bin/"; on 'mkdir inside; test_count inside; rm -r inside' > "$out/count-inside.txt" 2>&1; cat "$out/count-inside.txt"; check "the count is as fair from the inside" grep -q "^right: 60 MB of the copy changed" "$out/count-inside.txt"
+sleep 1; exec 7>&-; sleep 1; cp "$t/test_count" "$t/lab/bin/"; begin 4000 open-count.txt; on 'mkdir inside; test_count inside; rm -r inside' > "$out/count-inside.txt" 2>&1; cat "$out/count-inside.txt"; check "the count is as fair from the inside" grep -q "^right: 60 MB of the copy changed" "$out/count-inside.txt"; on 'rm -rf inside'; exec 7>&-; sleep 2; begin 300 open.txt
 check "no home folder" test -z "$(on "ls /Users/$USER" 2> /dev/null)"
 check "Apple's download server answers" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_code}' -r 0-9 $(tail -1 versions.txt | cut -d' ' -f3)")" = 206
 check "so does its signing service" test "$(on "curl -s -m 20 -o /dev/null -w '%{http_connect}' https://gs.apple.com/")" = 200
@@ -77,12 +77,18 @@ begin 300 open-full.txt; hidden 905; sleep 8
 check "a session opens over its limit, and says so" grep -q 'that is too much' /tmp/lab.log; check "and what runs in it stays" runs 905
 on 'dd if=/dev/zero of=more bs=1m count=60' > /dev/null 2>&1; sleep 7; check "but nothing may grow in it" gone 905
 rm -f "$t/lab/more"; exec 7>&-; sleep 1; begin 300 open-room.txt; on 'rm -f big' > /dev/null 2>&1; hidden 906; sleep 7; check "after a deletion it goes on" runs 906
-hidden 902; on eat > /dev/null 2>&1; sleep 1.5; check "so does too much memory" gone 902; check "and says why" grep -q 'over: its programs used more memory' "$out/open-room.txt"
+hidden 902; on eat > /dev/null 2>&1; sleep 1.5; check "too much memory ends what runs" gone 902; check "but the session stays, and tells the next command" grep -q 'of memory together, more than.*ended.*still here' <<< "$(on 'echo still here' 2>&1 | tr '\n' ' ')"
+hidden 902; on eat > /dev/null 2>&1; sleep 1.5; check "right after that it ends the session" gone 902; check "and says why" grep -q 'over: its programs used more memory' "$out/open-room.txt"
 hidden 901; check "a hidden program runs again" runs 901
 kill -9 $parent; sleep 2; exec 7>&-
 check "it ends when this side is killed" gone 901
 begin 300 open-2.txt; hidden 904; check "and runs in a new session" runs 904
 exec 7>&-; sleep 2; check "Stop ends it" gone 904
+LAB_KEEP=100000000 begin 300 open-low.txt; hidden 910; sleep 9
+check "on a nearly full disk what runs goes on" runs 910; check "the session can see it" test "$(on "cat $t/disk-short" 2> /dev/null)" = yes; check "and hears it with each command" grep -q "Mac's disk is nearly full" <<< "$(on true 2>&1)"
+check "but it can't change that file" test -z "$(on "echo no > $t/disk-short && echo changed" 2> /dev/null)"; check "it gets no download" test "$(answer 2> /dev/null)" = "507 000"
+on 'dd if=/dev/zero of=low bs=1m count=60' > /dev/null 2>&1; sleep 4; check "and what makes its folder grow is ended" gone 910; check "while the session stays open" test "$(on 'rm low; echo here' 2> /dev/null)" = here
+exec 7>&-; sleep 2; check "after it the file says no" test "$(cat "$t/disk-short")" = no
 check "a program in a sandbox of its own is still there" kill -0 $foreign; kill $foreign
 
 echo "== a session with windows"

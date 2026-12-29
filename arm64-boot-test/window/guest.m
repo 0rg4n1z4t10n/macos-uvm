@@ -643,6 +643,7 @@ static void touched(const char *line) {
     if (!told && by_hand(line)) told = true, close(open("/private/tmp/uvm-touched", O_WRONLY | O_CREAT, 0644));
 }
 
+static void hand(const char *line);
 static void input(const char *line) {
     int of = 0, past = 0;
     if (sscanf(line, "for %d %n", &of, &past) == 1 && past) line += past;
@@ -680,6 +681,11 @@ static void input(const char *line) {
     }
     if (!strncmp(line, "reopen", 6)) return ask_program(to, kAEReopenApplication, 45);
     if (!strncmp(line, "quit", 4)) return ask_program(to, kAEQuitApplication, 12);
+    hand(line);
+}
+
+/* A mouse, a trackpad or a key. */
+static void hand(const char *line) {
     static CGEventSourceRef source;
     if (!source) source = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
     int type, button, clicks, code, down;
@@ -874,6 +880,15 @@ int main(int argc, char **argv) {
         if (argc == 2 && !strcmp(argv[1], "--dock")) {
             for (int i = 0; (bad = bootstrap_look_up(bootstrap_port, "com.apple.dock.server", &server)) && i < 200; i++) usleep(10000);
             return bad ? fprintf(stderr, "nothing stands in for the Dock: %d\n", bad), 75 : 0;
+        }
+        /* In a full system, which has its own Dock and menu bar: only the mouse and the keys. */
+        if (argc == 2 && !strcmp(argv[1], "--hands")) {
+            menus = dispatch_queue_create("uvm.menus", DISPATCH_QUEUE_SERIAL);
+            puts("bar 0\nbar shows"), fflush(stdout);
+            char *line = NULL;
+            size_t room = 0;
+            while (getline(&line, &room, stdin) > 0) @autoreleasepool { hand(line); }
+            return 0;
         }
         if (argc == 2 && !strcmp(argv[1], "--menus")) return serve_menus();
         if (argc == 2 && !strcmp(argv[1], "--parents")) {

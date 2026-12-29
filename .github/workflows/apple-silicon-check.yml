@@ -37,7 +37,7 @@ jobs:
     name: Check the app
     needs: which
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,6 +92,32 @@ jobs:
             plutil -extract ProductVersion raw /tmp/other/System/Library/CoreServices/SystemVersion.plist | grep -x $v
             cmp /tmp/other/sbin/mount "$h/uvm-task"; cmp /tmp/other/sbin/launchd "$h/uvm-init"; cmp /tmp/other/usr/lib/uvm-rules.dylib "$h/uvm-rules.dylib"; [ $v != 12.6.1 ] || grep "LaunchDaemons com.apple.diskmanagementd " $c/base-jobs.txt
             hdiutil detach -quiet /tmp/other; rm -rf "$c"
+          done
+      - name: A version can be fetched, goes on after a break, tells its apps, stays while it's used and can be deleted
+        if: ${{ !cancelled() }}
+        run: |
+          h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; c=~/Library/Caches/macos-uvm-boot-test; v=14.0
+          "$h/uvm-boot-test" get $v > /tmp/get-1.txt 2>&1 & p=$!
+          for _ in $(seq 1200); do [ "$(sed -n '/^image version/,$p' /tmp/get-1.txt | grep -c ^progress)" -ge 4 ] && break; sleep 0.1; done; kill -9 $p; wait $p || true; tail -2 /tmp/get-1.txt
+          "$h/uvm-boot-test" get $v > /tmp/get-2.txt 2>&1 || { tail -40 /tmp/get-2.txt; exit 1; }
+          grep "are here from an earlier try" /tmp/get-2.txt; tail -1 /tmp/get-2.txt | grep -x ready
+          "$h/uvm-boot-test" get 27.3.1 > /tmp/get-3.txt 2>&1 || { tail -40 /tmp/get-3.txt; exit 1; }
+          for n in 2 3; do grep "^app	" /tmp/get-$n.txt | tee /tmp/check/apps-$n.txt; grep -q "Utilities/Terminal.app/Contents/MacOS/Terminal" /tmp/check/apps-$n.txt; grep -q "CDIS/.*Springboard" /tmp/check/apps-$n.txt; done
+          hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/screens "$c/other-macos/$v/recovery-screens.img"; ls /tmp/screens; codesign -dv "/tmp/screens/Recovery Springboard.app" 2>&1 | grep Identifier=com.apple.Recovery-Springboard; hdiutil detach -quiet /tmp/screens
+          python3 -c 'import fcntl, sys, time; f = open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_SH); time.sleep(6)' "$c/other-macos/$v/.in-use" & sleep 1
+          ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; wait
+          tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true
+          "$h/uvm-boot-test" delete $v; test ! -e "$c/other-macos/$v"
+          mkdir -p "$c/lab"; touch "$c/lab/keep"; "$h/uvm-boot-test" delete 27.3.1; test -e "$c/lab/keep"; test ! -e "$c/base.img"; ls -A "$c"
+      - name: What a full macOS is made of opens, for an image that Apple encrypted and for one that it didn't
+        if: ${{ !cancelled() }}
+        run: |
+          h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; [ -x "$h/uvm-ticket" ] || exit 0
+          for v in 27.3.1 15.6.1; do
+            UVM_FIRST_FOLDER=/tmp/first "$h/uvm-boot-test" full parts $v > /tmp/check/full-$v.txt 2>&1 || { tail -20 /tmp/check/full-$v.txt; exit 1; }
+            f=/tmp/first/full-macos/$v; grep "not sent" /tmp/check/full-$v.txt; ls -l $f | awk '{ print $5, $9 }'; ! ls $f/ticket | grep im4m; grep -c "type=file" $f/list/mtree.txt
+            hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/app-$v $f/app.raw; find /tmp/app-$v -maxdepth 3 -name Safari.app | grep Safari
+            cmp $f/root_hash.bin <(tail -c 208 $f/root_hash.bin); hdiutil detach -quiet /tmp/app-$v; rm -rf $f
           done
       - if: always()
         uses: actions/upload-artifact@v4

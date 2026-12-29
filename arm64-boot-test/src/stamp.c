@@ -1,12 +1,15 @@
 #include "stamp.h"
 #include <ctype.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/sysctl.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#endif
 
 double wall_ms(void) {
     struct timespec t;
@@ -15,10 +18,12 @@ double wall_ms(void) {
 }
 
 double born_ms(void) {
+#ifdef __APPLE__
     struct kinfo_proc p;
     size_t n = sizeof p;
-    if (sysctl((int[]){CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()}, 4, &p, &n, NULL, 0) || !n) return wall_ms();
-    return (double)p.kp_proc.p_starttime.tv_sec * 1e3 + p.kp_proc.p_starttime.tv_usec / 1e3;
+    if (!sysctl((int[]){CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()}, 4, &p, &n, NULL, 0) && n) return (double)p.kp_proc.p_starttime.tv_sec * 1e3 + p.kp_proc.p_starttime.tv_usec / 1e3;
+#endif
+    return wall_ms();
 }
 
 static double at;
@@ -35,8 +40,9 @@ void stamp(char *to, double when) {
     time_t s = (time_t)(when / 1e3);
     struct tm t;
     localtime_r(&s, &t);
-    double since = when - click_ms();
-    snprintf(to, STAMP_LENGTH + 1, "%02d:%02d:%02d.%03d %c%6.0f ms | ", t.tm_hour, t.tm_min, t.tm_sec, (int)(when - (double)s * 1e3) % 1000, since < 0 ? '-' : '+', since < 0 ? -since : since > 999999 ? 999999 : since);
+    double since = when - click_ms(), much = since < 0 ? -since : since;
+    bool long_ago = much > 999999; /* seconds then, in the same room */
+    snprintf(to, STAMP_LENGTH + 1, "%02d:%02d:%02d.%03d %c%6.0f %s | ", t.tm_hour, t.tm_min, t.tm_sec, (int)(when - (double)s * 1e3) % 1000, since < 0 ? '-' : '+', long_ago ? fmin(floor(much / 1e3), 999999) : much, long_ago ? "s " : "ms");
 }
 
 bool has_stamp(const char *l) {
@@ -46,6 +52,7 @@ bool has_stamp(const char *l) {
     return strnlen(l, STAMP_LENGTH) == STAMP_LENGTH && l[STAMP_LENGTH - 2] == '|';
 }
 
+#ifdef __APPLE__
 static int out(void *cookie, const char *data, int size) {
     static bool within[3];
     int fd = (int)(intptr_t)cookie;
@@ -77,6 +84,7 @@ void stamp_output(void) {
         else stderr = f;
     }
 }
+#endif
 
 void mark_at(int fd, double when, const char *text) {
     char line[1024];
