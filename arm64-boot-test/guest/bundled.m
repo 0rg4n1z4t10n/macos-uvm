@@ -32,12 +32,13 @@ static NSNumber *ms(double since) { return @((int)((now() - since) * 1000)); }
 static NSString *text(id o) { return [o isKindOfClass:[NSString class]] ? o : @""; }
 static bool yes(id o) { return ([o isKindOfClass:[NSNumber class]] || [o isKindOfClass:[NSString class]]) && [(NSNumber *)o intValue]; }
 
-/* What these lack isn't macOS's fault: a person never opens the first three, and the last needs a radio. */
+/* Where these show no window, that isn't a fault of macOS or ours. */
 static NSString *lacking(NSString *name) {
     return @{@"rcd": @"it waits for a remote control and never answers, a part of macOS that has no window",
              @"PIPAgent": @"it shows a window only while another app floats a film",
              @"PeopleMessageService": @"a part of macOS without a window of its own",
-             @"BluetoothSetupAssistant": @"the VM has no Bluetooth"}[name];
+             @"BluetoothSetupAssistant": @"the VM has no Bluetooth",
+             @"Language Chooser": @"in macOS 11 it waits for the installer's own progress screen, which only runs when macOS is being installed"}[name];
 }
 
 /* These end the session, wipe a disk or cover the screen for whatever comes after them. */
@@ -333,6 +334,9 @@ static void keep_picture(NSDictionary *w, NSString *file) {
     [jpeg writeToFile:file atomically:NO];
 }
 
+/* A window of a few words on one plain color has few colors, and is drawn all the same. */
+static bool shows_text(Line *a) { return [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXStaticText"] != nil && [(NSArray *)a[@"words"] count] > 1 && [(NSNumber *)a[@"black"] intValue] < 50; }
+
 #define STILL(what) if (!alive(p) && !a[@"gone after"]) a[@"gone after"] = @what
 static void test(Line *a, NSString *out, bool direct) {
     NSString *name = a[@"name"];
@@ -403,7 +407,7 @@ static void test(Line *a, NSString *out, bool direct) {
             STILL("activated");
             /* The third is File in most apps and Edit in those without files. One menu that comes late or not at all is a note, none of three a fault. */
             NSUInteger first = menus.count > 2 ? 2 : menus.count - 1;
-            for (NSUInteger m = first; m < menus.count && m < first + 3 && !yes(a[@"menu opens"]) && alive(p); m++) {
+            for (NSUInteger m = first; m < menus.count && m < first + (direct ? 1 : 3) && !yes(a[@"menu opens"]) && alive(p); m++) {
                 AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)menus[m], 0.4f); /* the press answers only once the menu is closed */
                 double pressed = now();
                 AXUIElementPerformAction((__bridge AXUIElementRef)menus[m], (__bridge CFStringRef)@"AXPress");
@@ -417,6 +421,18 @@ static void test(Line *a, NSString *out, bool direct) {
                 STILL("escape");
                 for (double t = now(); now() - t < 1 && windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count; ) rest(0.05);
             }
+        }
+
+        /* In recovery the Mac's own menu bar shows the entries and presses them, so there they have to be readable, and none has to open in the VM. */
+        if (direct && a[@"menu opens"] && !yes(a[@"menu opens"])) {
+            NSUInteger entries = 0;
+            for (id m in menus) {
+                NSArray *inside = ask(m, @"AXChildren", NULL);
+                if ([inside isKindOfClass:[NSArray class]] && inside.count) inside = ask(inside.firstObject, @"AXChildren", NULL);
+                if ([inside isKindOfClass:[NSArray class]]) entries += inside.count;
+            }
+            a[@"menu entries"] = @(entries);
+            if (entries > 1) a[@"menu opens"] = nil;
         }
 
         NSMutableArray *others = [NSMutableArray array];
@@ -439,7 +455,7 @@ static void test(Line *a, NSString *out, bool direct) {
         if (!ended && asks_something(p)) a[@"question open"] = @YES;
         if (!ended && !was) quit_app(a, p, 6);
         bool sheet = welcome || yes(a[@"question open"]);
-        a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? (sheet ? @"runs, sheet open" : @"no menu") : @"runs";
+        a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 && !(n > 5 && shows_text(a)) ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? (sheet ? @"runs, sheet open" : @"no menu") : @"runs";
     }
     if (lacking(name) && [@[@"no window", @"hangs"] containsObject:a[@"verdict"]]) a[@"verdict"] = @"not testable", a[@"note"] = lacking(name);
     rest(0.7);
