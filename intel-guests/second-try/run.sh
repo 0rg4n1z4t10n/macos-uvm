@@ -385,7 +385,7 @@ for step in $steps; do
       [ -s $k/kernel ] || { echo "snow: no kernel"; continue; }
       for cpus in 1 4; do
         for n in 1 2 3; do
-          UVM_VMM_CPU_MODEL=306a9 UVM_VMM_RAMDISK=init vm "snow-$cpus-$n" 30 'UVM-INIT done' $cpus 1024 -s 31,lpc -l com1,stdio -f "kcboot,$k/kernel,$uuid,serial=3 debug=0x8 -v rd=md0"
+          UVM_VMM_CPU_MODEL=206a7 UVM_VMM_RAMDISK=init vm "snow-$cpus-$n" 30 'UVM-INIT done' $cpus 1024 -s 31,lpc -l com1,stdio -f "kcboot,$k/kernel,$uuid,serial=3 debug=0x8 -v rd=md0"
         done
       done ;;
     old-full)
