@@ -75,17 +75,18 @@ Terminal alone, from the VM's start, 4 processors, with a cache of the system's 
 | macOS | Terminal's shell, first start | later | Its window is seen, later starts |
 |---|---|---|---|
 | 10.15.7 | 7.1 | **1.9, 1.9 and 2.0**, from start 4 on | 2.0 to 2.3 |
-| 10.14.6 | – | **5.2 and 5.3** | 6.4 to 7.2, engine before |
-| 10.13.6 | 6.3 | **5.5 and 5.7** | – |
-| 10.12.6 | – | 40, before the library cache | – |
-| 10.11.6 | 8.8 | **5.4 and 5.5** | 6.2 to 6.4 |
+| 10.14.6 | – | **3.3 to 3.4** | 6.4 to 7.2, engine before |
+| 10.13.6 | 6.3 | **3.1 to 3.2** | – |
+| 10.12.6 | 15.0 | **10.5 to 12.0** | – |
+| 10.11.6 | 8.4 to 8.8 | **4.8 to 5.6** | 6.2 to 6.4 |
 | 10.10.5 | 5.4 | **2.8 to 3.2** | 3.1, another VM beside it |
 | 10.9.5 | 2.8 | **1.9 and 2.2** | 2.3 to 2.8 |
 | 10.8.5 | 2.4 | **1.7 and 1.8** | 2.8 to 3.1, another VM beside it |
 | 10.7.5 | 4.4 | **3.5 and 3.8** | 3.9 to 4.1 |
 
 - Load 3.5 to 5. For 10.13.6 to 10.15.7 the time is when Terminal's window exists, for the older ones when its shell answers.
-- 10.12.6 has no library cache yet: Apple's own tool stops at one library whose code is scrambled on purpose, and others need it.
+- 10.12.6 and 10.11.6, 29 December, load 4 to 6: 3.0 to 3.5 s of 10.12.6 and 1 to 3 s of 10.11.6 are one kind of wait. When a program of an ordinary user looks up a path, the kernel asks `opendirectoryd` about groups, and each time half a second runs out. The system's own programs, which run as root, never wait. Not cured yet. Slowing down programs in the background, which macOS does and which we suspected first, changes nothing.
+- 10.13.6 and 10.14.6, 29 December: starts 4 to 6 with the kernel file and the font list that 10.15.7 had first.
 - What took 10.15.7 from 4.1 to 1.9 s, and the older ones along with it (engine -anywhere7, load 5 to 6, nothing else of ours running): the kernel file already holds the drivers that such a start loads, and Apple's font service gets a list that was made once, instead of making one at each start. The first start makes the kernel file. In 10.15.7 start 3 makes the list, 2 minutes once.
 - In 10.7.5 to 10.10.5 Apple's window server showed nothing for its first 3 s, until the program that Apple starts first tells it to begin. A small program of ours does that now. Before that, Terminal waited for the sound server, to make itself a bell.
 - 10.11.6 keeps the boot's progress bar on the screen, below Terminal's window.
