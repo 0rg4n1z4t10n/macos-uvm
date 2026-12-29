@@ -1,0 +1,11 @@
+# The full system's apps inside Recovery
+
+29 December 2026. Recovery starts in a fraction of the full system's time, but it brings only a handful of apps. The owner wants every app of macOS to run in both. Copying the apps and what they lean on into Recovery had been tried: a list for each app, 0.6 to 4 GB of folders. This is the way that needs no copy.
+
+The full system's disk is there anyway. It's plugged in as a second disk, read-only, and Recovery mounts it in one of the empty folders that Apple keeps for such things (`/System/Volumes/Hardware`).
+
+1. **Links over Recovery's folders.** A small memory disk over `/System/Applications`, `Frameworks`, `PrivateFrameworks` and so on, with a link per entry: Recovery's own first, the full system's for what Recovery lacks. 0.1 s for all. Calculator opened, its picture was right. TextEdit and Chess ended: Apple's loader finds a library in its big shared file by the library's path, and through a link the path is another one. Frameworks inside frameworks weren't found.
+2. **`chroot` into the full system.** The app gets the full system's disk as its own root, so each path is the real one, and the kernel gives a new root its own copy of the shared libraries without being asked. The full system expects a second volume for what's written. A memory disk stands in, and Recovery's own folders for the user and for temporary files are links into it, since services outside and the app inside have to mean the same file.
+3. **Recovery mustn't look like Recovery.** Calculator now fell in SwiftUI. A small program of ours (`uvm-why`) said where: it looks for the system's private symbols, and in Recovery those have another name, which the full system doesn't bring. launchd notes once whether this is Recovery and everybody asks the kernel for that note. `UVM_NOT_RECOVERY=1`, made earlier for another reason, changes it.
+4. **Services.** Apps that come from the iPad ask for `UIKitSystem`. launchd jobs can have a root of their own (`RootDirectory`), so the full system's job file runs from its own disk after one added line. Clock and Find My stayed up from then on. All 716 of the full system's jobs at once, on request only, took launchd 0.02 s to load, but then the first app came only after five minutes. Which one is to blame isn't known.
+

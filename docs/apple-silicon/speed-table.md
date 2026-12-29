@@ -57,7 +57,8 @@ Our own processor engine runs them, 4 processors, HFS+ disk, 29 December 2026. F
 
 | macOS | First command | Dock | Terminal with a shell, first proper start | Terminal, later | Load |
 |---|---|---|---|---|---|
-| 10.15.7 | 3.0 to 3.8 | – | 9.0 to 9.3 | 7.6 to 8.2, 5 starts; **5.8 and 5.9 with eight processors** | 2.5 to 5 |
+| 10.15.7, engine of 09:00 (-dense2) | 2.0 | – | 8.1 | **6.7**, one start; 5.9 with eight processors | 3 to 5 |
+| 10.15.7, engine before | 3.0 to 3.8 | – | 9.0 to 9.3 | 7.6 to 8.2, 5 starts; 5.8 and 5.9 with eight processors | 2.5 to 5 |
 | 10.15.7 with 85 services off, a try | 2.0 to 2.6 | – | – | 5.3 to 5.5; **4.8 with eight processors**. A message about Apple Accounts comes up, so that's not a default | 3 to 5 |
 | 10.8.5 | 2.9 | 4.0 and 4.3 | 8.6 | 4.5 and 4.8 | 9 to 14 |
 | 10.7.5 | 3.3 and 3.5 | 4.4 and 4.8 | 9.0 | 4.6 and 5.1 | 7 to 14 |
@@ -70,17 +71,18 @@ Terminal alone, from the VM's start, 4 processors, with a cache of the system's 
 |---|---|---|---|
 | 10.15.7 | 7.8 | **4.9** | 5.7 to 6.2 |
 | 10.14.6 | 6.7 | **5.9** | 6.4 to 7.2 |
-| 10.13.6 | 13.0 | **12.2** | 12.8 to 13.6 |
+| 10.13.6 | 6.3 | **5.5 and 5.7** | – |
 | 10.12.6 | – | 40, before the library cache | – |
-| 10.11.6 | 8.8 | **9.3 and 9.4** | 9.5 to 9.8 |
-| 10.10.5 | 5.3 | **5.1 and 5.2** | 5.4 |
-| 10.9.5 | 3.1 | **2.6 and 2.7** | 5.7 |
-| 10.8.5 | 2.5 | **2.1** | 4.4 to 4.6 |
-| 10.7.5 | 3.5 | **3.2** | 5.4 |
+| 10.11.6 | 8.0 | **9.3 and 9.4**, engine before | 9.5 to 9.8 |
+| 10.10.5 | 5.1 | **4.5** | 4.9, engine before |
+| 10.9.5 | 2.7 | **2.2 and 2.3** | 5.1 to 5.4 |
+| 10.8.5 | 2.2 | **1.8** | 4.9 |
+| 10.7.5 | 3.2 | **2.8** | 5.9 |
 
 - Load 3.5 to 5. For 10.13.6 to 10.15.7 the time is when Terminal's window exists, for the older ones when its shell answers.
 - 10.12.6 has no library cache yet: Apple's own tool stops at one library whose code is scrambled on purpose, and others need it.
-- In 10.7.5 to 10.9.5 the window comes 2 to 3 s after the shell. That looks like a wait, cause not known yet.
+- In 10.7.5 to 10.9.5 the window comes 2.5 to 3 s after the shell. That's a wait: Terminal was seen waiting for the sound server, but the wait stays without the server.
+- 10.13.6 took 12.2 s before: its window server waits until no driver is busy, and two drivers of parts that the VM doesn't have kept it for 5 s. They stay out now. 10.11.6 waits the same way, 1.5 to 2 s, not cured yet.
 
 ## What's missing, and what it costs
 
