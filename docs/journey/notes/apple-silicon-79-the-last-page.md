@@ -16,6 +16,6 @@ A small library of ours in the service then noted how it lends. Not as "shared",
 
 **The cure that was too good.** No copy at all: the Mac has only one memory. Faster, simpler, all tests passed, and I had already told others that it was done. Ten minutes later the VM's kernel panicked under real apps. The guest takes such pages back between two uses, and nobody had told the card.
 
-**The cure that stayed** keeps Apple's order and one more copy: what was there when we fetched it. Only what the card has really changed goes back. The first form missed the case in which the card's copy is dropped at the same time, on purpose, out of caution. That was the only case the icon service uses.
+**The cure that stayed** keeps Apple's order and one more copy: what was there when we fetched it. Only what the card has really changed goes back. The first form missed the case in which the card's copy is dropped at the same time, on purpose, out of caution. That was the only case the icon service uses. The second form judged by a page's looks whether it was still the same one, and was wrong now and then. The third asks the Mac, which knows.
 
 What we take from it: a fault that "heals by itself" isn't small, it's only not yet expensive. And a cure counts after the load, not after the test that led to it.

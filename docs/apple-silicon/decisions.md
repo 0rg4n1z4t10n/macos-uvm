@@ -540,11 +540,13 @@ A program can lend its own memory to the graphics card (`newBufferWithBytesNoCop
 
 **Shown** by `lab-tools/lend.m`, which lends heap blocks, lets the card paint and writes next to them all the time: about 20,000 lost writes in 420 paintings within a second. As "shared" none in 30,000. In the icon service itself, 19 write-backs: always the same pages as at the fetch, in 15 of them 16 to 4,652 bytes changed by the service meanwhile.
 
-**What we do** (`gfx/gfx.m`, in our own process, no file of Apple's changes): such a buffer of up to 16 MB copies with a compute pass of its own. The framework asks each resource whether it does (`needsComputePaging`), since some textures do so already. The pass keeps what was fetched. On the way back only bytes that differ from it are written. If the card's copy is dropped too, it first counts for each page what the guest has changed. If that's half of the page or more, or the page is empty, the guest has put another page there, and it's written whole as before.
+**What we do** (`gfx/gfx.m`, in our own process, no file of Apple's changes): such a buffer of up to 16 MB copies with a compute pass of its own. The framework asks each resource whether it does (`needsComputePaging`), since some textures do so already. The pass keeps what was fetched. On the way back only bytes that differ from it are written. A page is written whole only if the guest has put another one in its place since the fetch. The Mac says so exactly: for each page we note which part of the VM's memory lies behind its address (`mach_vm_region_recurse`), at the fetch and again on the way back.
 
-**What it costs:** the kept copy, once more the size of each such buffer. Painting takes as long as before in our test (1,950 to 2,000 paintings a second of 100 x 100 points both ways).
+**What it costs:** the kept copy, once more the size of each such buffer. Painting takes about as long as before in our test (1,870 to 1,930 paintings a second of 100 x 100 points, before 1,890 to 2,000).
 
 **Off** with `UVM_GFX_PAGES=1`. If the framework doesn't look as we know it, it stays as Apple made it, and the log says so.
+
+**Tried and rejected: telling a replaced page by its content** (half of it or more changed, or all zero). It held in 20 redraws of all icons, but under the app tests the icon service still crashed six times in the first three minutes: a program changes half a page by itself too.
 
 **Tried and rejected: no copy at all,** by making the shared kind of buffer (`PGSharedBufferResource`) out of managed ones. It passed the small test, was 25 to 60 % faster and drew all icons. Under real apps the guest's kernel panicked within a minute, in 3 of 4 starts (`pmap_page_protect: bad pve entry`, a damaged compressed page): between two uses the guest gives those pages to others, and the card still wrote to them.
 
