@@ -53,7 +53,7 @@ struct vcpu_engine {
 	bool has_exit;		/* struct vm_exit is filled for the VMM */
 	bool kicked;
 	uint32_t waiting[8], waiting_level[8];	/* vectors from before the engine's processor was there */
-	uint64_t handed_back, runs, steps, last_unknown;
+	uint64_t handed_back, runs, steps, last_unknown, asked_again, asked_again_steps;
 };
 
 struct apic_page {
@@ -487,8 +487,15 @@ interpret(int vcpuid, struct vm_exit *vme, int vector, bool has_error, uint32_t 
 	v->steps++;
 	r = vector >= 0 ? x86_deliver(x, &env, vector, has_error, error, false) : x86_step(x, &env);
 	if (r == X86_UNKNOWN && vector < 0) {
-		if (x86_translate(x, &env, x->rip + x->seg[X_CS].base, &gpa) && (at = vm_gpa2hva(the_vm, gpa, 8)) != NULL)
-			memcpy(code, at, 8);
+		/* The engine also hands back an instruction whose second page another processor has mapped just now, taking it for one outside RAM. */
+		if ((rip & 0xfff) > 0x1000 - 15 && (v->asked_again != rip || v->steps > v->asked_again_steps + 1)) {
+			v->asked_again = rip;
+			v->asked_again_steps = v->steps;
+			return;
+		}
+		for (int i = 0; i < 8; i++)
+			if (x86_translate(x, &env, x->rip + x->seg[X_CS].base + (uint64_t)i, &gpa) && (at = vm_gpa2hva(the_vm, gpa, 1)) != NULL)
+				code[i] = *(uint8_t *)at;
 		if (v->last_unknown != rip)
 			fprintf(stderr, "engine: vCPU %d, unknown instruction at %#llx: %02x %02x %02x %02x %02x %02x %02x %02x\n", vcpuid,
 			    (unsigned long long)rip, code[0], code[1], code[2], code[3], code[4], code[5], code[6], code[7]);

@@ -383,6 +383,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
+- The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself should look at `is_ram` there and go again.
 - One first start on a new disk took 36 s and not 10; not explained.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
 - 10.9.5 needs 5 s more to its shell. Read in Apple's `launchctl.c`: before a single-user shell it waits until no driver is busy, 5 s at most, and some driver stays busy here. Which one isn't known; a usual start doesn't have this wait.
