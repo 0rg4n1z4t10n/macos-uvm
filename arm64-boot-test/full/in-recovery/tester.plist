@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>name</key>
+	<array>
+		<string>tester</string>
+	</array>
+	<key>realname</key>
+	<array>
+		<string>Tester</string>
+	</array>
+	<key>uid</key>
+	<array>
+		<string>501</string>
+	</array>
+	<key>gid</key>
+	<array>
+		<string>20</string>
+	</array>
+	<key>home</key>
+	<array>
+		<string>/Users/tester</string>
+	</array>
+	<key>shell</key>
+	<array>
+		<string>/bin/zsh</string>
+	</array>
+	<key>passwd</key>
+	<array>
+		<string>*</string>
+	</array>
+	<key>generateduid</key>
+	<array>
+		<string>11111111-2222-3333-4444-555555555501</string>
+	</array>
+</dict>
+</plist>

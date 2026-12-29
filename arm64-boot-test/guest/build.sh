@@ -29,6 +29,8 @@ python3 "$here/platform.py" "$out/uvm-task" arm64e
 codesign -s - --force "$out/uvm-task"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-ahead" "$here/ahead.c"
 codesign -s - --force "$out/uvm-ahead"
+clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-session" "$here/session.m" -framework Foundation
+codesign -s - --force --entitlements "$here/session-entitlements.plist" "$out/uvm-session"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-any" "$here/../window/any.c"
 codesign -s - --force --entitlements "$here/any-entitlements.plist" "$out/uvm-any"
 clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -dynamiclib -o "$out/uvm-bar.dylib" "$here/bar.c"

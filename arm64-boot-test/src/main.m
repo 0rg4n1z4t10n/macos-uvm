@@ -983,7 +983,7 @@ static int open_app(const char *name) {
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"END_WITH_PARENT": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": [NSString stringWithFormat:@"uvm.layers=%d uvm.tasks=%d %s", full ? 1 + (int)SAFARI_DISKS.count : 1, atoi(getenv("UVM_TASKS") ?: strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? "15" : "0"), getenv("UVM_BOOT_ARGS") ?: ""],
-                                    @"WINDOWS": @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
+                                    @"WINDOWS": getenv("UVM_WINDOWS") ? @(getenv("UVM_WINDOWS")) : @BIN "uvm-where --later " BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     env[@"UVM_GFX"] = @(card);
     if (keeps()) {
         env[@"UVM_SHADERS"] = in_cache(@"kept/this-mac");
