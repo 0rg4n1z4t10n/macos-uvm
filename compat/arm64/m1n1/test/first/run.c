@@ -34,6 +34,25 @@ static bool nothing_there(uc_engine *u, uc_mem_type t, uint64_t at, int size, in
     return !uc_mem_map(u, pa, 0x1000, UC_PROT_READ | UC_PROT_WRITE);
 }
 
+static void walk(uc_engine *u, uint64_t at) {
+    uint64_t t0, tcr;
+    uc_reg_read(u, UC_ARM64_REG_TTBR0_EL1, &t0);
+    uc_arm64_cp_reg r = {.crn = 2, .crm = 0, .op0 = 3, .op1 = 0, .op2 = 2};
+    uc_reg_read(u, UC_ARM64_REG_CP_REG, &r);
+    tcr = r.val;
+    unsigned bits = 64 - (tcr & 63), page = (tcr >> 14 & 3) == 2 ? 14 : (tcr >> 14 & 3) == 1 ? 16 : 12, per = page - 3, level = 4 - (bits - page + per - 1) / per;
+    printf("translation of %#" PRIx64 ": TCR %#" PRIx64 ", TTBR0 %#" PRIx64 "\n", at, tcr, t0);
+    uint64_t table = t0 & 0xfffffffff000;
+    for (; level < 4; level++) {
+        unsigned shift = page + per * (3 - level);
+        uint64_t d = 0, i = at >> shift & ((1u << per) - 1);
+        if (uc_mem_read(u, table + i * 8, &d, 8)) printf("  level %u: can't be read\n", level);
+        printf("  level %u: entry %#" PRIx64 "\n", level, d);
+        if ((d & 3) != 3) break;
+        table = d & 0xffffffffffff & ~((1ull << page) - 1);
+    }
+}
+
 static void exception(uc_engine *u, uint32_t kind, void *x) {
     uint64_t pc = pc_of(u);
     uint32_t w = 0;
@@ -45,6 +64,7 @@ static void exception(uc_engine *u, uint32_t kind, void *x) {
         if (!odd[i].n++) odd[i].word = w, odd[i].pc = pc;
         break;
     }
+    if (kind == 3) walk(u, pc);
     if (kind != 1) { printf("\nexception %u at %#" PRIx64 "\n", kind, pc); uc_emu_stop(u); return; }
     if ((w & 0xfff00000) == 0xd5300000 && (w & 31) != 31) { uint64_t zero = 0; uc_reg_write(u, UC_ARM64_REG_X0 + (int)(w & 31), &zero); }
     pc += 4;
