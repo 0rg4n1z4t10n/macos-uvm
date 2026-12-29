@@ -1,0 +1,118 @@
+m1n1's place and port: right
+stand-in for m1n1
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30d00800 DAIF 0x3c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+not understood: d538f100 1 times, first at m1n1+0x850
+no device: 0x23500000 1 times, first at m1n1+0x854
+== v1.9.9.bin 
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0xf0510 smp_id:0x0)...
+  CPU part: 0x51 rev: 0x0
+  CPU: Unknown
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1018cc000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v1.9.9
+Copyright The Asahi Linux Contributors
+Licensed under the MIT license
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1018cc000
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+
+exception 3 at 0x1015402e8
+
+ended by time at 0x1015402e8 (m1n1 starts at 0x101518000), port state 0, what the loader placed is unchanged
+not understood: d5033fdf 1 times, first at m1n1+0x282e8
+no device: 0 1 times, first at m1n1+0x32900
+== v2.0.1.bin 
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0xf0510 smp_id:0x0)...
+  CPU part: 0x51 rev: 0x0
+  CPU: Unknown
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1019ec000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v2.0.1
+Copyright The Asahi Linux Contributors
+Licensed under the GNU General Public License v2 or later
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1019ec000
+Boot policy: sip0 = 0
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+
+exception 3 at 0x1015416c8
+
+ended by time at 0x1015416c8 (m1n1 starts at 0x101518000), port state 0, what the loader placed is unchanged
+not understood: d5033fdf 1 times, first at m1n1+0x296c8
+no device: 0 1 times, first at m1n1+0x33cc0
