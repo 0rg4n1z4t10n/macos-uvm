@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: TOOLS=$RUNNER_TEMP/tools intel-guests/pack.sh "$RUNNER_TEMP/intel-tests"
+      - name: The Mac's bash is 3.2
+        run: docker run --rm -v "$RUNNER_TEMP/intel-tests:/pack:ro" bash:3.2 bash -c 'n=0; for f in $(grep -rlE "^#!/bin/(ba)?sh|^#UVM-ORDERS" /pack) /pack/functions.sh; do bash -n "$f" || exit 1; n=$((n + 1)); done; echo "$n scripts, $BASH_VERSION"'
       - run: cd "$RUNNER_TEMP/intel-tests" && find . -type f -size +0 -exec ls -l {} + | awk '{ print $5, $9 }' && python3 -I "$GITHUB_WORKSPACE/intel-guests/sections.py" uvm-vmm-core
       - uses: actions/upload-artifact@v4
         with: {name: intel-tests, path: '${{ runner.temp }}/intel-tests', retention-days: 14}

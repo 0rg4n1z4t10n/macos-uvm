@@ -125,7 +125,7 @@ updated() { # BASE ADDRESS...
   done
   copy "apple/$below/full/disk.img" "$to/new.img"; copy "$made" results/window.img
   system_disk update.sh
-  WATCH_QUIET=1500 begin update 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img "${disks[@]}" $(case $version in 10.1[45]*) echo "-s 6,ahci-hd,results/out.img" ;; esac) -s 7,ahci-hd,"$to/new.img"
+  WATCH_QUIET=1500 begin update 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img "${disks[@]}" $(case $version in (10.1[45]*) echo "-s 6,ahci-hd,results/out.img" ;; esac) -s 7,ahci-hd,"$to/new.img"
   grep -q 'UVM-UPDATE made' results/update.txt && system_files "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to"/update-*.img || return
   [ -n "${UVM_TESTS_KEEP:-}" ] || rm -rf "apple/$below/full"
   export VERSION=$name; version=$name
