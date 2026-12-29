@@ -36,6 +36,15 @@ Recovery's kernel, our process 1 and the few jobs of Recovery that we keep, but 
 
 The data volume's folders and the user records (the newest step) cost about 0.06 s of that.
 
-Fourth round of all 57 apps in Applications and Utilities, 29 December: 46 open, draw and answer. Migration Assistant wasn't tried. Messages, Preview and QuickTime Player show no window, as after a login. Of the 45 small jobs that need no network and no account (`uvm-apps do OUT bundled.txt --direct`), 27 are done. In ten the test itself was wrong: it hands sandboxed apps a file without the right to it, looks for "test note" where macOS writes "Test note", or was too old for the step. Eight are left: Chess, Journal, Music and System Settings as above, and Clock, Podcasts, Script Editor and Ticket Viewer, not explained yet. The other seven are in [broken.md](../../../docs/apple-silicon/broken.md).
+Fourth round of all 57 apps in Applications and Utilities, 29 December: 46 open, draw and answer. Migration Assistant wasn't tried. Messages, Preview and QuickTime Player show no window, as after a login. Of the 45 small jobs that need no network and no account (`uvm-apps do OUT bundled.txt --direct`), 36 are done, in two rounds. The first gave 27, and ten more failed through the test itself: too old for some steps, looking for "test note" where macOS writes "Test note", and giving sandboxed apps a file without the right to it. Since then the tester hands the file over with an Apple event ("open documents"), which carries that right without `open`. Nine are left:
+
+- Chess, Journal, Music and System Settings: as above.
+- Safari: takes the file, shows its address and an empty page. So the right reaches Safari and probably not its web process; not looked into.
+- Keychain Access: finds no "login" keychain, since nobody has logged in.
+- Clock: opens with no cities, where a user's first start has Cupertino. Its window works.
+- Podcasts: draws, under a dimmed window; the test doesn't find the "Home" that the picture shows.
+- Script Editor: the script stands in the window and Run brings no result, cause unknown.
+
+Two that pass have a flaw: Archive Utility unpacks, then says that Finder could not be opened, and Finder's list holds a second folder without a name. The other seven are in [broken.md](../../../docs/apple-silicon/broken.md).
 
 How the crash reports were found: an app that starts 6 s later opens its window after 0.5 s instead of 1.6. `dtrace`, started by `folders.sh` before launchd, then showed what each processor did in every 0.2 s and what the app waited for, the pasteboard's service (0.6 s) and Apple events' (0.4 s). Both were only slow to start on busy processors.
