@@ -1,0 +1,9 @@
+port 49193
+lab: its folder holds 0.0 GB of 4
+lab: connection 1 opens
+lab: 1: mkdir inside; test_count inside; rm -r inside
+lab: connection 1 is closed
+lab: connection 2 opens
+lab: 2: rm -rf inside
+lab: connection 2 is closed
+lab: the session is closed, and nothing that it started runs any more
