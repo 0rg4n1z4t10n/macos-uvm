@@ -1,14 +1,15 @@
 # Sourced while a recovery's disk is made. Apple's /etc/rc.cdrom lays 12 to 25 small memory disks over the folders that programs write to, one after the other,
-# as a recovery's system can't be written. This puts all of them into one, with /private/var. The system stays read-only: its programs tell a recovery by that
-# (10.13's font service, 10.14's CoreText). cp and not ditto, which 10.10's
-# kernel kills this early. pack_var comes last, when nothing changes in /private/var any more.
+# as a recovery's system can't be written. This puts all of them into one, with /private/var; of the others only those that Apple's covers too, as sandboxes
+# know them by their usual paths. The system stays read-only: its programs tell a recovery by that (10.13's font service, 10.14's CoreText). cp and not ditto,
+# which 10.10's kernel kills this early. pack_var comes last, when nothing changes in /private/var any more.
 for d in /private/tmp /Library/Preferences /Library/Keychains /Library/ColorSync/Profiles/Displays /Library/Logs; do
+  grep -hE "RAMDisk (/private)?${d#/private}[[:space:]]" /etc/rc.cdrom /usr/local/uvm/apple/rc.cdrom 2> /dev/null || continue
   to=/private/var/uvm$d
   mkdir -p "${to%/*}" "${d%/*}"
   if [ -e $d ]; then mv $d "$to"; else mkdir "$to"; fi
   ln -s "$to" $d
 done
-chmod 1777 /private/var/uvm/private/tmp
+[ ! -d /private/var/uvm/private/tmp ] || chmod 1777 /private/var/uvm/private/tmp
 # A cache of the libraries has to be on the system's own disk.
 if [ -d /private/var/db/dyld ]; then mv /private/var/db/dyld /private/dyld; else mkdir -p /private/dyld /private/var/db; fi
 ln -s /private/dyld /private/var/db/dyld

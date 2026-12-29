@@ -53,7 +53,7 @@ make(const char *name)
 		return;
 	for (char *p = path + 1; (p = strchr(p, '/')) != NULL; *p++ = '/') {
 		*p = '\0';
-		if (mkdir(path, 0755) != 0 && errno != EEXIST)
+		if (mkdir(path, 0755) != 0 && errno != EEXIST && errno != EISDIR)
 			end(path);
 	}
 	for (uint32_t i = 0, at = 32; i < le(empty + 16); at += le(empty + at + 4), i++)
