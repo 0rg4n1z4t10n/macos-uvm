@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 83
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 84
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,11 +22,13 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.15.7 10.13.6 10.12.6; do
+          for v in 10.15.7 10.14.6 10.13.6; do
             rm -rf base.dmg out root; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
-            7z l out/disk.img | grep -iE "ReadOnlyDB|fontregistry|xtype" | cut -c1-180 | head -20
-            7z x -y -oroot out/disk.img -r fontd 2>&1 | grep -iE "error|cannot" | head -5
-            find root -type f -name fontd -size +8k | head -1 | while read -r f; do ls -l "$f" | cut -c1-60
+            7z l out/disk.img | grep -E "ATS.framework/" | sed 's/  *.*ATS.framework/ /' | cut -c1-150 | head -60
+            7z x -y -oroot out/disk.img -r ATS.framework "com.apple.fontd*" 2>&1 | grep -iE "error|cannot" | head -5
+            find root -name "com.apple.fontd*" | while read -r f; do echo "$f"; plistutil -i "$f" 2> /dev/null | tail -n +4 | tr -d '\t' | head -50; done
+            find root -path "*ATS.framework*" -type f -size +8k | while read -r f; do file -b "$f" | grep -q Mach-O || continue
+              grep -qa "OSINSTALL_ENVIRONMENT" "$f" || continue; ls -l "$f" | cut -c1-240
               llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$f" > dis 2> /dev/null
               python3 -I - <<'P'
           import re
@@ -37,15 +39,16 @@ jobs:
                   if l.rstrip().endswith(':'): name = l.strip().rstrip(':'); order.append(name); body.setdefault(name, [])
                   continue
               t = m[2].replace('\t', ' ')
-              if t.startswith('pushq %rbp'): name = m[1]; order.append(name); body.setdefault(name, [])
-              body[name].append(t); c = re.match(r'callq 0x([0-9a-f]+)\b', t)
+              if t.startswith('pushq %rbp'): name = m[1].lstrip('0'); order.append(name); body.setdefault(name, [])
+              body[name].append((m[1], t)); c = re.match(r'callq (?:0x)?([0-9a-zA-Z_]+)', t)
               if c: calls.setdefault(c[1], set()).add(name)
-          key = re.compile(r'XType_OSINSTALL|is_recovery|ReadOnlyDB|OSINSTALL|read-only|read-write|variant|"FontRegistry|fontregistry|getenv|confstr|_statfs|SAFE_|sysctl')
-          want = [n for n in dict.fromkeys(order) if any(key.search(l) for l in body[n])]
+          key = re.compile(r'XType_|is_recovery|ReadOnlyDB|OSINSTALL|safeboot')
+          want = [n for n in dict.fromkeys(order) if any(key.search(l) for _, l in body[n])]
           print('uses', want)
-          for n in want:
+          for n in want + [w for w in ('1000080c4', '10002a0e6', '10002a102', '10002a0d0', '10002a0b0') if w in body and w not in want]:
               print('--', n[:100], len(body[n]), 'called by', sorted(calls.get(n, []))[:6])
-              for l in [l for l in body[n] if re.search(r'callq 0x1|"|^j|Objc|test|cmp', l)][:46]: print('   ', l[:120])
+              small = len(body[n]) < 45
+              for a, l in [x for x in body[n] if small or re.search(r'callq|"|^j|test|cmp|movb|set', x[1])][:60]: print('   ', a[-5:], l[:110])
           P
             done
           done
