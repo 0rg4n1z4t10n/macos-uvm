@@ -379,7 +379,77 @@ static bool only_changes(void) {
     return true;
 }
 
+/* A program can lend memory as "shared" and read a picture straight out of it: a texture made of a buffer, as macOS does for small texts and icons. When the
+ * guest takes the memory back for a while, the framework makes the buffer anew at the place where it is by then, but the texture goes on reading the old
+ * place, which belongs to something else now. So such textures are made anew too. UVM_GFX_MOVED=1 leaves it as it was. */
+@protocol Lines
+- (id)buffer;
+- (NSUInteger)bufferOffset;
+- (NSUInteger)bufferBytesPerRow;
+- (NSUInteger)pixelFormat;
+- (NSUInteger)textureType;
+- (NSUInteger)usage;
+- (NSUInteger)resourceOptions;
+- (MTLTextureSwizzleChannels)swizzle;
+- (id)newTextureWithDescriptor:(id)d offset:(NSUInteger)o bytesPerRow:(NSUInteger)row;
+@end
+typedef __unsafe_unretained id borrowed;
+static id (*reader_before)(__attribute__((ns_consumed)) id, SEL, id) __attribute__((ns_returns_retained));
+static void (*discard_before)(borrowed, SEL), (*ensure_before)(borrowed, SEL);
+static Ivar reader_texture, lent_buffer, lent_length;
+static const char readers_key, left_key;
+
+__attribute__((ns_returns_retained)) static id reader_make(__attribute__((ns_consumed)) id self, SEL s, id texture) {
+    id from = [(id<Lines>)texture buffer], made = reader_before(self, s, texture);
+    if (!from || !made) return made;
+    @synchronized(from) {
+        NSHashTable *all = objc_getAssociatedObject(from, &readers_key);
+        if (!all) objc_setAssociatedObject(from, &readers_key, all = [NSHashTable weakObjectsHashTable], OBJC_ASSOCIATION_RETAIN);
+        [all addObject:made];
+    }
+    return made;
+}
+
+static void lent_discard(borrowed self, SEL s) {
+    id b = object_getIvar(self, lent_buffer);
+    if (b && objc_getAssociatedObject(b, &readers_key)) objc_setAssociatedObject(self, &left_key, b, OBJC_ASSOCIATION_RETAIN);
+    discard_before(self, s);
+}
+
+static void lent_ensure(borrowed self, SEL s) {
+    ensure_before(self, s);
+    id<MTLBuffer> old = objc_getAssociatedObject(self, &left_key), now = object_getIvar(self, lent_buffer);
+    if (!old || !now || old == now) return;
+    objc_setAssociatedObject(self, &left_key, nil, OBJC_ASSOCIATION_RETAIN);
+    uint64_t n = *(uint64_t *)((uint8_t *)(__bridge void *)self + ivar_getOffset(lent_length)), was[n / 16384 + 1], is[n / 16384 + 1];
+    places(old.contents, n, was), places(now.contents, n, is);
+    if (!memcmp(was, is, n / 16384 * 8)) return objc_setAssociatedObject(now, &readers_key, objc_getAssociatedObject(old, &readers_key), OBJC_ASSOCIATION_RETAIN);
+    NSHashTable *all = objc_getAssociatedObject(old, &readers_key);
+    for (id reader in all.allObjects) {
+        id<Lines, MTLTexture> t = object_getIvar(reader, reader_texture);
+        MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:t.pixelFormat width:t.width height:t.height mipmapped:NO];
+        d.textureType = t.textureType, d.usage = t.usage, d.resourceOptions = t.resourceOptions, d.swizzle = t.swizzle;
+        id anew = [(id<Lines>)now newTextureWithDescriptor:d offset:t.bufferOffset bytesPerRow:t.bufferBytesPerRow];
+        if (anew) object_setIvarWithStrongDefault(reader, reader_texture, anew);
+        static int told;
+        if (!anew || !told++) printf("gfx: a picture of %zu x %zu lies elsewhere now%s\n", (size_t)t.width, (size_t)t.height, anew ? "" : " and couldn't be made anew");
+    }
+    objc_setAssociatedObject(now, &readers_key, all, OBJC_ASSOCIATION_RETAIN);
+}
+
+static bool moved_pictures(void) {
+    Class r = NSClassFromString(@"PGSerializerTextureResource"), b = NSClassFromString(@"PGSharedBufferResource");
+    Method make = class_getInstanceMethod(r, NSSelectorFromString(@"initWithTexture:")), discard = class_getInstanceMethod(b, NSSelectorFromString(@"discard")), ensure = class_getInstanceMethod(b, NSSelectorFromString(@"ensurePhysical"));
+    reader_texture = class_getInstanceVariable(r, "_texture"), lent_buffer = class_getInstanceVariable(b, "_buffer"), lent_length = class_getInstanceVariable(b, "_bufferLength");
+    if (!make || !discard || !ensure || !reader_texture || !lent_buffer || !lent_length || strcmp(method_getTypeEncoding(make), "@24@0:8@16")) return false;
+    reader_before = (typeof(reader_before))set_way(make, (IMP)reader_make);
+    discard_before = (typeof(discard_before))set_way(discard, (IMP)lent_discard);
+    ensure_before = (typeof(ensure_before))set_way(ensure, (IMP)lent_ensure);
+    return true;
+}
+
 static int start_devices(void) {
+    if (!getenv("UVM_GFX_MOVED") && !moved_pictures()) printf("gfx: this macOS's framework isn't as we know it, so texts and icons can turn into noise\n");
     if (!getenv("UVM_GFX_PAGES") && !only_changes()) printf("gfx: this macOS's framework isn't as we know it, so managed memory is written back in whole pages\n");
     Class fifo = NSClassFromString(@"PGFIFO");
     Method m = class_getInstanceMethod(fifo, NSSelectorFromString(@"CmdDisplaySwapMapping:stampValue:withPayload:payloadSize:"));
