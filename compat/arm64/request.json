@@ -1,1 +1,25 @@
-{"from": "52458612472", "command": "date > out/done; ls -la earlier\ncompat/arm64/m1n1/branch.sh earlier 52458612472 2>&1 | tee out/branch.txt\ncat \"$(cat /tmp/m1n1-branch)/README.md\" > out/readme.txt\ngit fetch -q \"$(cat /tmp/m1n1-branch)\" m1n1-builds\ngit push origin FETCH_HEAD:refs/heads/m1n1-builds 2>&1 | tail -2 | tee -a out/branch.txt\n"}
+{
+ "command": "date > out/done; sudo apt-get install -y -qq lzfse 7zip > /dev/null 2>&1 || true\nold=$PWD/compat/arm64/old; out=$PWD/out; cd compat/arm64\npython3 update11.py $EACH /tmp/s > /tmp/u 2>&1 || { tail -5 /tmp/u; exit 1; }\ngrep -E \"^the update|^macOS|kernel.release.t8020|parts hold\" /tmp/u; grep -q \"^macOS $EACH \" /tmp/u\npython3 pieces11.py $EACH $old/drivers-late-11.0.txt /tmp/s.parts > $out/pieces-$EACH.txt; tail -1 $out/pieces-$EACH.txt\npython3 check11.py $EACH $out/pieces-$EACH.txt $old/pieces-11.7.11.txt $old/drivers-late-11.0.txt | tee $out/check.txt",
+ "each": [
+  "11.7.10",
+  "11.7",
+  "11.6.1",
+  "11.7.9",
+  "11.7.8",
+  "11.7.7",
+  "11.7.6",
+  "11.7.5",
+  "11.7.4",
+  "11.7.3",
+  "11.7.2",
+  "11.7.1",
+  "11.6.8",
+  "11.6.7",
+  "11.6.6",
+  "11.6.5",
+  "11.6.4",
+  "11.6.3",
+  "11.6.2",
+  "11.7.11"
+ ]
+}

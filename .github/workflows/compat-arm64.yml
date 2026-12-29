@@ -1,6 +1,7 @@
 name: macOS versions on Apple silicon
 
 # compat/arm64 on Linux: the command in its request. Runs nothing of Apple's and keeps nothing of it: names, sizes and numbers go to the log and to the branch vmm-logs/RUN-arm64.
+# With "each", a list in the request, the command runs once for each of its words, side by side, with the word in $EACH and at the end of the branch's name.
 on:
   push:
     branches: [claude/project-thread-yqp5jv]
@@ -11,7 +12,24 @@ permissions:
   actions: read
 
 jobs:
+  each:
+    runs-on: ubuntu-latest
+    outputs:
+      each: ${{ steps.each.outputs.each }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: each
+        run: echo "each=$(jq -c '.each // [""]' compat/arm64/request.json)" >> "$GITHUB_OUTPUT"
+
   look:
+    needs: each
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        each: ${{ fromJSON(needs.each.outputs.each) }}
+    env:
+      EACH: ${{ matrix.each }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -34,5 +52,5 @@ jobs:
       - if: hashFiles('artifact/**') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: parts
+          name: parts${{ matrix.each && format('-{0}', matrix.each) }}
           path: artifact
