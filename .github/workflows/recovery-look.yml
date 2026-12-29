@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 56
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 57
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,12 +15,17 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { version: [10.13.6] }
+      matrix: { version: [10.6.8] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools cpio xar p7zip-full > /dev/null
       - run: |
-          set +e; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
-          intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg; ./recovery base.dmg out | tee look.txt; rm base.dmg
-          ./recovery programs out/disk.img > programs.txt; f=$(grep '/libATSServer.dylib$' programs.txt); ./recovery file out/disk.img "${f#/}" ats
-          llvm-objdump --macho -d ats > d; wc -l d; grep -B14 'stub for: _exit$\|stub for: __exit$\|stub for: _statfs' d | cut -f1,3- | cut -c1-140 | grep -E 'call|lea|:$|cmp|test|--' | head -150
+          set +e; at=http://swcdn.apple.com/content/downloads/49/43/041-98179-A_LECWR24EMQ/2dml09vesnhzp7lgix8nrewu5moiymbfw8
+          for f in SUBaseSystemCombo10.6.8 $(for i in $(seq 0 12); do echo MacOSXUpdCombo10.6.8.Part$i; done) RosettaForCombo10.6.8; do
+            curl -sf -o p.pkg $at/$f.pkg || { echo "no $f"; continue; }
+            rm -rf x; mkdir x; 7z x -y -ox p.pkg > /dev/null 2>&1; echo "PKG $f $(stat -c %s p.pkg) $(ls x | tr '\n' ' ')"
+            pay=$(find x -name Payload | head -1); [ -n "$pay" ] || continue
+            bsdtar tf "$pay" > "list-$f"; echo "  files $(wc -l < "list-$f")"; grep -E '^\./(mach_kernel|usr/lib/dyld|sbin/launchd|bin/(ba)?sh|usr/lib/libSystem.B.dylib|System/Library/(Extensions|Caches/com.apple.kext.caches.*|Extensions.mkext))$|kernelcache|/AppleACPIPlatform.kext$|/AppleAHCIPort.kext$|/IOHIDFamily.kext$' "list-$f" | sed 's/^/  /'
+            grep -qx './mach_kernel' "list-$f" && { bsdtar xf "$pay" ./mach_kernel; ls -l mach_kernel; llvm-objdump --macho --private-headers --arch=all mach_kernel 2>/dev/null | grep -E 'architecture|cputype|MH_MAGIC' | head; strings -a mach_kernel | grep -m2 'Darwin Kernel Version'; }
+          done; cat list-* | sort -u | wc -l; for p in bin sbin usr/bin usr/lib usr/libexec System/Library/LaunchDaemons System/Library/Frameworks; do echo "$p $(cat list-* | sort -u | grep -c "^\./$p/[^/]*$")"; done
+          cat list-* | sort -u | grep -c '^\./System/Library/Extensions/[^/]*\.kext$'
