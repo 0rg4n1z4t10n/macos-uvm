@@ -39,9 +39,13 @@ if [ -e $f ] && [ -n "$(head -c 4 /uvm-no-sound | tr -d '\000')" ]; then
 <key>MachServices</key><dict><key>com.apple.audio.coreaudiod</key><true/><key>com.apple.audio.audiohald</key><true/></dict></dict></plist>
 END
 fi
+# The window server shows nothing in its first 3 s, unless the program that Apple starts first tells it to begin.
+dd if=/s bs=1048576 skip=6 count=1 of=/uvm-show 2> /dev/null
+chmod 755 /uvm-show
 cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console
+/uvm-show &
 [ ! -x /uvm-stacks ] || { /uvm-stacks Terminal 45 200 & /uvm-stacks WindowServer 14 400 & /uvm-stacks kextd 14 400 & }
 (which ioreg; for t in 1 1 1 1 2 6; do sleep $t; echo UVM-BUSY; ioreg -w 0 | grep -E 'busy [1-9]' | cut -c1-150 | head -12; done) > /dev/console 2>&1 &
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
@@ -114,6 +118,7 @@ if [ -s $paths ]; then
   for f in $aside; do mv -f "/private/var/root/aside$f" "$f"; done
   rm -rf /private/var/root/aside /uvm-stubs
   grep -v "can't use root" /var/root/cache.txt | cut -c1-200 | tail -40 || true
+  grep -E '/(Security|CoreADI)\.framework' /var/root/cache.txt | cut -c1-400 | head -8 || true
   [ -s /private/var/db/dyld/dyld_shared_cache_x86_64 ]
   grep -c '^/' /private/var/db/dyld/dyld_shared_cache_x86_64.map || true
 fi
@@ -129,8 +134,6 @@ for d in /Library/Preferences /var/root/Library/Preferences; do
 END
 done
 pack_var
-# At its first start since the Mac's the window server keeps what the boot loader has drawn, the grey Apple, and shows no window for 3 s. It knows by this file.
-: > /private/var.copy/run/com.apple.WindowServer.didRunThisBoot
 ls -l /private/dyld
 df -m /
 rm /s
