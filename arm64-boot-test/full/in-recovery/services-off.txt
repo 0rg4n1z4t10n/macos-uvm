@@ -83,3 +83,5 @@ com.apple.AppSSODaemon
 com.apple.bluetoothd
 com.apple.FileProvider
 com.apple.findmy.findmylocateagent
+com.apple.kernelmanagerd
+com.apple.kernelmanager_helper
