@@ -39,18 +39,23 @@ Pedro's target of 29 December 2026, 07:07 UTC: "Your goal should with within 125
 
 | Job | Native [M] | Rosetta [M] | Our VM [M] | To Rosetta | To native |
 |---|---|---|---|---|---|
-| 24 C files and 3 links, one at a time, fixed addresses | 1,140 ms | 2,525 | 2,550 to 2,560 | **30 ms, met** | 1,410 |
-| The same, four at a time | 328 ms | 703 | 776 to 820 | **75 to 115 ms, met** | 450 to 490 |
-| One at a time, addresses drawn once for each start of the VM | | | 3,020 to 3,050 | 500 to 530 ms | |
-| The same, four at a time | | | 930 to 950 | 230 to 250 ms | |
-| One at a time, addresses drawn by macOS for each program, as it comes | | | about 5,600, other work beside it | 3,100 ms | |
-| The same, four at a time | | | about 3,250 | 2,550 ms | |
+| 24 C files and 3 links, one at a time, **macOS as it comes**: it draws an address for each program and library | 1,140 ms | 2,517 to 2,576 | 2,579 to 2,589 | **30 to 70 ms, met** | 1,440 |
+| The same, four at a time | 328 ms | 705 to 718 | 765 to 781 | **50 to 70 ms, met** | 440 |
+| One at a time, fixed addresses | | | 2,455 to 2,496 | **60 to 80 ms ahead** | 1,340 |
+| The same, four at a time | | | 708 to 743 | **up to 25 ms, met** | 390 |
 | Starting a program | 1.0 ms | 6.3 | 6.8 to 6.9 | 0.6 ms | 5.9 ms |
 | Every other job of the first table | | | | Under 1 ms | Under 1 ms |
 
-So the target is met everywhere with fixed addresses, and not yet in the builds with the settings that a user would keep. The first figures are from one round on 29 December, 08:34 UTC, with little other work on the Mac; the programs from 07:45. Our VM's come from its second and later starts, with what the first one kept.
+So the target is met with the settings that a user would keep, and no option that weakens protection is needed for it. The builds' figures are from 29 December, 10:23 UTC, in turns with Rosetta beside them, little other work on the Mac, seven starts with random addresses; native from 08:34, the programs from 07:45. Our VM's come from its second and later starts, with what the first one kept; a very first one takes 2.9 s.
 
-**What macOS's own drawing costs** [counted]: a program lies elsewhere in each process, so a million pieces of translated code a second are copied to their new address, 0.76 µs each. That is the whole difference. Next: code that doesn't care where its program lies, so that all processes share one translation.
+**What macOS's own drawing cost, and what cured it** [counted]: a program lies elsewhere in each process, so its translated code was copied to each new address, a million pieces a second. 5.6 and 3.2 s for the two builds. Now there is one translation for all addresses (`intel-guests/engine/anywhere.h`). Each program and each library has a home, an address that no process uses, and is translated for that. Each process notes how far it has them from home, and code that needs one of their addresses adds it: a load and two additions in place of three moves.
+
+| Step | One at a time | Four |
+|---|---|---|
+| Copied to each address | 5,650 ms | 3,230 ms |
+| One translation, for four things that move in a process | 6,090 and more | 3,400 and more |
+| For each of up to 4,096 programs and libraries. A system without a cache of its libraries puts random pages between them, so each one moves on its own: 605,000 of 620,000 pages had found no place among the four | 2,850 | 920 to 1,110 |
+| The distances lie before the lookup table and not among its entries, where searches ran through them, 8 % of all samples; and a page of a known program goes home from its first use | 2,580 | 770 |
 
 **Where 3.67 s of the build with one file at a time went at 07:45** [M, a thousand samples a second; processors that wait for work are left out]:
 
@@ -88,7 +93,7 @@ The last one and the first are the only ones that a program could see, and none 
 |---|---|---|---|---|---|---|
 | Builds | **The table that says where a program's translations are was too short** [counted]: 24,576 entries, and a clang enters more. It ran full 3,828 times in three builds, was emptied each time, and 2.7 million pages of code were looked up again through the host, 4.2 µs each with the wait for the one lock. That is 5 of 16 s of one processor | Engine | Tables grow to 196,608 entries. **Done: none is emptied any more, and four at a time take 1.7 s in place of 3.8 [M]** | 3.0 s one at a time, 1.5 s four at a time | Technique: Rosetta maps a file translated ahead, so there's nothing to look up | No |
 | Builds, after that | Each process still asked the host for each block of code that it hadn't run yet: half a million times in three builds, 1.7 of one processor's 11 s [counted]. And a program that runs right after another often gets page tables at the same place, so the engine took the two for one and shared nothing: the build with one at a time gained least | Engine | The monitor inside the VM answers from the table that all share, and a page that outlives a process counts as shared. On Linux nine of ten such ways out of the VM are gone, results right on 1 and 4 processors. **Done: 4.5 s and 1.4 s in place of 5.2 and 1.7 [M]** | 3.5 and 1.2 s | Same | No |
-| Builds with random addresses | A compiler that runs at a new address each time was translated each time: 6.9 million blocks in three builds, 17 of one processor's 31 s [counted] | Engine | A translation is copied to the new address, and the places in it that depend on the address are filled in; the first block of a page brings the page's others. **Done: 6.9 and 4.3 s in place of 11.5 and 8.8, 6.4 million copies compared with new translations, none wrong [M].** A copy costs 0.76 µs and all processors wait for one lock, so quicker copying comes next | 6 and 3 s | Technique: Rosetta's files are made once and fit any address | No |
+| Builds with random addresses | A compiler that runs at a new address each time was translated each time: 6.9 million blocks in three builds, 17 of one processor's 31 s [counted] | Engine | A translation is copied to the new address, and the places in it that depend on the address are filled in; the first block of a page brings the page's others. **Done: 6.9 and 4.3 s in place of 11.5 and 8.8, 6.4 million copies compared with new translations, none wrong [M].** **Then one translation for all addresses: 2.58 and 0.77 s [M]**, see above | 2.5 and 0.7 s | Technique: Rosetta's files are made once and fit any address | No |
 | The same, by the guest | The kernel draws a program's address for each process | Guest | `UVM_VMM_FIXED_ADDRESSES=start`: it draws once for each start of the VM. **Done: in all of 10.15.7 the build takes 4.5 and 1.4 s, as with fixed addresses, in place of 12 and 9 [M, other work beside it].** Off by default: whoever knows where a program lies in one process knows it for the next | 4.0 and 1.2 s | No | No |
 | New memory | One fault of the guest for each 4 KB, 1.1 µs. Rosetta's programs get 16 KB at a time; each of the guest's page-table stores waits for one lock, 0.1 µs with one processor and 0.5 with four [counted] | Both | The guest writes its page tables 3.5 times for each page it takes and gives back, and each write stops its processor: that is half of the 1.1 µs [M]. Three quarters of the writes fill an empty entry and no longer take the lock. Next, but later: let the guest write its lowest tables freely and look at them when it says that they changed, as KVM does. In a build that would be 2 to 4 % [E], so translation comes first | 700 ns | No: Rosetta's programs use the Mac's own memory | No |
 | Starting a program | 40 libraries loaded one by one, at addresses drawn anew | Guest, then engine | A library cache made once (10.8.5: from 3.5 to 2.5 s to a shell, 10.10.5: from 8.8 to 5.5 [M]); code that fits any address | 2 ms | Technique: translate the cache once | No |

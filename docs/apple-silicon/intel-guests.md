@@ -240,6 +240,8 @@ Tried and left out: handing the pieces of an ended process to whichever process 
 
 ### Fixed addresses, an option
 
+Since one translation serves a program at any address (29 December, [intel-speed.md](intel-speed.md)), this brings 4 to 7 % in a build and no longer half, so there is little reason left for it.
+
 `uvm.aslr=0` among the kernel's arguments makes our agent start commands without random addresses, and all that they start inherits it. It's off by default, changes nothing in the kernel or in Apple's files, and leaves other processes alone.
 
 - **What it costs:** random addresses make it harder to turn a fault in a program into an attack. Without them, an attacker who finds such a fault in a program in the VM knows where its code is. For a VM that builds one job and is thrown away that may be fine; for one that opens strangers' files it isn't.
