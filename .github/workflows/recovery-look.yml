@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 109
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 110
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15] }
+      matrix: { version: [10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6, 10.15.7] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -23,53 +23,7 @@ jobs:
           mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
           v=${{ matrix.version }}
-          if [ $v = lion ]; then exit 0
-            for u in 61/44/041-85207-A_OU0FWMNPJ2/5aa0pcncejxp2tgi6dntl2fsmtv39fpnj6 22/61/041-88043-A_U3JKFUBJRQ/sqlvr00cby13hmiju9ni8xsb1pyjr0hbfv; do
-              rm -rf r; mkdir r; curl -fsS -o r/x.pkg "https://swcdn.apple.com/content/downloads/$u/RecoveryHDUpdate.pkg"; bash k/xarsig.sh r/x.pkg && echo "GOT|${u:6:9}|signed"; bsdtar -xf r/x.pkg -C r RecoveryHDMeta.dmg
-              k/recovery disk r/RecoveryHDMeta.dmg r/raw > /dev/null; k/recovery file r/raw BaseSystem.dmg r/base.dmg; ls -l r/base.dmg | awk '{print "GOT|base", $5}'; sha256sum r/base.dmg | sed 's/^/GOT|/'
-              k/recovery disk r/base.dmg r/raw2 > /dev/null; 7z x -y -or/all r/raw2 '*SystemVersion.plist' -r > /dev/null 2>&1; find r/all -name SystemVersion.plist | tr '\n' '\0' | xargs -0 grep -h -A1 "ProductBuild\|>ProductVersion" | sed "s/^/GOT|${u:6:9}|/"
-            done
-            exit 0
-          fi
-          if [ $v = two ]; then
-            for u in 2019/cert/041-91757-20191011-abdea9e8-77a1-49a5-abcf-694422262e77/macOSUpd10.13.6Supplemental.dmg 2019/cert/041-88766-20191011-cdba6b55-0244-4d87-8258-cf906d1249ef/macOSUpd10.14.1Supplemental.dmg; do
-              rm -rf w; mkdir w; curl -fsS -o w/x.dmg https://updates.cdn-apple.com/$u; 7z x -y -ow/a w/x.dmg > /dev/null 2>&1; find w/a -name '*.pkg' | while read -r p; do bsdtar -xOf "$p" EmbeddedOSFirmware.pkg/RecoveryHDMeta.dmg > w/meta; done
-              k/recovery disk w/x.dmg w/raw > /dev/null 2>&1
-              python3 -c "
-          import mmap
-          r = open('w/raw', 'rb'); m = mmap.mmap(r.fileno(), 0, prot=mmap.PROT_READ); w = open('w/meta', 'rb').read(); a = m.find(w[:65536])
-          print('AT|$u|%d|%d' % (a, len(w)) if a >= 0 and m[a:a + len(w)] == w else 'NOT in one piece: %d' % a)"
-            done
-            exit 0
-          fi
-          if [[ $v = u* ]]; then
-          cat > build.py <<'P'
-          import lzma, re, struct, subprocess, sys
-          p = subprocess.Popen(['bsdtar', '-xOf', sys.argv[1], sys.argv[2]], stdout=subprocess.PIPE); head = p.stdout.read(4)
-          def parts():
-              if head == b'pbzx':
-                  p.stdout.read(8)
-                  while len(h := p.stdout.read(16)) == 16:
-                      n, z = struct.unpack('>QQ', h); d = p.stdout.read(z); yield lzma.decompress(d) if d[:6] == b'\xfd7zXZ\0' else d
-              else:
-                  import zlib, bz2
-                  z = zlib.decompressobj(31) if head[:2] == b'\x1f\x8b' else bz2.BZ2Decompressor(); d = head
-                  while d: yield z.decompress(d); d = p.stdout.read(1 << 20)
-          keep = b''
-          for d in parts():
-              keep = keep[-8192:] + d; at = keep.find(b'ProductBuildVersion</key>')
-              if at >= 0:
-                  m = re.search(rb'ProductBuildVersion</key>\s*<string>([^<]*).*?ProductVersion</key>\s*<string>([^<]*)', keep[at:at + 2000], re.S)
-                  if m: print(m[2].decode(), m[1].decode()); break
-          p.kill()
-          P
-            grep -v '2015-00[24]MtLion\|2015-00[478]Mav\|2016-00[124]Mav\|2014\|10\.[789]\.\|iMacPro\|2015-001' intel-guests/updates-intel.txt | awk -v n=${v#u} 'NR % 16 == n' | while read -r u; do
-              n=${u##*/}; rm -rf t; mkdir t; curl -fsS --retry 3 -o t/x.dmg "https://updates.cdn-apple.com/$u" < /dev/null; 7z x -y -ot/a t/x.dmg '*.pkg' -r > /dev/null 2>&1 < /dev/null; rm t/x.dmg
-              find t/a -name '*.pkg' -type f | while read -r p; do
-                bsdtar -xOf "$p" Distribution > t/d 2> /dev/null < /dev/null
-                inner=$(bsdtar -tf "$p" < /dev/null 2> /dev/null | grep 'Payload$' | grep -v 'Firmware\|FullBundle\|Recovery\|Patch\|Brain' | head -1)
-                echo "UPD|$n|$(python3 build.py "$p" "$inner" < /dev/null 2>&1 | tail -1)|$inner|$(tr -s ' \n\t' ' ' < t/d | grep -oE "[]A-Za-z.[]{0,30}(ersion|uild)[]A-Za-z']*,? *'[0-9][0-9A-Za-z.]*'\)? *(&[lg]t;)?[<>!=]{0,3} *-?[0-9]*" | awk '!s[$0]++' | tr '\n' ';' | cut -c1-1500)"
-              done
-            done
-            exit 0
-          fi
+          bash k/fetch.sh $v base.dmg 2>&1 | tail -2; k/recovery disk base.dmg raw; rm base.dmg; 7z x -y -oall raw > /dev/null 2>&1; cd all; [ -d System ] || cd "$(dirname "$(find . -maxdepth 3 -name System | head -1)")"
+          for f in usr/bin/{perl,curl,openssl,shasum,nscurl,python,ruby,xxd,od,hdiutil,pkgutil,awk,sed,stat,tr,head,osascript,plutil,defaults,uuidgen} usr/sbin/{nvram,ioreg,sysctl,system_profiler,diskutil,networksetup,pkgutil} sbin/{mount_exfat,mount_msdos,mount_hfs,sha256sum} bin/{bash,sh,dd,cat} etc/ssl/cert.pem usr/share/curl/curl-ca-bundle.crt; do [ -e $f ] && printf '%s ' $f; done | sed "s/^/GOT|$v|has /"; echo
+          find . -path '*perl*' -name 'SHA.*' | head -4 | sed "s/^/GOT|$v|/"; find . -path '*System/Library/Perl*' -maxdepth 5 | wc -l | sed "s/^/GOT|$v|perl files /"
+          strings -a usr/lib/libcurl.4.dylib | grep -E '^libcurl/|SecureTransport|^OpenSSL [0-9]|LibreSSL [0-9]' | head -3 | sed "s/^/GOT|$v|/"
