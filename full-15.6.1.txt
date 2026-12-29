@@ -1,0 +1,29 @@
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+progress 32 of 60 MB
+progress 60 of 60 MB
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+progress 10 of 10 MB
+15.6.1 cryptex1: a request of 1902 bytes with 22 names, not sent
+ready
