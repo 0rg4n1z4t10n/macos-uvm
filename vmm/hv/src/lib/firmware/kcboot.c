@@ -469,25 +469,32 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 static void
 no_wait_for_groups(const uint8_t *kc, size_t kc_size)
 {
-	static const char *const in[] = {"_kauth_resolver_submit", "_kauth_cred_cache_lookup", "_kauth_cred_ismember_gid"};
 	static const uint8_t returns_0[5] = {0x31, 0xc0, 0x0f, 0x1f, 0x00};
-	uint64_t start, end, sleep, unused;
+	static const char why[] = "kr_submit";
+	const uint64_t around = 256 << 10;
+	uint64_t near, sleep, unused;
 	int found = 0;
 
-	if (symbol_range(kc, kc_size, "_tsleep", &sleep, &unused))
-		for (int f = 0; f < 3; f++) {
-			if (!symbol_range(kc, kc_size, in[f], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x4000)
+	/* The function has no name in Apple's kernels, so it is known by what it tells tsleep, and it lies in the same source file as one that has a name. */
+	if (symbol_range(kc, kc_size, "_tsleep", &sleep, &unused) && symbol_range(kc, kc_size, "_kauth_cred_ismember_gid", &near, &unused) &&
+	    near >= KERNEL_BASE + around && near + around - KERNEL_BASE <= lowmem) {
+		uint8_t *first = gpa(near - around - KERNEL_BASE), *last = first + 2 * around - 5;
+		for (uint8_t *p = first + 64; p < last; p++) {
+			int32_t offset;
+			memcpy(&offset, p + 1, 4);
+			if (p[0] != 0xe8 || near - around + (uint64_t)(p - first) + 5 + (uint64_t)(int64_t)offset != sleep)
 				continue;
-			uint8_t *p = gpa(start - KERNEL_BASE);
-			for (uint64_t i = 0; i + 5 <= end - start; i++) {
-				int32_t offset;
-				memcpy(&offset, p + i + 1, 4);
-				if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == sleep) {
-					memcpy(p + i, returns_0, sizeof(returns_0));
+			for (uint8_t *lea = p - 64; lea <= p - 7; lea++) {
+				memcpy(&offset, lea + 3, 4);
+				const uint64_t text = near - around + (uint64_t)(lea - first) + 7 + (uint64_t)(int64_t)offset - KERNEL_BASE;
+				if ((lea[0] & 0xfb) == 0x48 && lea[1] == 0x8d && (lea[2] & 0xc7) == 5 && text + sizeof(why) <= lowmem && memcmp(gpa(text), why, sizeof(why)) == 0) {
+					memcpy(p, returns_0, sizeof(returns_0));
 					found++;
+					break;
 				}
 			}
 		}
+	}
 	fprintf(stderr, "kcboot: the wait for who is in a group found %d times%s\n", found, found > 0 ? ", taken out" : "");
 }
 
