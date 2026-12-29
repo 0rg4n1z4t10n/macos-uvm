@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 46
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 47
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,14 +15,26 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { version: [10.10.5, 10.11.6, 10.12.6] }
+      matrix: { version: [10.9.5, 10.10.5, 10.11.6, 10.12.6] }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev 7zip > /dev/null
       - run: |
           set +e; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
-          time intel-guests/recovery/fetch.sh ${{ matrix.version }} all.pkg full; ls -l all.pkg
-          ./recovery disk all.pkg esd.img; rm all.pkg
-          ./recovery file esd.img Packages/OSInstall.mpkg os.mpkg; 7z x -y -oos os.mpkg > /dev/null; ls os
-          grep -oE '<pkg-ref id="[^"]*"' os/Distribution | sort -u | tr '\n' ' '; grep -nE 'COMMAND_LINE|isVirtual|boardID ==|hw\.' os/Distribution | cut -c1-160
-          7z l esd.img | grep -E 'Packages/|kernelcache|prelinked' | cut -c1-140
+          intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg; ./recovery base.dmg out; rm base.dmg
+          7z l out/disk.img > list; grep -iE 'Launch(Daemons|Agents)/[^/]*$' list | awk '{print $NF}' | sed 's|.*/||' | tr '\n' ' '; echo
+          grep -iE 'Progress' list | awk '{$1=$2=$3="";print}' | grep -vE '\.lproj|\.tiff|\.png' | cut -c1-160 | head -30
+          ./recovery file out/disk.img private/etc/rc.install rc; echo "== rc.install, $(wc -l < rc) lines"
+          grep -nE '^[^#]*(dd |sed |rogress|graphicssession|sleep|launchctl|while|for |until|wait|rc\.cdrom|Playlist|playlist|warm|heat|^if|^fi|^else|^done)' rc | cut -c1-170 | head -90
+          grep -iE 'Launch(Daemons|Agents)/[^/]*$' list | grep -oE '[^ ]*System/.*' | while read -r f; do
+            ./recovery file out/disk.img "${f#*/}" x 2> /dev/null || ./recovery file out/disk.img "$f" x 2> /dev/null || continue
+            python3 -I - "$f" << 'END'
+          import plistlib, sys
+          try: d = plistlib.load(open("x", "rb"))
+          except Exception as e: print(sys.argv[1], "unread", e); sys.exit()
+          t = repr(d)
+          if "rogress" in t or "nstall" in t: print(sys.argv[1], t[:600])
+          END
+          done
+          app=$(grep -oE '[^ ]*System/.*Installer Progress' list | grep MacOS | head -1); echo "$app"; ./recovery file out/disk.img "${app#*/}" p || ./recovery file out/disk.img "$app" p
+          strings -n 6 p | grep -iE 'notif|com\.apple\.|quit|terminate|SIG|file|/var|/tmp|language|bluetooth|wait' | sort -u | cut -c1-140 | head -90
