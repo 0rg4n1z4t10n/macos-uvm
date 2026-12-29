@@ -57,6 +57,7 @@ if [ -s $paths ]; then
     refused=$(sed -n 's|.* in \(/[^ ]*\)$|\1|p' /var/root/cache.txt | tail -1)
     echo "update_dyld_shared_cache: stops at $refused"
     [ -n "$refused" ] && [ -f "$refused" ] || break
+    link=$(readlink "$refused") && refused=$(cd "${refused%/*}" && cd "$(dirname "$link")" && pwd -P)/${link##*/}
     mkdir -p "/private/var/root/aside${refused%/*}"
     mv "$refused" "/private/var/root/aside$refused"
     aside="$aside $refused"

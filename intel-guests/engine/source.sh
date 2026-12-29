@@ -1,4 +1,4 @@
-# The engine: Hybrid Hypervisor (MIT, Sam Henri Gold) at one commit, with our translations kept between starts (kept.h) and shared between processes (shared.h).
+# The engine: Hybrid Hypervisor (MIT, Sam Henri Gold) at one commit, with our translations kept between starts (kept.h), shared between processes (shared.h) and moved to other addresses (models.h).
 # source.sh is read by the build scripts.
 engine_source() { # FOLDER: puts it there and says where the engine is in it
 	local url=https://github.com/nfzerox/virtualintelmaconapplesilicon commit=08136f6fe7d3d8c0398f8b13db7c0b5f13bfa4e9
@@ -8,7 +8,7 @@ engine_source() { # FOLDER: puts it there and says where the engine is in it
 	git -C "$1" checkout -q -f HEAD
 	local hh=$1/Source/HybridHypervisor ours; ours=$(dirname "${BASH_SOURCE[0]}")
 	patch -s -d "$hh" -p1 < "$ours/patches/kept.patch"
-	{ echo "#define TR_BUILD \"$commit $(cat "$ours/kept.h" "$ours/shared.h" "$ours/patches/kept.patch" | cksum)\""; cat "$ours/kept.h"; } > "$hh/Sources/CEngine/kept.h"
-	cp "$ours/shared.h" "$hh/Sources/CEngine/shared.h"
+	{ echo "#define TR_BUILD \"$commit $(cat "$ours/kept.h" "$ours/shared.h" "$ours/models.h" "$ours/patches/kept.patch" | cksum)\""; cat "$ours/kept.h"; } > "$hh/Sources/CEngine/kept.h"
+	cp "$ours/shared.h" "$ours/models.h" "$hh/Sources/CEngine/"
 	echo "$hh"
 }

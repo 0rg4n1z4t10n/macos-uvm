@@ -47,7 +47,7 @@ jobs:
           CCTOOLS="$RUNNER_TEMP/cctools" "$linux/old/10.9/build.sh" "$RUNNER_TEMP/old" > "$RUNNER_TEMP/old.log" 2>&1 || { tail -40 "$RUNNER_TEMP/old.log"; exit 1; }
           cp "$RUNNER_TEMP/old/kernel" kernels/mavericks.kernel
           CCTOOLS="$RUNNER_TEMP/cctools" "$linux/init/build.sh" "$PWD/kernels/init"
-          for p in pages wide; do
+          for p in pages wide moved; do
             clang -target x86_64-apple-macos10.9 -ffreestanding -O2 -fno-stack-protector -fno-builtin -mno-red-zone -c intel-guests/engine/test/$p.c -o "$RUNNER_TEMP/$p.o"
             "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld -static -platform_version macos 10.9 10.9 -e start "$RUNNER_TEMP/$p.o" -o kernels/$p
           done
@@ -66,7 +66,7 @@ jobs:
           mkdir "$RUNNER_TEMP/starts"
           aarch64-linux-gnu-strip -o "$RUNNER_TEMP/starts/uvm-vmm-core" vmm/hv/build/uvm-vmm-core
           cp "$RUNNER_TEMP/tk/testkernel.kc" "$RUNNER_TEMP/starts/test-kernel.kc"
-          cp kernels/{init,pages,wide,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
+          cp kernels/{init,pages,wide,moved,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
           "$RUNNER_TEMP/engine/cc" -O2 -std=gnu11 -D_GNU_SOURCE -w -static -Iintel-guests/engine/linux/include -I"$RUNNER_TEMP/engine/include" \
             intel-guests/engine/test/covers.c vmm/hv/arm64/{interp,x87}.c "$RUNNER_TEMP"/engine/work/o/{translate,x86_decode,emit_int,emit_sse,emit_x87,recip_tables,api_atomics}.o \
             -fuse-ld=lld -lm -o "$RUNNER_TEMP/covers"

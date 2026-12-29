@@ -1,5 +1,5 @@
 #!/bin/bash
-# starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init, pages, wide,
+# starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init, pages, wide, moved,
 # mavericks.kernel and sequoia.kernel. Prints a line for each start; exits 1 if one of them doesn't get to its end.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd) folder=$1 uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 bad=0
@@ -41,6 +41,14 @@ checks() { # NAME PROCESSORS KNOWN_FAILURES OPTIONS
   if grep -q '^DONE' "$folder/log/$1.txt" && [ -z "$failed" ]; then echo "$1: good, $(grep '^DONE' "$folder/log/$1.txt")"; else echo "$1: failed: ${failed:-no end}"; tail -25 "$folder/log/$1.txt"; return 1; fi
 }
 
+moved() { # the same code at many addresses (moved.c): each copy of a translation is compared with a new one
+  local work; work=$(mktemp -d)
+  ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/moved")" "$(realpath "$folder/mavericks.kernel")" "$work"
+  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=moved UVM_VMM_ENGINE_WHERE=1 UVM_VMM_ENGINE_CENSUS=1 LC_HVDBT_TIGHT=0; for how in check 1; do UVM_VMM_ENGINE_MODELS=\$how $vmm -c 4 -m 1024M -f 'kcboot,mavericks.kernel,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat; done" > "$folder/log/moved.txt" 2>&1
+  rm -rf "$work"
+  if [ "$(grep -c '^UVM-INIT wrong in .*: 0' "$folder/log/moved.txt")" = 4 ] && [ "$(grep -c 'models of programs.* [0-9]\{4,\} times, 0 wrong' "$folder/log/moved.txt")" = 2 ]; then echo "moved: good"; else echo "moved: failed"; tail -25 "$folder/log/moved.txt"; return 1; fi
+}
+
 both() { # two commands side by side
   $1 & local first=$!
   $2 || bad=1
@@ -51,6 +59,7 @@ both "start mavericks 1 mavericks.kernel" "start sequoia 1 sequoia.kernel"
 both "start several 4 sequoia.kernel" "again kept mavericks.kernel"
 both "shared pages 1 pages" "shared pages-several 4 pages"
 shared wide 4 wide || bad=1
+moved || bad=1
 # By itself, as some checks count what comes in a second.
 checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' || bad=1
 exit $bad
