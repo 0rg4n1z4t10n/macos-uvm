@@ -292,4 +292,6 @@ The last version of macOS 11 starts to its desktop with Apple's kernel as it com
 - **The helper volumes** have to be made by 11.7.11's own recovery. It can't read the ones that 27.3.1 made.
 - **The user** is made with `dscl`, since `sysadminctl` hangs.
 
+Five starts in a row on 29 December, load 7 to 8.5, from the VM's start (lowest to highest): first command 1.1 s (1.0 to 1.5), window server 1.2, Dock 2.8 (2.7 to 3.6), Finder 2.9 (2.8 to 3.6), the whole desktop 3.0 s (2.9 to 3.7). The first of the five is the slowest in every column. That makes it the fastest full macOS here. Its disk is deleted again to make room; the scripts and the list of what it needs are kept.
+
 What isn't right yet stands in [broken.md](broken.md).
