@@ -528,7 +528,7 @@ static u8 *
 without_drivers(const u8 *in, uint64_t *size)
 {
 	uint64_t at = 32, end_of = 32 + le(in + 20, 4), length = 0, where = 0;
-	u8 *out;
+	u8 *out = NULL;
 
 	if (end_of > *size)
 		end("a kernel that isn't whole");

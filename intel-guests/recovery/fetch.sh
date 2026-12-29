@@ -1,6 +1,6 @@
 #!/bin/bash
 # fetch.sh VERSION FILE [full]: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers, or with
-# "full" all of 10.13.6, 10.14.6 or 10.15.7 (InstallESDDmg.pkg, 4.7 to 7.7 GB), checked by the signature on that package.
+# "full" all of 10.7.5, 10.8.5, 10.13.6, 10.14.6 or 10.15.7 (a package of 4.4 to 7.7 GB), checked by the signature on that package.
 # 10.13.6, 10.14.6 and 10.15.7 come with Apple's installers, on swscan.apple.com and swcdn.apple.com only; "VERSION-service" and older ones come from its recovery service.
 set -euo pipefail
 version=$1 file=$2 full=${3:-}
@@ -31,9 +31,7 @@ pieces() { # FILE is what FILE.pieces, a list with Apple's signature, says that 
 }
 
 package() { # FILE is a package signed by Apple, and the disk image in it is the one that was signed. Apple's list of pieces fits neither of the two.
-  if command -v pkgutil > /dev/null; then
-    pkgutil --check-signature "$file" | grep -q 'Status: signed Apple Software' || { echo "fetch.sh: the package is not signed by Apple" >&2; rm -f "$file"; return 1; }
-  else echo "fetch.sh: no pkgutil here, so Apple's signature is not checked" >&2; fi
+  { pkgutil --check-signature "$file" 2> /dev/null | grep -q 'Status: signed Apple Software'; } || bash "$(dirname "$0")/xarsig.sh" "$file" || { echo "fetch.sh: the package is not signed by Apple" >&2; rm -f "$file"; return 1; }
   perl -MDigest::SHA -MCompress::Zlib -e 'open my $f, "<:raw", $ARGV[0] or die; read $f, my $head, 28;
     my ($magic, $long, undef, $packed) = unpack "a4 n n Q>", $head; $magic eq "xar!" or die "not a package\n";
     seek $f, $long, 0; read $f, my $names, $packed; $names = uncompress($names) // die "a package that is not whole\n";
@@ -72,9 +70,19 @@ installer() { # NAME_OF_THE_RELEASE
   package
 }
 
+# Apple's support pages 106383 (10.7.5) and 106387 (10.8.5) have the installers as a disk image with the package in it.
+image() { # ADDRESS after macos/
+  local tool=./recovery; [ -x "$(dirname "$0")/recovery" ] && tool=$(dirname "$0")/recovery
+  command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file.dmg" "https://updates.cdn-apple.com/2021/macos/$1/InstallMacOSX.dmg"
+  "$tool" disk "$file.dmg" "$file.disk" && rm "$file.dmg" && "$tool" file "$file.disk" InstallMacOSX.pkg "$file" && rm "$file.disk"
+  package
+}
+
 # The service answers with the release that a model came with, by the board and the model's code at the end of a number that is zeros otherwise and no Mac's.
 # With zeros only it gives the newest one for that board (asked.sh).
-case $version in
+case $version$full in
+  10.7.5full) image 041-7683-20210614-E610947E-C7CE-46EB-8860-D26D71F0D3EA ;;
+  10.8.5full) image 031-0627-20210614-90D11F33-1A65-42DD-BBEA-E1D9F43A6B3F ;;
   10.7.5) service Mac-C3EC7CD22292981F 00000000000F0HM00 ;;
   10.8.5) service Mac-7DF2A3B5E5D671ED 00000000000F65100 ;;
   10.9.5) service Mac-F60DEB81FF30ACF6 00000000000FNN100 ;;
@@ -82,6 +90,6 @@ case $version in
   10.11.6) service Mac-FFE5EF870D7BA81A 00000000000GQRX00 ;;
   10.12.6) service Mac-77F17D7DA9285301 00000000000J0DX00 ;;
   10.15.7-service) service Mac-00BE6ED71E35EB86 00000000000000000 ;;
-  10.13.6 | 10.14.6 | 10.15.7) installer "$version" ;;
+  10.13.6 | 10.14.6 | 10.15.7 | 10.13.6full | 10.14.6full | 10.15.7full) installer "$version" ;;
   *) echo "fetch.sh: no address for macOS $version" >&2; exit 2 ;;
 esac
