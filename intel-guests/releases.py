@@ -83,7 +83,7 @@ def main(look, out):
             if installer != "-":
                 r["full"] = {"from": "installer", "address": installer.replace("http:", "https:"), "bytes": installer_size}
         else:
-            package, member = inside.rsplit(" ", 1) if " (" not in inside else (inside.split(" (")[0], inside.rsplit(" ", 1)[1])
+            package, member = inside.rsplit(" ", 1) if " (recovery:" not in inside else (inside.split(" (recovery:")[0], inside.rsplit(" ", 1)[1])
             package = package.split("/")[-1] if package != "-" else None
             new = {"from": "update", "address": address.replace("https://updates.cdn-apple.com/", ""), "bytes": size, "hash": sha, **({"package": package} if package else {}), "member": member}
             if sig != "signed":
