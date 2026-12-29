@@ -265,6 +265,8 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 + (instancetype)dateWithTimeIntervalSinceNow:(NSTimeInterval)t;
 @end
 @interface NSBundle : NSObject
++ (instancetype)bundleWithPath:(NSString *)path;
+@property (readonly) NSString *executablePath;
 @property (class, readonly, strong) NSBundle *mainBundle;
 @property (readonly, copy) NSString *bundlePath;
 @property (readonly, copy) NSDictionary *infoDictionary;

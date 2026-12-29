@@ -7,6 +7,7 @@
 #import "image.h"
 #import "start.h"
 #import "../full/full.h"
+#import "../full/quick.h"
 #import "../full/tests.h"
 #include "ask.h"
 #include "devices.h"
@@ -1128,7 +1129,7 @@ static int start_app(const char *name, const char *title, const char *start, boo
                 if (new_settings) take_kept(settings_of(name, starts_before + 1), OWN_FILES);
                 if (getenv("UVM_ONCE") && getenv("UVM_LOOK")) sleep(5), end_app("this start was only looked at", false);
                 else if (getenv("UVM_ONCE") && child > 0) kill(child, SIGQUIT);
-            } else if (none > 0 && whole) printf("no window opened yet. The whole screen stays until you press Stop\n");
+            } else if (printf("no window: %d %s\n", none, first), none > 0 && whole) printf("no window opened yet. The whole screen stays until you press Stop\n");
             else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
         });
         if (!tests) dispatch_async(dispatch_get_global_queue(0, 0), ^{
@@ -1554,6 +1555,15 @@ int main(int argc, char **argv) {
             if (argc > 3 && !other_macos(argv[3])) return usage();
             done_at("macOS lets the helper program run", line_one);
             return open_app(argv[2]);
+        }
+        if ([cmd isEqual:@"quick"] && argc == 3) {
+            done_at("macOS lets the helper program run", line_one);
+            NSString *title = @(argv[2]).lastPathComponent.stringByDeletingPathExtension, *name = [@"quick-" stringByAppendingString:[title.lowercaseString stringByReplacingOccurrencesOfString:@" " withString:@"-"]];
+            if (quick_ready(getenv("UVM_FIRST_FOLDER") ? @(getenv("UVM_FIRST_FOLDER")) : cache_dir(), @(argv[2]))) return printf("stopped: the disks couldn't be made\n"), 1;
+            done_with("the copies of the disks");
+            int bad = start_app(name.UTF8String, title.UTF8String, "", false, false, false);
+            quick_over();
+            return bad;
         }
         if ([cmd isEqual:@"full"] && argc >= 4 && full_known(@(argv[3]))) {
             NSString *first = getenv("UVM_FIRST_FOLDER") ? @(getenv("UVM_FIRST_FOLDER")) : cache_dir();

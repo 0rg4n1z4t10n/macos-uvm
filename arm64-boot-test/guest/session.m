@@ -33,6 +33,15 @@ static int become_app(char **argv) {
     return said(argv[0]);
 }
 
+/* An app may be named by its folder. */
+static char *program_of(char *path) {
+    @autoreleasepool {
+        NSString *p = @(path);
+        NSString *in = [p.pathExtension isEqual:@"app"] ? [NSBundle bundleWithPath:p].executablePath : nil;
+        return in ? strdup(in.fileSystemRepresentation) : path;
+    }
+}
+
 static int screen(int id, uid_t user, const char *name) {
     mach_port_t server;
     while (bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server)) usleep(2000);
@@ -97,6 +106,7 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[1], "as")) {
         if (setgid(20) || initgroups(name, 20) || setuid(user)) return said(name);
         chdir(getenv("HOME") ?: "/");
+        argv[4] = program_of(argv[4]);
         return become_app(argv + 4);
     }
     unlink(READY);

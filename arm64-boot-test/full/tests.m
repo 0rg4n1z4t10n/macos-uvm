@@ -8,6 +8,9 @@
 #include <sys/sysctl.h>
 #include <unistd.h>
 
+@implementation Run
+@end
+
 typedef NSMutableDictionary<NSString *, id> Line;
 static NSString *const full_jobs = @
 #include "bundled.inc"

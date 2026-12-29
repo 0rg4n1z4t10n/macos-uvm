@@ -18,8 +18,6 @@ SHARED double now(void) { return CFAbsoluteTimeGetCurrent(); }
 @property NSString *log;
 @property double from;
 @end
-@implementation Run
-@end
 
 SHARED Run *start_with(NSString *program, NSArray<NSString *> *args, NSDictionary *more, NSString *log) {
     Run *r = [Run new];
