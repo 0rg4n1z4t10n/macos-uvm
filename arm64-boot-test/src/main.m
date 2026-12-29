@@ -777,7 +777,9 @@ static bool keeps(void) { return strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcm
 static bool old_waits(void) { return getenv("UVM_ONE_BY_ONE") != NULL; }
 
 static NSString *kept(const char *what, const char *app, const char *how) {
-    NSString *made_for = [NSString stringWithFormat:@"%d %s %@ %@", base_keeps_rules() ? 4 : 3, how, sysctl_text("kern.osversion"), [NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil]];
+    /* A full system in recovery's place has other users, other apps and its own list of them. */
+    bool apart = getenv("UVM_SYSTEM") && strcmp(what, "rules");
+    NSString *made_for = [NSString stringWithFormat:@"%d %s%s %@ %@", base_keeps_rules() ? 4 : 3, apart ? "full " : "", how, sysctl_text("kern.osversion"), [NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil]];
     uint64_t sum = 14695981039346656037ull;
     for (const char *c = made_for.UTF8String; *c; c++) sum = (sum ^ (uint8_t)*c) * 1099511628211ull;
     return in_cache([NSString stringWithFormat:@"kept/%s-%s-%016llx", what, app, sum]);
@@ -1121,7 +1123,7 @@ static int start_app(const char *name, const char *title, const char *start, boo
                 else done_at("its first real picture is on this Mac", at), sum_up(name);
                 bool new_app = at && keeps() && (access(ahead.fileSystemRepresentation, F_OK) || access(graphics.fileSystemRepresentation, F_OK)), new_settings = at && starts_before < 2;
                 dispatch_group_t others = dispatch_group_create();
-                if (at && keeps() && base_keeps_rules()) dispatch_group_async(others, dispatch_get_global_queue(0, 0), ^{ take_in_turns(take_rules, NULL, new_app || !getenv("UVM_ONCE"), sleep); });
+                if (at && keeps() && base_keeps_rules() && !getenv("UVM_SYSTEM")) dispatch_group_async(others, dispatch_get_global_queue(0, 0), ^{ take_in_turns(take_rules, NULL, new_app || !getenv("UVM_ONCE"), sleep); });
                 if (new_app) take_kept(ahead, BIN "uvm-ahead list");
                 if (new_app || new_settings) sleep(4);
                 if (new_app) take_kept(graphics, base_keeps_rules() ? GRAPHICS_AND_RULES : GRAPHICS_FILES);

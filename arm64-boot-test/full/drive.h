@@ -22,6 +22,7 @@ SHARED double now(void) { return CFAbsoluteTimeGetCurrent(); }
 SHARED Run *start_with(NSString *program, NSArray<NSString *> *args, NSDictionary *more, NSString *log) {
     Run *r = [Run new];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
+    [env removeObjectForKey:@"BASH_ENV"]; /* a script of ours would run it first */
     [env addEntriesFromDictionary:more];
     r.task = [NSTask new], r.log = log, r.from = now();
     r.task.executableURL = [NSURL fileURLWithPath:program];
