@@ -22,9 +22,11 @@ typedef struct {
 } PageSeen;
 static PageSeen (*page_seen)[PAGE_WAYS];
 static u8 *page_entered; // by block: looked up from elsewhere, so the next address space will want it in its table
+static u64 hash_big_lent; // a bit for each
 static u64 page_frame; // of the key that shared_page_key gave last
 
 static void shared_init(void) {
+    hash_big_lent = 0;
     free(page_seen);
     free(page_entered);
     page_seen = NULL;
@@ -77,7 +79,8 @@ static bool shared_in_table(u32 idx, int view) { return shared_hash_views[idx][v
 
 static bool shared_known(int view, u64 rip) {
     u64 *t = hash_table(view);
-    for (u32 h = crc32c64(rip) & (HASH_ENTRIES - 1); t[h * 2]; h = (h + 1) & (HASH_ENTRIES - 1))
+    u32 mask = hash_entries(view) - 1;
+    for (u32 h = crc32c64(rip) & mask; t[h * 2]; h = (h + 1) & mask)
         if (t[h * 2] == rip)
             return true;
     return false;
@@ -111,3 +114,42 @@ static void shared_frame_gone(u64 gpa) {
     if (page_seen)
         memset(page_seen[gpa >> 12], 0, sizeof *page_seen);
 }
+
+// ---- Lookup tables that grow ----
+// An address space's table has 32,768 places and was emptied at three quarters. A compiler enters its code by more than that, so it lost all of them several
+// times in each run, and each came back by a way out of the VM. A table that fills now moves into a larger one, lent until the address space ends.
+
+static void hash_clear(int view) { memset(hash_table(view), 0, hash_entries(view) * 16); }
+
+static void hash_give_back(int view) {
+    u32 *lent = hash_lent(view);
+    if (*lent)
+        hash_big_lent &= ~(1ULL << (*lent - 1));
+    __atomic_store_n(lent, 0, __ATOMIC_RELEASE);
+}
+
+static bool hash_grow(int view) {
+    if (*hash_lent(view) || !~hash_big_lent)
+        return false;
+    u32 n = (u32)__builtin_ctzll(~hash_big_lent), used = 0, mask = HASH_BIG_ENTRIES - 1;
+    u64 *from = hash_table(view), *to = (u64 *)(cfg.priv + OFF_HASH_BIG + n * HASH_BIG_BYTES);
+    for (u32 i = 0; i < HASH_ENTRIES; i++) {
+        u64 rip = from[i * 2];
+        if (rip <= 1)
+            continue;
+        u32 h = crc32c64(rip) & mask;
+        while (to[h * 2])
+            h = (h + 1) & mask;
+        to[h * 2 + 1] = from[i * 2 + 1];
+        to[h * 2] = rip;
+        used++;
+    }
+    hash_big_lent |= 1ULL << n;
+    __atomic_store_n(hash_lent(view), n + 1, __ATOMIC_RELEASE);
+    // Another processor may still look here until its next miss, which sends it to the monitor and on to the new one. It must find nothing that a kill would miss.
+    for (u32 i = 0; i < HASH_ENTRIES; i++)
+        __atomic_store_n(&from[i * 2], 0, __ATOMIC_RELAXED);
+    hash_slots_used[view] = used;
+    return true;
+}
+_Static_assert(HASH_BIG_TABLES == 64, "one bit for each");

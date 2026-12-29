@@ -19,7 +19,9 @@ grep -n 'uvm-var\|^mount\|RAMDisk /' /etc/rc.cdrom
 # The drivers that the window server would wait for, and one that 10.8 stops at: run.sh takes them out of the kernel file, this keeps the loader of drivers
 # from starting them.
 e=/System/Library/Extensions
-for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext $e/AppleGraphicsControl.kext/Contents/PlugIns/ApplePolicyControl.kext; do
+# 10.7's drivers for the processor's power states use MONITOR without asking.
+power=; case $(sw_vers -productVersion) in 10.7*) power="$e/AppleIntelCPUPowerManagement.kext $e/AppleIntelCPUPowerManagementClient.kext" ;; esac
+for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext $e/AppleGraphicsControl.kext/Contents/PlugIns/ApplePolicyControl.kext $power; do
   [ ! -e $f ] || sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' $f/Contents/Info.plist
 done
 touch $e
