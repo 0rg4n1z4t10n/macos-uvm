@@ -1,0 +1,38 @@
+warning: refs/tags/v1.9.9 70fed9f03e5952b902458c30c5bdfbad395e4e85 is not a commit!
+Note: switching to '809541515659bf4e504807fd72bc0a539be5eee7'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+v1.9.9 809541515659bf4e504807fd72bc0a539be5eee7 b5968efd5e5fad5d6e0454072fc0addfced73b78c660eea286d08cf38cdf95ee 3866624 bytes
+warning: refs/tags/v2.0.1 08104709bc85d43cde0fac414461c82bb2ab4ca6 is not a commit!
+Note: switching to '5e3a756398bfe50189a1018ff2b876d61d395c08'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+v2.0.1 5e3a756398bfe50189a1018ff2b876d61d395c08 837291b14627502b973c95eb49dce5e76d61f11d2ff6f1707573219e4aa9c931 5046272 bytes

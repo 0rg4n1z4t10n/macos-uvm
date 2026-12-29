@@ -1,0 +1,687 @@
+m1n1's place and port: right
+stand-in for m1n1
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30d00800 DAIF 0x3c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+not understood: d538f100 1 times, first at m1n1+0x850
+no device: 0x23500000 1 times, first at m1n1+0x854
+== m1n1-v1.9.9.bin 
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0xf0510 smp_id:0x0)...
+  CPU part: 0x51 rev: 0x0
+  CPU: Unknown
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1018cc000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v1.9.9
+Copyright The Asahi Linux Contributors
+Licensed under the MIT license
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1018cc000
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+no device: 0 1 times, first at m1n1+0x32900
+== m1n1-v1.9.9.bin with processor 0x611f0230
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0x611f0230 smp_id:0x0)...
+  CPU part: 0x23 rev: 0x10
+  CPU: M1 Firestorm
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1018cc000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v1.9.9
+Copyright The Asahi Linux Contributors
+Licensed under the MIT license
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1018cc000
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+not understood: d538f422 1 times, first at m1n1+0x15190
+not understood: d518f422 1 times, first at m1n1+0x151a0
+not understood: d538f000 2 times, first at m1n1+0x39120
+not understood: d518f000 2 times, first at m1n1+0x39128
+not understood: d538f100 1 times, first at m1n1+0x3912c
+not understood: d518f100 1 times, first at m1n1+0x39134
+not understood: d538f300 1 times, first at m1n1+0x39138
+not understood: d518f300 1 times, first at m1n1+0x39144
+not understood: d538f400 2 times, first at m1n1+0x39148
+not understood: d518f400 2 times, first at m1n1+0x39150
+not understood: d538f500 1 times, first at m1n1+0x39154
+not understood: d518f500 1 times, first at m1n1+0x3915c
+not understood: d538f900 3 times, first at m1n1+0x39160
+not understood: d518f900 3 times, first at m1n1+0x39168
+not understood: d538fb00 2 times, first at m1n1+0x3916c
+not understood: d518fb00 2 times, first at m1n1+0x39174
+not understood: d538fe00 1 times, first at m1n1+0x39178
+not understood: d518fe00 1 times, first at m1n1+0x39184
+not understood: d538ff40 1 times, first at m1n1+0x39188
+not understood: d518ff40 1 times, first at m1n1+0x39194
+not understood: d538f700 2 times, first at m1n1+0x391ac
+not understood: d518f700 2 times, first at m1n1+0x391b8
+not understood: d538fb40 1 times, first at m1n1+0x391dc
+not understood: d518fb40 1 times, first at m1n1+0x391e4
+not understood: d538f160 1 times, first at m1n1+0x391e8
+not understood: d518f160 1 times, first at m1n1+0x391f0
+not understood: d538f601 1 times, first at m1n1+0x39210
+not understood: d518f601 1 times, first at m1n1+0x39218
+not understood: d51cfa80 1 times, first at m1n1+0x1506c
+not understood: d51cf501 1 times, first at m1n1+0x1508c
+not understood: d51cf181 1 times, first at m1n1+0x15094
+not understood: d53df501 1 times, first at m1n1+0x150b8
+not understood: d51df501 1 times, first at m1n1+0x150c8
+not understood: d53df401 1 times, first at m1n1+0x150d4
+not understood: d51df401 1 times, first at m1n1+0x150dc
+not understood: d539f002 1 times, first at m1n1+0x1a530
+not understood: d519f002 1 times, first at m1n1+0x1a538
+not understood: d51df122 1 times, first at m1n1+0x1a540
+not understood: d53ff081 1 times, first at m1n1+0x1a5d0
+not understood: d51ff081 1 times, first at m1n1+0x1a5d8
+not understood: d51ef100 2 times, first at m1n1+0x2834c
+not understood: d51ef1a0 1 times, first at m1n1+0x28364
+not understood: d51ef1c0 1 times, first at m1n1+0x28378
+no device: 0 1 times, first at m1n1+0x32900
+== m1n1-v1.9.9.bin with processor 0x610f0520
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0x610f0520 smp_id:0x0)...
+  CPU part: 0x52 rev: 0x0
+  CPU: M4 Donan (E core)
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1018cc000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v1.9.9
+Copyright The Asahi Linux Contributors
+Licensed under the MIT license
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1018cc000
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+not understood: d539f002 1 times, first at m1n1+0x1a530
+not understood: d519f002 1 times, first at m1n1+0x1a538
+not understood: d51df122 1 times, first at m1n1+0x1a540
+no device: 0 1 times, first at m1n1+0x32900
+== m1n1-v1.9.9.bin with processor 0x610fff00
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0x610fff00 smp_id:0x0)...
+  CPU part: 0xff0 rev: 0x0
+  CPU: Unknown
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1018cc000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v1.9.9
+Copyright The Asahi Linux Contributors
+Licensed under the MIT license
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1018cc000
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+no device: 0 1 times, first at m1n1+0x32900
+== m1n1-v2.0.1.bin 
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0xf0510 smp_id:0x0)...
+  CPU part: 0x51 rev: 0x0
+  CPU: Unknown
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1019ec000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v2.0.1
+Copyright The Asahi Linux Contributors
+Licensed under the GNU General Public License v2 or later
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1019ec000
+Boot policy: sip0 = 0
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+no device: 0 1 times, first at m1n1+0x33cc0
+== m1n1-v2.0.1.bin with processor 0x611f0230
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0x611f0230 smp_id:0x0)...
+  CPU part: 0x23 rev: 0x10
+  CPU: M1 Firestorm
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1019ec000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v2.0.1
+Copyright The Asahi Linux Contributors
+Licensed under the GNU General Public License v2 or later
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1019ec000
+Boot policy: sip0 = 0
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+not understood: d538f422 1 times, first at m1n1+0x151f0
+not understood: d518f422 1 times, first at m1n1+0x15200
+not understood: d538f000 2 times, first at m1n1+0x3a9e0
+not understood: d518f000 2 times, first at m1n1+0x3a9e8
+not understood: d538f100 1 times, first at m1n1+0x3a9ec
+not understood: d518f100 1 times, first at m1n1+0x3a9f4
+not understood: d538f300 1 times, first at m1n1+0x3a9f8
+not understood: d518f300 1 times, first at m1n1+0x3aa04
+not understood: d538f400 2 times, first at m1n1+0x3aa08
+not understood: d518f400 2 times, first at m1n1+0x3aa10
+not understood: d538f500 1 times, first at m1n1+0x3aa14
+not understood: d518f500 1 times, first at m1n1+0x3aa1c
+not understood: d538f900 3 times, first at m1n1+0x3aa20
+not understood: d518f900 3 times, first at m1n1+0x3aa28
+not understood: d538fb00 2 times, first at m1n1+0x3aa2c
+not understood: d518fb00 2 times, first at m1n1+0x3aa34
+not understood: d538fe00 1 times, first at m1n1+0x3aa38
+not understood: d518fe00 1 times, first at m1n1+0x3aa44
+not understood: d538ff40 1 times, first at m1n1+0x3aa48
+not understood: d518ff40 1 times, first at m1n1+0x3aa54
+not understood: d538f700 2 times, first at m1n1+0x3aa6c
+not understood: d518f700 2 times, first at m1n1+0x3aa78
+not understood: d538fb40 1 times, first at m1n1+0x3aa9c
+not understood: d518fb40 1 times, first at m1n1+0x3aaa4
+not understood: d538f160 1 times, first at m1n1+0x3aaa8
+not understood: d518f160 1 times, first at m1n1+0x3aab0
+not understood: d538f601 1 times, first at m1n1+0x3aad0
+not understood: d518f601 1 times, first at m1n1+0x3aad8
+not understood: d51cfa80 1 times, first at m1n1+0x150cc
+not understood: d51cf501 1 times, first at m1n1+0x150ec
+not understood: d51cf181 1 times, first at m1n1+0x150f4
+not understood: d53df501 1 times, first at m1n1+0x15118
+not understood: d51df501 1 times, first at m1n1+0x15128
+not understood: d53df401 1 times, first at m1n1+0x15134
+not understood: d51df401 1 times, first at m1n1+0x1513c
+not understood: d539f002 1 times, first at m1n1+0x1a670
+not understood: d519f002 1 times, first at m1n1+0x1a678
+not understood: d51df122 1 times, first at m1n1+0x1a680
+not understood: d53ff081 1 times, first at m1n1+0x1a710
+not understood: d51ff081 1 times, first at m1n1+0x1a718
+not understood: d51ef100 2 times, first at m1n1+0x27e24
+not understood: d51ef1a0 1 times, first at m1n1+0x27e3c
+not understood: d51ef1c0 1 times, first at m1n1+0x27e50
+no device: 0 1 times, first at m1n1+0x33cc0
+== m1n1-v2.0.1.bin with processor 0x610f0520
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0x610f0520 smp_id:0x0)...
+  CPU part: 0x52 rev: 0x0
+  CPU: M4 Donan (E core)
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1019ec000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v2.0.1
+Copyright The Asahi Linux Contributors
+Licensed under the GNU General Public License v2 or later
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1019ec000
+Boot policy: sip0 = 0
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+not understood: d539f002 1 times, first at m1n1+0x1a670
+not understood: d519f002 1 times, first at m1n1+0x1a678
+not understood: d51df122 1 times, first at m1n1+0x1a680
+no device: 0 1 times, first at m1n1+0x33cc0
+== m1n1-v2.0.1.bin with processor 0x610fff00
+Initializing
+Device info:
+  Board-ID: 0x20
+  Chip-ID: 0xfe00
+
+CPU init (MIDR: 0x610fff00 smp_id:0x0)...
+  CPU part: 0xff0 rev: 0x0
+  CPU: Unknown
+
+boot_args at 0x101514000
+  revision:     3
+  version:      2
+  virt_base:    0xfffffe0010000000
+  phys_base:    0x100000000
+  mem_size:     0x3f000000
+  top_of_kdata: 0x1019ec000
+  video:
+    base:       0x101200000
+    display:    0x1
+    stride:     0x1000
+    width:      1024
+    height:     768
+    depth:      32bpp
+    density:    0
+  machine_type: 0
+  devtree:      0xfffffe0011500000
+  devtree_size: 0x11194
+  cmdline:      d0 -v
+  boot_flags:   0x0
+  mem_size_act: 0x40000000
+
+
+
+m1n1 v2.0.1
+Copyright The Asahi Linux Contributors
+Licensed under the GNU General Public License v2 or later
+
+Running in EL1
+
+OS FW version: 26.2 (iBoot-13822.61.10)
+System FW version: unknown (uvm-boot-test)
+Heap base: 0x1019ec000
+Boot policy: sip0 = 0
+MCC: MCC node not found!
+MMU: Initializing...
+MMU: RAM base: 0x100000000
+MMU: Top of normal RAM: 0x13f000000
+MMU: Failed to get pmap-io-ranges property!
+MMU: SCTLR_EL1: 30d00800 -> 30901085
+MMU: running with MMU and caches enabled!
+AIC node not found!
+Error getting /arm-io/pmgr node
+WDT node not found!
+pmgr: Error getting /arm-io/pmgr node
+/arm-io/disp0 node not found!
+fb init: 1024x768 (32) [s=1024] @0x101200000
+fb console: max rows 44, max cols 48
+fb: display logo
+cpufreq: Chip 0xfe00 is unsupported
+asc: Error getting ASC node /arm-io/sep
+Initialization complete.
+Checking for payloads...
+Cannot find target type! (nil) 0x101500000
+No valid payload found
+Running proxy...
+Preparing to run next stage at 0x101008100...
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Vectoring to next stage...
+stand-in kernel: started, arguments at 0x10102c000 revision and version 0x20003, CurrentEL 0x4 SCTLR 0x30900080 DAIF 0x1c0 MPIDR 0x80000000
+
+ended by the stand-in kernel at 0x101008194 (m1n1 starts at 0x101518000), port state 3, what the loader placed is unchanged
+no device: 0 1 times, first at m1n1+0x33cc0
