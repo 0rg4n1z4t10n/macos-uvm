@@ -48,3 +48,11 @@ Fourth round of all 57 apps in Applications and Utilities, 29 December: 46 open,
 Two that pass have a flaw: Archive Utility unpacks, then says that Finder could not be opened, and Finder's list holds a second folder without a name. The other seven are in [broken.md](../../../docs/apple-silicon/broken.md).
 
 How the crash reports were found: an app that starts 6 s later opens its window after 0.5 s instead of 1.6. `dtrace`, started by `folders.sh` before launchd, then showed what each processor did in every 0.2 s and what the app waited for, the pasteboard's service (0.6 s) and Apple events' (0.4 s). Both were only slow to start on busy processors.
+
+## A user's session
+
+With an empty file `/private/tmp/uvm/system/session`, `user.plist`, `tester.plist` and `uvm-session` beside the other files, a person called tester (501) is there from the start, without the login window. `uvm-session open 501 tester uvm-window` in place of `uvm-window` makes the session, and has to be the window server's first client. `uvm-session in 501 tester PROGRAM` waits for it and starts an app as that user. Entitlements: `guest/session-entitlements.plist`.
+
+What works then: `open`, one app in front, keys and menus, all of a user's helpers, Safari with a local file, System Settings. It isn't a login: no password is checked and no keychain is opened.
+
+How it was found: `docs/journey/notes/apple-silicon-86-a-user-without-a-login.md`.

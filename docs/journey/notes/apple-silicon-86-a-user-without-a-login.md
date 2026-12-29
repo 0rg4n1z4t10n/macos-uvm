@@ -1,0 +1,23 @@
+# A user's session without a login
+
+29 December 2026, macOS 27.3.1, the full system on Recovery's start.
+
+So far every app ran as root, in the system's own session. 46 of 57 apps opened, but a group of faults had one thing in common: nobody was logged in. `open` found no domain, Safari's web process no file, System Settings ended by itself.
+
+**First tries.** `launchctl bootstrap gui/501` answers "Domain does not support specified action". `_vprocmgr_init`, which older login windows used, is an empty shell today. launchd's own words led on: "Domain cannot be converted into a user login". It has a kind of domain called loginwindow, and only that one can become a user's.
+
+**What the login window calls.** Its list of imports has `load_launchd_jobs_at_loginwindow_prompt` and `create_and_switch_to_per_session_launchd`. The first makes the domain, the second turns it into `gui/501`. It took a kernel session with graphics before, and three finds:
+
+- launchd takes the user from the caller's effective id, not from the name.
+- The session ends when its maker ends, or becomes another program. So the maker stays and starts a child.
+- With flag 2 nothing starts unasked. A user has some 450 helpers.
+
+The whole step takes a few milliseconds.
+
+**The agents had to move.** Our launchd list kept the user's helpers among the system's. An app of a user then met a sandbox helper that belongs to root, and ended with "Incoming message euid:501 does not match secinitd uid:0". Our `uvm-why`, which starts a program and says where it falls, showed the sentence. Now each helper is where Apple puts it.
+
+**The window server.** Calculator ran, and no window came. The window server knows one session, the system's. `SLSessionOwnerCreateNewSessionWithAuditSessionID` hands that one over. The app then waited for `talagentd`, which reopens windows after a login and itself waits for the login window; without it the window came. All apps looked asleep, though, because none could be in front. `dtrace` showed the window server asking Launch Services about session 100000, the old one: it remembers the session of whoever connects first, and that was our own window program. Now the session is made before it.
+
+**Logged in.** `kCGSessionLoginDoneKey` stayed 0 until `SLSSetLoginwindowConnection` and `SLSSetLoginName`, two more names from the login window's imports. Since then macOS says: user 501, tester, login done.
+
+What it isn't: a login. No password is checked, no keychain and no key bag are opened. What needs those doesn't work yet.

@@ -32,12 +32,21 @@ rm -r "${old[@]}"; ln -s "${put[@]}" .; cd /
 rm -r /private/var/db/dslocal; cp -Rp $V/iSCPreboot/d/private/var/db/dslocal /private/var/db/
 [ -e $U/system/kept.tar ] && tar xpf $U/system/kept.tar -C /
 mkdir -p /private/var/db/timezone; ln -s /usr/share/zoneinfo.default /private/var/db/timezone/zoneinfo
-for n in LaunchDaemons LaunchAgents; do
+W="LaunchDaemons LaunchAgents"; [ -e $U/system/session ] && W=LaunchDaemons
+for n in $W; do
 	mount_tmpfs /System/Library/$n; cp -R $R/System/Library/$n/ /System/Library/$n/
 	[ -d $U/system/$n ] && cp -R $U/system/$n/ /System/Library/$n/
 done
 cp $V/FieldServiceDiagnostic/d/Library/LaunchDaemons/com.apple.opendirectoryd.plist /System/Library/LaunchDaemons/
 (cd /System/Library/LaunchDaemons; rm -f $(sed 's/$/.plist/' $U/system/off.txt))
+if [ -e $U/system/session ]; then
+	(cd /System/Library/LaunchDaemons; rm -f $(ls ../LaunchAgents))
+	cp $U/system/tester.plist /private/var/db/dslocal/nodes/Default/users/; chmod 600 /private/var/db/dslocal/nodes/Default/users/tester.plist
+	mkdir -p /private/var/db/com.apple.xpc.launchd; T="/System/Library/User Template"
+	cp -R "$T/Non_localized" /Users/tester; cp -R "$T/English.lproj/" /Users/tester/; cp $U/system/user.plist /Users/tester/Library/Preferences/.GlobalPreferences.plist
+	mkdir -p /Users/tester/Library/Caches; chmod 700 /Users/tester/Library; chown -R 501:20 /Users/tester
+	(echo '<plist version="1.0"><dict>'; sed 's#.*#<key>&</key><true/>#' $U/system/off.txt; echo '</dict></plist>') > /private/var/db/com.apple.xpc.launchd/disabled.501.plist
+fi
 L=/System/Library/xpc
 mount_tmpfs $L; ln -s $V/FieldServiceDiagnostic/d/Library/xpc/* $L/; rm $L/launchd.plist
 if [ -e $U/system/launchd.plist ]; then cp $U/system/launchd.plist $L/; else cp $R$L/launchd.plist $L/; fi

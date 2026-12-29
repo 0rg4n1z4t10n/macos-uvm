@@ -85,3 +85,4 @@ com.apple.FileProvider
 com.apple.findmy.findmylocateagent
 com.apple.kernelmanagerd
 com.apple.kernelmanager_helper
+com.apple.talagent
