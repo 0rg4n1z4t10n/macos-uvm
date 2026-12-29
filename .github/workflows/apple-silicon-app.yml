@@ -53,6 +53,7 @@ jobs:
           ./APP/Contents/Helpers/uvm-apps
           ./APP/Contents/Helpers/uvm-bar.dylib
           ./APP/Contents/Helpers/uvm-base-key
+          ./APP/Contents/Helpers/uvm-bind
           ./APP/Contents/Helpers/uvm-boot-test
           ./APP/Contents/Helpers/uvm-draw
           ./APP/Contents/Helpers/uvm-init

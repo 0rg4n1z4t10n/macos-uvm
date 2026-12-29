@@ -294,7 +294,7 @@ static bool intel_part(part p, NSDictionary *release) {
     }
     [files removeItemAtPath:to error:nil];
     const bool began = told && is != 2;
-    keep(@{@"part": name, @"what": @"end", @"result": began && ended ? @"passed" : is == 2 ? @"left out" : @"failed", @"seen": began && ended ? @"" : is == 2 ? why.length ? why : @"it couldn't begin, its log says why" : @"it wasn't through in time", @"log": began && ended ? @"" : log.lastPathComponent, @"took": @((int)(now() - from))});
+    keep(@{@"part": name, @"what": @"end", @"result": began && ended ? @"passed" : is == 2 ? @"left out" : @"failed", @"seen": began && ended ? @"" : is == 2 ? why.length ? why : @"it couldn't begin, its log says why" : ended ? @"it ended without a result, its log says why" : @"it wasn't through in time", @"log": began && ended ? @"" : log.lastPathComponent, @"took": @((int)(now() - from))});
     say([NSString stringWithFormat:@"tests: %@: %d lines, status %d", name, told, is]);
     return true;
 }

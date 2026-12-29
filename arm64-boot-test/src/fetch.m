@@ -198,7 +198,7 @@ static NSData *decompress(NSData *in, size_t size, compression_algorithm alg) {
 }
 
 static NSData *extract(NSString *name) {
-    NSArray<NSNumber *> *e = entries[is_update() ? [UPDATE stringByAppendingString:name] : name];
+    NSArray<NSNumber *> *e = entries[name] ?: (is_update() ? entries[[UPDATE stringByAppendingString:name]] : nil);
     if (!e) return nil;
     uint64_t off = e[3].unsignedLongLongValue;
     NSData *lh = get(off, 30);
