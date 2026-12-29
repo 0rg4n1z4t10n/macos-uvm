@@ -366,6 +366,30 @@ int without_ssbs(uint8_t *ram, const boot_layout *l) {
     return l->nssbs;
 }
 
+/* For an Intel program, on the way there and back, the kernel sets and reads two registers of Apple's own: S3_6_C15_C8_3, the processor's PF and AF, and S3_6_C15_C2_5, how it calculates with
+ * floating point. Hypervisor.framework has them only for Apple's own programs, so in our VM each is an undefined instruction, and the kernel's end at the first Intel program. This finds them. */
+static void find_own_registers(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || !(rd32(k + off + 60) & 4) || fo > klen || fs > klen - fo) continue;
+        for (uint64_t p = 0; p + 4 <= fs; p += 4) {
+            uint32_t w = rd32(k + fo + p) & ~(1u << 21 | 31);
+            if ((w == 0xd51ef860 || w == 0xd51ef2a0) && out->nown < MAX_OWN) out->own_va[out->nown++] = va + p - lo + out->kc_va;
+        }
+    }
+}
+
+int without_own_registers(uint8_t *ram, const boot_layout *l) {
+    for (int i = 0; i < l->nown; i++) {
+        uint8_t *at = ram + (l->own_va[i] - l->virt_base);
+        uint32_t w = rd32(at);
+        w = w & 1u << 21 ? 0xd2800000 | (w & 31) /* mov xN, #0 */ : 0xd503201f;
+        memcpy(at, &w, 4);
+    }
+    return l->nown;
+}
+
 /* The kernel's setting kern.osreleasetype. launchd writes "Restore" into it, from the disk's SystemVersion.plist, and Sandbox of macOS 12 to 15 reads it: until it says so, and without a
  * protected disk, as with a RAM disk, Sandbox refuses all that isn't on APFS, /dev too. Apple's loader in process 1 then tries 1.65 s long to open /dev/null, before launchd can say a word.
  * The setting's description names it: 40 bytes before the pointer to that text stands the pointer to the setting, then its size. */
@@ -514,6 +538,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
     if (out->darwin && out->darwin < 2100) find_console_switch(k, klen, lo, out);
     if (out->darwin && out->darwin < 2500) find_release_type(k, klen, lo, out);
     if (out->darwin && out->darwin < 2300) find_ssbs(k, klen, lo, out);
+    find_own_registers(k, klen, lo, out);
     const uint8_t *mem = ram + kc_off;
     for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
         if (rd32(mem + o) != 0xd4000002) continue;
