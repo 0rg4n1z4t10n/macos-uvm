@@ -20,6 +20,7 @@
 # old: only when asked for. The recovery systems of 10.12.6, 10.11.6, 10.10.5 and 10.9.5, or of OLD, from Apple's recovery service, 0.5 GB each once, and
 # each started once to a shell, about 3 min each.
 # old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
+# old-terminal: only when asked for. The same (OLD="10.12.6 ... 10.7.5") without Apple's language window: Terminal alone, three starts each, about 4 min for each version.
 # full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
 # desktop: the first makes a user "tester", the others log in by themselves and open Terminal. Some 40 min the first time and 52 GB of free room, 19 GB kept.
 cd "$(dirname "$0")" || exit 1
@@ -315,6 +316,25 @@ for step in $steps; do
         rm -f results/apple.img
         what_came results/$name.txt
         pictures results/$name
+      done
+      unset version ;;
+    old-terminal)
+      for version in ${OLD:-10.12.6 10.11.6 10.10.5 10.9.5 10.8.5 10.7.5}; do
+        export UVM_VMM_CPU_MODEL=306a9
+        VERSION=$version base && made_base terminal old-terminal.sh || { echo "old-terminal: no base of $version, $(tail -1 results/terminal-base.txt)"; continue; }
+        cp results/terminal-base.txt "results/old-terminal-$version-base.txt"
+        copy "apple/$version/terminal.img" results/window.img
+        for n in $(seq "${QUICK:-3}"); do
+          name=old-terminal-$version-$n
+          with_screen results/$name
+          export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-0} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
+          UVM_VMM_ENGINE_KEPT=results/terminal-$version.kept UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "${SCREEN:-90}" 'UVM-SHELL in Terminal' 4 4096 \
+            -s 3,ahci-hd,results/window.img "${screen_options[@]}" -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
+          what_came results/$name.txt
+          echo "$name: $(grep -a -m1 'UVM-WINDOWS can' results/$name.txt | awk '{print $1}') ms to the window server, $(grep -a -m1 'UVM-SHELL in' results/$name.txt | awk '{print $1}') ms to the shell in Terminal"
+          pictures results/$name
+        done
+        rm -f results/window.img results/terminal-$version.kept
       done
       unset version ;;
     full)
