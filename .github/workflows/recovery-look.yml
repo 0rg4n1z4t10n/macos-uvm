@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 52
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 53
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,18 +15,16 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { version: [10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6] }
+      matrix: { version: [10.13.6, 10.14.6, 10.15.7] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev hfsprogs > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm > /dev/null
       - run: |
           set +e; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg; ./recovery base.dmg out | tee look.txt; rm base.dmg
-          ./recovery programs out/disk.img | grep -E '^/(bin|sbin|usr|System|Applications)/' | grep -v '/share/\|/Extensions/' > programs.txt; wc programs.txt
-          for f in tr cut tail grep wc dd sed awk perl sort update_dyld_shared_cache mkdir ls df; do grep -E "^/(usr/)?bin/$f\$" programs.txt || echo "no $f"; done
-          check() {
-            dd if=out/disk.img of=v bs=2048 skip=$1 count=$(($2 / 2048)) 2> /dev/null; fsck.hfsplus -fn v | tail -4; }
-          size() { python3 -c "import sys;d=open('out/disk.img','rb');d.seek(int(sys.argv[1])*2048+1024);h=d.read(512);print(int.from_bytes(h[40:44],'big')*int.from_bytes(h[44:48],'big'), int.from_bytes(h[48:52],'big')*int.from_bytes(h[40:44],'big')>>20)" $1; }
-          start=$(($(sed -n 's/.*volume at \([0-9]*\),.*/\1/p' look.txt) / 2048)); set -- $(size $start); echo "volume $1 bytes, $2 MB free"; check $start $1
-          perl intel-guests/second-try/grow.pl out/disk.img 1024; set -- $(size $start); echo "volume $1 bytes, $2 MB free"; check $start $1
-          ./recovery programs out/disk.img | wc -l
+          ./recovery programs out/disk.img > programs.txt; grep -i svg programs.txt; grep -c . programs.txt
+          ct=System/Library/Frameworks/CoreText.framework/Versions/A/CoreText; ./recovery file out/disk.img $ct ct; llvm-objdump --macho --dylibs-used ct
+          llvm-nm -u ct | grep -i svg; llvm-objdump --macho --lazy-bind ct | grep -i svg
+          llvm-objdump --macho -d ct > d; grep -n 'OTSVGTableRelease' d | cut -c1-150
+          grep -B14 -A3 'OTSVGTableRelease' d | cut -f1,3- | cut -c1-120 | grep -E 'test|cmp|j[a-z]+|call|:$' | head -60
+          for f in $(grep -E '^/System/Library/Fonts/|/Fonts/' programs.txt | head -3); do echo "$f"; done
