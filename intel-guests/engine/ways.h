@@ -48,6 +48,14 @@ static void ways_ready(int part) {
         return;
     ways_batch_shown();
     cc_cursor[part] = ways_next(part);
+    static int gap = -1; // for tests: UVM_VMM_ENGINE_GAP_MB leaves so much room after the first pieces, so that ways reach far
+    if (gap < 0)
+        gap = getenv("UVM_VMM_ENGINE_GAP_MB") ? atoi(getenv("UVM_VMM_ENGINE_GAP_MB")) : 0;
+    if (gap && !part && cc_cursor[0] >= cc_base + 2 * WAYS_PIECE) {
+        way_end[0] = cc_cursor[0] + (u64)gap * WAYS_PIECE;
+        cc_cursor[0] = ways_next(0);
+        gap = 0;
+    }
     way_end[part] = way_at[part] = cc_cursor[part] + WAYS_PIECE;
     ensure_code_cleared(part, way_end[part]);
 }
