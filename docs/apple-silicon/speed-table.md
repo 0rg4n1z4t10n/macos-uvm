@@ -49,6 +49,18 @@ From the VM's start, with a user who had logged in before. Seconds, middle of th
 - Four processors, 8 GB, nothing trimmed, from [full-macos.md](full-macos.md). 11.7.11 ran with the engine of 29 December, the versions from 12.6.1 to 26.6.2 with that of 28 December. A start on a fresh disk hasn't been timed apart in any version.
 - In about one start of four of 27.3.1 the Apple logo stays several seconds longer (see [broken.md](broken.md)).
 
+## One app of the full 27.3.1 on Recovery's start
+
+From the click to the first real picture on the Mac, in seconds, five starts each on 29 December, middle (lowest to highest), load 5 to 9, six processors. How: [full/in-recovery](../../arm64-boot-test/full/in-recovery/README.md).
+
+| App | As an ordinary user, with a session | The app's own part, from its start to its window |
+|---|---|---|
+| Notes | **3.05** (3.00 to 3.13) | 0.94 to 1.00 |
+| Calculator | **3.24** (3.17 to 3.27) | 1.08 to 1.23 |
+| Terminal | **3.37** (3.30 to 3.43) | 1.23 to 1.31 |
+
+As root and without a session these three took 2.2 to 2.9 s, but 9 of the 45 small jobs failed. With the session all 45 pass.
+
 ## Intel versions, on the same Mac
 
 Our own processor engine runs them, 4 processors, HFS+ disk, 29 December 2026. From the VM's start, seconds. "Later" starts reuse what the engine translated before.
