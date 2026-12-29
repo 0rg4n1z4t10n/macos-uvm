@@ -12,4 +12,4 @@ Apple's public kernel source has the reason. For anybody but root the kernel ask
 
 **What it gave.** 10.12.6's shell after 4.4 to 4.8 s with another VM at work, and after 3.0 to 3.4 s on a calm Mac. The morning before it was 20.
 
-**An aside.** The next change to the engine crashed the kernel at once in our Linux tests, whichever word of it was left in. The change was right. QEMU 8.2 puts what the instruction `stlur` stores in the wrong place, which seven lines of C showed. Builds for the tests now leave that instruction out.
+**An aside.** The next change to the engine let each jump through a pointer remember where it went first. It crashed the kernel at once in our Linux tests, whichever word of it was left in. The change was right. QEMU 8.2 puts what the instruction `stlur` stores in the wrong place, which seven lines of C showed. Builds for the tests now leave that instruction out. On the Mac the change then gained nothing, and Pedro asked us not to go toward an engine that guesses. It went out the same day.

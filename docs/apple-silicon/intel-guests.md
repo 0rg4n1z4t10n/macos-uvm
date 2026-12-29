@@ -420,7 +420,7 @@ The first try, to write to the system's own disk, was wrong for all but 10.15: *
 |---|---|---|---|---|---|
 | 2.67 and 2.45 s | 1.60 and 1.36 s | 2.03 and 1.84 s | 2.37 and 1.90 s | 3.26 and 2.90 s | 3.36 and 3.03 s |
 
-10.13.6's window is there after 2.55 to 2.75 s now, 10.14.6's after 3.25 to 3.40 and 10.15.7's after 1.94 to 2.08 [M, with other VMs beside]. In 10.11.6 Terminal still wrote 68 KB to the serial line, a complaint about each font that the recovery lacks; that is our test's fault and is gone, not measured yet.
+10.13.6's window is there after 2.55 to 2.75 s now, 10.14.6's after 3.25 to 3.40 and 10.15.7's after 1.94 to 2.08 [M, with other VMs beside]. In 10.11.6 Terminal still wrote 68 KB to the serial line, a complaint about each font that the recovery lacks; that is our test's fault and is gone. It gave nothing that shows: 2.9 and 3.0 s [M].
 
 In the first round after the cure, in 10.7.5, the shell itself came 0.8 s later than it did, though the window comes sooner; not explained. In 10.11.6 the bar of Apple's start picture stays on the screen below Terminal's window, and half of its time nobody works: all its programs together use some 2.5 s of processor time.
 
@@ -448,7 +448,6 @@ All are environment variables of the VMM that begin with `UVM_VMM_ENGINE_`. A us
 | `CODE=0` | The kept file brings models only, not the finished code of the last start |
 | `ORDER=0` | A page's pieces lie in the order in which they were first needed, not in the program's |
 | `JOINS=0`, `TAGS=0`, `INSIDE=0` | Calls into another page go through the table; so without comparing a tag; the monitor in the VM asks the host for each translation |
-| `GUESS=0` | Jumps and calls through a pointer, in the kernel and the shared libraries, look their target up each time and don't remember the first |
 | `RESUME=0` | After a page fault a program goes on at a piece of its own, not in the middle of the one it was in |
 | `DENSE=0` | Flags exact at each instruction that can fault, and no shorter forms |
 | `SHARE=0` | Each process has translations of its own |
@@ -472,6 +471,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
 - 10.11.6's Recovery: one start of five on 29 December never got as far as Terminal. Its window server did not come up, and all processors were idle. Cause not known.
+- In a new base of 10.13.6 to 10.15.7 one start, the one before the list of fonts is kept (`cached-2`, `linked-3`), never shows Terminal and takes 130 s. It's always that one, with each core since -anywhere9, and no start of a finished base. It belongs into the making of the base.
 - 10.11.6's and 10.12.6's Recovery: the bar of Apple's start picture stays on the screen beside Terminal's window.
 - The list of fonts is made once for a base. Fonts that are added to the base later need a new one; nothing checks that yet.
 - The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself now looks at `is_ram` there and goes again (`patches/kept.patch`), from the next build of it for the Mac on; our side's second try goes then.

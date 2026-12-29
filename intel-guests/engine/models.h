@@ -182,7 +182,7 @@ static const Model *model_at(u32 it, u64 begins, u64 gpa, u64 rip, int cpl) {
     if (!it)
         return NULL;
     const Model *m = &models[it - 1];
-    if (m->begins != begins || m->avx != tr_has_avx || m->cpl != (cpl | guess_block << 7) || (rip ^ m->rip) & 0xfff || memcmp(ram_at((gpa & ~0xfffULL) + m->read_off), model_bytes + m->bytes_at, m->bytes))
+    if (m->begins != begins || m->avx != tr_has_avx || m->cpl != cpl || (rip ^ m->rip) & 0xfff || memcmp(ram_at((gpa & ~0xfffULL) + m->read_off), model_bytes + m->bytes_at, m->bytes))
         return NULL;
     for (const Place *p = model_places + m->places_at, *end = p + m->places; p < end; p++)
         if ((p->kind <= PLACE_WORDS && (p->value ^ (p->value + (rip - m->rip))) >> 47) || (p->kind == PLACE_RIP && tr_image && !any_fits(p->value + (rip - m->rip))))
@@ -224,7 +224,7 @@ static void model_note(u32 key, int cpl, u64 gpa, u64 rip, const u32 *start, u32
     *m = (Model){
         .rip = rip, .begins = model_begins(gpa), .words_at = model_words_used, .places_at = model_places_used, .bytes_at = model_bytes_used, .maps_at = model_maps_used,
         .exits_at = model_exits_used, .words = (u16)words, .places = (u16)place_count, .bytes = (u16)(hi - lo), .maps = (u16)maps, .exits = (u16)pend_count,
-        .read_off = (u16)(lo & 0xfff), .next_off = (u16)(next - rip), .avx = tr_has_avx, .cpl = (u8)(cpl | guess_block << 7), .falls = falls, .ends = ends,
+        .read_off = (u16)(lo & 0xfff), .next_off = (u16)(next - rip), .avx = tr_has_avx, .cpl = (u8)cpl, .falls = falls, .ends = ends,
     };
     for (int i = 0; i < pend_count; i++) {
         const i64 target = (i64)(pend[i].target - rip);

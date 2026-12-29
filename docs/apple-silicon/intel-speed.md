@@ -117,7 +117,16 @@ So native's time plus 125 ms can't be reached for a build: the compiler's own in
 | macOS itself runs long straight code that comes round a few times; a tenth of the programs' time is in small loops. So the ways into and out of a piece of code weigh most | Fits the flat picture of our starts |
 | **A check in front of each jump to another page costs 2 to 4 %. One check for all pages under one last page table, some 2 MB in Intel's tables, costs 0 to 0.8 %**, as jumps inside such a stretch then go straight | **The one new idea for us.** Our jumps to another page compare a tag for each page, and looking up jumps takes 10 to 11 % of the processors' time in the start of all of 10.15.7 |
 
-**Counted then, in the start of all of 10.15.7** [M, about 20,000 samples of busy processors]: 8 to 9 % of them are in the lookup of jumps. Seven of ten lookups go from a shared library to a shared library and two of ten from the kernel to the kernel, where links hold already and no check is needed; only 7 % start in a program. So Rootstock's stretches would save us little. But four of five lookups go where the same place went before: a library's stub always leads to one function. So each such place remembers its first target now (`guess.h`), compares the pointer with it and jumps. Right on Linux, 0 wrong results; not measured on the Mac yet.
+**Counted then, in the start of all of 10.15.7** [M, about 20,000 samples of busy processors]: 8 to 9 % of them are in the lookup of jumps. Seven of ten lookups go from a shared library to a shared library and two of ten from the kernel to the kernel, where links hold already and no check is needed; only 7 % start in a program. So Rootstock's stretches would save us little. But four of five lookups go where the same place went before: a library's stub always leads to one function.
+
+**So each such place remembered its first target, and that is out again** (tried in 3b2b863e, 29 December). It compared the pointer with the target it knew and jumped, or else searched. It ran nothing ahead of time, and gave 0 wrong results on Linux. It also gained nothing [M, M5 Max, load 5 to 7, the same core with and without it]:
+
+| | With | Without |
+|---|---|---|
+| All of 10.15.7, Terminal's window, starts 3, 4 and `fast8` | 7.1, 5.7, 5.8 s | 6.6, 5.4, 5.6 s |
+| Three builds in turns, the second and third in each | 820 to 864 ms | 819 to 856 ms |
+
+Why a tenth of the samples didn't turn into time isn't known. Pedro doesn't want an engine that runs code on a guess, and this was a step that way for nothing. **The rule since then:** nothing runs before it's known to be needed, nothing is rolled back, no paths are built from counts of what ran, and a change that shows no gain goes.
 
 ## Causes, and what can be reached
 
