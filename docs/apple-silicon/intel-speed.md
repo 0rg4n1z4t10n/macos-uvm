@@ -128,6 +128,18 @@ So native's time plus 125 ms can't be reached for a build: the compiler's own in
 
 Why a tenth of the samples didn't turn into time isn't known. Pedro doesn't want an engine that runs code on a guess, and this was a step that way for nothing. **The rule since then:** nothing runs before it's known to be needed, nothing is rolled back, no paths are built from counts of what ran, and a change that shows no gain goes.
 
+**What four older parts are worth by themselves** [M, 29 December, 18:48 to 19:07 UTC, quiet Mac, two rounds in turns; full 10.15.7 one round]. Each compares or links before use, none runs anything ahead:
+
+| Switched off | Build, one file at a time | Four at a time | Full 10.15.7, start 4 | |
+|---|---|---|---|---|
+| Nothing | 2.92 and 2.95 s | 0.77 to 0.82 s | 5.4 s | |
+| Return addresses kept beside the guest's stack and compared (the original engine's) | 3.91 and 3.95 | 0.97 to 1.00 | 7.6 | Worth 1.0 s. Stays |
+| Tags for jumps to another page (`TAGS`) | 3.17 and 3.22 | 0.84 to 0.86 | 5.5 | Worth 0.25 s of a build. Stays |
+| Ways joined before their first use (`JOINS`) | 2.93 and 2.98 | 0.78 to 0.82 | 5.2 | Nothing that shows |
+| A page's pieces in the program's order (`ORDER`) | 2.95 and 2.99 | 0.77 to 0.80 | 5.5 | Nothing that shows |
+
+Rosetta on the same Mac in the same half hour: 2.50 to 2.73 s and 0.70.
+
 ## Causes, and what can be reached
 
 | Gap | Cause, and how we know | Side | What we do | Goal [E] | Can Rosetta do it, or its technique | Leaves the VM |
