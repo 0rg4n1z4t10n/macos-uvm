@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 57
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 58
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -18,7 +18,7 @@ jobs:
       matrix: { version: [10.6.8] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools cpio xar p7zip-full > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools 7zip > /dev/null
       - run: |
           set +e; at=http://swcdn.apple.com/content/downloads/49/43/041-98179-A_LECWR24EMQ/2dml09vesnhzp7lgix8nrewu5moiymbfw8
           for f in SUBaseSystemCombo10.6.8 $(for i in $(seq 0 12); do echo MacOSXUpdCombo10.6.8.Part$i; done) RosettaForCombo10.6.8; do
