@@ -1,0 +1,86 @@
+# Small jobs for apps of macOS 10.7 to 10.15, and what a VM lacks for others. Steps: top of apps.c.
+
+app Terminal
+wait 2
+type echo $((6*7))-of-uvm > /tmp/uvm-terminal.txt
+key return
+file /tmp/uvm-terminal.txt 42-of-uvm
+
+app Calculator
+key escape
+type 12+30=
+copy plain
+see 42
+
+app TextEdit
+write /tmp/uvm-text.txt first line\n
+with /tmp/uvm-text.txt
+wait 1
+key down command
+type second line
+see second line
+key s command
+file /tmp/uvm-text.txt second line
+
+app Stickies
+key n command
+wait 1
+type uvm keeps this note
+see uvm keeps this note
+
+app Script Editor
+key n command
+wait 2
+type do shell script "echo $((6*7))-by-script > /tmp/uvm-script.txt"
+key r command
+file /tmp/uvm-script.txt 42-by-script
+
+app AppleScript Editor
+key n command
+wait 2
+type do shell script "echo $((6*7))-by-script > /tmp/uvm-script.txt"
+key r command
+file /tmp/uvm-script.txt 42-by-script
+
+app Safari
+write /tmp/uvm-page.html <title>uvm</title><p id=a>empty</p><script>document.getElementById("a").textContent = "sum " + (6 * 7);</script>\n
+wait 2
+key l command
+type file:///tmp/uvm-page.html
+key return
+wait 2
+key tab
+see sum 42
+
+app Photo Booth
+needs a camera
+
+app FaceTime
+needs a camera and an Apple Account
+
+app Messages
+needs an Apple Account
+
+app iMessage
+needs an Apple Account
+
+app DVD Player
+needs a DVD drive
+
+app Boot Camp Assistant
+needs a real Mac
+
+app Bluetooth File Exchange
+needs Bluetooth
+
+app AirPort Utility
+needs Wi-Fi
+
+app Find My
+needs an Apple Account
+
+app Home
+needs an Apple Account
+
+app RAID Utility
+needs a RAID card

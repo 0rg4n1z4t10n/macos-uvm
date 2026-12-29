@@ -1,0 +1,65 @@
+#!/usr/bin/perl
+# watch SECONDS TEXT COMMAND...: as second-try's ts, for a start that tests apps. COMMAND, uvm-vmm-core, ends besides WATCH_QUIET seconds after the last line that begins with UVM-, and WATCH_END (30) seconds
+# after "UVM-APPS end". WATCH_PICTURES is the folder where it writes a picture of the screen every 5 s: only the newest three stay, and WATCH_FAILED gets the one that was
+# taken after an app failed, under the time of its line, while uvm-apps leaves its window there.
+use strict; use warnings; use Time::HiRes qw(time); use IO::Select; use File::Copy;
+my ($limit, $text, @command) = @ARGV;
+my ($pictures, $failed, $quiet, $after) = ($ENV{WATCH_PICTURES}, $ENV{WATCH_FAILED}, $ENV{WATCH_QUIET} // 300, $ENV{WATCH_END} // 30);
+$| = 1;
+my $began = time; my $end = $began + $limit; my $still = $began + $quiet;
+$SIG{TERM} = $SIG{INT} = sub { $end = 0 };
+my $pid = open(my $from, '-|') // die "fork: $!\n";
+if (!$pid) { open STDIN, '<', '/dev/null'; open STDERR, '>&', \*STDOUT; { exec @command } print "cannot start: $!\n"; exit 126 }
+my ($line, $found, $why, $select) = ('', undef, undef, IO::Select->new($from));
+my @wanted;
+sub load { my ($l) = `sysctl -n vm.loadavg 2> /dev/null` =~ /([\d.]+)/; $l // 0 }
+sub taken { map { $_->[1] } sort { $a->[0] <=> $b->[0] } map { [/fb-(\d+)\.ppm$/, $_] } glob "$pictures/fb-*.ppm" }
+sub show {
+	my ($said, $ms) = (shift, (time - $began) * 1000);
+	$found //= $ms if $said =~ /$text/;
+	printf "%7.0f %s\n", $ms, $said;
+	$still = time + $quiet if $said =~ /^UVM-/;
+	printf "%7.0f UVM-LOAD %s\n", $ms, load() if $said =~ /^UVM-APP \{.*"verdict"/;
+	push @wanted, [sprintf('%.0f', $ms), time, time + 5.6] if $pictures && $said =~ /^UVM-APP \{.*"verdict":"(?!runs"|does its job")/;
+	if ($said =~ /panic\(cpu/ && $end > time + 3) { $end = time + 3; $why = 'panic'; push @wanted, [sprintf('%.0f', $ms), 0, $end - 0.5] if $pictures }
+	$end = time + $after if $said =~ /^UVM-APPS end/ && $end > time + $after;
+}
+sub look {
+	return unless $pictures;
+	my @all = taken();
+	for my $w (@wanted) {
+		next if time < $w->[2];
+		my ($newest) = grep { (stat $_)[9] >= int $w->[1] } reverse(@all > 1 ? @all[0 .. $#all - 1] : @all), @all ? $all[-1] : ();
+		copy($newest // $all[-1], "$failed/$w->[0].ppm") if @all;
+		$w = undef;
+	}
+	@wanted = grep defined, @wanted;
+	unlink @all[0 .. $#all - 3] if @all > 3;
+}
+while (time < $end && time < $still) {
+	look();
+	next unless $select->can_read(0.5);
+	last unless sysread($from, my $bytes, 65536);
+	$line .= $bytes;
+	show($1) while $line =~ s/^\r*([^\n]*?)\r*\n//;
+}
+my $how;
+if (time >= $end || time >= $still) {
+	$why //= time >= $still ? 'quiet' : 'time';
+	printf "        ended after %.0f s: %s\n", time - $began, $why;
+	$_->[2] = 0 for @wanted;
+	look();
+	kill 'QUIT', $pid;
+	my $end = time + 5;
+	while ((my $left = $end - time) > 0) {
+		next unless $select->can_read($left);
+		last unless sysread($from, my $bytes, 65536);
+		$line .= $bytes;
+		show($1) while $line =~ s/^\r*([^\n]*?)\r*\n//;
+	}
+	for (1 .. 30) { if (waitpid($pid, 1) == $pid) { $how = $?; last } select undef, undef, undef, 0.1 }
+	kill 'KILL', $pid unless defined $how;
+}
+show($line) if length $line;
+if (!defined $how) { waitpid $pid, 0; $how = $? }
+printf "RESULT %s, %s\n", defined $found ? sprintf('%.0f ms', $found) : 'not reached', $how & 127 ? 'signal ' . ($how & 127) : 'exit ' . ($how >> 8);

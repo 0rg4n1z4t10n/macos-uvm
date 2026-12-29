@@ -57,6 +57,15 @@ for name in stacks no-sound show; do
   intel System /usr/lib/libSystem.B.dylib dyld_stub_binder _exit $("${NM:-llvm-nm}" -u "$work/$name.o" | awk '{print $NF}')
   "$ld" -arch x86_64 -platform_version macos 10.7 10.7 -no_new_main -e start -L"$work/intel" -lSystem -o "$out/guest/uvm-$name" "$work/start.o" "$work/$name.o" 2>&1 | grep -v "option '-F" || true
 done
+# The tests' eye: without a signature for the versions that know only the older kind of sum, with one and its rights from 10.13 on.
+$zig -target x86_64-macos.10.13 -O2 -Wall -Wextra -fno-stack-protector -c -o "$work/apps.o" "$top/intel-guests/tests/apps.c"
+undefined=$("${NM:-llvm-nm}" -u "$work/apps.o" | awk '{print $NF}')
+intel CoreFoundation $frameworks/CoreFoundation.framework/Versions/A/CoreFoundation $(grep '^_CF' <<< "$undefined")
+intel ApplicationServices $frameworks/ApplicationServices.framework/Versions/A/ApplicationServices $(grep '^_CG' <<< "$undefined")
+intel System /usr/lib/libSystem.B.dylib dyld_stub_binder _exit $(grep -v '^_C[FG]' <<< "$undefined")
+"$ld" -arch x86_64 -platform_version macos 10.7 10.7 -no_new_main -e start -L"$work/intel" -lSystem -lCoreFoundation -lApplicationServices -o "$out/guest/uvm-apps-old" "$work/start.o" "$work/apps.o" 2>&1 | grep -v "option '-F" || true
+"$ld" -arch x86_64 -platform_version macos 10.13 10.13 -no_new_main -e start -adhoc_codesign -L"$work/intel" -lSystem -lCoreFoundation -lApplicationServices -o "$out/guest/uvm-apps" "$work/start.o" "$work/apps.o" 2>&1 | grep -v "option '-F" || true
+"$top/packaging/linux/bin/codesign" -s - --force --identifier uvm-apps --entitlements "$top/arm64-boot-test/guest/window-entitlements.plist" "$out/guest/uvm-apps"
 
 GOOS=darwin GOARCH=arm64 "$top/vmm/net/gvproxy/build.sh" "$out/gvproxy" "$out/LICENSES.gvproxy"
 cp "$here"/guest/{install.sh,install-window.sh,install-full.sh,full-first,full,old-terminal.sh,install-old.sh,desktop.sh,steps,window,alone,quick,small,changes-window,changes-alone,changes-quick,changes-small,changes-cache,var-in-memory,linked-first,tools,build,net.yaml} "$out/guest/"

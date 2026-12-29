@@ -49,6 +49,12 @@ echo UVM-WINDOWS can come > /dev/console
 [ ! -x /uvm-stacks ] || { /uvm-stacks WindowServer 14 400 & /uvm-stacks opendirectoryd 45 200 & for u in 0 88 501; do /uvm-stacks -stat $u /Library/Frameworks 200 20 & done; }
 (which ioreg; for t in 1 1 1 1 2 6; do sleep $t; echo UVM-BUSY; ioreg -w 0 | grep -E 'busy [1-9]' | cut -c1-150 | head -12; done) > /dev/console 2>&1 &
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
+# Only for a test (../../tests): a disk with orders for this start.
+for d in 1 2 3 4 5 6 0; do
+  [ "$(dd if=/dev/disk$d bs=512 count=1 2> /dev/null | head -c 12)" = '#UVM-ORDERS ' ] || continue
+  dd if=/dev/disk$d bs=1048576 count=1 2> /dev/null | tr -d '\000' > /var/tmp/orders
+  sh /var/tmp/orders $d; reboot -q; exit
+done
 # 10.11's Terminal writes 68 KB about fonts that a recovery lacks, and a serial line takes half a second for that.
 exec /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /dev/null 2>&1
 END

@@ -1,6 +1,6 @@
 #!/bin/sh
 # A job of a full 10.7 to 10.12's launchd. In the first start it makes the user "tester", who logs in by itself from then on; in later ones it tells the console when the
-# desktop is there and, 40 s after that, ends the start. Terminal is opened by a job of the user's session.
+# desktop is there and, 40 s after that or after what a disk with orders asks for (../../tests), ends the start. Terminal is opened by a job of the user's session.
 exec > /dev/console 2>&1
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 echo UVM-FIRST; sw_vers
@@ -20,5 +20,11 @@ if [ ! -d /Users/tester ]; then
   id tester; ls -la /Users/tester; echo UVM-USER made; sleep 20; sync; reboot
 fi
 i=0; until ps -axc -o command | grep -qx Dock; do i=$((i + 1)); [ $i -lt 1500 ] || break; sleep 0.2; done
-echo UVM-DOCK there; sleep 40
+echo UVM-DOCK there
+for d in 1 2 3 4 5 6 0; do
+  [ "$(dd if=/dev/disk$d bs=512 count=1 2> /dev/null | head -c 12)" = '#UVM-ORDERS ' ] || continue
+  dd if=/dev/disk$d bs=1048576 count=1 2> /dev/null | tr -d '\000' > /var/tmp/orders
+  sh /var/tmp/orders $d; reboot; exit
+done
+sleep 40
 ps -axo pid,time,comm | sort -k2 -r | head -40; df -k /; echo UVM-END; sync; reboot

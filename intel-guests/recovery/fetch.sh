@@ -1,6 +1,7 @@
 #!/bin/bash
 # fetch.sh VERSION FILE [full]: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers, or with
 # "full" all of 10.7.5, 10.8.5, 10.10.5 to 10.12.6, 10.13.6, 10.14.6 or 10.15.7 (a package of 4.4 to 7.7 GB), checked by the signature on that package.
+# "VERSION-BUILD" is one of the releases in UVM_ADDRESSES, a file as ../releases-intel.json; UVM_DOWNLOADS is a folder that keeps what came, for the next time.
 # 10.13.6, 10.14.6 and 10.15.7 come with Apple's installers, on swscan.apple.com and swcdn.apple.com only; "VERSION-service" and older ones come from its recovery service.
 set -euo pipefail
 version=$1 file=$2 full=${3:-}
@@ -85,6 +86,29 @@ update() { # NAME
   bash "$(dirname "$0")/xarsig.sh" "$file" || { echo "fetch.sh: the package is not signed by Apple" >&2; rm -f "$file"; return 1; }
 }
 
+kept=${UVM_DOWNLOADS:+$UVM_DOWNLOADS/$version${full:+-full}}
+keep() { [ -z "$kept" ] || { cp -c "$file" "$kept.part" 2> /dev/null || cp "$file" "$kept.part"; mv "$kept.part" "$kept"; }; }
+[ -z "$kept" ] || [ ! -s "$kept" ] || { cp -c "$kept" "$file" 2> /dev/null || cp "$kept" "$file"; touch "$kept"; exit 0; }
+
+# A line "FROM ADDRESS SHA256" for a release and its build in the list of releases; the addresses are Apple's, and the sums were made of files whose signature was looked at.
+listed() {
+  perl -MJSON::PP -e 'my ($file, $version, $build, $kind) = @ARGV; local $/; open my $f, "<", $file or die; for my $r (@{decode_json(<$f>)->{releases}}) {
+    next unless $r->{version} eq $version && $r->{build} eq $build; my $h = $r->{$kind}; print join(" ", map { $_ // "-" } @$h{qw(from address hash)}), "\n"; last }' "${UVM_ADDRESSES:?}" "${version%%-*}" "${version#*-}" "${full:-recovery}"
+}
+case $version in *-[0-9]*)
+  read -r from address sum <<< "$(listed)"
+  case ${from:-none} in
+    none) echo "fetch.sh: Apple doesn't offer $version" >&2; exit 2 ;;
+    service) version=${version%%-*} ;;
+    *)
+      [[ $address == https://swcdn.apple.com/* || $address == https://updates.cdn-apple.com/* ]] || { echo "fetch.sh: no address of Apple's for $version" >&2; exit 2; }
+      if [[ $address == *.dmg && -n $full ]]; then address=${address#https://updates.cdn-apple.com/}; image "${address%.dmg}"; keep; exit; fi
+      command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file" "$address"
+      if [ -n "$full" ]; then package; else [ "$(shasum -a 256 "$file" | cut -d' ' -f1)" = "$sum" ] || { echo "fetch.sh: not the file that Apple had" >&2; rm -f "$file"; exit 1; }; fi
+      keep; exit ;;
+  esac ;;
+esac
+
 # The service answers with the release that a model came with, by the board and the model's code at the end of a number that is zeros otherwise and no Mac's.
 # With zeros only it gives the newest one for that board (asked.sh).
 case $version$full in
@@ -104,3 +128,4 @@ case $version$full in
   10.13.6 | 10.14.6 | 10.15.7 | 10.13.6full | 10.14.6full | 10.15.7full) installer "$version" ;;
   *) echo "fetch.sh: no address for macOS $version" >&2; exit 2 ;;
 esac
+keep
