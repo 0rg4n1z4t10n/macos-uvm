@@ -138,6 +138,12 @@ real:
     uc_err e = uc_emu_start(u, f.entry_pa, 0, 50ull * 1000000, 0);
     printf("\nended %s at %#" PRIx64 " (m1n1 starts at %#" PRIx64 "), port state %d, what the loader placed is %s\n", ended ? "by the stand-in kernel" : e ? uc_strerror(e) : "by time", pc_of(u), f.entry_pa - 0x800, first_state(),
            memcmp(before, ram + (l.load_start - m.ram_base), kept) ? "CHANGED" : "unchanged");
+    size_t lo = 0, hi = kept, n = 0;
+    const uint8_t *after = ram + (l.load_start - m.ram_base);
+    while (lo < kept && before[lo] == after[lo]) lo++;
+    while (hi > lo && before[hi - 1] == after[hi - 1]) hi--;
+    for (size_t i = lo; i < hi; i++) n += before[i] != after[i];
+    if (n) printf("%zu bytes changed, from %#" PRIx64 " to %#" PRIx64 " (kernel %#" PRIx64 ", its arguments %#" PRIx64 ")\n", n, l.load_start + lo, l.load_start + hi, l.kc_pa, l.bootargs_pa);
     for (int i = 0; i < 64 && odd[i].n; i++) printf("not understood: %08x %u times, first at m1n1+%#" PRIx64 "\n", odd[i].word, odd[i].n, odd[i].pc - f.entry_pa + 0x800);
     for (int i = 0; i < 64 && outside[i].n; i++) printf("no device: %#" PRIx64 " %u times, first at m1n1+%#" PRIx64 "\n", outside[i].page, outside[i].n, outside[i].pc - f.entry_pa + 0x800);
     return !ended;
