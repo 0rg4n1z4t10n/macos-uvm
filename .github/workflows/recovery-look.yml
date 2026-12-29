@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 94
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 95
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,26 +22,9 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          cat > places.py <<'P'
-          import struct, sys
-          k = open(sys.argv[1], 'rb').read(); at = {n: int(a, 16) for a, n in (l.split() for l in open('syms'))}; o = 32; seg = []
-          for _ in range(struct.unpack_from('<I', k, 16)[0]):
-              c, n = struct.unpack_from('<II', k, o)
-              if c == 0x19: seg.append(struct.unpack_from('<4Q', k, o + 24))
-              o += n
-          def mem(a, n):
-              for va, size, off, fs in seg:
-                  if va <= a < va + fs: return k[off + a - va:off + a - va + n]
-              return b''
-          near = at['_kauth_cred_ismember_gid']; first = near - 0x40000; c = mem(first, 0x80000); i32 = lambda p: struct.unpack_from('<i', c, p)[0]; found = []
-          for p in range(64, len(c) - 5):
-              if c[p] == 0xe8 and first + p + 5 + i32(p + 1) == at['_tsleep']:
-                  for l in range(p - 64, p - 6):
-                      if c[l] & 0xfb == 0x48 and c[l + 1] == 0x8d and c[l + 2] & 0xc7 == 5 and mem(first + l + 7 + i32(l + 3), 10) == b'kr_submit\0': found.append('%+x' % (first + p - near)); break
-          print(len(c), found)
-          P
-          for v in 10.7.5 10.8.5 10.9.5 10.10.5 10.11.6 10.12.6 10.13.6 10.14.6 10.15.7; do
-            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
-            k=out/kernel; [ -s $k ] || { ls out | head; continue; }; llvm-nm -n $k | awk '$2 ~ /[tT]/ { print $1, $3 }' > syms
-            python3 -I places.py $k
+          v=10.15.7; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; k=out/kernel
+          strings $k | grep -m1 'Darwin Kernel Version'
+          llvm-nm -n $k | awk '$2 ~ /[tT]/ { print $1, $3 }' > syms
+          for a in 4246ba 422fb2 424f1b 426c00 427177 4257cc 4245c8 423275 41eb80 1980f0 1980b0 198070 4224e7; do
+            awk -v a=ffffff8000$a '$1 <= a { l = $0 } $1 > a { exit } END { print a, l }' syms
           done
