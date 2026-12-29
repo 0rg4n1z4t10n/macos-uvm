@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 95
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 96
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -23,8 +23,23 @@ jobs:
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
           v=10.15.7; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; k=out/kernel
-          strings $k | grep -m1 'Darwin Kernel Version'
-          llvm-nm -n $k | awk '$2 ~ /[tT]/ { print $1, $3 }' > syms
-          for a in 4246ba 422fb2 424f1b 426c00 427177 4257cc 4245c8 423275 41eb80 1980f0 1980b0 198070 4224e7; do
-            awk -v a=ffffff8000$a '$1 <= a { l = $0 } $1 > a { exit } END { print a, l }' syms
-          done
+          7z x -y -oroot out/disk.img -r launchd 2>&1 | grep -iE "error|cannot" | head -5
+          f=$(find root -name launchd -type f -size +100k | head -1); llvm-lipo "$f" -thin x86_64 -output launchd 2> /dev/null || cp "$f" launchd; ls -l launchd | cut -c20-
+          llvm-otool -l launchd | grep -A4 sectname | grep -E "sectname|size" | paste - - | grep -i plist
+          python3 - <<'P'
+          import plistlib, struct
+          d = open('launchd', 'rb').read(); n = struct.unpack_from('<I', d, 16)[0]; at = 32
+          for _ in range(n):
+              c, z = struct.unpack_from('<II', d, at)
+              if c == 0x19:
+                  for k in range(struct.unpack_from('<I', d, at + 64)[0]):
+                      q = at + 72 + 80 * k; name = d[q:q + 16].rstrip(b'\0').decode(); size, off = struct.unpack_from('<QI', d, q + 40)
+                      if 'plist' not in name: continue
+                      try: t = plistlib.loads(d[off:off + size].rstrip(b'\0') if d[off:off + 6] != b'bplist' else d[off:off + size])
+                      except Exception as e: print(name, size, repr(e)[:80]); continue
+                      print('==', name, size, list(t)[:20])
+                      for top in t.values():
+                          if isinstance(top, dict):
+                              for job, w in top.items(): print(job, '|', {a: b for a, b in w.items() if a not in ('MachServices',)} if isinstance(w, dict) and len(str(w)) < 900 else str(w)[:200])
+              at += z
+          P
