@@ -106,7 +106,7 @@ static NSUInteger row_of(NSString *v) {
     return 1;
 }
 static double recovery_gb(NSString *v) { return release_download(release_named(v), false); }
-static NSString *full_lacks(NSString *v) { return release_lacks(release_named(v), true); }
+static NSString *full_lacks(NSString *v) { return release_unopened(release_named(v), true); }
 static double full_gb(NSString *v) { return full_lacks(v) ? 0 : release_download(release_named(v), true); }
 static double full_disk(NSString *v) {
     for (size_t i = 0; i < COUNT(full_disks); i++) if ([full_disks[i].version isEqual:v]) return full_disks[i].disk;
@@ -215,7 +215,7 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"tests"] contai
 /* The line under the lists, and what the buttons beside it can do. */
 - (void)describe {
     BOOL full = kind_of_system.selectedSegment == 1, busy = NO;
-    NSString *lacks = release_lacks(release_named(version), full);
+    NSString *lacks = release_unopened(release_named(version), full);
     for (Job *j in self.working) busy |= [j.version isEqual:self.picked];
     double here = takes[self.picked].doubleValue, recovery = recovery_gb(version);
     NSString *says;
@@ -238,7 +238,7 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"tests"] contai
 
 - (NSString *)stateOf:(NSString *)v {
     BOOL full = kind_of_system.selectedSegment == 1;
-    if (release_lacks(release_named(v), full)) return @"not yet";
+    if (release_unopened(release_named(v), full)) return @"not yet";
     NSString *name = full ? full_name(v) : v;
     for (Job *j in self.working) if ([j.version isEqual:name] && !is_session(j)) return j.doing;
     if (full) return full_is_here(v) ? @"ready" : takes[name].doubleValue > 0.05 ? @"part is here" : @"not here";
@@ -372,7 +372,7 @@ static NSArray<Choice *> *choices_of_full(NSString *v) {
         if ([column isEqual:@"version"]) says = [@"macOS " stringByAppendingString:v];
         else if ([column isEqual:@"state"]) says = [self stateOf:v];
         else if ([column isEqual:@"download"] && kind_of_system.selectedSegment == 1) says = full_gb(v) ? gb(full_gb(v)) : @"";
-        else if ([column isEqual:@"download"]) says = release_lacks(release_named(v), false) ? @"" : gb(recovery_gb(v));
+        else if ([column isEqual:@"download"]) says = release_unopened(release_named(v), false) ? @"" : gb(recovery_gb(v));
         else {
             double here = takes[kind_of_system.selectedSegment == 1 ? full_name(v) : v].doubleValue;
             says = here > 0.05 ? gb(here) : @"";

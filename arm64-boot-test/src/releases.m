@@ -1,5 +1,9 @@
 #import "releases.h"
 
+#include <limits.h>
+#include <mach-o/dyld.h>
+#include <unistd.h>
+
 static NSString *const list = @
 #include "releases.inc"
 ;
@@ -26,10 +30,36 @@ NSString *release_major(NSDictionary *r) {
 /* macOS 11 needs a kernel joined out of parts whose places are known for these alone (old/fetch/old.m). */
 static bool old_ready(NSString *v) { return [@[@"11.0.1", @"11.1", @"11.2.3", @"11.3", @"11.3.1", @"11.4", @"11.6", @"11.7.11"] containsObject:v]; }
 
+bool release_is_intel(NSDictionary *r) { return [r[@"arch"] isEqual:@"x86_64"]; }
+
+NSString *intel_tools(void) {
+    const char *own = getenv("UVM_INTEL");
+    char path[PATH_MAX] = "", real[PATH_MAX] = "";
+    uint32_t size = sizeof path;
+    if (!own && (_NSGetExecutablePath(path, &size) || !realpath(path, real))) return nil;
+    NSString *folder = own ? @(own) : [[@(real) stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"../Resources/intel"];
+    return access([folder stringByAppendingPathComponent:@"tests.sh"].fileSystemRepresentation, R_OK) ? nil : folder;
+}
+
+NSString *intel_keys(void) {
+    const char *cache = getenv("UVM_CACHE"), *own = getenv("UVM_INTEL_KEYS");
+    if (own) return @(own);
+    NSString *first = [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+    for (NSString *f in @[[NSString stringWithFormat:@"%@/smc-keys", cache ? @(cache) : first], [first stringByAppendingPathComponent:@"smc-keys"], [first stringByAppendingPathComponent:@"lab/smc-keys"]])
+        if (!access(f.fileSystemRepresentation, R_OK)) return f;
+    return nil;
+}
+
+NSString *release_unopened(NSDictionary *r, bool full) {
+    NSDictionary *part = r[full ? @"full" : @"recovery"];
+    return release_is_intel(r) && ![part[@"from"] isEqual:@"none"] ? @"it's for Intel Macs, and for now only the automatic tests start those" : release_lacks(r, full);
+}
+
 NSString *release_lacks(NSDictionary *r, bool full) {
     NSDictionary *part = r[full ? @"full" : @"recovery"];
     int major = release_major(r).intValue;
     if ([part[@"from"] isEqual:@"none"]) return part[@"why"] ?: @"not offered by Apple";
+    if (release_is_intel(r)) return !intel_tools() ? @"it's for Intel Macs, and this build can't start those yet" : !intel_keys() ? @"it's for Intel Macs, and needs the file smc-keys in this app's folder" : nil;
     if (!full) return major == 11 && !old_ready(r[@"version"]) ? @"its drivers aren't sorted yet" : nil;
     if (major == 11) return @"all of macOS 11 doesn't start yet";
     if (major < 14 && ![@[@"13.6", @"12.6.1"] containsObject:r[@"version"]]) return @"the places in its kernel that all of macOS needs aren't known yet";
@@ -38,12 +68,15 @@ NSString *release_lacks(NSDictionary *r, bool full) {
 
 double release_download(NSDictionary *r, bool full) {
     double n = [(NSNumber *)r[full ? @"full" : @"recovery"][@"bytes"] doubleValue];
-    return (n ?: full ? 14e9 : 1e9) / 1e9;
+    return (n > 0 ? n : release_is_intel(r) ? full ? 6e9 : 0.5e9 : full ? 14e9 : 1e9) / 1e9;
 }
 
-double release_disk(NSDictionary *r, bool full) { return full ? 45 : 5 + release_download(r, false); }
+double release_disk(NSDictionary *r, bool full) {
+    if (release_is_intel(r)) return !full ? 6 : [release_major(r) componentsSeparatedByString:@"."].lastObject.intValue < 13 ? 25 : 36;
+    return full ? 45 : 5 + release_download(r, false);
+}
 
-double release_minutes(bool full) { return full ? 55 : 6; }
+double release_minutes(NSDictionary *r, bool full) { return release_is_intel(r) ? full ? 60 : 12 : full ? 55 : 6; }
 
 NSArray<NSDictionary *> *releases_picked(NSArray<NSString *> *words, bool full, NSString **bad) {
     NSMutableArray *picked = [NSMutableArray array];

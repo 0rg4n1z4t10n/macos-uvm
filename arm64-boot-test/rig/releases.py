@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """releases.py: what each release in releases.json downloads for its recovery and for all of it, read from Apple's restore images and whole updates: tables of contents and manifests, nothing else.
-Prints one line of JSON for each. releases.py --put LINES writes them into releases.json."""
+Prints one line of JSON for each. releases.py --put LINES writes them into releases.json, and
+releases.py --intel FILE puts the Intel releases of intel-guests/releases-intel.json there."""
 import concurrent.futures
 import importlib.util
 import json
@@ -48,8 +49,31 @@ def sizes(r):
     return told
 
 
+def write(releases):
+    LIST.write_text("[\n" + ",\n".join(json.dumps(r) for r in releases) + "\n]\n")
+
+
+def with_intel(releases, file):
+    """Newest first, as the others. The last build of a version that Apple still offers goes by the version alone, the others by version and build."""
+    intel = [dict(r) for r in json.loads(pathlib.Path(file).read_text())["releases"]]
+    plain = {}
+    for r in sorted(reversed(intel), key=lambda r: r["recovery"]["from"] == "none"):
+        plain.setdefault(r["version"], r["build"])
+    kept = [r for r in releases if r["arch"] != "x86_64"]
+    for r in reversed(intel):
+        one = {"version": r["version"], "build": r["build"], "arch": "x86_64"}
+        if plain[r["version"]] != r["build"]:
+            one["name"] = r["version"] + "-" + r["build"]
+        for kind in ("recovery", "full"):
+            one[kind] = {k: r[kind][k] for k in ("from", "bytes", "why") if r[kind].get(k)}
+        kept.append(one)
+    return kept
+
+
 def main():
     releases = json.loads(LIST.read_text())
+    if "--intel" in sys.argv:
+        return write(with_intel(releases, sys.argv[sys.argv.index("--intel") + 1]))
     if "--put" in sys.argv:
         have = {}
         for line in open(sys.argv[sys.argv.index("--put") + 1]):
@@ -63,10 +87,9 @@ def main():
             r["recovery"]["bytes"] = t["recovery"]
             if r["full"]["from"] == "image":
                 r["full"]["bytes"] = t["full"]
-        LIST.write_text("[\n" + ",\n".join(json.dumps(r) for r in releases) + "\n]\n")
-        return
+        return write(releases)
     with concurrent.futures.ThreadPoolExecutor(12) as pool:
-        for t in pool.map(sizes, [r for r in releases if r["recovery"].get("address")]):
+        for t in pool.map(sizes, [r for r in releases if r["arch"] == "arm64" and r["recovery"].get("address")]):
             print(json.dumps(t), flush=True)
 
 

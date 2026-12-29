@@ -30,7 +30,7 @@ static NSString *old_version(void) { return getenv("UVM_MACOS") && old_known(@(g
 
 bool other_macos(const char *name) {
     NSDictionary *r = release_named(@(name));
-    if (!r || release_lacks(r, false)) return fprintf(stderr, "error: macOS %s: %s\n", name, r ? release_lacks(r, false).UTF8String : "there is no such release in the list"), false;
+    if (!r || release_unopened(r, false)) return fprintf(stderr, "error: macOS %s: %s\n", name, r ? release_unopened(r, false).UTF8String : "there is no such release in the list"), false;
     const char *version = release_name(r).UTF8String;
     if (old_known(@(version))) {
         setenv("UVM_MACOS", version, 1);

@@ -73,12 +73,12 @@ static void keep(NSDictionary *d) {
 @implementation Run
 @end
 
-static Run *start(NSArray<NSString *> *args, NSDictionary *more, NSString *log) {
+static Run *start_with(NSString *program, NSArray<NSString *> *args, NSDictionary *more, NSString *log) {
     Run *r = [Run new];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env addEntriesFromDictionary:more];
     r.task = [NSTask new], r.log = log, r.from = now();
-    r.task.executableURL = [NSURL fileURLWithPath:beside(@"uvm-boot-test")];
+    r.task.executableURL = [NSURL fileURLWithPath:program];
     r.task.arguments = args, r.task.environment = env;
     [NSFileManager.defaultManager createFileAtPath:log contents:nil attributes:nil];
     r.task.standardOutput = r.task.standardError = [NSFileHandle fileHandleForWritingAtPath:log];
@@ -86,6 +86,7 @@ static Run *start(NSArray<NSString *> *args, NSDictionary *more, NSString *log) 
     child = r.task.processIdentifier;
     return r;
 }
+static Run *start(NSArray<NSString *> *args, NSDictionary *more, NSString *log) { return start_with(beside(@"uvm-boot-test"), args, more, log); }
 static NSString *said(Run *r) { return [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:r.log] ?: [NSData data] encoding:NSISOLatin1StringEncoding] ?: @""; }
 static NSString *line_with(Run *r, NSString *what) {
     for (NSString *l in [said(r) componentsSeparatedByString:@"\n"]) if ([l containsString:what]) return l;
@@ -291,7 +292,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
     if (tries.count == 2 && [is isEqual:@"passed"]) is = @"unsteady";
     /* Preview and QuickTime Player only show what they are given. Their small job gives them something. */
     NSString *lacks = cant(p, app);
-    if (!job && lacks && [is isEqual:@"failed"] && [tries.lastObject isEqual:@"no window"]) is = @"needs", l[@"note"] = [@"no window: " stringByAppendingString:lacks];
+    if (!job && lacks && [is isEqual:@"failed"] && [@[@"no window", @"draws nothing", @"ended by itself"] containsObject:tries.lastObject]) is = @"needs", l[@"note"] = [NSString stringWithFormat:@"%@: %@", tries.lastObject, lacks];
     else if (!job && [tries.lastObject isEqual:@"no window"] && has_job(p, app)) is = @"passed", l[@"note"] = @"no window of its own as long as it has no file, so its small job counts";
     if ([is isEqual:@"failed"] && [tries.lastObject isEqual:@"ended by itself"] && ([text(l[@"said"]) containsString:@"not in dyld cache"] || [text(l[@"said"]) containsString:@"missing weak symbol"])) is = @"needs", l[@"note"] = @"a library that isn't in this system";
     if ([is isEqual:@"passed"] || [is isEqual:@"needs"]) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
@@ -308,8 +309,12 @@ static bool is_done(NSArray<NSDictionary *> *all, NSString *part, NSString *what
     return false;
 }
 
+static NSString *cache(void) {
+    return getenv("UVM_CACHE") ? @(getenv("UVM_CACHE")) : [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+}
+
 static bool here(part p) {
-    NSString *first = getenv("UVM_CACHE") ? @(getenv("UVM_CACHE")) : [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+    NSString *first = cache();
     NSString *d = [p.kind isEqual:@"full"] ? [NSString stringWithFormat:@"%@/full-macos/%@/user.img", first, p.version] : [p.version isEqual:@"27.3.1"] ? [first stringByAppendingPathComponent:@"complete.txt"] : [NSString stringWithFormat:@"%@/other-macos/%@/complete.txt", first, p.version];
     return !access(d.fileSystemRepresentation, F_OK);
 }
@@ -329,6 +334,45 @@ static NSArray<NSDictionary *> *apps_in(part p) {
     return all;
 }
 
+/* Intel versions have a VMM and tests of their own (intel-guests/TESTS.md), which leave a line for each thing tested in results.jsonl. They delete what they made themselves. */
+static bool intel_part(part p, NSDictionary *release) {
+    NSString *name = name_of(p), *to = at([@"intel/" stringByAppendingString:name]), *log = at([NSString stringWithFormat:@"logs/%@.txt", name]);
+    NSFileManager *files = NSFileManager.defaultManager;
+    double from = now();
+    say([NSString stringWithFormat:@"tests: part %@, Intel", name]);
+    [files removeItemAtPath:to error:nil];
+    [files createDirectoryAtPath:to withIntermediateDirectories:YES attributes:nil error:nil];
+    NSDictionary *more = @{@"UVM_TESTS_CACHE": [cache() stringByAppendingPathComponent:@"intel"], @"UVM_TESTS_KEEP_GB": [NSString stringWithFormat:@"%.0f", setting("UVM_TESTS_KEEP_GB", 35)], @"KEYS": intel_keys() ?: @""};
+    Run *r = start_with(@"/bin/bash", @[[intel_tools() stringByAppendingPathComponent:@"tests.sh"], [NSString stringWithFormat:@"%@-%@", release[@"version"], release[@"build"]], p.kind, to], more, log);
+    bool ended = r && wait_for(r, [p.kind isEqual:@"full"] ? 5 * 3600 : 2 * 3600);
+    if (!ended) end(r);
+    if (stopped) return false;
+    int is = ended ? r.task.terminationStatus : -1, told = 0;
+    for (NSDictionary *d in lines_of([to stringByAppendingPathComponent:@"results.jsonl"])) {
+        NSString *what = text(d[@"test"]), *result = text(d[@"result"]);
+        Line *l = [@{@"part": name, @"what": [what isEqual:@"start"] ? @"start" : what, @"result": result} mutableCopy];
+        const bool app = [what isEqual:@"app"] || [what isEqual:@"job"];
+        if (app) l[@"app"] = text(d[@"name"]), l[@"path"] = text(d[@"path"]);
+        if ([d[@"verdicts"] isKindOfClass:[NSArray class]]) l[@"verdicts"] = d[@"verdicts"];
+        l[app ? @"ms to window" : @"ms"] = d[@"ms"] ?: @0;
+        if (text(d[@"why"]).length) l[@"seen"] = text(d[@"why"]);
+        NSArray<NSString *> *found = [d[@"files"] isKindOfClass:[NSArray class]] ? d[@"files"] : @[];
+        for (NSString *f in found) {
+            bool shows = [f hasPrefix:@"pictures/"];
+            NSString *one = f.lastPathComponent, *there = [at(shows ? @"pictures" : @"logs") stringByAppendingPathComponent:one];
+            [files removeItemAtPath:there error:nil];
+            if ([files copyItemAtPath:[to stringByAppendingPathComponent:f] toPath:there error:nil]) l[shows ? @"picture" : @"log"] = one;
+        }
+        keep(l), told++;
+        if ([what isEqual:@"start"] && [result isEqual:@"needs"]) is = 2;
+    }
+    [files removeItemAtPath:to error:nil];
+    const bool began = told && is != 2;
+    keep(@{@"part": name, @"what": @"end", @"result": began && ended ? @"passed" : is == 2 ? @"left out" : @"failed", @"seen": began && ended ? @"" : is == 2 ? @"it couldn't begin, its log says why" : @"it wasn't through in time", @"log": began && ended ? @"" : log.lastPathComponent, @"took": @((int)(now() - from))});
+    say([NSString stringWithFormat:@"tests: %@: %d lines, status %d", name, told, is]);
+    return true;
+}
+
 /* False when the run has to stop. */
 static bool one_part(part p) {
     NSString *name = name_of(p);
@@ -338,6 +382,7 @@ static bool one_part(part p) {
     NSDictionary *release = release_named(p.version);
     NSString *lacks = release_lacks(release, full);
     if (lacks) return keep(@{@"part": name, @"what": @"end", @"result": @"left out", @"seen": lacks}), true;
+    if (release_is_intel(release)) return intel_part(p, release);
     double from = now();
     say([NSString stringWithFormat:@"tests: part %@", name]);
     part tools = {@"recovery", @"27.3.1"};
@@ -439,8 +484,8 @@ void tests_plan(NSArray<NSString *> *parts) {
         const bool full = [w[0] isEqual:@"full"];
         NSDictionary *r = release_named(w[1]);
         if (release_lacks(r, full)) { not++; continue; }
-        runs++, tools = tools || full;
-        gb += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(full);
+        runs++, tools = tools || (full && !release_is_intel(r));
+        gb += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(r, full);
     }
     if (tools) most += 7;
     printf("plan\t%d\t%d\t%.1f\t%.0f\t%.0f\n", runs, not, gb, most, minutes);

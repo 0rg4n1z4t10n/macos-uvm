@@ -347,6 +347,9 @@ can't the VM has no battery
 app DVD Player
 can't the VM has no DVD drive
 
+app AVB Configuration
+can't the VM's network card has no AVB
+
 app Wireless Diagnostics
 can't the VM has no Wi-Fi card
 

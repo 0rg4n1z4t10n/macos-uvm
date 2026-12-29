@@ -8,8 +8,14 @@ NSString *release_name(NSDictionary *release);
 NSDictionary *release_named(NSString *name); /* by its name or its build */
 /* "10.15" for 10.x, else the first number. */
 NSString *release_major(NSDictionary *release);
-/* Why this program can't start it, or nil. */
+bool release_is_intel(NSDictionary *release);
+/* Why it can't be tested by itself (full/tests.m), or nil. */
 NSString *release_lacks(NSDictionary *release, bool full);
+/* Why it can't be opened, or nil. */
+NSString *release_unopened(NSDictionary *release, bool full);
+/* The folder with what starts and tests Intel versions (intel-guests/pack.sh), and the file with the two values of an Intel Mac's SMC that they need, which its owner brings. nil if not there. */
+NSString *intel_tools(void);
+NSString *intel_keys(void);
 /* From words of a person: "all", "newest" (the newest of each major release that can be started), a major release ("15"), or one release or build. nil if a word is none of these. */
 NSArray<NSDictionary *> *releases_picked(NSArray<NSString *> *words, bool full, NSString **bad);
 /* First the oldest and the newest of each major release, the newest major release first, then the others. */
@@ -17,4 +23,4 @@ NSArray<NSDictionary *> *releases_in_turn(NSArray<NSDictionary *> *picked);
 /* GB (of 10^9 bytes) that it downloads, and that lie on the disk at most while it's tested. */
 double release_download(NSDictionary *release, bool full);
 double release_disk(NSDictionary *release, bool full);
-double release_minutes(bool full); /* about, without the download */
+double release_minutes(NSDictionary *release, bool full); /* about, without the download */

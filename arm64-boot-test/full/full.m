@@ -31,7 +31,7 @@ static const full_release RELEASES[] = {
 static const full_release *release_of(NSString *v) {
     for (size_t i = 0; i < sizeof RELEASES / sizeof *RELEASES; i++) if ([v isEqual:RELEASES[i].version]) return &RELEASES[i];
     NSDictionary *r = release_named(v);
-    if (!r || release_lacks(r, true)) return NULL;
+    if (!r || release_unopened(r, true)) return NULL;
     static full_release other;
     other = (full_release){release_name(r), r[@"build"], nil, true, false, false, false};
     return &other;

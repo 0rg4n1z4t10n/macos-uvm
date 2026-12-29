@@ -68,13 +68,14 @@ static BOOL there(NSString *file) { return !access(file.fileSystemRepresentation
 - (void)update {
     double download = 0, most = 0, minutes = 0;
     int recoveries = 0, fulls = 0;
+    bool tools = false;
     for (NSString *p in self.parts) {
         const bool full = [p hasPrefix:@"full:"];
         NSDictionary *r = release_named([p componentsSeparatedByString:@":"][1]);
-        full ? fulls++ : recoveries++;
-        download += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(full);
+        full ? fulls++ : recoveries++, tools = tools || (full && !release_is_intel(r));
+        download += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(r, full);
     }
-    if (fulls) most += 7;
+    if (tools) most += 7;
     struct statfs s;
     double room = statfs(NSHomeDirectory().fileSystemRepresentation, &s) ? 0 : (double)s.f_bavail * s.f_bsize / 1e9;
     NSString *time = minutes < 90 ? [NSString stringWithFormat:@"%.0f minutes", minutes] : [NSString stringWithFormat:@"%.0f hours", minutes / 60];
@@ -160,7 +161,7 @@ static BOOL there(NSString *file) { return !access(file.fileSystemRepresentation
     NSDictionary *r = g ? nil : item;
     NSString *lacks = r ? [self lacks:r] : nil;
     if ([c.identifier isEqual:@"version"]) {
-        NSButton *b = [NSButton checkboxWithTitle:g ? [@"macOS " stringByAppendingString:g.name] : [NSString stringWithFormat:@"%@ (%@)", r[@"version"], r[@"build"]] target:self action:@selector(pick:)];
+        NSButton *b = [NSButton checkboxWithTitle:g ? [@"macOS " stringByAppendingString:g.name] : [NSString stringWithFormat:release_is_intel(r) ? @"%@ (%@), Intel" : @"%@ (%@)", r[@"version"], r[@"build"]] target:self action:@selector(pick:)];
         int on = 0, can = 0;
         for (NSDictionary *one in g.releases) if (![self lacks:one]) can++, on += [picked containsObject:release_name(one)];
         b.allowsMixedState = g && on && on < can;
