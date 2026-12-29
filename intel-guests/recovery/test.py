@@ -139,7 +139,7 @@ for path, pack, method, wrap in ((OLD, b"lzss", "zlib", apm), (OLD, b"lzss", "bz
             assert open(f"{folder}/plain", "rb").read() == plain, "another kernel without drivers"
         assert open(f"{folder}/out/boot-uuid").read() == wanted, "another UUID"
         listed = subprocess.run([program, "programs", f"{folder}/out/disk.img"], check=True, stdout=subprocess.PIPE, text=True).stdout.splitlines()
-        assert "/usr/lib/program" in listed and "/usr/lib/libtest.dylib" in listed and not any("zoneinfo" in line for line in listed), "other programs"
+        assert "/usr/lib/program" in listed and "/usr/lib/libtest.dylib" in listed and "/usr/lib/data" not in listed, "other programs"
         subprocess.run([program, "system", f"{folder}/out/disk.img", f"{folder}/system"], check=True, stdout=subprocess.DEVNULL)
         assert sorted(os.listdir(f"{folder}/system")) == ["boot-uuid", "boot.kc", "kernel"], "other files out of a disk"
         assert open(f"{folder}/system/boot.kc", "rb").read() == body and open(f"{folder}/system/boot-uuid").read() == wanted, "another system out of a disk"
