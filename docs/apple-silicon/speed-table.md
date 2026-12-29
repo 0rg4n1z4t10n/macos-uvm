@@ -49,6 +49,22 @@ From the VM's start, with a user who had logged in before. Seconds, middle of th
 - Four processors, 8 GB, nothing trimmed, from [full-macos.md](full-macos.md). 11.7.11 ran with the engine of 29 December, the versions from 12.6.1 to 26.6.2 with that of 28 December. A start on a fresh disk hasn't been timed apart in any version.
 - In about one start of four of 27.3.1 the Apple logo stays several seconds longer (see [broken.md](broken.md)).
 
+## Intel versions, on the same Mac
+
+Our own processor engine runs them, 4 processors, HFS+ disk, 29 December 2026. From the VM's start, seconds. "Later" starts reuse what the engine translated before.
+
+### All of macOS
+
+| macOS | First command | Dock | Terminal with a shell, first proper start | Terminal, later | Load |
+|---|---|---|---|---|---|
+| 10.15.7 | 3.0 to 3.8 | – | 9.0 | 7.6, 7.8 and 8.0; **5.8 and 5.9 with eight processors** | 2.5 to 4 |
+| 10.8.5 | 2.9 | 4.0 and 4.3 | 8.6 | 4.5 and 4.8 | 9 to 14 |
+| 10.7.5 | 3.3 and 3.5 | 4.4 and 4.8 | 9.0 | 4.6 and 5.1 | 7 to 14 |
+
+### Recovery
+
+Terminal alone, from the VM's start: being measured for 10.7.5 to 10.15.7.
+
 ## What's missing, and what it costs
 
 - Terminal from the click in all of macOS: no version yet. Terminal alone without a desktop: only 27.3.1 ([how](full-macos.md#one-app-without-the-desktop)). The other versions need their disks again.
