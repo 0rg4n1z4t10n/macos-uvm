@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 112
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 113
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,19 +15,26 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [lion, 10.13.6-17G2208, 10.14.1-18B2107] }
+      matrix: { version: [10.15.7-19H15, 10.14.6-18G103] }
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip > /dev/null
           mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
-          v=${{ matrix.version }}; mkdir r
-          if [ $v = lion ]; then
-            curl -fsS -o r/x.pkg "https://swcdn.apple.com/content/downloads/61/44/041-85207-A_OU0FWMNPJ2/5aa0pcncejxp2tgi6dntl2fsmtv39fpnj6/RecoveryHDUpdate.pkg"; bash k/xarsig.sh r/x.pkg && echo "GOT|$v|signed"; bsdtar -xf r/x.pkg -C r RecoveryHDMeta.dmg
-            k/recovery disk r/RecoveryHDMeta.dmg r/raw > /dev/null; k/recovery file r/raw BaseSystem.dmg r/base.dmg
-          else bash k/fetch.sh $v r/base.dmg 2>&1 | tail -2 | sed "s/^/GOT|$v|/"; fi
-          ls -l r/base.dmg | awk '{print "GOT|base", $5}'; sha256sum r/base.dmg | sed "s/^/GOT|$v|/"
-          k/recovery r/base.dmg r/out 2>&1 | tail -3 | cut -c1-200 | sed "s/^/GOT|$v|/"
-          k/recovery disk r/base.dmg r/raw2 2>&1 | tail -2 | cut -c1-200 | sed "s/^/GOT|$v|/"; ls -l r/raw2 | awk '{print "GOT|raw", $5}'
-          for f in r/out/disk.img r/raw2; do k/recovery file $f System/Library/CoreServices/SystemVersion.plist r/v 2>&1 | tail -1 | cut -c1-200 | sed "s/^/GOT|$v|/"; grep -A1 "ProductBuild\|>ProductVersion" r/v | tr -d '\n\t' | sed "s/^/GOT|$v|/"; echo; done
+          v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-300} | sed "s/^/GOT|$v|/"; }
+          a=$(python3 -c "
+          import json, sys
+          for l in open('intel-guests/releases-intel.json'):
+              l = l.strip().rstrip(',')
+              if l.startswith('{\"version') and '\"build\": \"' + '$v'.split('-')[1] + '\"' in l: print(json.loads(l)['full']['address'])")
+          curl -fsS "${a%/*}/InstallInfo.plist" | grep -v '^<?xml\|DOCTYPE' | g
+          for f in OSInstall.mpkg InstallESDDmg.chunklist BaseSystem.dmg AppleDiagnostics.dmg MajorOSInfo.pkg InstallAssistantAuto.pkg RecoveryHDMetaDmg.pkg; do echo "$f $(curl -sI "${a%/*}/$f" | grep -i 'HTTP/\|content-length' | tr -d '\r' | tr '\n' ' ')" | g; done
+          sudo mkdir /mnt/w; sudo chmod 777 /mnt/w; w=/mnt/w; df -h / /mnt | g
+          bash k/fetch.sh $v $w/base.dmg 2>&1 | tail -1 | g; k/recovery disk $w/base.dmg $w/base.raw > /dev/null
+          7z l $w/base.raw 2> /dev/null | grep -i 'apfs\|sbin/diskutil\|sbin/installer\|firmlink\|sbin/bless\|sbin/asr\|bin/ditto\|sbin/kextcache\|update_dyld\|osinstallersetup\|startosinstall\|OSInstaller\.app/Contents/MacOS\|bin/hdiutil$' | awk '{ $1 = $2 = $3 = ""; print }' | sort -u | head -90 | g
+          for t in newfs_apfs apfs_systemsnapshot installer diskutil; do f=$(7z l $w/base.raw 2> /dev/null | grep -o "[^ ]*sbin/$t\$\|[^ ]*Resources/$t\$" | head -1); 7z e -y -o$w/$t $w/base.raw "*/$t" -r > /dev/null 2>&1; find $w/$t -type f -size +8k | head -1 | xargs strings -n 4 | grep -i 'usage\|volume group\|-role\|groupwith\|CM_BUILD\|InstallInfo\|firmlink\|apfs' | head -40 | sed "s/^/$t: /" | g 220; done
+          curl -fsS --retry 5 -C - -o $w/all.pkg "$a"; bash k/xarsig.sh $w/all.pkg && echo signed | g; k/recovery disk $w/all.pkg $w/esd.img > /dev/null; rm $w/all.pkg; 7z l $w/esd.img | awk '{ print $4, $6, $7, $8 }' | grep -v '^ *$' | head -80 | g
+          k/recovery file $w/esd.img Packages/OSInstall.mpkg $w/os.mpkg; mkdir $w/o; bsdtar -xf $w/os.mpkg -C $w/o; ls -R $w/o | head -30 | g; tr '<' '\n' < $w/o/Distribution | grep -E '^(pkg-ref|choice |line |options|volume-check|installation-check)' | cut -c1-240 | head -60 | g
+          grep -n -i 'apfs\|filesystem\|\.workaround\|CM_BUILD\|system\.env\|function ' $w/o/Distribution | head -70 | g 240
+          k/recovery file $w/esd.img Packages/Core.pkg $w/core.pkg; mkdir $w/c; bsdtar -xf $w/core.pkg -C $w/c PackageInfo Scripts Bom; tr '<' '\n' < $w/c/PackageInfo | grep -E '^(pkg-info|payload|preinstall|postinstall|scripts)' | g 400; mkdir $w/s; bsdtar -xf $w/c/Scripts -C $w/s; find $w/s -type f | head -80 | g
