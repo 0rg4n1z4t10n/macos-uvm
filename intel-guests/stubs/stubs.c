@@ -17,7 +17,7 @@
 
 #include "empty.h"
 
-enum { MAGIC = 0xfeedfacf, FAT = 0xcafebabe, X86_64 = 0x01000007, DYLIB = 6, LOAD_WEAK = 0x80000018, ID = 13, DYLD_INFO = 0x22, REQUIRED = 0x80000000, HASWELL = 8 };
+enum { MAGIC = 0xfeedfacf, FAT = 0xcafebabe, X86_64 = 0x01000007, DYLIB = 6, LOAD_WEAK = 0x80000018, ID = 13, UUID = 27, DYLD_INFO = 0x22, REQUIRED = 0x80000000, HASWELL = 8 };
 
 static const char *to;
 static unsigned flags; // of the system's own libraries: 10.12's tool passes over a library that System Integrity Protection doesn't cover
@@ -70,7 +70,12 @@ make(const char *name)
 			end(path);
 	}
 	for (uint32_t i = 0, at = 32; i < le(empty + 16); at += le(empty + at + 4), i++)
-		if (le(empty + at) == ID) {
+		if (le(empty + at) == UUID) { // the tool knows a library by it, so two with the same one are one to it
+			uint64_t h = 0xcbf29ce484222325;
+			for (const char *c = name; *c != '\0'; c++)
+				h = (h ^ (unsigned char)*c) * 0x100000001b3;
+			memcpy(empty + at + 8, &h, sizeof(h));
+		} else if (le(empty + at) == ID) {
 			char *own = (char *)empty + at + le(empty + at + 8);
 			size_t room = le(empty + at + 4) - le(empty + at + 8);
 			if (strlen(name) >= room)
