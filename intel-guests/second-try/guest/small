@@ -6,3 +6,4 @@ ls /private/var/db/dyld; DYLD_PRINT_WARNINGS=1 DYLD_PRINT_SEGMENTS=1 /usr/bin/sw
 /bin/ps -axo pid,time,comm | sort -k2 -r | head -40
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root; "/System/Installation/CDIS/macOS Utilities.app/Contents/MacOS/macOS Utilities" > /private/var/tmp/utilities.txt 2>&1 &
 /usr/local/uvm/uvm-hand wait 30 'macOS Utilities'; /usr/local/uvm/uvm-hand windows; sleep 4; head -10 /private/var/tmp/utilities.txt
+case $(sw_vers -productVersion) in 10.14*) (sleep 1; /sbin/reboot -q) > /dev/null 2>&1 & ;; esac
