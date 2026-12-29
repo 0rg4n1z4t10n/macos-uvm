@@ -1,5 +1,5 @@
 #!/bin/bash
-# starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init, pages, wide, moved,
+# starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init, pages, wide, moved, across,
 # mavericks.kernel and sequoia.kernel. Prints a line for each start; exits 1 if one of them doesn't get to its end.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd) folder=$1 uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 bad=0
@@ -58,6 +58,7 @@ both() { # two commands side by side
 both "start mavericks 1 mavericks.kernel" "start sequoia 1 sequoia.kernel"
 both "start several 4 sequoia.kernel" "again kept mavericks.kernel"
 both "shared pages 1 pages" "shared pages-several 4 pages"
+both "shared across 1 across" "shared across-several 4 across"
 shared wide 4 wide || bad=1
 moved || bad=1
 # By itself, as some checks count what comes in a second.

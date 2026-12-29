@@ -32,7 +32,7 @@ static bool kept_wants(u64 rip);
 static void shared_init(void) {
     const char *inside = getenv("UVM_VMM_ENGINE_INSIDE");
     enter_inside = !inside || strcmp(inside, "0");
-    hash_big_lent = 0;
+    hash_big_lent = ~0ULL << HASH_BIG_LENT;
     free(page_seen);
     free(page_entered);
     page_seen = NULL;
@@ -178,7 +178,10 @@ static void shared_inside(void) {
 // An address space's table has 32,768 places and was emptied at three quarters. A compiler enters its code by more than that, so it lost all of them several
 // times in each run, and each came back by a way out of the VM. A table that fills now moves into a larger one, lent until the address space ends.
 
-static void hash_clear(int view) { memset(hash_table(view), 0, hash_entries(view) * 16); }
+static void hash_clear(int view) {
+    memset(hash_table(view), 0, hash_entries(view) * 16);
+    tags_clear(view);
+}
 
 static void hash_give_back(int view) {
     u32 *lent = hash_lent(view);
@@ -211,4 +214,4 @@ static bool hash_grow(int view) {
     hash_slots_used[view] = used;
     return true;
 }
-_Static_assert(HASH_BIG_TABLES == 64, "one bit for each");
+_Static_assert(HASH_BIG_TABLES == 64 && HASH_BIG_LENT < 64, "one bit for each");

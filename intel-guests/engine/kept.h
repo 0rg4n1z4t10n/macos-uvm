@@ -239,6 +239,7 @@ static bool kept_load(void) {
     pc_map_used[0] = (u32)h.maps;
     read_copied[0] = (u32)h.copies;
     cc_cursor[0] = cc_zeroed_to[0] = cc_dirty_end[0] = cc_base + h.code_words;
+    ways_forget(0);
     island_cursor[0] += h.islands[0];
     island_cursor[1] += h.islands[1];
     sys_icache_invalidate(cc_base, h.code_words * 4);
@@ -413,7 +414,7 @@ void tr_kept(const char *path) {
 bool tr_kept_save(const char *path) {
     const char *code = getenv("UVM_VMM_ENGINE_CODE");
     KeptHeader h = {
-        .magic = KEPT_MAGIC, .settings = kept_settings(), .block_size = sizeof(HostBlock), .blocks = hblock_count[0], .code_words = (u64)(cc_cursor[0] - cc_base),
+        .magic = KEPT_MAGIC, .settings = kept_settings(), .block_size = sizeof(HostBlock), .blocks = hblock_count[0], .code_words = (u64)(way_end[0] - cc_base),
         .maps = pc_map_used[0], .copies = read_copied[0], .reasons = stop_reason_count,
         .islands = {(u64)(island_cursor[0] - cc_base) - (OFF_STUBS - OFF_CC + 4096) / 4, (u64)(island_cursor[1] - cc_base) - (OFF_STUBS_0B - OFF_CC + 4096) / 4},
     };
@@ -424,6 +425,7 @@ bool tr_kept_save(const char *path) {
         tr_models_save(path);
         return true;
     }
+    tag_ways_back();
     for (u32 i = 0; i < hblock_count[0]; i++) {
         HostBlock *hb = &hblocks[i];
         u32 *entry = cc_base + hb->entry_word;
@@ -479,6 +481,7 @@ void tr_census(void) {
         fprintf(stderr, "engine: the last start's %u blocks read in %llu ms\n", kept_count, (unsigned long long)kept_ms);
     fprintf(stderr, "engine: %llu returns from a fault or an interrupt went on in the middle of a block\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->resumed);
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
+    fprintf(stderr, "engine: %llu calls and %llu jumps to another page looked up or checked on their way, %u words lead to a check\n", (unsigned long long)stats.call_tails, (unsigned long long)stats.jump_tails, tag_way_count);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu with another of their page, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->around,
             (unsigned long long)stats.pages_found);
