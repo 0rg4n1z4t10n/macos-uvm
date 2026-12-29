@@ -170,6 +170,10 @@ ask(const char *what, const char *more, struct file *f, char *why, size_t room)
 		snprintf(why, room, "an address that isn't Apple's");
 		return (false);
 	}
+	if (strcasestr(f->address, serial)) {
+		snprintf(why, room, "an address with this Mac's number in it, so it stays unsaid");
+		return (false);
+	}
 	return (true);
 }
 
