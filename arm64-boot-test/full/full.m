@@ -454,7 +454,7 @@ static bool alone_disk(NSString *writes, NSString *helper) {
     bool good = there(ALONE);
     if (!good) {
         step(@"second disk: for single apps, once, out of the desktop's. They start without the desktop there");
-        good = copies_of(@"user.img", writes, helper) && vm_start(at(@"base.img"), settings(writes, helper, @{@"SECONDS": @"240"}), 90000) && do_inside(@"alone", nil, nil);
+        good = room_for(2, @"The second disk") && copies_of(@"user.img", writes, helper) && vm_start(at(@"base.img"), settings(writes, helper, @{@"SECONDS": @"240"}), 90000) && do_inside(@"alone", nil, nil);
         if (vm_pid) vm_end(60);
         good = good && !rename(writes.fileSystemRepresentation, at(ALONE).fileSystemRepresentation);
     }

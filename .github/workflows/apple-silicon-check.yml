@@ -113,7 +113,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; [ -x "$h/uvm-ticket" ] || exit 0
-          for v in 26.6.2 13.6; do
+          for v in 27.3.1 15.6.1; do
             UVM_FIRST_FOLDER=/tmp/first "$h/uvm-boot-test" full parts $v > /tmp/check/full-$v.txt 2>&1 || { tail -20 /tmp/check/full-$v.txt; exit 1; }
             f=/tmp/first/full-macos/$v; grep "not sent" /tmp/check/full-$v.txt; ls -l $f | awk '{ print $5, $9 }'; ! ls $f/ticket | grep im4m; grep -c "type=file" $f/list/mtree.txt
             hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/app-$v $f/app.raw; find /tmp/app-$v -maxdepth 3 -name Safari.app | grep Safari
