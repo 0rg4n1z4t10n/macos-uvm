@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 81
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 82
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,22 +22,29 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.7.5 10.8.5 10.9.5 10.10.5; do
-            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"; rm -rf root inner; d=out/disk.img; [ $v != 10.7.5 ] || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }; 7z x -y -oroot "$d" -r CoreGraphics 2>&1 | grep -iE "error|type|cannot" | head -5; [ -d root ] || { file -b out/disk.img | cut -c1-150; 7z l "$d" | tail -5; continue; }; for d in root/*; do [ ! -d "$d/System" ] || mv "$d" root/v; done; r=root/v
-            g=$(find $r -name CoreGraphics -size +3M | head -1); ls -l $g | cut -c1-200
-            llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d $g > dis 2> /dev/null
-            python3 -I - <<'P'
+          for v in 10.15.7 10.13.6; do
+            rm -rf base.dmg out root; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
+            7z x -y -oroot out/disk.img -r fontd fontworker xtyped launchd libFontRegistry.dylib "com.apple.font*.plist" "com.apple.Font*.plist" "com.apple.xtyped*.plist" "com.apple.ATS*.plist" 2>&1 | grep -iE "error|cannot" | head -5
+            find root -type f -size +8k | while read -r f; do file -b "$f" | grep -q Mach-O || continue; ls -l "$f" | cut -c1-200
+              strings -a "$f" | grep -iE "OSINSTALL|recovery|/var/|installer|readonly|read-only|FontRegistry|\.db|BaseSystem|sqlite" | grep -v "^_" | sort -u | cut -c1-140 | head -40
+              llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$f" > dis 2> /dev/null
+              python3 -I - <<'P'
           import re
-          name = ''; body = {}; order = []
+          name = ''; at = {}; order = []; of = {}
           for l in open('dis', errors='replace'):
-              if l[0] == '_' or (l[0] in '-+' and l.rstrip().endswith(':')): name = l.strip().rstrip(':'); order.append(name); body[name] = []; continue
-              if name: body[name].append(l.split('\t', 1)[-1].strip().replace('\t', ' '))
-          want = [n for n in order if any('didRunThisBoot' in l or 'BootApplePreserved' in l for l in body[n])]
-          flags = {m for n in want for l in body[n] for m in re.findall(r'_[A-Za-z]*(?:didRun|Preserved|firstBoot|FirstBoot|boot|Boot)[A-Za-z]*', l)}
-          print('uses', want, flags)
-          for n in order:
-              if n in want or any(f in l for l in body[n] for f in flags if len(f) > 6):
-                  print('--', n[:120], len(body[n]))
-                  for l in [l for l in body[n] if re.search(r'call|"|Boot|Preserv|\$0x[0-9a-f]{5,}|xmm.*##|^j', l)][:60 if n in want else 24]: print('   ', l[:130])
+              if l.rstrip().endswith(':'): name = l.strip().rstrip(':'); continue
+              m = re.match(r'\s*([0-9a-f]+):?\s+(.*)', l)
+              if m: a = int(m[1], 16); at[a] = m[2].replace('\t', ' '); of[a] = name; order.append(a)
+          for x in (0x10000ea29, 0x10000eaa6):
+              if x in at: print('   at', hex(x), of[x][:120], '|', at[x][:80])
+          if 0x10000ea29 in at:
+              f = of[0x10000ea29]
+              print('   its calls:', [at[a][:90] for a in order if of[a] == f and 'call' in at[a]][:14])
+              for a in order:
+                  if of[a] != f and f and 'call' in at[a] and f in at[a]: print('   called by', of[a][:120])
+              for a in order:
+                  if 0x10000ea00 <= a < 0x10000eab8: print('     ', hex(a)[-4:], at[a][:70])
           P
+            done
+            find root -name "*.plist" | while read -r f; do echo "$f"; plistutil -i "$f" 2> /dev/null | grep -A1 -iE "Program|Environment|POSIX|Priority|Nice" | grep string | head -8; done
           done
