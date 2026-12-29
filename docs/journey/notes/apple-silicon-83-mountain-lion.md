@@ -19,3 +19,16 @@ What found each of them was the same dull thing: a loop in the VM that says ever
 | 4 | 2.9 s | 4.0 s | 4.5 s |
 
 Load 9 to 14, with other VMs beside it. The picture is complete after 7.1 s in start 3.
+
+## Lion, the same way
+
+All of 10.7.5 (2012) took the same script without a further change: 220 s for the installer, then a user, a desktop and Terminal.
+
+| Start, from the VM's start | first command | Dock | Terminal with a shell |
+|---|---|---|---|
+| 1, makes the user | 12.5 s | | |
+| 2 | 6.5 s | 7.6 s | 9.0 s |
+| 3 | 3.3 s | 4.4 s | 4.6 s |
+| 4 | 3.5 s | 4.8 s | 5.1 s |
+
+Load 7 to 14 as well. Start 3's picture after 10 s was looked at: menu bar, Dock and Terminal with its answer. In starts 3 and 4 the desktop is still fading in 5 s after the VM's start.
