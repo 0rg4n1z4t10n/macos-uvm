@@ -484,7 +484,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - In the full 10.15.7 only Terminal, Finder and the Dock have been looked at. No other program was opened.
 - The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM. They also set the flag that Apple's own test systems have (0x10); what else follows it isn't known.
 
-- The whole systems lie on HFS+, also 10.13 to 10.15, which Apple puts on APFS, from 10.15 on in two volumes. Apple's updates of 10.14 and 10.15 refuse HFS+; `tests/update.sh` takes that question out of the package's list. A system that is to be as Apple makes it needs APFS.
+- The whole systems that `run.sh` makes lie on HFS+, also 10.14 and 10.15, which Apple puts on APFS, from 10.15 on in two volumes; Apple's updates of these two refuse HFS+. `tests/tests.sh` makes them on APFS with Apple's own installer; that has not run yet, and the speed figures of all of 10.15.7 are from HFS+.
 - None of the 82 whole systems that are made of an older one and Apple's updates has started yet.
 
 ## What separates the guest from the Mac

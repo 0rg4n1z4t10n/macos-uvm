@@ -74,7 +74,42 @@ recovery_ready() {
   from=apple/$version
 }
 
-whole() { case $version in 10.[789] | 10.[789][.-]* | 10.1[0-2]*) base && old_full_base ;; *) base && full_base ;; esac }
+whole() {
+  case $version in
+    10.[789] | 10.[789][.-]* | 10.1[0-2]*) base && old_full_base ;;
+    10.1[45]*) apple_disk ;;
+    *) base && full_base ;;
+  esac
+}
+
+system_disk() { # SCRIPT: a new results/orders-system.img with it, system-out.sh, our agent and our hand, and results/out.img, where system-out.sh puts the kernel and the disk's name
+  rm -f results/orders-system.img results/out.img
+  cat "$here/$1" "$here/system-out.sh" | part results/orders-system.img 0
+  part results/orders-system.img 1 < guest/uvm-init; part results/orders-system.img 2 < guest/uvm-hand
+  dd if=/dev/zero of=results/orders-system.img bs=1 count=1 seek=$((4 * 1048576 - 1)) conv=notrunc 2> /dev/null
+  printf 'UVM-SYSTEM %501s' '' > results/out.img; dd if=/dev/zero of=results/out.img bs=1 count=1 seek=$((96 * 1048576 - 1)) conv=notrunc 2> /dev/null
+}
+
+system_files() { # DISK FOLDER: boot.kc, kernel and boot-uuid of the system on DISK
+  local word id bytes
+  case $version in 10.1[45]*) ;; *) ./recovery system "$1" "$2"; return ;; esac
+  read -r word id bytes < <(head -c 512 results/out.img | tr -d '\000')
+  [[ $id =~ ^[0-9A-F-]{36}$ && $bytes =~ ^[0-9]+$ ]] || return
+  dd if=results/out.img bs=1048576 skip=1 2> /dev/null | head -c "$bytes" > results/packed
+  ./recovery kernel results/packed "$2/boot.kc" && ./recovery plain results/packed "$2/kernel" && rm results/packed && printf %s "$id" > "$2/boot-uuid"
+}
+
+# All of 10.14 or 10.15 on APFS: Apple's own installer does it all, in the recovery of that release.
+apple_disk() {
+  local to=apple/$version/full made= from=
+  [ -s "$to/boot-uuid" ] && [ -e "$to/apfs" ] && return
+  recovery_ready || return
+  rm -rf "${to:?}"; mkdir -p "$to"
+  ./fetch.sh "$version" "$to/all.pkg" full && ./recovery disk "$to/all.pkg" "$to/esd.img" && rm "$to/all.pkg" && perl "$here/newdisk.pl" "$to/new.img" 134217728 || return
+  copy "$made" results/window.img; system_disk install.sh
+  WATCH_QUIET=1500 begin install 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img -s 9,ahci-hd,"$to/esd.img" -s 10,ahci-hd,results/out.img -s 7,ahci-hd,"$to/new.img"
+  grep -q 'UVM-INSTALL made' results/install.txt && touch "$to/apfs" && system_files "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/esd.img"
+}
 
 # A release of which Apple has no installer, but an update: the system it belongs on, a copy of it, and the update put on that by Apple's installer in the recovery below it.
 updated() { # BASE ADDRESS...
@@ -89,10 +124,9 @@ updated() { # BASE ADDRESS...
     disks+=(-s "$((8 + n)),ahci-hd,$to/update-$n.img")
   done
   copy "apple/$below/full/disk.img" "$to/new.img"; copy "$made" results/window.img
-  part results/update.img 0 < "$here/update.sh"
-  dd if=/dev/zero of=results/update.img bs=1 count=1 seek=$((2 * 1048576 - 1)) conv=notrunc 2> /dev/null
-  WATCH_QUIET=1500 begin update 7200 "$from" results/window.img -s 8,ahci-hd,results/update.img "${disks[@]}" -s 7,ahci-hd,"$to/new.img"
-  grep -q 'UVM-UPDATE made' results/update.txt && ./recovery system "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to"/update-*.img || return
+  system_disk update.sh
+  WATCH_QUIET=1500 begin update 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img "${disks[@]}" $(case $version in 10.1[45]*) echo "-s 6,ahci-hd,results/out.img" ;; esac) -s 7,ahci-hd,"$to/new.img"
+  grep -q 'UVM-UPDATE made' results/update.txt && system_files "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to"/update-*.img || return
   [ -n "${UVM_TESTS_KEEP:-}" ] || rm -rf "apple/$below/full"
   export VERSION=$name; version=$name
 }
@@ -116,7 +150,7 @@ main() {
   place
   case $system$number in recovery*) need=6 ;; full10.[789].* | full10.1[0-2].*) need=25 ;; *) need=36 ;; esac
   below=; [ "$system" = recovery ] || below=$(collect updates "$here/releases-intel.json"); below=${below%% *}
-  [ -z "$below" ] || need=$((need + 14))
+  [ -z "$below" ] || need=$((need + 4))
   [ -z "$below" ] || [ ! -s "apple/$below/full/boot-uuid" ] || need=14
   [ -s "apple/$version/full/boot-uuid" ] && need=6
   keep=${UVM_TESTS_KEEP_GB:-16}

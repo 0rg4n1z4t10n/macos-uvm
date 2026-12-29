@@ -32,7 +32,7 @@ if ($what eq 'updates') {
 }
 if ($what eq 'why') {
 	my $why;
-	for (@rest) { open my $f, '<', $_ or next; while (my $l = <$f>) { $why = $1 if $l !~ /^\d\d:\d\d:\d\d / && $l =~ /((?:fetch\.sh:|full:|apple:|.*UVM-BASE failed|.*UVM-UPDATE failed|.*panic\(cpu|curl:).*)/ } }
+	for (@rest) { open my $f, '<', $_ or next; while (my $l = <$f>) { $why = $1 if $l !~ /^\d\d:\d\d:\d\d / && $l =~ /((?:fetch\.sh:|full:|apple:|.*UVM-BASE failed|.*UVM-(?:UPDATE|INSTALL) failed|.*panic\(cpu|curl:).*)/ } }
 	$why =~ s/^\s*\d+ //, print substr $why, 0, 200 if defined $why; exit;
 }
 

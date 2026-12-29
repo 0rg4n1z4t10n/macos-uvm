@@ -17,7 +17,7 @@ A line has `version`, `build`, `arch`, `system`, `test` (`start`, `screen`, `app
 - `orders.sh` is what the guest runs, from a disk of its own that `tests.sh` makes for each start, so that a new test needs no new disk of a system.
 - `watch` runs the VM, ends one that hangs, and keeps the picture of what failed. `collect` makes the lines.
 - After a panic the next start goes on with the apps that are left; what failed is tried once more in the end.
-- `update.sh` makes a release of which Apple has only an update: on a copy of an older system of its line, in the recovery of that one, with the recovery's own `installer`. The list says which (`from: updates`, with `base` and the updates' addresses). It takes 14 GB more.
+- `update.sh` makes a release of which Apple has only an update: on a copy of an older system of its line, in the recovery of that one, with the recovery's own `installer`. The list says which (`from: updates`, with `base` and the updates' addresses). It takes 4 GB more. All of 10.14 and 10.15 lies on APFS as on a Mac: `install.sh` has Apple's own installer lay out and fill an empty disk, in the recovery of that release, and `system-out.sh` hands the kernel out of it, which our side can't read there. All of 10.7 to 10.13 lies on HFS+.
 - `../releases-intel.json` lists the releases and where Apple has them.
 
 What it doesn't show: whether what an app draws is right, only that it draws; and an app without a job in `jobs.txt` was only opened, looked at and ended.
