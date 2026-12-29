@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 104
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 105
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -131,7 +131,7 @@ jobs:
                   if n.endswith('RecoveryHDUpdate.pkg'): out.append(('package', k, x['URL'], x['Size'], '-', 0))
           out += [('page', '-', 'https://updates.cdn-apple.com/' + l.strip(), 0, '-', 0) for l in open('pages.txt') if l.strip()]
           for i, o in enumerate(out):
-              if i % 12 == int(sys.argv[1]): print(*o, sep='|')
+              if o[0] == 'page' and i % 12 == int(sys.argv[1]): print(*o, sep='|')
           P
           python3 work.py ${{ matrix.version }} > work.txt; wc -l work.txt
           while IFS='|' read -r kind product url size esd esdsize; do
@@ -142,7 +142,7 @@ jobs:
               installer) mv $f w/base.dmg; curl -fsS -o w/base.dmg.pieces "${u%.dmg}.chunklist" ;;
               *)
                 p=$f
-                if [ $kind = page ]; then package=$(7z l $f 2> /dev/null | grep -oE "[^/ ]+\.pkg$" | head -1); ./recovery disk $f w/raw > /dev/null 2>&1 && rm $f && ./recovery file w/raw "$package" w/x.pkg && rm w/raw || { echo "GOT|$kind|$product|$u|no package $package"; continue; }; p=w/x.pkg; fi
+                if [ $kind = page ]; then ours=$(./recovery disk $f w/raw 2>&1 | tail -1 | cut -c1-90); rm -f w/raw; 7z x -y -ow/a $f > /dev/null 2>&1; rm $f; package=$(cd w/a && find . -name "*.pkg" -size +100M | head -1); [ -n "$package" ] || { echo "GOT|$kind|$product|$u|no package|$ours|$(find w/a -type f | head -3 | tr '\n' ' ')"; continue; }; mv "w/a/$package" w/x.pkg; package="${package#./} ($ours)"; p=w/x.pkg; fi
                 sig=$(bash intel-guests/recovery/xarsig.sh $p > /dev/null 2>&1 && echo signed || echo unsigned)
                 m=$(bsdtar -tf $p | grep "RecoveryHDMeta.dmg$" | head -1); [ -n "$m" ] || { echo "GOT|$kind|$product|$u|$package|nothing inside: $(bsdtar -tf $p | tr '\n' ' ' | cut -c1-300)"; continue; }
                 bsdtar -xOf $p "$m" > w/meta.dmg; rm $p; ./recovery disk w/meta.dmg w/raw > /dev/null 2>&1; ./recovery file w/raw BaseSystem.dmg w/base.dmg; ./recovery file w/raw BaseSystem.chunklist w/base.dmg.pieces; rm -f w/raw w/meta.dmg; package="$package $m" ;;
