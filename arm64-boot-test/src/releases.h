@@ -17,3 +17,4 @@ NSArray<NSDictionary *> *releases_in_turn(NSArray<NSDictionary *> *picked);
 /* GB (of 10^9 bytes) that it downloads, and that lie on the disk at most while it's tested. */
 double release_download(NSDictionary *release, bool full);
 double release_disk(NSDictionary *release, bool full);
+double release_minutes(bool full); /* about, without the download */

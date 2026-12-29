@@ -276,6 +276,18 @@ static void quit_app(Line *a, pid_t p, int patience) {
     a[@"asked to quit"] = @([[NSRunningApplication runningApplicationWithProcessIdentifier:p] terminate]);
     while (now() - asked < patience && alive(p)) rest(0.02), waitpid(p, NULL, WNOHANG);
     if (alive(p)) {
+        /* As a person would. */
+        [[NSRunningApplication runningApplicationWithProcessIdentifier:p] activateWithOptions:3], rest(0.3);
+        for (int down = 1; down >= 0; down--) {
+            CGEventRef e = CGEventCreateKeyboardEvent(NULL, 12, down);
+            if (e) CGEventSetFlags(e, kCGEventFlagMaskCommand), CGEventPost(kCGHIDEventTap, e), CFRelease(e);
+            usleep(30000);
+        }
+        double pressed = now();
+        while (now() - pressed < patience && alive(p)) rest(0.02), waitpid(p, NULL, WNOHANG);
+        if (!alive(p)) a[@"note"] = @"quits with Cmd+Q, not when it's asked by another program";
+    }
+    if (alive(p)) {
         a[@"quits"] = @NO, kill(p, SIGKILL);
         for (double t = now(); now() - t < 2 && alive(p); ) rest(0.02), waitpid(p, NULL, WNOHANG);
     } else a[@"quits"] = @YES, a[@"ms to quit"] = ms(asked);

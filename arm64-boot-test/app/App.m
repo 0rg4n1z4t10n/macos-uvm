@@ -1,5 +1,7 @@
 /* The window: a list of macOS versions with what each holds. Starts uvm-boot-test for what is picked and shows what it prints. BootTest --picture FILE draws the window into a PNG and ends. */
 #import <AppKit/AppKit.h>
+#import "releases.h"
+#import "tests-window.h"
 #include "apps-known.h"
 #include "stamp.h"
 #include <fts.h>
@@ -22,11 +24,9 @@ static NSString *const remote_key = @"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLbX6
 #endif
 #define COUNT(a) (sizeof(a) / sizeof *(a))
 
-/* What the app takes out of Apple's images, in GB of 10^9 bytes, from their own lists (rig/sizes.py): for recovery, for the full system, and that one's disk when it is made. 0 is unknown. */
-static const struct { NSString *version; double recovery, full, full_disk; } versions[] = {
-    {@"27.3.1", 1.66, 13.8, 17}, {@"27.0", 1.65, 0, 0}, {@"26.6.2", 1.34, 16.6, 20}, {@"26.0", 1.23, 0, 0}, {@"15.6.1", 1.07, 14.5, 18}, {@"15.0", 0.94, 0, 0}, {@"14.6.1", 0.93, 12.9, 16},
-    {@"14.0", 0.89, 0, 0}, {@"13.6", 0.80, 11.3, 14}, {@"13.0", 0.76, 0, 0}, {@"12.6.1", 0.80, 12.6, 16}, {@"12.0.1", 0.83, 0, 0}, {@"11.7.11", 0, 0, 0}, {@"11.6", 0.82, 0, 0}, {@"11.3.1", 0.82, 0, 0},
-    {@"11.3", 0.83, 0, 0}, {@"11.2.3", 0.78, 0, 0}, {@"11.1", 0.78, 0, 0}, {@"11.0.1", 0.77, 0, 0}};
+/* The full systems that were made and measured take this much, in GB; the others about as much as their libraries (0 is unknown). */
+static const struct { NSString *version; double disk; } full_disks[] = {{@"27.3.1", 17}, {@"26.6.2", 20}, {@"15.6.1", 18}, {@"14.6.1", 16}, {@"13.6", 14}, {@"12.6.1", 16}};
+#define FIRST @"27.3.1"
 #define DISK 4.5 /* what a recovery's disks take beside the download, at most */
 #define MORE_DOWNLOAD 2.5 /* Safari and Calculator, which need libraries of the full system */
 #define MORE_DISK 7.9
@@ -56,6 +56,7 @@ static const struct { NSString *version; double recovery, full, full_disk; } ver
 @end
 
 @implementation BootTest {
+    TestsWindow *tests;
     NSWindow *window;
     NSButton *check, *report, *copy, *save, *clean, *go, *delete;
     NSTextField *banner, *says_line, *nothing;
@@ -83,8 +84,36 @@ static NSString *in_caches(NSString *name) {
     return [folder stringByAppendingPathComponent:name];
 }
 
+/* The lists show each major release under a line of its own. */
+static NSArray *version_rows(void) {
+    static NSMutableArray *rows;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        rows = [NSMutableArray array];
+        NSString *major = nil;
+        for (NSDictionary *r in releases_all()) {
+            if (![major isEqual:release_major(r)]) [rows addObject:major = release_major(r)];
+            [rows addObject:r];
+        }
+    });
+    return rows;
+}
+static NSString *version_at(NSInteger row) { return row >= 0 && [version_rows()[(NSUInteger)row] isKindOfClass:[NSDictionary class]] ? release_name(version_rows()[(NSUInteger)row]) : nil; }
+static NSUInteger row_of(NSString *v) {
+    NSUInteger n = 0;
+    for (id r in version_rows()) if ([r isKindOfClass:[NSDictionary class]] && [release_name(r) isEqual:v]) return n; else n++;
+    return 1;
+}
+static double recovery_gb(NSString *v) { return release_download(release_named(v), false); }
+static NSString *full_lacks(NSString *v) { return release_lacks(release_named(v), true); }
+static double full_gb(NSString *v) { return full_lacks(v) ? 0 : release_download(release_named(v), true); }
+static double full_disk(NSString *v) {
+    for (size_t i = 0; i < COUNT(full_disks); i++) if ([full_disks[i].version isEqual:v]) return full_disks[i].disk;
+    return 18;
+}
+
 /* The folder of a version's files. That of the first one also holds the others and the session's. */
-static NSString *folder_of(NSString *v) { return [v isEqual:versions[0].version] ? in_caches(@"") : [in_caches(@"other-macos") stringByAppendingPathComponent:v]; }
+static NSString *folder_of(NSString *v) { return [v isEqual:FIRST] ? in_caches(@"") : [in_caches(@"other-macos") stringByAppendingPathComponent:v]; }
 static BOOL has(NSString *v, NSString *file) { return !access([folder_of(v) stringByAppendingPathComponent:file].fileSystemRepresentation, R_OK); }
 static BOOL is_here(NSString *v) { return has(v, @"base.img") && has(v, @"base-recipe.txt") && has(v, @"complete.txt"); }
 
@@ -115,6 +144,7 @@ static double gb_in(NSString *folder, BOOL first) {
     return sum / 1e9;
 }
 
+static NSTextField *label(NSString *s, BOOL bold);
 static NSString *gb(double n) { return [NSString stringWithFormat:n < 9.95 ? @"%.1f GB" : @"%.0f GB", n]; }
 
 /* An experiments session can read this file, and nothing else about what the Mac's user does, so that it times nothing meanwhile. */
@@ -138,7 +168,7 @@ static NSTask *tool(NSArray<NSString *> *arguments) {
 
 static BOOL is_session(Job *j) { return [j.arguments[0] isEqual:@"lab"] || [j.arguments[0] hasPrefix:@"remote"]; }
 static BOOL measures(Job *j) { return [@[@"check", @"report", @"compare"] containsObject:j.arguments[0]]; }
-static BOOL runs_vm(Job *j) { return measures(j) || [j.arguments[0] isEqual:@"open"] || ([j.arguments[0] isEqual:@"full"] && [j.arguments[1] isEqual:@"open"]); }
+static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"tests"] containsObject:j.arguments[0]] || ([j.arguments[0] isEqual:@"full"] && [j.arguments[1] isEqual:@"open"]); }
 
 - (NSArray<Job *> *)working {
     NSMutableArray *all = [NSMutableArray array];
@@ -169,15 +199,13 @@ static BOOL runs_vm(Job *j) { return measures(j) || [j.arguments[0] isEqual:@"op
     NSApp.dockTile.badgeLabel = session ? @"remote" : nil;
     nothing.hidden = any;
     copy.enabled = save.enabled = shown_job.log.length > 0;
+    Job *all = nil;
+    for (Job *j in self.working) if ([j.arguments[0] isEqual:@"tests"]) all = j;
+    [tests runs:!all ? nil : all.stopped ? @"is being stopped" : all.doing];
     [self describe];
     static BOOL told, before;
     if (!told || before != vm) tell_running(vm), told = YES, before = vm;
     if (!any && closed) [NSApp terminate:nil];
-}
-
-static size_t row_of(NSString *v) {
-    for (size_t i = 0; i < COUNT(versions); i++) if ([versions[i].version isEqual:v]) return i;
-    return 0;
 }
 
 /* The version as the lists have it now: its recovery, or its full system. */
@@ -185,19 +213,19 @@ static size_t row_of(NSString *v) {
 
 /* The line under the lists, and what the buttons beside it can do. */
 - (void)describe {
-    size_t i = row_of(version);
     BOOL full = kind_of_system.selectedSegment == 1, busy = NO;
+    NSString *lacks = release_lacks(release_named(version), full);
     for (Job *j in self.working) busy |= [j.version isEqual:self.picked];
-    double here = takes[self.picked].doubleValue, recovery = versions[i].recovery;
+    double here = takes[self.picked].doubleValue, recovery = recovery_gb(version);
     NSString *says;
-    if (full && !versions[i].full) says = [NSString stringWithFormat:@"There is no full macOS %@ yet. 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6 and 12.6.1 can be started.", version];
+    if (lacks) says = [NSString stringWithFormat:full ? @"All of macOS %@ can't be started: %@." : @"macOS %@'s Recovery can't be started: %@.", version, lacks];
     else if (full && full_is_here(version)) says = [NSString stringWithFormat:@"The full macOS %@ is on this Mac and takes %@.", version, gb(here)];
-    else if (full) says = [NSString stringWithFormat:@"The full macOS %@ downloads %@ from Apple, once, and takes about %@ then, 11 GB more while it is made.", version, gb(versions[i].full), gb(versions[i].full_disk)];
+    else if (full) says = [NSString stringWithFormat:@"The full macOS %@ downloads %@ from Apple, once, and takes about %@ then, 11 GB more while it is made.", version, gb(full_gb(version)), gb(full_disk(version))];
     else if (is_here(version)) says = [NSString stringWithFormat:@"macOS %@'s recovery is on this Mac and takes %@.", version, gb(here)];
     else says = [NSString stringWithFormat:@"macOS %@'s recovery downloads %@ from Apple, once, and takes up to %@ then.", version, recovery ? gb(recovery) : @"about 1 to 1.6 GB", gb((recovery ?: 1.6) + DISK)];
-    if (full && versions[i].full && !full_was_tried(version)) says = [says stringByAppendingString:full_alone(version) ? @" Its desktop and five of its apps have opened with this app, but its download hasn't been tried from start to end." : @" It hasn't been tried with this app yet. 26.6.2, 14.6.1, 13.6 and 12.6.1 have."];
+    if (full && full_gb(version) && !full_was_tried(version)) says = [says stringByAppendingString:full_alone(version) ? @" Its desktop and five of its apps have opened with this app, but its download hasn't been tried from start to end." : @" It hasn't been tried with this app yet. 26.6.2, 14.6.1, 13.6 and 12.6.1 have."];
     NSInteger row = app_table.selectedRow;
-    if (full && versions[i].full && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
+    if (full && full_gb(version) && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
         says = [says stringByAppendingString:full_alone(version) ? @" This app opens alone, without the desktop, from a second disk that the first one of them makes, about 2 GB. Most of macOS's services are off then, so parts of an app may fail: location, calls, sharing, Siri." : @" This app opens on the full desktop. Without it, apps open in 27.3.1 only so far."];
     says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     if (!full && row == 0 && choices.count && !choices[0].what.length && !search.stringValue.length)
@@ -209,7 +237,7 @@ static size_t row_of(NSString *v) {
 
 - (NSString *)stateOf:(NSString *)v {
     BOOL full = kind_of_system.selectedSegment == 1;
-    if (full && !versions[row_of(v)].full) return @"not yet";
+    if (release_lacks(release_named(v), full)) return @"not yet";
     NSString *name = full ? full_name(v) : v;
     for (Job *j in self.working) if ([j.version isEqual:name] && !is_session(j)) return j.doing;
     if (full) return full_is_here(v) ? @"ready" : takes[name].doubleValue > 0.05 ? @"part is here" : @"not here";
@@ -222,9 +250,10 @@ static size_t row_of(NSString *v) {
     counting = YES;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
         NSMutableDictionary *all = [NSMutableDictionary dictionary];
-        for (size_t i = 0; i < COUNT(versions); i++) {
-            all[versions[i].version] = @(gb_in(folder_of(versions[i].version), !i));
-            if (versions[i].full) all[full_name(versions[i].version)] = @(gb_in(full_folder(versions[i].version), NO));
+        for (NSDictionary *r in releases_all()) {
+            NSString *v = release_name(r);
+            if (!access(folder_of(v).fileSystemRepresentation, F_OK)) all[v] = @(gb_in(folder_of(v), [v isEqual:FIRST]));
+            if (!access(full_folder(v).fileSystemRepresentation, F_OK)) all[full_name(v)] = @(gb_in(full_folder(v), NO));
         }
         dispatch_async(dispatch_get_main_queue(), ^{
             self->takes = all;
@@ -258,7 +287,7 @@ static NSString *tested(NSString *v, NSString *name) {
         if ([known_apps[i][0] isEqual:v] && [known_apps[i][2] isEqual:name] && ![known_apps[i][4] isEqual:none]) return known_apps[i][4];
     if ([@[@"11.6", @"11.3.1", @"11.2.3", @"11.1"] containsObject:v]) return none;
     NSArray *all = @[@"Terminal", @"Disk Utility", @"Web Browser", @"Safari"], *first = @[@"Startup Disk", @"RepairAssistant", @"Calculator"];
-    return [all containsObject:name] || ([v isEqual:versions[0].version] && [first containsObject:name]) ? @"opens" : none;
+    return [all containsObject:name] || ([v isEqual:FIRST] && [first containsObject:name]) ? @"opens" : none;
 }
 
 /* The apps of a version: from its own files if they are here, else from the catalogue of Apple's images, else the three that every recovery has. REST says that there are more. */
@@ -266,7 +295,7 @@ static NSArray<Choice *> *choices_for(NSString *v, BOOL *rest) {
     NSMutableArray<Choice *> *all = [NSMutableArray array];
     NSString *own = [NSString stringWithContentsOfFile:[folder_of(v) stringByAppendingPathComponent:@"apps-1.txt"] encoding:NSUTF8StringEncoding error:nil];
     NSArray<NSArray<NSString *> *> *kinds = @[@[@"app", @"app"], @[@"part", @"part of the system"], @[@"own screen", @"recovery starts it itself"]];
-    BOOL browser = NO, first = [v isEqual:versions[0].version];
+    BOOL browser = NO, first = [v isEqual:FIRST];
     for (NSArray<NSString *> *kind in kinds) {
         for (NSString *l in [own componentsSeparatedByString:@"\n"]) {
             NSArray<NSString *> *w = [l componentsSeparatedByString:@"\t"];
@@ -294,7 +323,7 @@ static NSArray<Choice *> *choices_for(NSString *v, BOOL *rest) {
 /* The full system, or one of its apps. The catalogue has the system's own image, and since macOS 13 Safari comes in an image beside it. */
 static NSArray<Choice *> *choices_of_full(NSString *v) {
     NSMutableArray<Choice *> *all = [NSMutableArray array];
-    if (!versions[row_of(v)].full) return all;
+    if (!full_gb(v)) return all;
     [all addObject:choice(@"desktop", @"The whole system, with its desktop", @"its screen in one window", full_was_tried(v) || full_alone(v) ? @"opens" : @"not tested")];
     NSString *how = full_alone(v) ? @"opens alone" : @"opens on the desktop";
     BOOL browser = NO;
@@ -332,16 +361,17 @@ static NSArray<Choice *> *choices_of_full(NSString *v) {
     [t launchAndReturnError:nil];
 }
 
-- (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return t == version_table ? (NSInteger)COUNT(versions) : (NSInteger)choices.count; }
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return t == version_table ? (NSInteger)version_rows().count : (NSInteger)choices.count; }
 
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)c row:(NSInteger)row {
     NSString *column = c.identifier, *says;
     if (t == version_table) {
-        NSString *v = versions[row].version;
+        NSString *v = version_at(row);
+        if (!v) return [column isEqual:@"version"] ? label([@"macOS " stringByAppendingString:version_rows()[(NSUInteger)row]], YES) : nil;
         if ([column isEqual:@"version"]) says = [@"macOS " stringByAppendingString:v];
         else if ([column isEqual:@"state"]) says = [self stateOf:v];
-        else if ([column isEqual:@"download"] && kind_of_system.selectedSegment == 1) says = versions[row].full ? gb(versions[row].full) : @"";
-        else if ([column isEqual:@"download"]) says = versions[row].recovery ? gb(versions[row].recovery) : @"1 to 1.6 GB";
+        else if ([column isEqual:@"download"] && kind_of_system.selectedSegment == 1) says = full_gb(v) ? gb(full_gb(v)) : @"";
+        else if ([column isEqual:@"download"]) says = release_lacks(release_named(v), false) ? @"" : gb(recovery_gb(v));
         else {
             double here = takes[kind_of_system.selectedSegment == 1 ? full_name(v) : v].doubleValue;
             says = here > 0.05 ? gb(here) : @"";
@@ -359,9 +389,11 @@ static NSArray<Choice *> *choices_of_full(NSString *v) {
 - (void)tableViewSelectionDidChange:(NSNotification *)n {
     if (n.object == app_table) return [self describe];
     if (filling || version_table.selectedRow < 0) return;
-    version = versions[version_table.selectedRow].version;
+    version = version_at(version_table.selectedRow) ?: version;
     [self fillApps];
 }
+
+- (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return t != version_table || version_at(row); }
 
 - (void)pickSystem:(id)sender {
     [self fillVersions];
@@ -401,6 +433,7 @@ static void hear(Job *j, NSString *s) {
             NSString *name = [[l substringFromIndex:5] componentsSeparatedByString:@":"][0];
             j.doing = j.stage = name.intValue ? [@"step " stringByAppendingString:name] : name;
         }
+        else if ([l hasPrefix:@"tests: "]) j.doing = [l substringFromIndex:7];
         else if ([l hasPrefix:@"waiting for room"]) j.doing = @"waits for room";
         else if ([l hasPrefix:@"another start is making"]) j.doing = @"waits for a start";
         else if ([l hasPrefix:@"Apple's parts are here"] || [l hasPrefix:@"part base"]) j.doing = @"makes its disk";
@@ -444,7 +477,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     Job *job = [Job new];
     job.arguments = arguments;
     job.title = title ?: plain;
-    job.version = v ?: [kind isEqual:@"open"] && arguments.count > 2 ? arguments[2] : versions[0].version;
+    job.version = v ?: [kind isEqual:@"open"] && arguments.count > 2 ? arguments[2] : FIRST;
     job.doing = is_session(job) ? @"runs" : @"starts";
     job.log = [NSMutableString string];
     NSTask *t = job.task = tool(arguments);
@@ -559,7 +592,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     if (kind_of_system.selectedSegment == 1) return [self mayFetchFull];
     BOOL here = is_here(version), more = ([c.what isEqual:@"safari"] || [c.what isEqual:@"calculator"]) && !has(version, @"safari.img");
     if (here && !more) return 0;
-    double recovery = versions[row_of(version)].recovery ?: 1.6, has_gb = takes[version].doubleValue, room = free_gb();
+    double recovery = recovery_gb(version) ?: 1.6, has_gb = takes[version].doubleValue, room = free_gb();
     double fetches = (here ? 0 : recovery) + (more ? MORE_DOWNLOAD : 0), needs = (here ? 0 : fmax(1, recovery + DISK - has_gb)) + (more ? MORE_DOWNLOAD + MORE_DISK : 0);
     if (room < needs + STAYS_FREE) {
         [self say:@"There isn't enough room on the disk"
@@ -578,15 +611,14 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
 }
 
 - (NSInteger)mayFetchFull {
-    size_t i = row_of(version);
-    NSString *first = versions[0].version;
+    NSString *first = FIRST;
     if (full_is_here(version) && is_here(first)) return 0;
     BOOL tools = is_here(first);
-    double here = takes[full_name(version)].doubleValue, room = free_gb(), fetches = versions[i].full + (tools ? 0 : versions[0].recovery), needs = fmax(3, versions[i].full_disk + 11 - here) + (tools ? 0 : versions[0].recovery + DISK);
+    double here = takes[full_name(version)].doubleValue, room = free_gb(), fetches = full_gb(version) + (tools ? 0 : recovery_gb(FIRST)), needs = fmax(3, full_disk(version) + 11 - here) + (tools ? 0 : recovery_gb(FIRST) + DISK);
     if (room < needs + STAYS_FREE) {
         [self say:@"There isn't enough room on the disk"
              more:[NSString stringWithFormat:@"The full macOS %@ needs up to %@ while it is made, and about %@ later. 16 GB of the disk stay free. It has %@ free, so %@ are missing.\n\nDelete a version that you don't need, or files of your own.", version, gb(needs),
-                                             gb(versions[i].full_disk), gb(room), gb(needs + STAYS_FREE - room)]];
+                                             gb(full_disk(version)), gb(room), gb(needs + STAYS_FREE - room)]];
         return -1;
     }
     NSAlert *a = [NSAlert new];
@@ -594,7 +626,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     a.informativeText = [NSString stringWithFormat:@"It downloads about %@ from Apple%@, once. The disk needs up to %@ while it is made, and about %@ later, in ~/Library/Caches/macos-uvm-boot-test. It has %@ free, and 16 GB of it stay free.\n\n"
                                                     "A VM of 27.3.1's recovery then makes the disk with Apple's own tools, about 10 minutes.%@ It gets a user \"tester\" with the password \"uvm-tester\". What you do in it is gone when it ends.\n\n"
                                                     "You can stop at any time, and the next start goes on after the last whole step.",
-                                                   gb(fetches), tools ? @"" : @", with 27.3.1's recovery", gb(needs), gb(versions[i].full_disk), gb(room),
+                                                   gb(fetches), tools ? @"" : @", with 27.3.1's recovery", gb(needs), gb(full_disk(version)), gb(room),
                                                    version.intValue > 12 ? @" Apple's signing service is asked once for a ticket, with a made-up number for the VM and nothing of this Mac or of you." : @""];
     [a addButtonWithTitle:@"Download and Start"];
     [a addButtonWithTitle:@"Cancel"];
@@ -632,6 +664,14 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
 }
 
 - (void)check:(id)sender { [self start:@[@"check"]]; }
+- (void)testAll:(id)sender {
+    if (!tests) {
+        tests = [[TestsWindow alloc] initWithFolder:in_caches(@"tests") start:^(NSArray<NSString *> *arguments) { [self start:arguments title:@"Automatic tests" version:@"tests"]; }
+                                               stop:^{ for (Job *j in self.working) if ([j.arguments[0] isEqual:@"tests"]) [self end:j]; }];
+        [self update];
+    }
+    [tests show];
+}
 - (void)report:(id)sender { [self start:@[@"report"]]; }
 #ifndef PREVIEW
 /* Asks with one line of text to edit. The number of the button that was pressed, from 0. */
@@ -805,7 +845,7 @@ static NSScrollView *scrolled(NSTableView *t, double high) {
 
 /* The versions at the left, what can be started of the picked one at the right. */
 - (NSView *)lists {
-    version_table = [self table:@[@[@"version", @"Version", @92], @[@"state", @"State", @102], @[@"download", @"Download", @74], @[@"here", @"On This Mac", @74]]];
+    version_table = [self table:@[@[@"version", @"Version", @140], @[@"state", @"State", @102], @[@"download", @"Download", @74], @[@"here", @"On This Mac", @74]]];
     app_table = [self table:@[@[@"name", @"Start", @260], @[@"kind", @"What It Is", @180], @[@"tested", @"Test", @90]]];
     app_table.target = self;
     app_table.doubleAction = @selector(go:);
@@ -817,7 +857,7 @@ static NSScrollView *scrolled(NSTableView *t, double high) {
     search.action = @selector(pickSystem:);
     NSScrollView *left = scrolled(version_table, 220), *right = scrolled(app_table, 190);
     NSStackView *top = stack(@[kind_of_system, search], NO), *column = stack(@[top, right], YES);
-    [left.widthAnchor constraintEqualToConstant:430].active = YES;
+    [left.widthAnchor constraintEqualToConstant:478].active = YES;
     [top.widthAnchor constraintEqualToAnchor:column.widthAnchor constant:0].active = YES;
     [right.widthAnchor constraintEqualToAnchor:column.widthAnchor constant:0].active = YES;
     NSStackView *both = stack(@[left, column], NO);
@@ -838,6 +878,7 @@ static NSScrollView *scrolled(NSTableView *t, double high) {
 - (NSView *)controls {
     check = [self button:@"Test Drawing" action:@selector(check:)];
     report = [self button:@"Time Starts" action:@selector(report:)];
+    NSButton *by_itself = [self button:@"Automatic Tests…" action:@selector(testAll:)];
 #ifndef PREVIEW
     remote = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 0, 0) pullsDown:YES];
     [remote addItemWithTitle:@"Remote"];
@@ -872,7 +913,7 @@ static NSScrollView *scrolled(NSTableView *t, double high) {
     clean = [self button:@"Remove Files…" action:@selector(clean:)];
     NSButton *explain = [self button:@"What This Does to My Mac…" action:@selector(explain:)];
     NSStackView *row = [NSStackView stackViewWithViews:@[]];
-    for (NSView *v in (remote ? @[check, report, open, remote] : @[check, report, open])) [row addView:v inGravity:NSStackViewGravityLeading];
+    for (NSView *v in (remote ? @[by_itself, check, report, open, remote] : @[by_itself, check, report, open])) [row addView:v inGravity:NSStackViewGravityLeading];
     for (NSView *v in @[explain, copy, save, clean]) [row addView:v inGravity:NSStackViewGravityTrailing];
     return row;
 }
@@ -933,26 +974,33 @@ static void make_menus(void) {
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
     jobs = [NSMutableArray array];
     asked = [NSMutableSet set];
-    version = versions[0].version;
+    version = FIRST;
     /* What an app that ended by force left behind. */
     [@"no\n" writeToFile:in_caches(@"disk-short") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     make_menus();
     [self makeWindow];
-    [window makeKeyAndOrderFront:nil];
-    [NSApp activateIgnoringOtherApps:YES];
-    shown = wall_ms();
     NSArray<NSString *> *words = NSProcessInfo.processInfo.arguments;
-    if (words.count != 3 || ![words[1] isEqual:@"--picture"]) {
+    BOOL draws = words.count == 3 && [words[1] hasPrefix:@"--picture"];
+    if (!draws) [window makeKeyAndOrderFront:nil], [NSApp activateIgnoringOtherApps:YES];
+    shown = wall_ms();
+    if (!draws) {
         [self refresh];
         [NSTimer scheduledTimerWithTimeInterval:5 repeats:YES block:^(NSTimer *t) { if (self.working.count) [self refresh]; }];
         return;
     }
     [self show:@"uvm-boot-test, a line of the report\n"];
-    [window layoutIfNeeded];
-    NSView *v = window.contentView;
-    NSBitmapImageRep *r = [v bitmapImageRepForCachingDisplayInRect:v.bounds];
-    [v cacheDisplayInRect:v.bounds toBitmapImageRep:r];
-    exit([[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:words[2] atomically:YES] ? 0 : 1);
+    NSWindow *of = window;
+    if ([words[1] isEqual:@"--picture-tests"]) of = (tests = [[TestsWindow alloc] initWithFolder:in_caches(@"tests") start:nil stop:nil]).window, [tests openAll];
+    /* It has to be there to draw its lists, but nobody sees it. */
+    of.appearance = [NSAppearance appearanceNamed:@"NSAppearanceNameAqua"];
+    of.alphaValue = 0;
+    [of orderFront:nil];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        NSView *v = of.contentView;
+        NSBitmapImageRep *r = [v bitmapImageRepForCachingDisplayInRect:v.bounds];
+        [v cacheDisplayInRect:v.bounds toBitmapImageRep:r];
+        exit([[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:words[2] atomically:YES] ? 0 : 1);
+    });
 }
 
 /* VMs and sessions go on without the window; a click on the Dock brings it back. */

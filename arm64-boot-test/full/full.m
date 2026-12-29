@@ -85,9 +85,11 @@ static int run(NSArray<NSString *> *args, NSDictionary *more, NSString *to) {
 /* The VM at work: one at a time. */
 static NSTask *vm;
 static char vm_dir[NEW_FOLDER], vsock[100];
+static const char *left[2]; /* a start's copies of the disks */
 static void end_by_signal(int s) {
     if (vm_pid > 0) kill(vm_pid, SIGKILL);
     if (child > 0) kill(child, SIGTERM);
+    for (int i = 0; i < 2; i++) if (left[i]) unlink(left[i]);
     _exit(128 + s);
 }
 
@@ -475,6 +477,7 @@ int full_open(NSString *version, NSString *first, NSString *app) {
     char copies[NEW_FOLDER];
     if (!new_folder(copies)) return 1;
     NSString *writes = [@(copies) stringByAppendingPathComponent:@"writes"], *helper = [@(copies) stringByAppendingPathComponent:@"helper.img"];
+    left[0] = strdup(writes.fileSystemRepresentation), left[1] = strdup(helper.fileSystemRepresentation);
     bool alone = app && now->one_app;
     if (alone && !alone_disk(writes, helper)) alone = false, printf("the disk for single apps couldn't be made, so the app opens on the desktop\n");
     if (!copies_of(alone ? ALONE : @"user.img", writes, helper)) return wrong(@"the disks can't be copied"), 1;

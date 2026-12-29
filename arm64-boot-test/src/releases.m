@@ -43,6 +43,8 @@ double release_download(NSDictionary *r, bool full) {
 
 double release_disk(NSDictionary *r, bool full) { return full ? 45 : 5 + release_download(r, false); }
 
+double release_minutes(bool full) { return full ? 55 : 6; }
+
 NSArray<NSDictionary *> *releases_picked(NSArray<NSString *> *words, bool full, NSString **bad) {
     NSMutableArray *picked = [NSMutableArray array];
     for (NSString *w in words) {

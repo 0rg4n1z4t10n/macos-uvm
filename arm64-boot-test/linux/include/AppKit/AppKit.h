@@ -30,6 +30,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (readonly, strong) NSNotificationCenter *notificationCenter;
 @property (class, readonly, strong) NSWorkspace *sharedWorkspace;
 - (NSImage *)iconForFile:(NSString *)f;
+- (BOOL)openURL:(NSURL *)u;
 - (BOOL)setIcon:(NSImage *)i forFile:(NSString *)f options:(NSUInteger)o;
 - (NSImage *)iconForFileType:(NSString *)t;
 @end
@@ -121,6 +122,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @property (strong) NSFont *font;
 @property (weak) id target;
 @property SEL action;
+@property NSInteger tag;
 @end
 @interface NSTextField : NSControl
 @property (copy) NSString *placeholderString;
@@ -174,6 +176,7 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 + (instancetype)buttonWithTitle:(NSString *)t target:(id)o action:(SEL)a;
 + (instancetype)checkboxWithTitle:(NSString *)t target:(id)o action:(SEL)a;
 @property NSInteger state;
+@property BOOL allowsMixedState;
 @end
 @interface NSPopUpButton : NSButton
 @property (strong) NSMenu *menu;
@@ -245,7 +248,7 @@ FRAMEWORK NSString *const NSFontAttributeName, *const NSForegroundColorAttribute
 @property NSUInteger borderType;
 @property BOOL hasVerticalScroller;
 @end
-enum { NSTableViewFirstColumnOnlyAutoresizingStyle = 5 };
+enum { NSTableViewLastColumnOnlyAutoresizingStyle = 4, NSTableViewFirstColumnOnlyAutoresizingStyle = 5 };
 @class NSTableView;
 @interface NSTableColumn : NSObject
 @property (copy) NSString *identifier, *title;
@@ -260,6 +263,7 @@ enum { NSTableViewFirstColumnOnlyAutoresizingStyle = 5 };
 @optional
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)c row:(NSInteger)r;
 - (void)tableViewSelectionDidChange:(NSNotification *)n;
+- (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)r;
 @end
 @interface NSTableView : NSControl
 @property (weak) id<NSTableViewDataSource> dataSource;
@@ -269,9 +273,30 @@ enum { NSTableViewFirstColumnOnlyAutoresizingStyle = 5 };
 @property BOOL usesAlternatingRowBackgroundColors, allowsEmptySelection;
 @property CGFloat rowHeight;
 @property SEL doubleAction;
+@property (readonly, copy) NSArray<NSTableColumn *> *tableColumns;
+- (NSInteger)rowForView:(NSView *)v;
 - (void)addTableColumn:(NSTableColumn *)c;
 - (void)reloadData;
 - (void)selectRowIndexes:(NSIndexSet *)i byExtendingSelection:(BOOL)e;
+@end
+@class NSOutlineView;
+@protocol NSOutlineViewDataSource <NSObject>
+@optional
+- (NSInteger)outlineView:(NSOutlineView *)v numberOfChildrenOfItem:(id)i;
+- (id)outlineView:(NSOutlineView *)v child:(NSInteger)n ofItem:(id)i;
+- (BOOL)outlineView:(NSOutlineView *)v isItemExpandable:(id)i;
+@end
+@protocol NSOutlineViewDelegate <NSObject>
+@optional
+- (NSView *)outlineView:(NSOutlineView *)v viewForTableColumn:(NSTableColumn *)c item:(id)i;
+- (BOOL)outlineView:(NSOutlineView *)v shouldSelectItem:(id)i;
+@end
+@interface NSOutlineView : NSTableView
+@property (weak) id<NSOutlineViewDataSource> dataSource;
+@property (weak) id<NSOutlineViewDelegate> delegate;
+@property (assign) NSTableColumn *outlineTableColumn;
+- (id)itemAtRow:(NSInteger)r;
+- (void)expandItem:(id)i;
 @end
 typedef NSString *NSPasteboardType;
 @class NSPasteboard, NSPasteboardItem;
@@ -311,7 +336,11 @@ FRAMEWORK NSNotificationName const NSApplicationDidBecomeActiveNotification;
 - (void)windowDidEnterFullScreen:(NSNotification *)n;
 - (void)windowDidEndLiveResize:(NSNotification *)n;
 @end
+@class NSAppearance;
 @interface NSWindow : NSResponder
+@property (strong) NSAppearance *appearance;
+@property CGFloat alphaValue;
+- (void)orderFront:(id)s;
 @property BOOL hidesOnDeactivate;
 @property (weak) id<NSWindowDelegate> delegate;
 @property NSUInteger styleMask;
@@ -367,6 +396,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @property (readonly, strong) NSWindow *window;
 @property (readonly, copy) NSArray<NSButton *> *buttons;
 - (NSButton *)addButtonWithTitle:(NSString *)t;
++ (NSAlert *)alertWithError:(NSError *)e;
 - (NSInteger)runModal;
 @end
 @interface NSSavePanel : NSWindow
@@ -387,6 +417,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 - (NSMenu *)applicationDockMenu:(NSApplication *)a;
 @end
 @interface NSAppearance : NSObject
++ (NSAppearance *)appearanceNamed:(NSString *)n;
 - (void)performAsCurrentDrawingAppearance:(void (^)(void))b;
 @end
 @interface NSRunningApplication : NSObject
@@ -427,7 +458,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 FRAMEWORK NSApplication *NSApp;
 
 @interface NSColor : NSObject
-@property (class, readonly, strong) NSColor *windowBackgroundColor, *secondaryLabelColor;
+@property (class, readonly, strong) NSColor *windowBackgroundColor, *secondaryLabelColor, *labelColor, *systemOrangeColor;
 @property (class, readonly, strong) NSColor *blackColor, *clearColor, *textColor;
 @property (readonly) CGColorRef CGColor __attribute__((objc_returns_inner_pointer));
 + (NSColor *)colorWithSRGBRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a;

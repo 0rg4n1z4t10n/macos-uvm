@@ -1570,9 +1570,11 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"tests"] && argc > 3) {
             NSMutableArray *words = [NSMutableArray array];
             for (int i = 3; i < argc; i++) [words addObject:@(argv[i])];
+            const bool fresh = [words.firstObject isEqual:@"--new"], on = [words.firstObject isEqual:@"--go-on"];
+            if (fresh || on) [words removeObjectAtIndex:0];
             NSArray *parts = tests_parts(words);
             if (!parts) return 2;
-            if (![@(argv[2]) isEqual:@"plan"]) return tests_run(@(argv[2]), parts);
+            if (![@(argv[2]) isEqual:@"plan"]) return tests_run(@(argv[2]), parts, fresh);
             for (NSString *p in parts) printf("%s\n", p.UTF8String);
             return tests_plan(parts), 0;
         }

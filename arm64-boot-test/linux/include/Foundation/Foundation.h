@@ -201,6 +201,8 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 @end
 
 @interface NSMutableSet<T> : NSObject <NSFastEnumeration>
+@property (readonly, copy) NSArray<T> *allObjects;
+- (void)removeAllObjects;
 + (instancetype)set;
 - (void)addObject:(id)o;
 - (BOOL)containsObject:(id)o;
@@ -286,6 +288,8 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @property (readonly, copy) NSDictionary<NSString *, id> *fileAttributes;
 @end
 @interface NSFileManager : NSObject
+- (BOOL)removeItemAtURL:(NSURL *)u error:(NSError **)e;
+- (BOOL)copyItemAtURL:(NSURL *)a toURL:(NSURL *)b error:(NSError **)e;
 @property (readonly, copy) NSString *currentDirectoryPath;
 @property (class, readonly, strong) NSFileManager *defaultManager;
 - (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)p error:(NSError **)e;
@@ -392,6 +396,7 @@ enum { NSAppleEventSendWaitForReply = 3 };
 @property (class, readonly, strong) NSNotificationCenter *defaultCenter;
 - (id)addObserverForName:(NSString *)n object:(id)o queue:(id)q usingBlock:(void (^)(NSNotification *n))b;
 @end
+FRAMEWORK NSString *NSHomeDirectory(void);
 @interface NSUserDefaults : NSObject
 @property (class, readonly, strong) NSUserDefaults *standardUserDefaults;
 - (instancetype)initWithSuiteName:(NSString *)n;
@@ -399,6 +404,8 @@ enum { NSAppleEventSendWaitForReply = 3 };
 - (void)setBool:(BOOL)b forKey:(NSString *)k;
 - (NSInteger)integerForKey:(NSString *)k;
 - (void)setInteger:(NSInteger)v forKey:(NSString *)k;
+- (void)setObject:(id)v forKey:(NSString *)k;
+- (NSArray<NSString *> *)stringArrayForKey:(NSString *)k;
 @end
 typedef NSString *NSNotificationName;
 @interface NSTimer : NSObject

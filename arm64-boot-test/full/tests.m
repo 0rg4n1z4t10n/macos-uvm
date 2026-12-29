@@ -327,6 +327,8 @@ static bool one_part(part p) {
     if (lacks) return keep(@{@"part": name, @"what": @"end", @"result": @"left out", @"seen": lacks}), true;
     double from = now();
     say([NSString stringWithFormat:@"tests: part %@", name]);
+    part tools = {@"recovery", @"27.3.1"};
+    if (full && !is_done(all, @"27.3.1", @"mine", nil) && !here(tools)) keep(@{@"part": @"27.3.1", @"what": @"mine"});
     if (!is_done(all, name, @"mine", nil) && !here(p)) keep(@{@"part": name, @"what": @"mine"});
     double needs = release_disk(release, full), stays = setting("UVM_TESTS_KEEP_GB", 35);
     if (!here(p) && free_gb() - needs < stays) {
@@ -425,16 +427,33 @@ void tests_plan(NSArray<NSString *> *parts) {
         NSDictionary *r = release_named(w[1]);
         if (release_lacks(r, full)) { not++; continue; }
         runs++, tools = tools || full;
-        gb += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += full ? 55 : 6;
+        gb += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(full);
     }
     if (tools) most += 7;
     printf("plan\t%d\t%d\t%.1f\t%.0f\t%.0f\n", runs, not, gb, most, minutes);
 }
 
-int tests_run(NSString *to, NSArray<NSString *> *parts) {
+static bool there(NSString *name) { return !access(at(name).fileSystemRepresentation, R_OK); }
+
+/* A new run leaves only the last one's results there, to be compared with. */
+static void anew(void) {
+    NSFileManager *files = NSFileManager.defaultManager;
+    if (there(@"steps.jsonl")) rename(at(@"steps.jsonl").fileSystemRepresentation, at(@"last.jsonl").fileSystemRepresentation);
+    for (NSString *n in @[@"logs", @"pictures", @"apps", @"parts.txt", @"through.txt", @"report.md", @"report.html", @"results.tsv", @"macos-boot-test-results.zip"]) [files removeItemAtPath:at(n) error:nil];
+}
+
+int tests_run(NSString *to, NSArray<NSString *> *parts, bool fresh) {
     folder = to;
+    if (fresh) anew();
+    if (!parts.count) parts = [[NSString stringWithContentsOfFile:at(@"parts.txt") encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"];
+    if (!parts.count) return printf("error: there is no run to go on with\n"), 2;
     signal(SIGTERM, stop), signal(SIGINT, stop), signal(SIGPIPE, SIG_IGN);
     for (NSString *d in @[@"", @"logs", @"pictures", @"apps"]) [NSFileManager.defaultManager createDirectoryAtPath:at(d) withIntermediateDirectories:YES attributes:nil error:nil];
+    [[parts componentsJoinedByString:@"\n"] writeToFile:at(@"parts.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    NSTask *awake = [NSTask new];
+    awake.executableURL = [NSURL fileURLWithPath:@"/usr/bin/caffeinate"];
+    awake.arguments = @[@"-ims", @"-w", [NSString stringWithFormat:@"%d", getpid()]];
+    [awake launchAndReturnError:nil];
     NSString *trust = at(@"apps");
     trust_all(@[beside(@"uvm-apps")], trust);
     vm_count = (int)[NSFileManager.defaultManager contentsOfDirectoryAtPath:at(@"logs") error:nil].count;
@@ -448,12 +467,39 @@ int tests_run(NSString *to, NSArray<NSString *> *parts) {
             if (!stopped && last == tools) tidy(p);
         }
     if (stopped) vm_stop();
+    else tidy((part){@"recovery", @"27.3.1"}), [@"" writeToFile:at(@"through.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     tests_report(folder);
     say(stopped ? @"tests: stopped. The next start goes on from here" : @"tests: through");
     return stopped ? 3 : 0;
 }
 
 static NSString *seconds_of(id ms) { return [ms intValue] > 0 ? [NSString stringWithFormat:@"%.2f s", [ms doubleValue] / 1000] : @"-"; }
+
+/* The report and the whole table as a page, which every Mac opens. */
+static NSString *page(NSString *report, NSString *table) {
+    NSString *(^safe)(NSString *) = ^(NSString *s) {
+        for (NSArray *a in @[@[@"&", @"&amp;"], @[@"<", @"&lt;"], @[@">", @"&gt;"]]) s = [s stringByReplacingOccurrencesOfString:a[0] withString:a[1]];
+        return s;
+    };
+    NSMutableString *h = [NSMutableString stringWithString:@"<!doctype html><meta charset=utf-8><title>macOS Boot Test</title><style>body{font:13px -apple-system,sans-serif;margin:24px;color-scheme:light dark}"
+                          "table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #8885;padding:3px 7px;text-align:left;vertical-align:top}.failed{color:#d33}.unsteady{color:#c80}.needs{opacity:.6}</style>"];
+    bool in = false;
+    for (NSString *l in [report componentsSeparatedByString:@"\n"]) {
+        const bool row = [l hasPrefix:@"|"];
+        if (row != in) [h appendString:row ? @"<table>" : @"</table>"], in = row;
+        if ([l hasPrefix:@"|--"]) continue;
+        if (row) [h appendFormat:@"<tr><td>%@</tr>", [[safe(l) stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"| "]] stringByReplacingOccurrencesOfString:@" | " withString:@"<td>"]];
+        else if ([l hasPrefix:@"#"]) [h appendFormat:@"<h2>%@</h2>", [safe(l) stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"# "]]];
+        else if (l.length) [h appendFormat:@"<p>%@", [safe(l) stringByReplacingOccurrencesOfString:@"**" withString:@""]];
+    }
+    [h appendString:@"<h2>Everything that was tested</h2><table>"];
+    for (NSString *l in [table componentsSeparatedByString:@"\n"]) {
+        NSArray<NSString *> *w = [safe(l) componentsSeparatedByString:@"\t"];
+        if (w.count > 3) [h appendFormat:@"<tr class=%@><td>%@</tr>", w[3], [w componentsJoinedByString:@"<td>"]];
+    }
+    [h appendString:@"</table>"];
+    return h;
+}
 
 int tests_report(NSString *to) {
     folder = to;
@@ -502,13 +548,14 @@ int tests_report(NSString *to) {
     }
     [r appendFormat:@"\n## What didn't pass\n\n%@", faults.length ? faults : @"Nothing.\n"];
     [clean(r) writeToFile:at(@"report.md") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [page(clean(r), clean(table)) writeToFile:at(@"report.html") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     [clean(table) writeToFile:at(@"results.tsv") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     /* One file to hand on: the tables, and logs and pictures of what failed. */
     NSFileManager *files = NSFileManager.defaultManager;
     NSString *box = at(@"macos-boot-test-results"), *zip = at(@"macos-boot-test-results.zip"), *fresh = at(@"results.new.zip");
     [files removeItemAtPath:box error:nil], [files removeItemAtPath:fresh error:nil];
     [files createDirectoryAtPath:box withIntermediateDirectories:YES attributes:nil error:nil];
-    for (NSString *f in @[@"report.md", @"results.tsv"]) [files copyItemAtPath:at(f) toPath:[box stringByAppendingPathComponent:f] error:nil];
+    for (NSString *f in @[@"report.md", @"report.html", @"results.tsv"]) [files copyItemAtPath:at(f) toPath:[box stringByAppendingPathComponent:f] error:nil];
     for (NSDictionary *d in all) {
         if (d[@"picture"]) [files copyItemAtPath:at([@"pictures" stringByAppendingPathComponent:d[@"picture"]]) toPath:[box stringByAppendingPathComponent:d[@"picture"]] error:nil];
         if (!text(d[@"log"]).length || [d[@"result"] isEqual:@"passed"]) continue;
