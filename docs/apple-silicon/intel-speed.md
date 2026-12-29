@@ -107,6 +107,16 @@ So native's time plus 125 ms can't be reached for a build: the compiler's own in
 - **Letting the guest write its page tables freely**, and looking at them when it says that they changed. An x86 processor may take a new entry without being told, so an entry that was empty needs no word from the guest. We'd have to look at a whole table at each fault. Three quarters of the stores fill empty entries, 0.18 µs each; gain 60 ms a build at most, for a new way to be wrong.
 - **Bringing the neighbours of a page with it**, by a change in the guest's kernel. It saves the way in and out, not the work on each page, and pages that nobody wanted cost as much as the others. Under 100 ms [E].
 
+**What Rootstock says to this** ([its measurements](https://github.com/steelbrain/rootstock/blob/main/docs/measurements.md), read on 29 December). It goes the other way, ARM systems on x86 processors, but is built much like ours, and its author has written down what gained nothing. All its figures are from x86 hosts.
+
+| Its finding | For us |
+|---|---|
+| Where translated code lies in memory is worth 0.6 to 1.6 % in whole programs. How much of it there is counts more: 10 % more lines of hot code cost 1 % | Fits ours: code in the program's own order gained nothing in a build. That idea is closed; shorter code stays open |
+| A second, better translation of hot code was slower in 12 of 12 pairs, and is off | Not to be started here |
+| Joining callees with callers: 6 to 8 % in two programs, nothing in two. Leaving out code that never ran: -6 to +7 % | Not next |
+| macOS itself runs long straight code that comes round a few times; a tenth of the programs' time is in small loops. So the ways into and out of a piece of code weigh most | Fits the flat picture of our starts |
+| **A check in front of each jump to another page costs 2 to 4 %. One check for all pages under one last page table, some 2 MB in Intel's tables, costs 0 to 0.8 %**, as jumps inside such a stretch then go straight | **The one new idea for us.** Our jumps to another page compare a tag for each page, and looking up jumps takes 10 to 11 % of the processors' time in the start of all of 10.15.7 |
+
 ## Causes, and what can be reached
 
 | Gap | Cause, and how we know | Side | What we do | Goal [E] | Can Rosetta do it, or its technique | Leaves the VM |

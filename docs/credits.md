@@ -57,6 +57,7 @@ Facts and ideas only, no code.
 
 | Source | By | Licence | What it helped with |
 |---|---|---|---|
+| [Rootstock](https://github.com/steelbrain/rootstock) | steelbrain | GPL-2.0-or-later or LGPL-3.0-or-later | The reverse of our Intel engine, ARM systems on x86 processors, with its failures and their figures written down: what an engine of this kind has left to win, and what not to try. Read, nothing taken |
 | [Ambrosia](https://github.com/steelbrain/ambrosia) | steelbrain | GPL-2.0-or-later or LGPL-3.0-or-later | Proof that Apple's kernel starts on Apple silicon without Apple's firmware; what the device tree must say |
 | [reims-vgpu](https://github.com/steelbrain/reims-vgpu), [metal2vulkan](https://github.com/steelbrain/metal2vulkan) | steelbrain | GPL-2.0-or-later or LGPL-3.0-or-later; GPL-2.0 and GPL-3.0 texts | How macOS talks to a virtual graphics card |
 | [metal-virtio](https://github.com/defilantech/metal-virtio) | defilantech | Apache-2.0 | Metal over a virtio device |

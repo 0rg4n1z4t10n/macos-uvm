@@ -95,6 +95,7 @@ This keeps QEMU out of our product, so no GPL code comes in. The guest stays an 
 | Project | How far it got | Speed | Licence | Mixes releases? |
 |---|---|---|---|---|
 | [steelbrain's experiment](https://github.com/steelbrain/experiment-macOS-arm64-on-linux-x86): QEMU, the Ambrosia loader and reims-vgpu | macOS 27.0.1 and 27.2.1 with graphics on a Linux PC | SSH after 116 and 124 s on a Ryzen 7 8745H, 4 processors | None stated there; QEMU GPL-2.0, Ambrosia and reims-vgpu GPL/LGPL | No |
+| [Rootstock](https://github.com/steelbrain/rootstock), read on 29 December 2026 | macOS 14, 15, 26 and 27 to the desktop, in a KVM virtual machine with its own translator and monitor inside, on Intel and AMD | SSH answers after 13 to 15.5 s (macOS 26.6.2, Zen 4), QEMU alone 73 to 80 s. Ten programs in a Linux VM at 58 to 108 % of the host's own speed, 80 % in the middle (its author's figures) | GPL-2.0-or-later or LGPL-3.0-or-later | No |
 | [Stela](https://kextcache.com/stela-apple-silicon-macos-x86-pc/): own translator that starts from a USB stick | Some users reached macOS 27's desktop | "Slow"; no figures | GPL. **Its author withdrew it on 22 November 2026** | No |
 | [Anathema](https://github.com/miguelo96/anathema), ARM path: own translator in Rust | Kernel and disk, stops at `launchd` | Slow, takes minutes to that point | MIT, one file GPL | No |
 | [LosOS's QEMU patches](https://github.com/losos-project/desktop/pull/272) | An M1 processor model with Apple's pointer signatures. macOS itself not tried | | Not checked | No |
@@ -113,7 +114,7 @@ This keeps QEMU out of our product, so no GPL code comes in. The guest stays an 
 ### Making it faster
 
 [Captive](https://www.usenix.org/conference/atc19/presentation/spink) (2019) did for this direction what the Hybrid Hypervisor does for the other: 64-bit ARM systems on Intel processors, with the translator inside a VM. It ran 2.2 times as fast as
-QEMU for whole numbers and 6.5 times for floating point. So a translator of our own could bring macOS 27 from about a tenth to perhaps a quarter of native speed (our guess). Intel's memory order is stricter than ARM's, so that part comes free.
+QEMU for whole numbers and 6.5 times for floating point. So we guessed that a translator of our own could bring macOS 27 from about a tenth to perhaps a quarter of native speed. **That was too low:** Rootstock, by the same idea, is at about 80 % for programs and 5 times QEMU's speed for a start (table above). Intel's memory order is stricter than ARM's, so that part comes free.
 It is still a large project, and Intel Macs are going: macOS 26 is their last release, and GitHub's Intel Macs end in August 2027.
 
 ## The three nullmoth repositories
