@@ -7,6 +7,16 @@ command answered inside it. It also shows the recovery system of 19 versions of 
 The guest's system is Apple's recovery system out of the macOS restore image, with our own first process, `uvm-init`, in place of Apple's
 `launchd`. For windows, `launchd` takes over with about 40 of its jobs, among them Apple's window server.
 
+
+## Automatic tests
+
+**Automatic Tests…** opens a window with every release of macOS for Apple silicon that could be found, 11.0.1 to 27.3.1. Pick single ones, a whole major release, the newest of each, or all; the Recovery, all of macOS, or both.
+It then starts each by itself, opens each of its apps, looks whether they draw and end, and lets some do a small job. What fails is tried once more: it counts as *unsteady* if it passes then. A run can be stopped and goes on later.
+**Show Results** opens the table, **Save Results…** gives one small file to pass on. A release that can't be tested is greyed out, with the reason.
+
+The same without the window: `uvm-boot-test tests plan recovery newest` says what a choice downloads, and `uvm-boot-test tests FOLDER --new both 15 14.6.1` runs it (`recovery`, `full` or `both`, then `all`, `newest`, major releases, releases or
+builds). `--go-on` takes up a run that was stopped. The list is `releases.json`; `rig/releases.py` reads the sizes from Apple.
+
 ## Pick and start
 
 1. **Pick a version** in the list at the left. It shows what each one downloads, whether it is on this Mac, and what it takes.
