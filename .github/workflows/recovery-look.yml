@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 88
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 89
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -37,8 +37,12 @@ jobs:
                   continue
               body.setdefault(name, []).append(re.sub(r'^\s*[0-9a-f]+:?\s+', '', l.rstrip()).replace('\t', ' '))
           for n, b in body.items():
-              if any('startupEnableUpdateTimeout' in l or 'CGXUpdaterEnableOnTimeout' in l for l in b) or n == '_CGXUpdaterEnableOnTimeout':
+              if any(re.search(r'(callq|jmp|leaq).*CGXInitialEnableOfDisplayUpdates', l) for l in b):
                   print('--', n[:110], len(b))
-                  for l in [l for l in b if re.search(r'call|"|xmm|^j|test|cmp', l)][:60]: print('    ', l[:130])
+                  k = [i for i, l in enumerate(b) if 'CGXInitialEnableOfDisplayUpdates' in l][0]
+                  for l in b[max(0, k - 14):k + 4]: print('    ', l[:120])
+                  up = [m for m, c in body.items() if any(re.search(r'(callq|jmp|leaq).*' + re.escape(n) + r'\\b', l) for l in c)]
+                  print('     called by', [u[:80] for u in up][:12])
+                  for u in up[:3]: print('       and that by', [m[:80] for m, c in body.items() if any(re.search(r'(callq|jmp|leaq).*' + re.escape(u) + r'\\b', l) for l in c)][:8])
           P
           done
