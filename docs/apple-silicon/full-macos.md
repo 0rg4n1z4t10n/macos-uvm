@@ -137,7 +137,7 @@ So four of Apple's rules are bent: 3, 4, 6 and 7. A ticket from Apple would sett
 
 **Two faults are open.**
 
-- **`iconservicesagent`, which draws icons, crashed** once at nearly every login on one of our disks: damaged memory, or a pointer whose signature is wrong. It starts again and draws the icons. It isn't the card's newest level (it crashed at level 1 too), nor our changes for speed (it crashed with `MEMORY_AHEAD=0`, `PAGE_CHECKS=on`, `KEYS=process` and `KEY_CALLS=all` together), nor a race between processors (it crashed with one). On a disk that had only been shut down properly it didn't crash in 8 starts, and three deliberate power cuts in the first login didn't bring it back. **[G]** Our earlier tests had cut the power while it wrote its stored icons, and it trusts what it finds there.
+- **`iconservicesagent`, which draws icons, crashed** once at nearly every login on one of our disks: damaged memory, or a pointer whose signature is wrong. It starts again and draws the icons. See also [broken.md](broken.md), 28 December: clean disks crash too, so the power cuts are not the cause. It isn't the card's newest level (it crashed at level 1 too), nor our changes for speed (it crashed with `MEMORY_AHEAD=0`, `PAGE_CHECKS=on`, `KEYS=process` and `KEY_CALLS=all` together), nor a race between processors (it crashed with one). On a disk that had only been shut down properly it didn't crash in 8 starts, and three deliberate power cuts in the first login didn't bring it back. **[G]** Our earlier tests had cut the power while it wrote its stored icons, and it trusts what it finds there.
 - **A window came out scrambled** in 2 of about 45 starts, both times Setup Assistant's at a user's first login, once with a part of the menu bar. Counted afterwards: 0 of 12 first logins, 6 at each level of the card. Cause unknown. Recovery hasn't shown it in any picture.
 
 ## How long 27.3.1 takes to start
@@ -152,7 +152,79 @@ Measured on an M5 Max on 28 December 2026, from a disk where the test user had l
 | the desktop's picture | about 7.4 s | 8 |
 | the desktop's picture with the graphics card's compiled programs kept from the start before | 6.6 s | 8 |
 
+**A wait that isn't needed, taken out on 28 December (`CLOCK_WAIT=on` brings it back).** Apple's clock driver, `IOTimeSyncFamily`, looks for a device called `timesync` for 2 s after the kernel's start. The virtual machine's tree has none. The window server connects to `clocksyncd` at its start, that waits for the driver, and the login window waits for the window server. Two changes together:
+
+1. The tree has `/arm-io/timesync` with `local-clock` 0. The driver then does at once what it did after 2 s: it counts by the processor's clock.
+2. The driver then takes a number from the first network card, and waits one more second for further cards. That second is one instruction in the driver, the only place in it where a second is given to a call (checked in 11.3, 11.7.11, 12.6.1, 13.6, 14.6.1, 15.6.1, 26.6.2 and 27.3.1). It's changed in the VM's memory to 0.05 ms.
+
+The driver's service is there 0.96 s after the kernel's start instead of 1.93 s (27.3.1, one start each, from the system's own log). Measured in 27.3.1 on an M5 Max with eight processors, eight starts each in turns and in both orders, load 6 to 8 from other work:
+
+| | with Apple's wait | without |
+|---|---|---|
+| the Dock runs | 4.95 s (4.17 to 5.24) | **3.78 s** (3.20 to 4.60) |
+| the desktop's first picture | 6.80 s (6.44 to 7.06) | **5.81 s** (5.10 to 6.31) |
+| the whole picture | 7.47 s (7.05 to 8.31) | **6.35 s** (5.80 to 6.81) |
+
+**The first command: 1.0 s instead of 2.0.** Since macOS 13 launchd starts what lies in `/Library/LaunchDaemons` only after the list of background items is there (Login Items in System Settings). What lies in `/Library/Apple/System/Library/LaunchDaemons`, Apple's own folder on the Data volume for add-ons, doesn't wait. Our agent's plist lies there now, with the `restricted` mark that Apple's own files there have. The system volume stays unchanged.
+
+| | in `/Library/LaunchDaemons` | in Apple's folder | the same, eight processors |
+|---|---|---|---|
+| 27.3.1, first command | 2.0 s (10 starts) | – | **1.01 s** (0.93 to 1.05, 16 starts) |
+| 13.6, first command | 2.42 s (2.27 to 2.84, 3 starts) | 0.63 s (0.62 to 0.64, 3 starts) | **0.63 s** (3 starts) |
+| 13.6, the Dock runs | 2.78 s (2.77 to 3.12) | 2.88 s (2.84 to 3.05) | **2.43 s** (2.35 to 2.59) |
+
 **An open fault: the logo that stays.** In about a quarter of the starts the Apple logo stays for more than 14 s, up to 22. The login window then waits for the window server, and that for a job on the graphics card (`desktop_window_effects_update`, 150 to 430 ms each). It isn't the kept programs (2 of 8 with them, 2 of 8 without), nor a VM that has been idle, and the Mac's own graphics card was quick at the same time.
+
+## One app without the desktop
+
+Wanted: Terminal, Calculator, Safari or any other app alone on the screen of a full macOS, sooner than the desktop. It works in 27.3.1 since 28 December 2026. The files are in [`arm64-boot-test/full/one-app`](../../arm64-boot-test/full/one-app/README.md).
+
+From the VM's start, eight processors, the card's compiled programs kept, load 5.5 to 5.9 from other work. Median of the starts (lowest to highest).
+
+| App | Window | Picture on the screen | Starts |
+|---|---|---|---|
+| Terminal, with zsh's prompt | **3.09 s** (3.03 to 3.12) | 3.18 s | 5 |
+| Calculator | **3.35 s** (3.34 to 3.45) | 3.75 s | 5 |
+| Safari's start page | **3.85 s** (3.83 to 3.89) | 3.82 s (3.79 to 4.27) | 5 |
+| TextEdit | 3.16 s | 3.75 s | 1 |
+| System Settings | 3.65 s | 4.01 s | 1 |
+| Chess, with its board in 3D | 4.02 s | 4.46 s | 1 |
+| *Calculator beside the whole desktop, card programs not kept* | *7.1 to 9.1 s* | – | 3 |
+
+Pictures are taken every quarter to half second, so the second column can be that much late. The prepared disk holds nothing about any app, and the last three weren't tried while this was made. A command typed into Terminal ran, and Calculator showed 42 after 7 × 6, both without a click before.
+
+### What a login gives an app
+
+- **A session of its own.** Without one the window server says "we don't have a LS session yet", puts no program in front and shows no window. The login window makes it.
+- **The Finder.** The login window counts Dock, Control Centre, SystemUIServer and Finder. Without the Finder it writes "Failed to launch quorum of system applications, logging out immediately". The Dock may be missing, and so may the other two together.
+- **27 agents**: settings (`cfprefsd`), app register (`lsd`), sandbox (`secinitd`, `containermanagerd`), certificates and keychain, clipboard, menu bar, fonts, icons, plug-ins, text input.
+
+### Each change, and why
+
+| Change | Why | What it gave |
+|---|---|---|
+| 465 of 491 agents of the user's session switched off in launchd's list | About 450 services start within a second after the login, and each step of an app's start is 5 to 20 times slower beside them | Calculator's window 3.6 s instead of 6.0 s (3 starts each) |
+| 71 system services switched off in the same way: Wi-Fi, cameras, Find My, analytics, updates, backup, Siri's models | They start beside the login window, before the user's session | 0.2 to 0.3 s |
+| Our helper asks for the app as soon as the session exists | launchd holds back everything that isn't asked for ("on-demand-only mode"), 5.4 s in the start we read | without it the app starts after the Dock |
+| `Installer Progress` is ended at that moment | It draws the login's progress bar, and the login window waits until the bar has run to its end, 0.9 s | the picture about 0.5 s earlier |
+| The app is opened with Apple's `open`, and once more until it's in front | A program started bare gets no "open" event: Terminal then makes no window. While the login lasts no other app may come to the front | the keyboard works at once |
+| The list of apps to reopen is removed when the disk is prepared | A Terminal from the last login started too | – |
+
+### Tried, and no help
+
+- **No login at all**, with a helper of ours in the login window's place. The window server accepts it with Apple's entitlement for that, but the app's windows stay off the screen. `SLSessionOwner` gives a program in an audit session of its own nothing back, and it can't connect any more ("not permitted to connect … before login").
+- **`com.apple.InstallerProgress` switched off for good**: the login waits 2 s longer and the screen stays black.
+- **All four of Dock, Control Centre, SystemUIServer and Finder switched off**: the user is logged out.
+- **Taking over more or less of the VM's memory ahead** (0, 2 or 5 GB): 6.08, 6.15 and 5.91 s, no difference (3 starts each).
+- **Letting the disk's reads go side by side** where a VM keeps its writes apart: 6.23 s against 5.73 s, no gain, so it's not in.
+- Busy processors or an empty file cache alone don't explain the crowd's price: a settled VM opens Calculator in 0.28 to 0.31 s, 0.59 to 0.65 s after `purge`, and 0.32 s beside eight busy loops.
+
+### Open
+
+- The window's three buttons stay grey, as if the window weren't in use, though the keyboard reaches it.
+- What an app does later may ask for something that is off: location, calls, sharing, media keys, Siri. The app tests have to run in this form too.
+- Only 27.3.1 is tried. The lists fit its names.
+- 2.6 s of the 3.1 pass before the user's session is there.
 
 ## 26.6.2: what differs from 27
 

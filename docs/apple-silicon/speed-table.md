@@ -1,0 +1,56 @@
+# How fast every version starts
+
+One place for the figures of every macOS version on Apple silicon. All on the owner's M5 Max (macOS 26.7.2), mains power, experiments session, one VM at a time. "–" is a gap, not a zero. Each figure's round is described in the document named under its table.
+
+## Recovery
+
+First command: from the program's start to the answer of the first command, in the small system (Apple's RAM disk, no window). Apps: from the click to the first real picture on the Mac. Milliseconds, middle of the starts (lowest to highest).
+
+| macOS | First command | Terminal, fresh disk | Terminal, later | Disk Utility, later | Browser, later |
+|---|---|---|---|---|---|
+| 27.3.1 | 220 | 2190 | **1058** (1022 to 1071) | 752 (747 to 774) | 696 (679 to 706) |
+| 27.0 | 215 | 1463, not quite a first start | 1176 (1150 to 1223) | 897 (842 to 913) | 899 (895 to 916) |
+| 26.6.2 | 357 | 2891 | **1069** (1066 to 1072) | 675 (649 to 773) | 729 (696 to 746) |
+| 26.0 | 322 | 2800 | 1608 (1546 to 1623) | 778 (751 to 798) | 874 (859 to 881) |
+| 15.6.1 | 310 | 1709 | **753** (723 to 785) | 567 (541 to 637) | 765 (753 to 864) |
+| 15.0 | 285 | 2018 | 859 (758 to 875) | 686 (600 to 729) | 956 (864 to 974) |
+| 14.6.1 | 138 | 1757 | **817** (809 to 856) | 579 (555 to 712) | 886 (865 to 996) |
+| 14.0 | 136 | 1664 | 820 (771 to 837) | 653 (609 to 674) | 813 (809 to 910) |
+| 13.6 | 137 | 1396 | **735** (665 to 767) | 476 (470 to 482) | 783 (690 to 796) |
+| 13.0 | 161 | 1384 | 739 (649 to 758) | 591 (496 to 613) | 826 (731 to 848) |
+| 12.6.1 | 140 | 744, not quite a first start | **690** (637 to 714) | 525 (447 to 542) | 820 (815 to 920) |
+| 12.0.1 | 128 | 968 | 709 (655 to 714) | 538 (450 to 625) | 869 (782 to 872) |
+| 11.7.11 | – | – | 1036 (1024 to 1115) | 647, one start | 1566, one start |
+| 11.6 | 143 | – | 2436 to 2616, older build | – | – |
+| 11.3 | 112 to 122 | – | 1031, one start | 625, one start | 1516, one start |
+| 11.2.3 | 143 | 3091, older build | 2441, older build, one start | – | – |
+| 11.1 | 141 | – | 2274 to 2305, older build | – | – |
+| 11.0.1 | 140 | – | 1019 (945 to 1022) | 689, one start | 1594, one start |
+
+- Bold: with translated sandbox rules (0.0.42 and later), 27.3.1 seven starts, the others five ([kept.md](kept.md)). The rest of 12 to 27 is from 0.0.40, five starts ([measured.md](measured.md)). A first start of 27.3.1 with 0.0.45 took 3734 ms, 27.0 2726, 26.0 2770, 15.0 1440, 14.0 1310, 13.0 1196, 12.0.1 1144 ([window-tests.md](window-tests.md)).
+- Load of the Mac: 2 to 5 for the first command and 0.0.40, 3 to 7 for the bold ones, of 18 processors.
+- 11.0.1 and 11.7.11: four and six starts with the A12Z's registers answered inside the VM. "Older build": before that change.
+
+## All of macOS
+
+From the VM's start, with a user who had logged in before. Seconds, middle of the starts (lowest to highest).
+
+| macOS | First command | Dock | Finder | Desktop's first full picture | Terminal, from the click | Terminal without a desktop | Load |
+|---|---|---|---|---|---|---|---|
+| 27.3.1 since 28 December, eight processors, agent in Apple's folder, no clock wait, 8 starts | **1.0** | **3.8** | 4.4 | **5.8** first picture, 6.3 whole | – | **3.1** (3.0 to 3.1, 5 starts) | 6 to 8 |
+| 27.3.1 before, 8 starts | 2.0 | 5.4 | – | 7.4, or 6.6 with the card's compiled programs kept | – | – | 4 to 6 |
+| 26.6.2, 6 starts | 2.2 | 4.2 | 5.1 | 7.7 (6.3 to 8.8) | – | – | 4.7 to 7.0 |
+| 15.6.1, 5 starts | 2.4 | 3.7 | 3.8 | 5.8 (5.1 to 6.3) | – | – | 4.7 to 8.5 |
+| 14.6.1, 5 starts | 2.3 | 3.2 | 3.6 | 6.0 (5.6 to 6.3) | – | – | 5.2 to 6.4 |
+| 13.6, 5 starts | 2.7 | 3.1 | 3.2 | 5.3 (5.1 to 8.1) | – | – | 3.0 to 3.6 |
+| 12.6.1, 5 starts | 0.64 | 2.6 | 2.7 | 4.3 (4.3 to 4.8) | – | – | 5.2 to 6.7 |
+| 11.7.11 | – | – | – | – | – | – | |
+
+- Four processors, 8 GB, nothing trimmed, from [full-macos.md](full-macos.md). A start on a fresh disk hasn't been timed apart in any version.
+- In about one start of four of 27.3.1 the Apple logo stays several seconds longer (see [broken.md](broken.md)).
+
+## What's missing, and what it costs
+
+- Terminal from the click in all of macOS: no version yet. Terminal alone without a desktop: only 27.3.1 ([how](full-macos.md#one-app-without-the-desktop)). The other versions need their disks again.
+- The fresh start of all of macOS: needs each version's disk, 11.5 to 26 GB from Apple a version. Taken along whenever a disk is made anyway, never fetched for this alone.
+- 11.7.11's first command in Recovery, and five starts each for the versions with one: minutes each, their disks are there.
