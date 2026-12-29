@@ -23,4 +23,9 @@ for job in com.apple.apsd com.apple.icloud.findmydeviced com.apple.findmydeviced
   [ -e "$job.plist" ] && mv "$job.plist" /usr/local/uvm/apple/ && echo "out: $job" || echo "no file for $job"
 done
 cd /
+# 10.14's CoreText calls a library that its recovery hasn't got, unless the disk is read-only: that is how it tells a recovery. Ours can be written, see otsvg.c.
+if [ "$(sw_vers -productVersion | cut -d. -f1-2)" = 10.14 ] && [ ! -e /System/Library/PrivateFrameworks/OTSVG.framework ]; then
+  mkdir -p /System/Library/PrivateFrameworks/OTSVG.framework/Versions/A
+  part 4 /System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG
+fi
 return

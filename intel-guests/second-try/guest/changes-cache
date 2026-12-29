@@ -2,9 +2,9 @@
 # macOS makes its cache with is there, but not the lists of files that it goes by; run.sh has made one. It also leaves out each library that names one which isn't
 # there, though most may do without it, so uvm-stubs puts empty ones in those places. The libraries' files stay: the loader takes one out of the cache only if its
 # file is there with the time and the number that the cache holds. With -dylibs_removed_in_mastering it is the other way round: a file that is still there wins.
-part 4 /usr/local/uvm/uvm-stubs
+part 5 /usr/local/uvm/uvm-stubs
 mkdir -p /private/var/db/dyld /System/Library/Receipts
-/bin/dd if=/s of=/System/Library/Receipts/com.apple.pkg.uvm.bom bs=1048576 skip=5 2> /dev/null
+/bin/dd if=/s of=/System/Library/Receipts/com.apple.pkg.uvm.bom bs=1048576 skip=6 2> /dev/null
 /usr/local/uvm/uvm-stubs / /usr/lib /System/Library
 /usr/bin/update_dyld_shared_cache -force > /cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
 grep -v '@rpath\|not in .bom' /cache.txt | cut -c1-900 | tail -60

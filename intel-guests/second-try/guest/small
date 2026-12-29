@@ -1,5 +1,5 @@
-[ -d /System/Applications ] && a=/System; export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root; DYLD_PRINT_WARNINGS=1 $a/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/var/tmp/terminal.txt 2>&1 &
-/usr/local/uvm/uvm-hand wait 90 Terminal; /usr/local/uvm/uvm-hand windows
+[ -d /System/Applications ] && a=/System; export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root; DYLD_PRINT_WARNINGS=1 $a/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /private/var/tmp/terminal.txt 2>&1 & echo $! > /private/var/tmp/terminal.pid
+/usr/local/uvm/uvm-hand wait 90 Terminal & h=$!; while kill -0 $h 2> /dev/null; do kill -0 $(cat /private/var/tmp/terminal.pid) || { sleep 1; kill $h; }; sleep 0.1; done; /usr/local/uvm/uvm-hand windows
 sleep 1; /usr/local/uvm/uvm-hand type 'sw_vers; ls /'; /usr/local/uvm/uvm-hand key 36; sleep 6; grep -v SCT /private/var/tmp/terminal.txt | head -20
 /usr/local/uvm/uvm-hand drivers
 ls /private/var/db/dyld; DYLD_PRINT_WARNINGS=1 DYLD_PRINT_SEGMENTS=1 /usr/bin/sw_vers > /private/var/tmp/loader.txt 2>&1; grep -i closure /private/var/tmp/loader.txt | head -5; echo "libraries out of the cache: $(grep -c 'from dyld cache' /private/var/tmp/loader.txt), from their files: $(grep -c 'dyld: Mapping' /private/var/tmp/loader.txt)"
