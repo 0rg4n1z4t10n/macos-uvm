@@ -52,12 +52,15 @@ static void ways_ready(int part) {
     ensure_code_cleared(part, way_end[part]);
 }
 
+#include "waits.h"
+
 static u32 *way_out(u32 *site, u64 target, int kind) {
     u32 *trap = way_at[cur_part] -= 4;
     trap[0] = 0xD4000001u | (u32)(kind == SVC_CALL ? SVC_CALL : SVC_JCC) << 5;
     trap[1] = (u32)target;
     trap[2] = (u32)(target >> 32);
     trap[3] = (u32)(trap - site);
+    join_wait(trap, target);
     return trap;
 }
 

@@ -39,16 +39,20 @@ Pedro's target of 29 December 2026, 07:07 UTC: "Your goal should with within 125
 
 | Job | Native [M] | Rosetta [M] | Our VM [M] | To Rosetta | To native |
 |---|---|---|---|---|---|
-| 24 C files and 3 links, one at a time | 1,200 ms | 2,740 | 3,670 | **930 ms** | 2,470 |
-| The same, four at a time | 340 ms | 750 | 1,240 | **490 ms** | 900 |
+| 24 C files and 3 links, one at a time, fixed addresses | 1,140 ms | 2,525 | 2,550 to 2,560 | **30 ms, met** | 1,410 |
+| The same, four at a time | 328 ms | 703 | 776 to 820 | **75 to 115 ms, met** | 450 to 490 |
+| One at a time, addresses drawn once for each start of the VM | | | 3,020 to 3,050 | 500 to 530 ms | |
+| The same, four at a time | | | 930 to 950 | 230 to 250 ms | |
+| One at a time, addresses drawn by macOS for each program, as it comes | | | about 5,600, other work beside it | 3,100 ms | |
+| The same, four at a time | | | about 3,250 | 2,550 ms | |
 | Starting a program | 1.0 ms | 6.3 | 6.8 to 6.9 | 0.6 ms | 5.9 ms |
 | Every other job of the first table | | | | Under 1 ms | Under 1 ms |
 
-Programs lie at addresses drawn once for each start of the VM, or fixed. So the target is met everywhere but in the builds, and there it is a matter of what the engine does beside running code.
+So the target is met everywhere with fixed addresses, and not yet in the builds with the settings that a user would keep. The first figures are from one round on 29 December, 08:34 UTC, with little other work on the Mac; the programs from 07:45. Our VM's come from its second and later starts, with what the first one kept.
 
-All three columns are from one round with the Mac to itself, 29 December, 07:45 UTC; our VM's from its second start, with what the first one kept.
+**What macOS's own drawing costs** [counted]: a program lies elsewhere in each process, so a million pieces of translated code a second are copied to their new address, 0.76 µs each. That is the whole difference. Next: code that doesn't care where its program lies, so that all processes share one translation.
 
-**Where the 3.67 s of the build with one file at a time go** [M, a thousand samples a second; processors that wait for work are left out]:
+**Where 3.67 s of the build with one file at a time went at 07:45** [M, a thousand samples a second; processors that wait for work are left out]:
 
 | Part | ms | What it is | Can it go? |
 |---|---|---|---|
@@ -59,9 +63,24 @@ All three columns are from one round with the Mac to itself, 29 December, 07:45 
 | Outside the VM, new translations | 185 | 98,000 at 3.7 µs in three builds | Most of it: they are the ones that a start still makes anew |
 | Outside the VM, code let go | 185 | 158,000 pages, as processes end | Most of it: an address space that ends can be forgotten as a whole |
 
-So 1.4 s are the engine's own work, and 0.93 s are missing to Rosetta: the target needs six tenths of that work gone. The way to native's 1.2 s is another matter: there the compiler's own code would have to run as fast as code made for this processor, and Rosetta doesn't reach that either.
+So 1.4 s were the engine's own work, and 0.93 s were missing to Rosetta: the target needed six tenths of that work gone. The way to native's 1.2 s is another matter: there the compiler's own code would have to run as fast as code made for this processor, and Rosetta doesn't reach that either.
 
 **Done that morning, together 0.3 s:** a program goes on in the middle of its code after a page fault (400,000 times in three builds), the first question for a page brings all that is known of it (190,000 questions left of 600,000), and a page table that is being taken down is let go after eight entries.
+
+**Where 2.98 s go an hour later** [M]: the compiler 1,670 ms, the guest's kernel 240, jumps looked up 140, ways into the monitor and out 130, page tables 150, the host 240, the rest of the monitor 340, nobody at work 60. What did it: code that begins in the last bytes of a page, and libraries that lie at more than four addresses, were still private to each process, 360,000 of the 380,000 pieces that three builds translated anew. Both are shared now. Jumps to another page compare a tag; that alone gained nothing, as long as a third of the code was made anew for each process and its ways with it.
+
+**Then the compiler's own code, 0.4 s more.** The same piece of Intel code (LLVM's library, 2 MB of it, all paths from its functions) took 1.57 million ARM words and takes 0.62 million now [counted on Linux]:
+
+| Cut | Words left |
+|---|---|
+| Before | 1.57 million |
+| Flags are kept only where something reads them. They were exact at each instruction that could fault, for the frame of a page fault, which nobody reads them from but a debugger | 1.27 |
+| A jump to a later place in the same block goes there. It got a block of its own, with a copy of all that follows | 1.06 |
+| A block ends where another one begins, in place of copying it | 0.75 |
+| Pushes and pops in a row have one form. They had two, one for the usual case that they stay in one page | 0.65 |
+| The auxiliary carry isn't kept for code that isn't looked at. In 64-bit code only `lahf` and `pushf` show it | 0.62 |
+
+The last one and the first are the only ones that a program could see, and none that a compiler made looks there; `UVM_VMM_ENGINE_DENSE=0` gives the exact form back. 2,500 functions of random instructions give what an Intel processor gives, in both forms.
 
 ## Causes, and what can be reached
 

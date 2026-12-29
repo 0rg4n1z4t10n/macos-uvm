@@ -20,6 +20,14 @@ case $(sw_vers -productVersion) in 10.1[34]*)
 esac
 mkdir -p /var/log/dm /var/root/Library/Keychains /var/root/Library/Containers /var/tmp/RecoveryTemp /var/tmp/InstallerCookies /var/tmp/OSISPredicateUpdateProductTemp
 mkdir -p -m 1777 /var/db/mds
+# 10.13's window server waits until no driver is busy, and this one waits 5 s for the driver of a chip that isn't there. run.sh takes both out of the kernel file, this keeps the
+# loader of drivers from starting them.
+case $(sw_vers -productVersion) in 10.13*)
+  for f in IOBluetoothFamily.kext IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext; do
+    sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' /System/Library/Extensions/$f/Contents/Info.plist
+  done
+  touch /System/Library/Extensions ;;
+esac
 /usr/sbin/kextcache -system-caches || echo "kextcache: $?"
 ls -lR /System/Library/Caches || true
 # Services that start by themselves and that no window asks for: push messages, Find My, Bluetooth, Wi-Fi's firmware, a web filter, the installer's log, the

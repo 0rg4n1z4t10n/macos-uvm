@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 #define SYSCALL(n) (0x2000000 | (n))
-enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_mprotect = 74, SYS_reboot = 55, SYS_select = 93, SYS_mmap = 197, SYS_sysctlbyname = 274 };
+enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_munmap = 73, SYS_mprotect = 74, SYS_reboot = 55, SYS_select = 93, SYS_mmap = 197, SYS_sysctlbyname = 274 };
 
 static long
 call(long n, long a, long b, long c, long d, long e, long f)

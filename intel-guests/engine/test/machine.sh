@@ -27,4 +27,4 @@ rm -rf "$work/root"
 order=multi; [ "$(uname -m)" = x86_64 ] || order=single
 timeout "$seconds" qemu-system-aarch64 -M virt,virtualization=on,gic-version=3 -cpu max,cntfrq=24000000,lpa2=off,sve=off,pauth-impdef=on \
   -smp "$cpus" -m "$mem" -accel tcg,thread=$order -kernel "$KERNEL" -initrd "$work/initrd" -nographic -no-reboot -nic none \
-  -append "console=ttyAMA0 quiet loglevel=4 rdinit=/init panic=-1 mitigations=off nokaslr" < /dev/null | tr -d '\r'
+  -append "arm64.nomops console=ttyAMA0 quiet loglevel=4 rdinit=/init panic=-1 mitigations=off nokaslr" < /dev/null | tr -d '\r'

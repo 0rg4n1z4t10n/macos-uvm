@@ -31,7 +31,7 @@ for f in /System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist; do [ ! 
 cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console
-[ ! -x /uvm-stacks ] || { /uvm-stacks Terminal 28 200 & /uvm-stacks coreaudiod 60 100 & /uvm-stacks com.apple.audio.DriverHelper 60 100 & }
+[ ! -x /uvm-stacks ] || { /uvm-stacks Terminal 45 200 & /uvm-stacks WindowServer 14 400 & /uvm-stacks kextd 14 400 & }
 (which ioreg; for t in 1 1 1 1 2 6; do sleep $t; echo UVM-BUSY; ioreg -w 0 | grep -E 'busy [1-9]' | cut -c1-150 | head -12; done) > /dev/console 2>&1 &
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
 exec /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /dev/console 2>&1

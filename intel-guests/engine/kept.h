@@ -482,6 +482,7 @@ void tr_census(void) {
     fprintf(stderr, "engine: %llu returns from a fault or an interrupt went on in the middle of a block\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->resumed);
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
     fprintf(stderr, "engine: %llu calls and %llu jumps to another page looked up or checked on their way, %u words lead to a check\n", (unsigned long long)stats.call_tails, (unsigned long long)stats.jump_tails, tag_way_count);
+    fprintf(stderr, "engine: ways joined ahead of their first use: %llu within a page or program, %llu to another page\n", (unsigned long long)joined_straight, (unsigned long long)joined_pages);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu with another of their page, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->around,
             (unsigned long long)stats.pages_found);

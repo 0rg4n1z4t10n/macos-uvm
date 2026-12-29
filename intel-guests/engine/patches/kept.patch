@@ -383,7 +383,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      mon_lock();
      me->lock_site = 4;
      if (smp && (!w.all_tracked || __atomic_load_n(&pt_write_seq, __ATOMIC_RELAXED) != walk_seq)) {
-@@ -3930,6 +4118,76 @@
+@@ -3930,6 +4118,78 @@
      return true;
  }
  
@@ -442,7 +442,9 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
 +    if (me->resume[slot].rip != rip || me->resume[slot].cr3 != c->cr3 || me->resume[slot].cpl != c->cpl || c->compat || c->tr_flushed)
 +        return 0;
 +    me->resume[slot].rip = 0;
-+    const u32 block = me->resume[slot].block;
++    const u32 block = me->resume[slot].block, second = (OFF_BLOCKS2 - OFF_BLOCKS) / sizeof(BlockEntry);
++    if (block < second ? block >= c0->block_count : block - second >= c0->block_count_private) // the code cache was emptied while the program was away
++        return 0;
 +    const BlockEntry *b = (BlockEntry *)PRIV(OFF_BLOCKS) + block;
 +    const PcMap *m = (PcMap *)PRIV(OFF_PCMAP) + b->map_off + me->resume[slot].map;
 +    const u64 entry = PRIV_VA + OFF_CC + (u64)b->arm_off * 4;
@@ -460,7 +462,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  static void deliver(u32 vector, u32 err, bool has_err, u64 ret_rip, bool sw_int) {
      if (!c->model_kernel) {
          shim_fault(vector, err, ret_rip, c->far);
-@@ -3960,6 +4218,8 @@
+@@ -3960,6 +4220,8 @@
      }
      if (deliver_depth >= 3)
          stop(STOP_TRIPLE_FAULT, ret_rip, vector, err, c->cr2);
@@ -469,7 +471,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      deliver_depth++;
      u64 gate[2];
      if ((vector * 16 + 15) > c->idtr_limit ||
-@@ -4540,7 +4800,8 @@
+@@ -4540,7 +4802,8 @@
      c->seg_sel[1] = (u16)cs;
      c->seg_sel[2] = (u16)ss;
      set_mode(new_cpl, to_compat);
@@ -479,7 +481,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  }
  
  // The page of [va, va + n) that refused the access, as the fault it is.
-@@ -5984,6 +6245,7 @@
+@@ -5984,6 +6247,7 @@
  }
  
  void mon_sync(void) {
@@ -487,7 +489,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      u32 ec = (u32)(c->esr >> 26);
      u32 n = (u32)c->esr & 0xffff;
      u64 prof_t0 = RSR(cntvct_el0), prof_pt = c->stat_pt_writes, prof_fill = c->stat_fills, prof_dev = c->stat_mmio + c->stat_mmio_vm;
-@@ -6479,6 +6741,7 @@
+@@ -6479,6 +6743,7 @@
  }
  
  void mon_irq(void) {
@@ -495,7 +497,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      c->irq_ack_gen++;
      if (me->smc_held)
          __atomic_store_n(&me->smc_held, 0, __ATOMIC_RELEASE);
-@@ -6506,6 +6769,10 @@
+@@ -6506,6 +6771,10 @@
      hole_entry_ram = desc_hole[1];
      if (desc_hole[2])
          priv_ipa = desc_hole[2];
@@ -506,7 +508,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      if (!((RSR(id_aa64mmfr0_el1) >> 4) & 0xf)) // ASIDBits 0: 8-bit ASIDs (M1..M3)
          asid8 = true;
      // Shared kernel tables are for 8-bit-ASID hosts (M1..M3), where a guest with hundreds of processes otherwise refills the
-@@ -6522,7 +6789,7 @@
+@@ -6522,7 +6791,7 @@
          view_rs_prepare(c->view);
      c->x[R_RS] = me->rs_saved[c->view];
      c->rs_top = view_rs_top(c->view);
@@ -1064,7 +1066,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  static void remember_reads(HostBlock *hb, u64 rip) {
      u64 page_end = (rip & ~0xfffULL) + 4096, lo = fetch_lo, hi = fetch_hi < page_end ? fetch_hi : page_end;
      u32 end = cur_part ? READ_COPY_BYTES : READ_COPY_BYTES / 2;
-@@ -953,7 +983,7 @@
+@@ -953,19 +983,23 @@
          *head = idx + 1;
          hb->on_page = true;
      }
@@ -1073,7 +1075,13 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          hb->next_in_view = view_head[key];
          view_head[key] = idx + 1;
          hb->on_view = true;
-@@ -966,6 +996,9 @@
+     }
+     map_insert((int)key, rip, idx + 1);
+     last_tr_block = hb;
++    join_block(hb);
+     res->arm = tr_cc_va(entry);
+     res->frames[0] = hb->frame[0];
+     stats.reused++;
      return true;
  }
  
@@ -1083,7 +1091,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  // A block joins the chains that find it to kill it.
  static void link_block(u32 idx) {
      HostBlock *hb = &hblocks[idx];
-@@ -985,7 +1018,7 @@
+@@ -985,7 +1019,7 @@
          hb->next_on_page[1] = *head;
          *head = idx + 1;
      }
@@ -1092,7 +1100,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          hb->next_in_view = view_head[hb->view];
          view_head[hb->view] = idx + 1;
      }
-@@ -1082,6 +1115,9 @@
+@@ -1082,6 +1116,9 @@
      return done;
  }
  
@@ -1102,7 +1110,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  static TrResult do_translate(int key, int view, u64 cr3, int cpl, u64 rip, bool single) {
      (void)view;
      u64 t0 = tr_timing ? mach_absolute_time() : 0;
-@@ -1092,14 +1128,15 @@
+@@ -1092,14 +1129,15 @@
      walk_cpl = cpl;
      fetch_cache_valid = 0;
      fetch_cache_next = 0;
@@ -1120,7 +1128,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      tr_cc = cc_cursor[cur_part];
      int count = 0;
      u64 pc = rip, page = rip & ~0xfffULL, frame;
-@@ -1108,7 +1145,8 @@
+@@ -1108,7 +1146,8 @@
              res.unprotected = frame + 1;
              return res;
          }
@@ -1130,7 +1138,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              if (tr_timing)
                  stats.translate_ns += mach_absolute_time() - t0;
              return res;
-@@ -1121,9 +1159,35 @@
+@@ -1121,9 +1160,35 @@
      fetch_walk(rip, &gpa0);
      res.frames[0] = gpa0 & ~0xfffULL;
      compile_inputs_begin(rip, cpl, tr_compat, (u32)key, res.frames[0], single);
@@ -1166,7 +1174,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              if (!fetch_walk((pc | 0xfff) + 1, &gpa1))
                  gpa1 = ~0ULL;
              if (!single && frame_unprotected((pc | 0xfff) + 1, &frame)) {
-@@ -1133,6 +1197,8 @@
+@@ -1133,6 +1198,8 @@
                  return res;
              }
          }
@@ -1175,7 +1183,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          x86_decode(pc, &list[count]);
          Insn *in = &list[count];
          if (in->op == OP_BAD && in->why && !strcmp(in->why, "FETCH_FAULT")) {
-@@ -1147,7 +1213,8 @@
+@@ -1147,7 +1214,8 @@
          if (in->op == OP_BAD || in->op == OP_UD)
              compile_inputs_reject(TR_CI_UNSUPPORTED);
          if (!single && in->op == OP_JMP && in->target > in->rip &&
@@ -1185,7 +1193,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              pc = in->target;
              count++;
              jmps_followed++;
-@@ -1163,39 +1230,46 @@
+@@ -1163,39 +1231,46 @@
          }
      } while (!single && count < MAX_INSNS && !insn_is_terminator(&list[count - 1]) && (pc & ~0xfffULL) == page);
  
@@ -1246,7 +1254,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      tr_alignment_forget();
      u32 *run_done = NULL;
      int run_end = -1;
-@@ -1208,7 +1282,7 @@
+@@ -1208,7 +1283,7 @@
          insn_arm[i] = tr_cc;
          // Alignments checked earlier hold on the way down the block only: a branch back to here comes with other register values.
          bool joined = !tr_alignment_keeps(in);
@@ -1255,7 +1263,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              joined = list[j].target == in->rip;
          if (joined)
              tr_alignment_forget();
-@@ -1220,7 +1294,7 @@
+@@ -1220,7 +1295,7 @@
          pc_map_used[cur_part]++;
          stats.insns++;
          if (!run_done && !single) {
@@ -1264,7 +1272,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              bool entered = false; // a branch in the block to a later member would arrive with rsp not yet moved
              for (int j = 0; j < count && len; j++)
                  for (int k = 1; k < len; k++)
-@@ -1453,10 +1527,27 @@
+@@ -1453,10 +1528,27 @@
      }
      if (run_done)
          *run_done |= (u32)(tr_cc - run_done) & 0x3ffffff;
@@ -1294,7 +1302,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          HostBlock *fhb = (fhit && !hblocks[fhit - 1].dead && hblocks[fhit - 1].view == (u32)key) ? &hblocks[fhit - 1] : NULL;
          u32 *fdst = fhb ? (cc_base + fhb->entry_word) : NULL;
          i64 fd = fdst ? (fdst - tr_cc) : 0;
-@@ -1469,11 +1560,14 @@
+@@ -1469,11 +1561,14 @@
                  b_rel((int)id);
              } else {
                  svc(SVC_DIRECT);
@@ -1311,7 +1319,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          }
      }
      for (int i = 0; i < pend_count; i++) {
-@@ -1522,12 +1616,7 @@
+@@ -1522,12 +1617,7 @@
                  }
              }
          }
@@ -1325,7 +1333,15 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      }
      compile_inputs_finish();
      (void)tail;
-@@ -1576,9 +1665,11 @@
+@@ -1566,6 +1656,7 @@
+     hb->entry_word = (u32)(start - cc_base);
+     hblock_entry_words[idx] = hb->entry_word;
+     last_tr_block = hb;
++    join_block(hb);
+     hb->frame[0] = res.frames[0];
+     hb->frame[1] = res.frames[1];
+     hb->cpl = (u8)cpl;
+@@ -1576,9 +1667,11 @@
      if (!single)
          remember_reads(hb, rip);
      link_block(idx);
@@ -1337,7 +1353,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      be->arm_off = (u32)(start - cc_base);
      be->arm_words = (u32)(tr_cc - start);
      be->map_off = map0;
-@@ -1591,11 +1682,16 @@
+@@ -1591,11 +1684,16 @@
      ctx_ptr->block_count = hblock_count[0];
      ctx_ptr->block_count_private = hblock_count[1];
      cc_cursor[cur_part] = tr_cc;
@@ -1357,7 +1373,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      res.arm = tr_cc_va(start);
      if (tr_timing)
          stats.translate_ns += mach_absolute_time() - t0;
-@@ -1778,7 +1874,7 @@
+@@ -1778,7 +1876,7 @@
              movimm(S1, 0x200);
              logic_sh(1, 1, 0, S0, S0, S1, 0, 0);
              ldst(0, 8, S0, a);
@@ -1366,7 +1382,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              a.imm = __builtin_offsetof(EngineCtx, irq_shadow_rip);
              ldst(0, 8, S1, a);
              a.imm = __builtin_offsetof(EngineCtx, irq_pending);
-@@ -1999,6 +2095,7 @@
+@@ -1999,6 +2097,7 @@
      }
  }
  
@@ -1374,7 +1390,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  void tr_init(const TrConfig *config) {
      cfg = *config;
      if (cfg.profile_invalidations && (mach_timebase_info(&invalidation_timebase) != KERN_SUCCESS || !invalidation_timebase.denom))
-@@ -2010,6 +2107,8 @@
+@@ -2010,6 +2109,8 @@
      cc_cursor[1] = cc_base + CC_PART2_WORD;
      cc_zeroed_to[0] = cc_dirty_end[0] = cc_cursor[0];
      cc_zeroed_to[1] = cc_dirty_end[1] = cc_cursor[1];
@@ -1383,7 +1399,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      island_cursor[0] = cc_base + (OFF_STUBS - OFF_CC + 4096) / 4;
      island_cursor[1] = cc_base + (OFF_STUBS_0B - OFF_CC + 4096) / 4;
      island_cursor[2] = cc_base + (OFF_STUBS2 - OFF_CC + 4096) / 4;
-@@ -2018,7 +2117,9 @@
+@@ -2018,7 +2119,9 @@
      pc_map = (PcMap *)(cfg.priv + OFF_PCMAP);
      ctx_ptr = (EngineCtx *)(cfg.priv + OFF_CTX);
      compile_inputs_init();
@@ -1394,7 +1410,16 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      tr_has_tzcnt = cfg.has_tzcnt_lzcnt;
      tr_hybrid = cfg.hybrid;
      tr_no_bulk_rep = cfg.no_bulk_rep;
-@@ -2040,13 +2141,12 @@
+@@ -2032,6 +2135,8 @@
+     stats.shared_dead_retained_hints = stats.shared_dead_cleared_hints = 0;
+     cc_limit[0] = cfg.code_cache_bytes ? cfg.code_cache_bytes : CC0_SIZE;
+     cc_limit[1] = cfg.code_cache_bytes ? cfg.code_cache_bytes : CC_SIZE;
++    if (getenv("UVM_VMM_ENGINE_OWN_MB")) // for tests: programs' own code is forgotten often
++        cc_limit[1] = strtoull(getenv("UVM_VMM_ENGINE_OWN_MB"), NULL, 0) << 20;
+     tr_stub_lookup = cfg.stub_lookup;
+     tr_stub_ret_miss = cfg.stub_ret_miss;
+     tr_stub_pushf = cfg.stub_pushf;
+@@ -2040,13 +2145,12 @@
      free(hblock_entry_words);
      hblock_entry_words = calloc(BLOCKS_MAX + BLOCKS_MAX_1, sizeof(u32));
      last_tr_block = NULL;
@@ -1409,7 +1434,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          stats.invalidation_membership_reliable = shared_hash_views != NULL;
          stats.invalidation_membership_bytes = shared_hash_views ? BLOCKS_MAX * sizeof(*shared_hash_views) : 0;
          if (!shared_hash_views)
-@@ -2059,18 +2159,22 @@
+@@ -2059,18 +2163,22 @@
      read_copies = mmap(NULL, READ_COPY_BYTES, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
      page_head[0] = calloc(PAGE_HEADS, sizeof(u32));
      page_head[1] = calloc(PAGE_HEADS, sizeof(u32));
@@ -1433,7 +1458,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              __atomic_store_n(&t[h].arm, arm, __ATOMIC_RELEASE);
              return;
          }
-@@ -2088,19 +2192,78 @@
+@@ -2088,19 +2196,79 @@
              }
              t[h].arm = arm;
              t[h].key = key;
@@ -1497,6 +1522,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
 +    last_tr_block = asked;
 +}
 +
++static void joins_make(int view, u32 asked);
  TrResult tr_translate(int view, uint64_t cr3, int cpl, bool compat, bool has_avx, uint64_t rip, bool single) {
 +    if (!kept_asked && kept_path) {
 +        kept_load();
@@ -1513,7 +1539,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      if (!single) {
          u32 hit = map_find(key, rip);
          if (hit) {
-@@ -2112,16 +2275,25 @@
+@@ -2112,16 +2280,26 @@
              r.frames[0] = hblocks[hit - 1].frame[0];
              r.frames[1] = hblocks[hit - 1].frame[1];
              r.key = key;
@@ -1538,19 +1564,21 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
 +        shared_fill(view, (u32)key, rip);
 +    if (model_taken)
 +        model_neighbours(key, view, cr3, cpl, rip, r.frames[0]);
++    joins_make(view, (u32)key);
      r.key = key;
      return r;
  }
-@@ -2142,6 +2314,8 @@
+@@ -2142,6 +2320,9 @@
      return lo != first ? &hblocks[lo - 1] : 0;
  }
  
 +#include "tags.h"
++#include "joins.h"
 +
  // A cross-key transfer cannot bind permanently to one view's ARM target. Give
  // calls AND jumps an ordinary view lookup instead of trapping on every visit.
  // The lookup preserves NZCV; keep LR too, whether the original site was BL or
-@@ -2149,16 +2323,58 @@
+@@ -2149,16 +2330,58 @@
  // through in the same way as the existing call and lookup stubs.
  void tr_lookup_tail(uint64_t site, uint64_t target) {
      u32 *s = cc_host(site), was = *s;
@@ -1611,7 +1639,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      if (dt < -(1 << 25) || dt >= (1 << 25)) {
          // Tail cursor crossed out of +-128 MB reach of site: emit the 5-word lookup tail in the site's bank midpoint island region.
          int bank = cc_bank(s);
-@@ -2196,12 +2412,13 @@
+@@ -2196,12 +2419,13 @@
  void tr_link(uint64_t site, int kind, uint64_t arm, int key) {
      u32 *s = cc_host(site);
      // A link is forever, so it may only join blocks of one domain: a chain from shared code into one view's code would be wrong in the next.
@@ -1627,7 +1655,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          return;
      }
      if (!from || (int)from->view != key || site == arm || (kind != SVC_CALL && (was & 0xFFE0001Fu) != 0xD4000001u)) // a dead block's entry may have come back: that site runs on as it is
-@@ -2228,24 +2445,23 @@
+@@ -2228,24 +2452,23 @@
      }
      if (!__atomic_compare_exchange_n(s, &was, (kind == SVC_CALL ? 0x94000000u : 0x14000000u) | ((u32)d & 0x3ffffff), false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
          return;
@@ -1664,7 +1692,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  
  static inline u32 crc32c64(u64 v) {
      u32 c = 0;
-@@ -2254,13 +2470,20 @@
+@@ -2254,13 +2477,20 @@
  }
  
  // A lookup ends at an empty slot, in the stub and in the monitor, so a table must always have some. It is only a cache of the block map: when it fills, start again.
@@ -1687,7 +1715,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          t[i * 2] = 0;
      hash_has_part1[view] = false;
  }
-@@ -2277,11 +2500,13 @@
+@@ -2277,11 +2507,13 @@
      HostBlock *hb = block_at(word);
      if (!hb || hb->entry_word != word || hb->rip != rip || hb->dead || !hb->registered)
          goto uncertain;
@@ -1703,7 +1731,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          stats.invalidation_membership_inserts++;
      }
      return;
-@@ -2299,22 +2524,23 @@
+@@ -2299,22 +2531,23 @@
      }
  }
  
@@ -1732,7 +1760,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          if (key == rip) {
              t[h * 2 + 1] = arm;
-@@ -2334,10 +2560,26 @@
+@@ -2334,10 +2567,26 @@
      }
  }
  
@@ -1761,7 +1789,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          if (key == 0)
              return;
-@@ -2351,9 +2593,10 @@
+@@ -2351,9 +2600,10 @@
  // The disabled path continues to use hash_remove unchanged, with no per-probe profiling branch.
  static void hash_remove_profiled(int view, u64 rip) {
      u64 *t = hash_table(view);
@@ -1774,7 +1802,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          probes++;
          if (key == 0)
-@@ -2372,9 +2615,10 @@
+@@ -2372,9 +2622,10 @@
  // Conservative bits can outlive a hash entry or view. Never remove a different block that now has the same RIP.
  static void hash_remove_entry(int view, u64 rip, u64 arm, bool sample) {
      u64 *t = hash_table(view);
@@ -1787,7 +1815,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          probes++;
          if (!key)
-@@ -2399,7 +2643,7 @@
+@@ -2399,7 +2650,7 @@
  
  static void invalidate_shared_hashes(u32 idx, bool sample) {
      HostBlock *hb = &hblocks[idx];
@@ -1796,7 +1824,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          SharedHashEntry *st = (SharedHashEntry *)(cfg.priv + OFF_SHARED_HASH);
          u32 sh = crc32c64(hb->rip ^ ((u64)hb->view << 40)) & (u32)(SHARED_HASH_ENTRIES - 1);
          for (u32 n = 0; n < SHARED_HASH_ENTRIES; n++, sh = (sh + 1) & (u32)(SHARED_HASH_ENTRIES - 1)) {
-@@ -2411,14 +2655,20 @@
+@@ -2411,14 +2662,20 @@
                  break;
              }
          }
@@ -1818,7 +1846,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              }
          }
      } else {
-@@ -2433,6 +2683,7 @@
+@@ -2433,6 +2690,7 @@
      }
  }
  
@@ -1826,7 +1854,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  static void kill_block(u32 idx) {
      HostBlock *hb = &hblocks[idx];
      if (hb->dead)
-@@ -2443,6 +2694,8 @@
+@@ -2443,6 +2701,8 @@
          stats.invalidation_sampled_shared += (hb->view & KEY_DOMAIN) != 0;
      }
      hb->dead = true;
@@ -1835,7 +1863,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      if (hb->registered) {
          if (sample) {
              stats.invalidation_sampled_registered++;
-@@ -2450,21 +2703,19 @@
+@@ -2450,21 +2710,19 @@
              map_remove((int)hb->view, hb->rip);
              stats.invalidation_map_unlink_ns += invalidation_ns(mach_absolute_time() - began);
              began = mach_absolute_time();
@@ -1859,7 +1887,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      // Keep eager removal of every lookup to this entry and entry poisoning: SVC_DEAD starts with view_lookup,
      // and dead-block reuse can revive an entry. Conservative membership never makes lookup entries lazy.
      u32 *entry = cc_base + hb->entry_word;
-@@ -2480,6 +2731,7 @@
+@@ -2480,6 +2738,7 @@
          dead_slots[dead_slot(hb->view, hb->rip)] = idx + 1;
  }
  
@@ -1867,7 +1895,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  int tr_invalidate_frame(uint64_t gpa, uint32_t why) {
      int n = 0;
      stats.kill_calls[why]++;
-@@ -2487,6 +2739,7 @@
+@@ -2487,6 +2746,7 @@
          return 0;
      u32 fr = (u32)(gpa >> 12);
      u64 frame = gpa & ~0xfffULL;
@@ -1875,7 +1903,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      for (int part = 0; part < 2; part++) {
          u32 it = frame_head[part][fr];
          frame_head[part][fr] = 0;
-@@ -2506,15 +2759,23 @@
+@@ -2506,15 +2766,62 @@
  }
  
  void tr_view_forget(int view) {
@@ -1886,11 +1914,50 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      stats.hash_forgets++;
  }
  
++// An address space that ends lets go of its pages one by one, and each was looked for in all lists. From the LEAVINGth on in a row, with nothing new entered between them,
++// all that it knows goes at once, and as long as it stays so the rest have nothing to look for.
++#define LEAVING 24
++static struct { u32 pages, used; } leaving[MAX_VIEWS];
++static int view_blocks_leave(int view) {
++    int n = 0;
++    for (u32 it = view_head[view]; it; it = hblocks[it - 1].next_in_view) {
++        hblocks[it - 1].on_view = false;
++        if (!hblocks[it - 1].dead) {
++            kill_block(it - 1);
++            n++;
++        }
++    }
++    view_head[view] = 0;
++    return n;
++}
++
++static bool view_left(int view, u64 page, bool keeper) {
++    if (keeper || view == MAX_VIEWS - 1 || page >> 47)
++        return false;
++    hash_lock(view);
++    const u32 used = hash_slots_used[view];
++    if (used != leaving[view].used)
++        leaving[view].used = used, leaving[view].pages = 0;
++    const bool all = used && ++leaving[view].pages >= (hash_entries(view) == HASH_ENTRIES ? LEAVING : 8 * LEAVING);
++    if (all) {
++        hash_empty(view);
++        leaving[view].used = leaving[view].pages = hash_slots_used[view] = 0;
++    }
++    hash_unlock(view);
++    if (all)
++        view_blocks_leave(view);
++    return all || (!used && !view_head[view]);
++}
++
 +static void shared_unmap(u32 idx, int view);
  int tr_invalidate_view_va(int view, uint64_t va, uint32_t why, bool unmoved, bool keeper) {
      int n = 0;
      u64 page = va & ~0xfffULL;
      u32 slot = page_slot(page);
++    if (view_left(view, page, keeper)) {
++        stats.kill_calls[why]++;
++        return 0;
++    }
 +    if (page >> 47 == 0) {
 +        hash_lock(view);
 +        tag_drop(view, page);
@@ -1899,7 +1966,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      for (int part = 0; part < 2; part++) {
          u32 *link = &page_head[part][slot];
          while (*link) {
-@@ -2527,7 +2788,9 @@
+@@ -2527,7 +2834,9 @@
              }
              u64 first = hb->rip & ~0xfffULL;
              bool here = first == page || (hb->frame[1] != ~0ULL && first + 4096 == page);
@@ -1910,11 +1977,20 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
                  hash_remove(view, hb->rip);
              } else if (here && (view == MAX_VIEWS - 1 || (int)hb->view == view || (hb->view & KEY_DOMAIN))) { // MAX_VIEWS - 1: the kernel views' shared tables, any view's block
                  if (hb->rip >> 47)
-@@ -2571,9 +2834,12 @@
-         }
-     }
-     view_head[view] = 0;
+@@ -2563,17 +2872,13 @@
+ 
+ void tr_view_drop(int view) {
+     stats.kill_calls[KILL_VIEW_DROP]++;
+-    for (u32 it = view_head[view]; it; it = hblocks[it - 1].next_in_view) {
+-        hblocks[it - 1].on_view = false;
+-        if (!hblocks[it - 1].dead) {
+-            kill_block(it - 1);
+-            stats.killed[KILL_VIEW_DROP]++;
+-        }
+-    }
+-    view_head[view] = 0;
 -    memset(hash_table(view), 0, HASH_BYTES);
++    stats.killed[KILL_VIEW_DROP] += (u64)view_blocks_leave(view);
 +    hash_lock(view);
 +    hash_clear(view);
 +    hash_give_back(view);
@@ -1924,7 +2000,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  }
  
  void tr_flush_all(void) {
-@@ -2680,8 +2946,12 @@
+@@ -2680,8 +2985,12 @@
      cc_zeroed_to[part] = target;
  }
  
@@ -1937,7 +2013,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      ctx_ptr->tr_flushed = 1;
      memset(frame_head[1], 0, (cfg.ram_size >> 12) * sizeof(u32));
      memset(page_head[1], 0, PAGE_HEADS * sizeof(u32));
-@@ -2706,7 +2976,7 @@
+@@ -2706,7 +3015,7 @@
      flush_dead_slots(everything);
      for (int v = 0; v <= view_high; v++) {
          if (hash_slots_used[v] && (everything || hash_has_part1[v])) {
@@ -1946,7 +2022,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              hash_slots_used[v] = 0;
              hash_has_part1[v] = false;
          }
-@@ -2718,21 +2988,25 @@
+@@ -2718,21 +3027,26 @@
          membership_clear_all();
      // Schedule lazy zero+icache clearing of the reused span, immediately priming a 1 MB
      // UDF guard ahead of the reset cursor while vCPUs are parked.
@@ -1957,6 +2033,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      clear_islands(1);
      cc_cursor[1] = cc_base + CC_PART2_WORD;
 +    ways_forget(1);
++    joins_forget();
      cc_zeroed_to[1] = cc_cursor[1];
      ensure_code_cleared(1, cc_cursor[1]);
      if (everything) {
@@ -1976,7 +2053,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          cc_zeroed_to[0] = cc_cursor[0];
          ensure_code_cleared(0, cc_cursor[0]);
      }
-@@ -2754,3 +3028,6 @@
+@@ -2754,3 +3068,6 @@
  
  TrStats tr_stats(void) { return stats; }
  
