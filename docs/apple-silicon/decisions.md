@@ -583,4 +583,4 @@ macOS writes for the first time about 0.35 s after its start and waits for the a
 | Apple's file system pays when macOS writes | 0.84 s (0.83 to 0.86) | 3.06 s (3.04 to 3.07) |
 | paid ahead | **0.76 s** (0.75 to 0.78) | **2.97 s** (2.96 to 3.00) |
 
-Three starts each in turns, load 8 to 9, with another VM at work. It counts for every version whose writes go to a copied file; a Recovery that throws its writes away has none. `UVM_FIRST_WRITE=late` switches it off.
+Four starts each in turns, load 8 to 9, with another VM at work. It counts for every version whose writes go to a copied file; a Recovery that throws its writes away has none. `UVM_FIRST_WRITE=late` switches it off.
