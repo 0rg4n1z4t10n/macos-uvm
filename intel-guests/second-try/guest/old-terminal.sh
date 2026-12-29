@@ -54,7 +54,11 @@ dd if=/s bs=1048576 skip=4 count=1 of=/uvm-stacks 2> /dev/null
 cat > /var/root/.bash_profile << 'END'
 echo UVM-SHELL in Terminal > /dev/console
 sw_vers; ls /
-[ -e /var/tmp/uvm-end ] || { touch /var/tmp/uvm-end; (sleep 15; mount; ps -axo pid,time,comm | sort -k2 -r | head -40; df -k; echo UVM-END; sync; reboot -q) > /dev/console 2>&1 & }
+# What the first start has worked out, as the list of all fonts, waits for the next ones in the copy that they begin with.
+kept=/private/var.copy/uvm-kept
+[ -e /var/tmp/uvm-end ] || { touch /var/tmp/uvm-end; (sleep 15; mount; ps -axo pid,time,comm | sort -k2 -r | head -40; df -k
+  [ -e $kept ] || { mount -uw / && rm -rf /private/var.copy/folders && cp -pR /private/var/folders /private/var.copy/folders && : > $kept && du -sk /private/var/folders && find /private/var/folders -type f | head -30; }
+  echo UVM-END; sync; reboot -q) > /dev/console 2>&1 & }
 END
 cp /var/root/.bash_profile /var/root/.profile
 # With a list of programs behind this script: a cache of the libraries that they use, as a full macOS has one and recoveries don't.
@@ -89,6 +93,16 @@ if [ -s $paths ]; then
   grep -c '^/' /private/var/db/dyld/dyld_shared_cache_x86_64.map || true
 fi
 rm -f $paths
+# The loader of drivers checks the signature of each driver that isn't in the kernel file, and asks the network whether the signer's certificate has been called back:
+# 1.5 s in 10.11, for a VM that has no network this early. These are the settings of Apple's Keychain Access for not asking.
+mkdir -p /var/root/Library/Preferences
+for d in /Library/Preferences /var/root/Library/Preferences; do
+  cat > $d/com.apple.security.revocation.plist << 'END'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>CRLStyle</key><string>None</string><key>OCSPStyle</key><string>None</string></dict></plist>
+END
+done
 pack_var
 # At its first start since the Mac's the window server keeps what the boot loader has drawn, the grey Apple, and shows no window for 3 s. It knows by this file.
 : > /private/var.copy/run/com.apple.WindowServer.didRunThisBoot
