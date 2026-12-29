@@ -16,7 +16,7 @@ folder = pathlib.Path(sys.argv[1]); out = []
 
 def last(name):
     f = pathlib.Path(sys.argv[3], name + ".jsonl") if len(sys.argv) > 3 else None
-    return {r["path"]: r.get("verdict", "") for r in map(json.loads, open(f))} if f and f.exists() else {}
+    return {r["path"]: "runs" if r.get("verdict") == "runs, sheet open" or (r.get("verdict") == "doesn't quit" and "AXSheet" in r.get("kinds", {})) else r.get("verdict", "") for r in map(json.loads, open(f))} if f and f.exists() else {}
 
 
 def state(path, opens, does, exists, cannot):
@@ -24,7 +24,7 @@ def state(path, opens, does, exists, cannot):
     if path in opens and opens[path] not in ("runs", "left out"): return "fails: " + opens[path]
     if path not in opens or opens[path] == "left out": return "not tested" if exists else "not there"
     if does.get(path) == "does its job": return "works"
-    if does.get(path) == "not testable" or (cannot and path not in does): return "opens, rest not testable"
+    if does.get(path) in ("not testable", "no network") or (cannot and path not in does): return "opens, rest not testable"
     return "opens" if path not in does or does[path] == "not checked" else "fails: " + does[path]
 
 

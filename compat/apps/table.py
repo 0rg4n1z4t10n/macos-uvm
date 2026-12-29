@@ -2,7 +2,7 @@
 """table.py RESULTS.jsonl [LIST.jsonl]: the lines of uvm-apps test as a table and as counts; with uvm-apps list also the apps that have no line yet. What an app says in its windows stays out."""
 import collections, json, sys
 
-ORDER = ["crashes", "hangs", "the test didn't come back", "doesn't start", "ended by itself", "no window", "draws nothing", "doesn't quit", "no menu", "left out", "not tested", "runs"]
+ORDER = ["crashes", "hangs", "the test didn't come back", "doesn't start", "ended by itself", "no window", "draws nothing", "doesn't quit", "runs, sheet open", "no menu", "left out", "not tested", "runs"]
 
 
 def lines(path):
