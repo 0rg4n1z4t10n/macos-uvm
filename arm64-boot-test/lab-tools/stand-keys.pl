@@ -1,0 +1,4 @@
+# keys.pl FILE...: when an app's first thread was in some places, first-last ms (ms there), waiting part
+my @k = qw(secinit_appsandbox TCCAccessLaunch menuNeedsUpdate CheckEventsInited HISService SCClientSession XTRendezvous stages NSDockConnection _reallyDoOrderWindow Transaction6commit flushWindow _layoutSubtree getServiceEntries SetFrontProcess setActivationPolicy finishLaunching makeKeyAndOrderFront showInitial BSXPC);
+for my $f (@ARGV) { my %s; my $p = 0; open F, $f or next; while (<F>) { next unless /^(\d+) (\w)/; my ($t, $r) = ($1, $2); my $d = $t - $p; $p = $t; for my $k (@k) { next unless index($_, $k) >= 0; $s{$k} ||= [$t, 0, 0, 0]; $s{$k}[1] = $t; $s{$k}[2] += $d; $s{$k}[3] += $d if $r eq 'w' } }
+print "== $f\n"; printf "%5d-%-5d %4d w%-4d %s\n", @{$s{$_}}, $_ for sort { $s{$a}[0] <=> $s{$b}[0] } keys %s }

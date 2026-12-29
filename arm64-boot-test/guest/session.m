@@ -61,6 +61,25 @@ static int keychain(const char *name) {
     return bad ? fprintf(stderr, "uvm-session: the keychain: %d\n", bad), 1 : 0;
 }
 
+/* What every app asks in its first half second. launchd starts each of these only when it is asked, so an app waits for one after the other. Here they start beside each other while the
+ * window server gets to know the user. Only with UVM_SESSION_AHEAD=1: measured on a busy Mac so far. */
+static const char *const before_screen[] = {"system/com.apple.coreservices.appleevents", "user/%u/com.apple.secinitd", "user/%u/com.apple.containermanagerd", "gui/%u/com.apple.tccd",
+                                            "gui/%u/com.apple.xtyped", "gui/%u/com.apple.iconservices.iconservicesagent", NULL};
+/* This one asks the window server for the user's session first, and when that isn't there yet, it tries again only a second later. */
+static const char *const after_screen[] = {"gui/%u/com.apple.WindowManager.agent", NULL};
+
+static void start_ahead(const char *const *names, uid_t user) {
+    extern char **environ;
+    const char *wish = getenv("UVM_SESSION_AHEAD");
+    if (!wish || strcmp(wish, "1")) return;
+    for (; *names; names++) {
+        char name[128];
+        pid_t p;
+        snprintf(name, sizeof name, *names, user);
+        posix_spawn(&p, "/bin/launchctl", NULL, NULL, (char *[]){"launchctl", "kickstart", name, NULL}, environ);
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc == 3 && !strcmp(argv[1], "keychain")) return keychain(argv[2]);
     if (argc < 5) return 2;
@@ -89,8 +108,10 @@ int main(int argc, char **argv) {
     pid_t domain = CALL(RTLD_DEFAULT, pid_t (*)(const char *, int, ...), "create_and_switch_to_per_session_launchd")(name, 2, NULL);
     seteuid(0);
     if (domain < 0) return said("launchd");
+    start_ahead(before_screen, user);
     int bad = screen(s.id, user, name);
     if (bad) return bad;
+    start_ahead(after_screen, user);
     /* launchd ends the session when this process ends or becomes another program. */
     setenv("UVM_SESSION_USER", argv[2], 1);
     pid_t child = fork();

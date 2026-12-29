@@ -59,6 +59,8 @@ From the click to the first real picture on the Mac, in seconds, five starts eac
 | Calculator | **2.78** (2.69 to 2.96) | 3.24 (3.17 to 3.27) | 1.02 to 1.21 |
 | Terminal | **2.96** (2.93 to 3.19) | 3.37 (3.30 to 3.43) | 1.22 to 1.31 |
 
+With the graphics card's compiled programs kept from the start before, as the app does it (the table's starts threw them away): Calculator 2.68 s (2.67 to 2.74), Terminal 2.88 (2.74 to 2.98), Notes 2.68 (2.57 to 2.77), five starts each, load 6 to 10 from other work.
+
 As root and without a session these three took 2.2 to 2.9 s, but 9 of the 45 small jobs failed. With the session all 45 pass. On the ready disk 44 of 45 passed in one go and Script Editor on its second try. The two columns weren't measured in turns, and the load differed.
 
 ## Intel versions, on the same Mac
