@@ -265,6 +265,14 @@ static bool have_vm(part p) {
     return vm_dir && !stopped;
 }
 
+static bool has_job(part p, NSDictionary *app) { return [[@"\n" stringByAppendingString:jobs_of(p)] containsString:[NSString stringWithFormat:@"\napp %@\n", app[@"name"]]]; }
+
+/* What bundled.txt says that an app needs and a test VM hasn't. */
+static NSString *cant(part p, NSDictionary *app) {
+    NSArray<NSString *> *two = [[@"\n" stringByAppendingString:jobs_of(p)] componentsSeparatedByString:[NSString stringWithFormat:@"\napp %@\ncan't ", app[@"name"]]];
+    return two.count > 1 ? [two[1] componentsSeparatedByString:@"\n"][0] : nil;
+}
+
 static bool one_app(part p, NSDictionary *app, bool job) {
     NSMutableArray *tries = [NSMutableArray array];
     Line *l = nil;
@@ -281,6 +289,10 @@ static bool one_app(part p, NSDictionary *app, bool job) {
         if (![is isEqual:@"failed"]) break;
     }
     if (tries.count == 2 && [is isEqual:@"passed"]) is = @"unsteady";
+    /* Preview and QuickTime Player only show what they are given. Their small job gives them something. */
+    NSString *lacks = cant(p, app);
+    if (!job && lacks && [is isEqual:@"failed"] && [tries.lastObject isEqual:@"no window"]) is = @"needs", l[@"note"] = [@"no window: " stringByAppendingString:lacks];
+    else if (!job && [tries.lastObject isEqual:@"no window"] && has_job(p, app)) is = @"passed", l[@"note"] = @"no window of its own as long as it has no file, so its small job counts";
     if ([is isEqual:@"passed"] || [is isEqual:@"needs"]) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
     Line *k = [@{@"part": name_of(p), @"what": job ? @"job" : @"app", @"app": text(app[@"name"]), @"path": text(app[@"path"]), @"result": is, @"verdicts": tries, @"seen": seen_in(l), @"took": l[@"took"]} mutableCopy];
     for (NSString *n in @[@"ms to window", @"ms to picture", @"log", @"colors", @"size"]) if (l[n]) k[n] = l[n];
@@ -377,7 +389,7 @@ static bool one_part(part p) {
         all = lines_of(at(@"steps.jsonl"));
         bool opened = false;
         for (NSDictionary *d in all) if ([d[@"part"] isEqual:name] && [d[@"what"] isEqual:@"app"] && [d[@"path"] isEqual:path]) opened = ![d[@"result"] isEqual:@"failed"] && ![d[@"result"] isEqual:@"needs"];
-        if (opened && [[@"\n" stringByAppendingString:jobs_of(p)] containsString:[NSString stringWithFormat:@"\napp %@\n", a[@"name"]]] && !is_done(all, name, @"job", path) && !one_app(p, a, true)) break;
+        if (opened && has_job(p, a) && !is_done(all, name, @"job", path) && !one_app(p, a, true)) break;
         tests_report(folder);
     }
     if (stopped) return false;

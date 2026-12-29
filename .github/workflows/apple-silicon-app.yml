@@ -45,6 +45,7 @@ jobs:
           ./APP/Contents/Helpers/ios-hello
           ./APP/Contents/Helpers/uvm-ahead
           ./APP/Contents/Helpers/uvm-any
+          ./APP/Contents/Helpers/uvm-apps
           ./APP/Contents/Helpers/uvm-bar.dylib
           ./APP/Contents/Helpers/uvm-base-key
           ./APP/Contents/Helpers/uvm-boot-test
@@ -53,6 +54,7 @@ jobs:
           ./APP/Contents/Helpers/uvm-net
           ./APP/Contents/Helpers/uvm-remote
           ./APP/Contents/Helpers/uvm-rules.dylib
+          ./APP/Contents/Helpers/uvm-session
           ./APP/Contents/Helpers/uvm-task
           ./APP/Contents/Helpers/uvm-ticket
           ./APP/Contents/Helpers/uvm-where

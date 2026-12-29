@@ -335,7 +335,9 @@ static void test(Line *a, NSString *out, bool direct) {
                 w = largest(windows_of(p, -20, 24)) ?: w;
                 CGImageRef i = picture(w);
                 if (i) n = colors(i, &black, &clear), CGImageRelease(i);
-                if (clear > 99 && !of_screen && now() - seen > 1.5) of_screen = true, a[@"picture"] = @"of the screen";
+                /* A program started by hand isn't in front, and some draw only then. */
+                if (clear > 99 && !a[@"brought to front"] && now() - seen > 1) a[@"brought to front"] = @([[NSRunningApplication runningApplicationWithProcessIdentifier:p] activateWithOptions:3]);
+                if (clear > 99 && !of_screen && now() - seen > 5) of_screen = true, a[@"picture"] = @"of the screen";
                 if (n >= 16 && !drawn) drawn = true, a[@"ms to picture"] = ms(start);
                 if (drawn && now() - seen > 2.5) break;
                 rest(0.05);
@@ -693,6 +695,14 @@ static void write_line(FILE *to, NSDictionary *d) {
     fwrite(j.bytes, 1, j.length, to), fputc('\n', to), fflush(to);
 }
 
+/* As uvm-window does it (window/guest.m): without a login the window server shows nothing until it's told to begin, and recovery has the drawings of the dark look only. */
+static void begin(void) {
+    int (*me)(void) = dlsym(dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW), "SLSMainConnectionID");
+    void (*set)(int) = dlsym(RTLD_DEFAULT, "SLSSetAppearanceThemeLegacy");
+    int (*show)(void) = dlsym(RTLD_DEFAULT, "SLSInitialEnableOfDisplayUpdates");
+    if (me && set && show) me(), set(1), show();
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         NSMutableArray<NSString *> *named = [NSMutableArray array];
@@ -711,6 +721,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "uvm-apps list [FOLDER...] | uvm-apps test OUT [--again] [--direct] [--also-risky] [NAME...] | uvm-apps do OUT TASKS [--again] [--direct] [NAME...]\n");
             return 2;
         }
+        if (direct) begin();
         NSString *out = named.firstObject, *file = [out stringByAppendingPathComponent:work ? @"tasks.jsonl" : @"results.jsonl"];
         NSDictionary<NSString *, NSArray<NSString *> *> *tasks = work ? jobs(named[1]) : nil;
         [named removeObjectsInRange:NSMakeRange(0, work ? 2 : 1)];
