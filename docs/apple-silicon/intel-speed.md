@@ -33,6 +33,31 @@ All of ours on the same M5 Max with nothing else of ours running, 29 December 20
 - P3: OSBench on a [MacBook Pro with a Core i7-6700HQ, macOS 11.2](https://openbenchmarking.org/result/2102108-HA-2102101HA85): 129 µs for a process. It also gives 47 µs for starting a program, which we don't believe for macOS
 - P4: [a student's measurements](https://tahara26.github.io/CSE%20221%20System%20Measurement%20Project.pdf) on a MacBook Pro with a Core i7-7660U, macOS 11.1: 150 µs in the middle
 
+## The target: within 125 ms
+
+Pedro's target of 29 December 2026, 07:07 UTC: "Your goal should with within 125ms of Rosetta/Native if feasible". Read as: each job within 125 ms of Rosetta's time, then of native's.
+
+| Job | Native [M] | Rosetta [M] | Our VM [M] | To Rosetta | To native |
+|---|---|---|---|---|---|
+| 24 C files and 3 links, one at a time | 1,195 ms | 2,682 | 3,765 to 4,150 | **1,083 to 1,470 ms** | 2,570 to 2,960 |
+| The same, four at a time | 333 ms | 738 | 1,270 to 1,390 | **530 to 650 ms** | 940 to 1,060 |
+| Starting a program | 1.2 ms | 7.5 | 7.8 to 8.3 | 1 ms | 7 ms |
+| Every other job of the first table | | | | Under 1 ms | Under 1 ms |
+
+Programs lie at addresses drawn once for each start of the VM, or fixed. So the target is met everywhere but in the builds, and there it is a matter of what the engine does beside running code.
+
+**Where the time of the build with one file at a time goes** [M, a thousand samples a second, 29 December, before the cuts of that morning]:
+
+| Part | Share | Of 3.77 s | What it is | Can it go? |
+|---|---|---|---|---|
+| Programs' code | 43 % | 1.6 s | The compiler itself, translated. A third of it is waiting for code that isn't in the processor's cache | Hardly: Rosetta has it too |
+| The guest kernel's code | 9 % | 0.35 s | Page faults, processes made and ended | In part, by fewer faults |
+| Looking up where a jump leads | 9 % | 0.35 s | Calls from one page of code to another go through a table, as another address space may have another page there | By half, with a check by page in place of a table by block |
+| The monitor inside the VM | 26 % | 1.0 s | 1.2 million stores to page tables in three builds, 0.44 µs each; 600,000 questions for shared code, 0.63 µs; 290,000 returns from page faults, 0.75 µs | Most of it |
+| Outside the VM | 12 % | 0.45 s | 100,000 translations where a program had waited for memory, 3.3 µs each; 110,000 times code let go as a process ended, 2.6 µs | Most of it |
+
+Written on 29 December against that, right on Linux, and next to be timed: a program goes on in the middle of its code after a page fault, the first question for a page brings all that is known of it, and a table that is being taken down is let go after eight entries.
+
 ## Causes, and what can be reached
 
 | Gap | Cause, and how we know | Side | What we do | Goal [E] | Can Rosetta do it, or its technique | Leaves the VM |
