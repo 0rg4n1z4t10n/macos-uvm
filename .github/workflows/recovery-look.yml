@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 102
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 103
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -12,14 +12,39 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { version: [all] }
+      matrix: { version: [0, 1, 2, 3, 4, 5, pages] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools 7zip libplist-utils dmg2img > /dev/null
-      - run: |
+      - if: matrix.version != 'pages'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev libarchive-tools 7zip > /dev/null
+          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery; set +e +o pipefail; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h . | tail -1
+          case ${{ matrix.version }} in
+            0) list="10.7.3=https://updates.cdn-apple.com/2019/cert/041-98178-20191017-3cd2ecc2-7e0e-452f-bae9-7ae748384697/MacOSXServerUpdCombo10.7.3.dmg 10.9.3=https://updates.cdn-apple.com/2019/cert/041-84730-20191010-207d9ad9-1ce5-4b62-aa9c-11e101d5e9ea/OSXUpdCombo10.9.3.dmg 10.11.2=https://updates.cdn-apple.com/2019/cert/041-98131-20191011-4a0623d4-b919-4dc5-aa20-dd04df5762cd/OSXUpdCombo10.11.2.dmg 10.12.3=https://updates.cdn-apple.com/2019/cert/041-88802-20191011-21af31e3-936c-44ac-a7b1-399bd2cb0fff/macOSUpdCombo10.12.3.dmg 10.13.2s=https://updates.cdn-apple.com/2019/cert/041-90788-20191011-20b43a9a-d924-432b-8c8a-483f08daecef/macOSUpd10.13.2Supplemental.dmg 10.13.6=https://updates.cdn-apple.com/2019/cert/041-91759-20191011-01650bca-c2ef-42de-b8a8-63c3fd7d55bc/macOSUpdCombo10.13.6.dmg 10.14.3s=https://updates.cdn-apple.com/2019/cert/041-88790-20191011-d3bb11c0-b003-4243-b64e-490962a5d06c/macOSUpd10.14.3Supplemental.dmg 10.15.1=https://updates.cdn-apple.com/2019/macos/041-83633-20191029-733f5df7-e13c-4218-9876-7e962c32c5bb/macOSUpd10.15.1.dmg 10.15.5s=https://updates.cdn-apple.com/2020/macos/001-12340-20200528-adf82b4a-8080-4d8b-950c-6b4c2ea195a3/macOSUpd10.15.5Supplemental.dmg" ;;
+            1) list="10.7.4=https://updates.cdn-apple.com/2019/cert/041-98164-20191017-25da798b-4356-4453-a084-5b86b1a003bd/MacOSXServerUpdCombo10.7.4.dmg 10.9.5=https://updates.cdn-apple.com/2019/cert/041-84842-20191010-6cd58113-6c02-49ec-8f4b-9557ecd838c2/OSXUpdCombo10.9.5.dmg 10.11.3=https://updates.cdn-apple.com/2019/cert/041-98158-20191011-ca34cc8e-dbb5-49fa-b628-a53889f38372/OSXUpdCombo10.11.3.dmg 10.12.4=https://updates.cdn-apple.com/2019/cert/041-89147-20191011-5a19283d-d4ca-4444-8489-32993836c939/macOSUpdCombo10.12.4.dmg 10.13.3=https://updates.cdn-apple.com/2019/cert/041-90815-20191011-f9d0d39a-f0d0-48e9-94b9-fa116199ebe5/macOSUpdCombo10.13.3.dmg 10.13.6s=https://updates.cdn-apple.com/2019/cert/041-91757-20191011-abdea9e8-77a1-49a5-abcf-694422262e77/macOSUpd10.13.6Supplemental.dmg 10.14.4=https://updates.cdn-apple.com/2019/cert/061-41824-20191025-13cecb5e-9521-48ba-89be-2f8c8125f99c/macOSUpdCombo10.14.4.dmg 10.15.2=https://updates.cdn-apple.com/2019/macos/061-62611-20191211-7a5f1f94-0475-4e48-8325-20a5ceaba7d8/macOSUpdCombo10.15.2.dmg 10.15.6=https://updates.cdn-apple.com/2020/macos/001-22636-20200810-1302b5ed-3d5a-41b3-b892-a0e4b4d197a6/macOSUpd10.15.6.dmg" ;;
+            2) list="10.8.3=https://updates.cdn-apple.com/2019/cert/041-94864-20191011-81b1da55-bf6d-4fcb-8990-78afa2ac405b/OSXUpdCombo10.8.3.dmg 10.10.2=https://updates.cdn-apple.com/2019/cert/041-88105-20191011-415b6037-5a4a-4f12-a48b-bdd769ea96ea/OSXUpdCombo10.10.2.dmg 10.11.4=https://updates.cdn-apple.com/2019/cert/041-98160-20191011-5c389106-bb2b-420b-88d3-07517749bda6/OSXUpdCombo10.11.4.dmg 10.12.5=https://updates.cdn-apple.com/2019/cert/041-89149-20191011-e554c944-6ad8-4b73-9e0b-0599771e4c65/macOSUpdCombo10.12.5.dmg 10.13.3s=https://updates.cdn-apple.com/2019/cert/041-90814-20191011-e4cf7103-2824-4707-a36e-e2bed7601596/macOSUpd10.13.3Supplemental.dmg 10.14.1=https://updates.cdn-apple.com/2019/cert/041-92743-20191011-2f320831-c69c-46c1-aff3-b882d5cccdad/macOSUpd10.14.1.dmg 10.14.5=https://updates.cdn-apple.com/2019/cert/061-41822-20191025-76dd95be-c0df-43c9-ba6c-2c2c470a08bf/macOSUpdCombo10.14.5.dmg 10.15.3=https://updates.cdn-apple.com/2020/macos/061-62373-20200128-6235e616-1894-403e-9676-c160d41e6c82/macOSUpdCombo10.15.3.dmg 10.15.6s=https://updates.cdn-apple.com/2020/macos/001-36818-20200810-83639e51-9e1a-4266-806b-8dbb8b715777/macOSUpd10.15.6Supplemental.dmg" ;;
+            3) list="10.8.5=https://updates.cdn-apple.com/2019/cert/041-84796-20191010-91ff67da-0340-4efd-b300-9e10cd10379c/OSXUpdCombo10.8.5.dmg 10.10.3=https://updates.cdn-apple.com/2019/cert/041-88152-20191011-5477f628-8b00-44b1-a331-6c467f33c7ce/OSXUpdCombo10.10.3.dmg 10.11.6=https://updates.cdn-apple.com/2019/cert/041-88497-20191011-7c5dfb9c-fb81-4d22-afe6-230cd077c850/OSXUpdCombo10.11.6.dmg 10.12.6=https://updates.cdn-apple.com/2019/cert/041-90765-20191011-837e856d-b522-4865-b64c-641048ed77c4/macOSUpdCombo10.12.6.dmg 10.13.4=https://updates.cdn-apple.com/2019/cert/041-89076-20191011-c2dc4020-8934-4ad2-a4a1-e30d23cefddd/macOSUpd10.13.4.dmg 10.14.1s=https://updates.cdn-apple.com/2019/cert/041-88766-20191011-cdba6b55-0244-4d87-8258-cf906d1249ef/macOSUpd10.14.1Supplemental.dmg 10.14.5s=https://updates.cdn-apple.com/2019/cert/061-41817-20191025-b4a83d86-e31a-415a-800d-35c365195f6e/macOSUpd10.14.5Supplemental.dmg 10.15.4=https://updates.cdn-apple.com/2020/macos/061-96010-20200408-af63d20e-61e1-4442-9dde-c577e9247b91/macOSUpdCombo10.15.4.dmg 10.15.7=https://updates.cdn-apple.com/2020/macos/001-51036-20200922-5a779a62-abfc-47ae-96a0-f801a4e0d634/macOSUpdCombo10.15.7.dmg" ;;
+            4) list="10.9.1=https://updates.cdn-apple.com/2019/cert/041-88180-20191011-f69b4226-db28-443a-a0c8-cacce65cb24f/OSXUpd10.9.1.dmg 10.10.4=https://updates.cdn-apple.com/2019/cert/041-88197-20191011-4cd4f442-54e4-47cd-bae8-106d4470e603/OSXUpdCombo10.10.4.dmg 10.12.1=https://updates.cdn-apple.com/2019/cert/041-88655-20191011-c6c9d9d3-7c45-47f1-9fea-152f24bc1e93/macOSUpd10.12.1.dmg 10.13s=https://updates.cdn-apple.com/2019/cert/041-90435-20191011-46835378-ebea-40c8-b95a-db48f6b0be34/macOSUpd10.13Supplemental.dmg 10.13.4s=https://updates.cdn-apple.com/2019/cert/041-90862-20191011-30f3f4b6-15f6-4712-ae09-3e741845c90b/macOSUpd10.13.4Supplemental.dmg 10.14.2=https://updates.cdn-apple.com/2019/cert/041-88770-20191011-fd773ceb-edbe-4abe-9568-7a54262d010e/macOSUpdCombo10.14.2.dmg 10.14.6=https://updates.cdn-apple.com/2019/cert/061-41412-20191024-da84aefe-51e5-4548-99fb-b1f7e0a6455f/macOSUpdCombo10.14.6.dmg 10.15.4s=https://updates.cdn-apple.com/2020/macos/061-96659-20200408-331f18ad-0639-47d7-acd1-bbf856e24192/macOSUpd10.15.4Supplemental.dmg 10.15.7s=https://updates.cdn-apple.com/2020/macos/001-69961-20201103-fe1663ca-c874-4f17-b1ee-07b1dce871ab/macOSUpd10.15.7Supplemental.dmg" ;;
+            5) list="10.9.2=https://updates.cdn-apple.com/2019/cert/041-88383-20191011-7ab13ab2-23e4-4c39-baa1-50ab8d290339/OSXUpdCombo10.9.2.dmg 10.10.5=https://updates.cdn-apple.com/2019/cert/041-88380-20191011-c5bbb3ec-7f37-4b44-8cb4-753810df3edc/OSXUpdCombo10.10.5.dmg 10.12.2=https://updates.cdn-apple.com/2019/cert/041-88799-20191011-e468ea1e-112b-4457-a269-56879b21f23b/macOSUpdCombo10.12.2.dmg 10.13.2=https://updates.cdn-apple.com/2019/cert/041-90812-20191011-a5d7494c-93c4-44e0-8bb5-ffc172179cd8/macOSUpdCombo10.13.2.dmg 10.13.5=https://updates.cdn-apple.com/2019/cert/041-91667-20191011-483db31f-f16e-49e0-9617-78f55bec1180/macOSUpdCombo10.13.5.dmg 10.14.3=https://updates.cdn-apple.com/2019/cert/041-88801-20191011-52e72dfa-8092-43ed-bd36-481f80eaee8b/macOSUpdCombo10.14.3.dmg 10.14.6s=https://updates.cdn-apple.com/2019/cert/061-41408-20191024-e12bb1d6-b267-4836-9a00-2d3d3341646f/macOSUpd10.14.6Supplemental.dmg 10.15.5=https://updates.cdn-apple.com/2020/macos/001-12346-20200528-c8559404-82ce-4926-a8cf-a2ff6630fe44/macOSUpdCombo10.15.5.dmg" ;;
+          esac
+          for one in $list; do
+            v=${one%%=*} u=${one#*=}; rm -rf w; mkdir -p w/a w/b w/c; curl -fsS --retry 3 -o w/x.dmg "$u" || { echo "GOT|$v|no download"; continue; }
+            7z x -y -ow/a w/x.dmg > /dev/null 2>&1; rm w/x.dmg; p=$(find w/a -name "*.pkg" -size +1M | head -1); [ -n "$p" ] || { echo "GOT|$v|no package|$(find w/a -type f | head -5 | tr '\n' ' ')"; continue; }
+            bsdtar -tf "$p" | grep -E "\.pkg/?$|\.dmg$|Payload$" | tr '\n' ' ' | cut -c1-600 | sed "s/^/GOT|$v|holds|/"; echo
+            bsdtar -xf "$p" -C w/b "*ecovery*" "*BaseSystem*" 2> /dev/null; rm -rf w/a
+            find w/b -type f -size +100k -printf "GOT|$v|recovery part|%P|%s\n"
+            find w/b -name Payload | while read -r f; do (cd w/c && bsdtar -xf "../../$f" 2> /dev/null || { file "../../$f" | cut -c1-200 | sed "s/^/GOT|$v|payload|/"; }); done
+            find w/c w/b -type f \( -name "*.dmg" -o -name "*.chunklist" -o -name "*.plist" \) -printf "GOT|$v|file|%P|%s\n" | head -20
+            for d in $(find w/c w/b -name "*.dmg" -size +100k | tr ' ' '?'); do
+              case $d in *BaseSystem*) b=$d ;; *) rm -rf w/m; 7z x -y -ow/m "$d" > /dev/null 2>&1; b=$(find w/m -name "BaseSystem.dmg" | head -1); find w/m -type f -size +1k -printf "GOT|$v|inside|%P|%s\n" | head -12 ;; esac
+              [ -z "$b" ] || { rm -rf w/out; ./recovery "$b" w/out 2>&1 | tail -3 | sed "s/^/GOT|$v|system|/"; strings -a w/out/kernel 2> /dev/null | grep -m1 "Darwin Kernel Version" | sed "s/^/GOT|$v|kernel|/"; }
+            done
+          done
+      - if: matrix.version == 'pages'
+        run: |
           cat > look.py <<'P'
           import urllib.request, re, html, concurrent.futures as cf
           def get(u, head=False):
@@ -37,13 +62,10 @@ jobs:
               title = html.unescape((re.search('<title[^>]*>([^<]*)', t) or [0, ''])[1]).replace(' - Apple Support', '').strip()
               links = sorted(set(re.findall('https?://(?:updates[a-z-]*\\.cdn-apple\\.com|download\\.info\\.apple\\.com|support\\.apple\\.com/downloads|swcdn\\.apple\\.com)[^"\\\\ <>]*?\\.(?:dmg|pkg|zip)', t)))
               return (n, title, links)
-          with cf.ThreadPoolExecutor(12) as ex: rows = [r for r in ex.map(one, range(106300, 107300)) if r]
-          print(len(rows), 'pages'); n = 0
-          for r in rows[:3] + [r for r in rows if r[0] in (106383, 106387)]: print('ROW', r[0], r[1][:90], len(r[2]))
-          t = get('https://support.apple.com/en-us/106383') or ''; print('LEN', len(t)); print('\n'.join('SAW ' + x for x in sorted(set(re.findall('[^"<> ]{0,120}(?:\\.dmg|\\.pkg)', t)))[:12]))
+          with cf.ThreadPoolExecutor(12) as ex: rows = [r for r in ex.map(one, list(range(105600, 106300)) + list(range(107300, 108600)) + list(range(108600, 125000, 1))[:2400]) if r]
+          print(len(rows), 'pages')
           for k, title, links in rows:
-              if links:
-                  for l in links:
-                      h = get(l, True); print('GOT|%d|%s|%s|%s' % (k, title[:70], int(h['Content-Length']) >> 20 if h else 'gone', l))
+              for l in links:
+                  h = get(l, True); print('PAGE|%d|%s|%s|%s' % (k, title[:70], int(h['Content-Length']) >> 20 if h else 'gone', l))
           P
           python3 look.py
