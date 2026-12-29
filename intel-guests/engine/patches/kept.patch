@@ -444,7 +444,21 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
          if (in_rep_stub(c->elr)) { // 32 bytes at a time is more slots than the one-step path below resyncs: on with the plain loop, one element per store
              c->elr = c->x[R_LR];
              mon_unlock();
-@@ -3930,6 +4137,78 @@
+@@ -3735,8 +3942,11 @@
+         }
+         if ((*(u32 *)c->elr & 0x3F200C00u) == 0x38000800u) // sttr is fxsave's probe, before it writes its image from EL0: on a tracked frame that is TCG's, as when the monitor wrote it
+             stop(c->hybrid ? STOP_FALLBACK : STOP_UNSUPPORTED, rip_here(c->elr), c->hybrid ? FB_FX : 12, far, 0);
+-        if (smp)
+-            stop(STOP_UNSUPPORTED, rip_here(c->elr), 5, far, esr); // shortcut: one step opens the page to every vCPU in this view; the monitor should emulate these atomics before a guest can reach it
++        if (smp) {
++            pt_let_go((u32)(w.gpa >> 12));
++            mon_unlock();
++            return;
++        }
+         c->stat_pt_step++;
+         pool_reclaim();
+         Walk w2 = w;
+@@ -3930,6 +4140,78 @@
      return true;
  }
  
@@ -523,7 +537,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  static void deliver(u32 vector, u32 err, bool has_err, u64 ret_rip, bool sw_int) {
      if (!c->model_kernel) {
          shim_fault(vector, err, ret_rip, c->far);
-@@ -3960,6 +4239,8 @@
+@@ -3960,6 +4242,8 @@
      }
      if (deliver_depth >= 3)
          stop(STOP_TRIPLE_FAULT, ret_rip, vector, err, c->cr2);
@@ -532,7 +546,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      deliver_depth++;
      u64 gate[2];
      if ((vector * 16 + 15) > c->idtr_limit ||
-@@ -4318,7 +4599,7 @@
+@@ -4318,7 +4602,7 @@
  // ---- SVC dispatch ----
  static inline u64 *lit(u64 elr) { return (u64 *)elr; }
  
@@ -541,7 +555,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  
  static void x86_ud(void) {
      u64 rip = rip_here(c->elr - 4);
-@@ -4540,7 +4821,8 @@
+@@ -4540,7 +4824,8 @@
      c->seg_sel[1] = (u16)cs;
      c->seg_sel[2] = (u16)ss;
      set_mode(new_cpl, to_compat);
@@ -551,7 +565,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  }
  
  // The page of [va, va + n) that refused the access, as the fault it is.
-@@ -5984,9 +6266,10 @@
+@@ -5984,9 +6269,10 @@
  }
  
  void mon_sync(void) {
@@ -563,7 +577,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      if (ec == 0 && retry_unknown_code_fetch())
          return;
      me->code_retry_pc = 0; // anything else between two faults at one PC means the first retry got past it
-@@ -6010,7 +6293,7 @@
+@@ -6010,7 +6296,7 @@
              case SVC_SINGLE_DONE: {
                  // The literal target sits right after the svc. The stub word (elr-4) is what gets patched.
                  u64 stub = c->elr - 4;
@@ -572,7 +586,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
                  u64 site = stub;
                  if (n == SVC_CALL)
                      site = c->x[R_LR] - 4;
-@@ -6468,17 +6751,32 @@
+@@ -6468,17 +6754,32 @@
      // it has not executed even if the new ARM PC is an exact x86 boundary.
      // A retryable data abort or internal REP service can also make no progress.
      exit_check(ec == 0x32 || (ec == 0x15 && !page_rep && n != SVC_DEAD), false);
@@ -605,7 +619,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      c->irq_ack_gen++;
      if (me->smc_held)
          __atomic_store_n(&me->smc_held, 0, __ATOMIC_RELEASE);
-@@ -6487,9 +6785,11 @@
+@@ -6487,9 +6788,11 @@
      apic_timer_check();
      if (!c->hybrid)
          sync_host_irq(true);
@@ -618,7 +632,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      c->prof_irq_ticks += RSR(cntvct_el0) - prof_t0;
      c->prof_irq_n++;
  }
-@@ -6498,6 +6798,7 @@
+@@ -6498,6 +6801,7 @@
  
  // Set by the host once: runs first, on the initial entry.
  void mon_init(void) {
@@ -626,7 +640,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      zap_why = KILL_RECLAIM;
      c->irq_shadow_rip = ~0ULL;
      WSR(cntkctl_el1, 2); // EL0VCTEN: rdtsc in translated code reads the virtual counter
-@@ -6506,6 +6807,10 @@
+@@ -6506,6 +6810,10 @@
      hole_entry_ram = desc_hole[1];
      if (desc_hole[2])
          priv_ipa = desc_hole[2];
@@ -637,7 +651,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      if (!((RSR(id_aa64mmfr0_el1) >> 4) & 0xf)) // ASIDBits 0: 8-bit ASIDs (M1..M3)
          asid8 = true;
      // Shared kernel tables are for 8-bit-ASID hosts (M1..M3), where a guest with hundreds of processes otherwise refills the
-@@ -6522,7 +6827,7 @@
+@@ -6522,7 +6830,7 @@
          view_rs_prepare(c->view);
      c->x[R_RS] = me->rs_saved[c->view];
      c->rs_top = view_rs_top(c->view);
