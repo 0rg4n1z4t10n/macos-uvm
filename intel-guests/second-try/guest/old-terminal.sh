@@ -25,6 +25,9 @@ for f in $e/IOBluetoothFamily.kext $e/IOPlatformPluginFamily.kext/Contents/PlugI
   [ ! -e $f ] || sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' $f/Contents/Info.plist
 done
 touch $e
+# Apple's sound server sleeps up to 2 s at its start for a sound device to come, and Terminal, as each program that has a sound, waits for it before its first
+# window. The VM has no sound device. Without the server programs are told at once that there is no sound.
+for f in /System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist; do [ ! -e $f ] || mv $f /var/root/; done
 cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console

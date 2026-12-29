@@ -48,7 +48,7 @@ static u64 kept_settings(void) {
     const u8 set[] = {
         cfg.precise_flags, cfg.has_tzcnt_lzcnt, cfg.hybrid, cfg.keep_kernel_tables, cfg.no_bulk_rep, cfg.no_return_prediction, cfg.all_flags_live,
         cfg.profile_shift_helpers, cfg.inline_shr8, cfg.page_rep, cfg.recip_tables, ctx_ptr->vcpu_count > 1, ctx_ptr->clts_on_host != 0,
-        ctx_ptr->fpcr_merges_scalar != 0,
+        ctx_ptr->fpcr_merges_scalar != 0, (u8)tr_dense,
     };
     u64 h = kept_sum(0xcbf29ce484222325ULL, TR_BUILD, sizeof TR_BUILD);
     h = kept_sum(h, set, sizeof set);
