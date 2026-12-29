@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 111
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 112
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,14 +15,19 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [SecUpd2022-005Catalina, SecUpd2021-004Mojave, macOSUpd10.15.5, macOSUpd10.14.5, SecUpd2020-006HighSierra] }
+      matrix: { version: [lion, 10.13.6-17G2208, 10.14.1-18B2107] }
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip > /dev/null
           mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
-          v=${{ matrix.version }}
-          u=$(grep "/$v.dmg" intel-guests/updates-intel.txt | tail -1); curl -fsS --retry 3 -o x.dmg "https://updates.cdn-apple.com/$u"; 7z x -y -oa x.dmg '*.pkg' -r > /dev/null 2>&1; rm x.dmg; p=$(find a -name '*.pkg' -type f | head -1); mkdir e; bsdtar -xf "$p" -C e
-          tr '<' '\n' < e/Distribution | grep -E '^(pkg-ref|choice |line |options|volume-check|installation-check|allowed-os)' | tr -s ' \t' ' ' | cut -c1-260 | sed "s/^/GOT|$v|/"
-          for f in e/*/PackageInfo; do echo "GOT|$v|== $f"; tr '<' '\n' < $f | grep -E '^(pkg-info|payload|scripts|preinstall|postinstall|patch|must-close|strict|relocate)' | cut -c1-400 | sed "s/^/GOT|$v|   /"; ls -s "$(dirname $f)" | tr '\n' ' ' | sed "s/^/GOT|$v|   /"; echo; mkdir -p s; bsdtar -tf "$(dirname $f)/Scripts" 2> /dev/null | head -40 | tr '\n' ' ' | sed "s/^/GOT|$v|   scripts: /"; echo; done
+          v=${{ matrix.version }}; mkdir r
+          if [ $v = lion ]; then
+            curl -fsS -o r/x.pkg "https://swcdn.apple.com/content/downloads/61/44/041-85207-A_OU0FWMNPJ2/5aa0pcncejxp2tgi6dntl2fsmtv39fpnj6/RecoveryHDUpdate.pkg"; bash k/xarsig.sh r/x.pkg && echo "GOT|$v|signed"; bsdtar -xf r/x.pkg -C r RecoveryHDMeta.dmg
+            k/recovery disk r/RecoveryHDMeta.dmg r/raw > /dev/null; k/recovery file r/raw BaseSystem.dmg r/base.dmg
+          else bash k/fetch.sh $v r/base.dmg 2>&1 | tail -2 | sed "s/^/GOT|$v|/"; fi
+          ls -l r/base.dmg | awk '{print "GOT|base", $5}'; sha256sum r/base.dmg | sed "s/^/GOT|$v|/"
+          k/recovery r/base.dmg r/out 2>&1 | tail -3 | cut -c1-200 | sed "s/^/GOT|$v|/"
+          k/recovery disk r/base.dmg r/raw2 2>&1 | tail -2 | cut -c1-200 | sed "s/^/GOT|$v|/"; ls -l r/raw2 | awk '{print "GOT|raw", $5}'
+          for f in r/out/disk.img r/raw2; do k/recovery file $f System/Library/CoreServices/SystemVersion.plist r/v 2>&1 | tail -1 | cut -c1-200 | sed "s/^/GOT|$v|/"; grep -A1 "ProductBuild\|>ProductVersion" r/v | tr -d '\n\t' | sed "s/^/GOT|$v|/"; echo; done
