@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 82
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 83
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,29 +22,30 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.15.7 10.13.6; do
+          for v in 10.15.7 10.13.6 10.12.6; do
             rm -rf base.dmg out root; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
-            7z x -y -oroot out/disk.img -r fontd fontworker xtyped launchd libFontRegistry.dylib "com.apple.font*.plist" "com.apple.Font*.plist" "com.apple.xtyped*.plist" "com.apple.ATS*.plist" 2>&1 | grep -iE "error|cannot" | head -5
-            find root -type f -size +8k | while read -r f; do file -b "$f" | grep -q Mach-O || continue; ls -l "$f" | cut -c1-200
-              strings -a "$f" | grep -iE "OSINSTALL|recovery|/var/|installer|readonly|read-only|FontRegistry|\.db|BaseSystem|sqlite" | grep -v "^_" | sort -u | cut -c1-140 | head -40
+            7z l out/disk.img | grep -iE "ReadOnlyDB|fontregistry|xtype" | cut -c1-180 | head -20
+            7z x -y -oroot out/disk.img -r fontd 2>&1 | grep -iE "error|cannot" | head -5
+            find root -type f -name fontd -size +8k | head -1 | while read -r f; do ls -l "$f" | cut -c1-60
               llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$f" > dis 2> /dev/null
               python3 -I - <<'P'
           import re
-          name = ''; at = {}; order = []; of = {}
+          name = 'start'; body = {name: []}; order = [name]; calls = {}
           for l in open('dis', errors='replace'):
-              if l.rstrip().endswith(':'): name = l.strip().rstrip(':'); continue
               m = re.match(r'\s*([0-9a-f]+):?\s+(.*)', l)
-              if m: a = int(m[1], 16); at[a] = m[2].replace('\t', ' '); of[a] = name; order.append(a)
-          for x in (0x10000ea29, 0x10000eaa6):
-              if x in at: print('   at', hex(x), of[x][:120], '|', at[x][:80])
-          if 0x10000ea29 in at:
-              f = of[0x10000ea29]
-              print('   its calls:', [at[a][:90] for a in order if of[a] == f and 'call' in at[a]][:14])
-              for a in order:
-                  if of[a] != f and f and 'call' in at[a] and f in at[a]: print('   called by', of[a][:120])
-              for a in order:
-                  if 0x10000ea00 <= a < 0x10000eab8: print('     ', hex(a)[-4:], at[a][:70])
+              if not m:
+                  if l.rstrip().endswith(':'): name = l.strip().rstrip(':'); order.append(name); body.setdefault(name, [])
+                  continue
+              t = m[2].replace('\t', ' ')
+              if t.startswith('pushq %rbp'): name = m[1]; order.append(name); body.setdefault(name, [])
+              body[name].append(t); c = re.match(r'callq 0x([0-9a-f]+)\b', t)
+              if c: calls.setdefault(c[1], set()).add(name)
+          key = re.compile(r'XType_OSINSTALL|is_recovery|ReadOnlyDB|OSINSTALL|read-only|read-write|variant|"FontRegistry|fontregistry|getenv|confstr|_statfs|SAFE_|sysctl')
+          want = [n for n in dict.fromkeys(order) if any(key.search(l) for l in body[n])]
+          print('uses', want)
+          for n in want:
+              print('--', n[:100], len(body[n]), 'called by', sorted(calls.get(n, []))[:6])
+              for l in [l for l in body[n] if re.search(r'callq 0x1|"|^j|Objc|test|cmp', l)][:46]: print('   ', l[:120])
           P
             done
-            find root -name "*.plist" | while read -r f; do echo "$f"; plistutil -i "$f" 2> /dev/null | grep -A1 -iE "Program|Environment|POSIX|Priority|Nice" | grep string | head -8; done
           done
