@@ -21,7 +21,7 @@
 # each started once to a shell, about 3 min each.
 # old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
 # old-terminal: only when asked for. The same (OLD="10.12.6 ... 10.7.5") without Apple's language window: Terminal alone, three starts each, about 4 min for each version.
-# old-full: only when asked for. All of 10.8.5 and 10.7.5 (OLD), 4.5 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
+# old-full: only when asked for. All of 10.8.5 and 10.7.5, or with OLD also 10.12.6, 10.11.6 and 10.10.5, 4.4 to 5.7 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
 # the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
 # full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
 # desktop: the first makes a user "tester", the others log in by themselves and open Terminal. Some 40 min the first time and 52 GB of free room, 19 GB kept.
@@ -152,13 +152,14 @@ old_full_base() {
   grep -q '[0-9] UVM-BASE made' "results/full-$version-base.txt" && ./recovery system "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/esd.img"
 }
 kernels_disk() {
-  printf 'UVM-KERNEL %-500d\n' "$(wc -c < "apple/$version/kernel")" > results/kernels.img
-  dd if="apple/$version/kernel" of=results/kernels.img bs=1048576 seek=1 conv=notrunc 2> /dev/null
+  printf 'UVM-KERNEL %-500d\n' "$(wc -c < "${SYSTEM:-apple/$version}/kernel")" > results/kernels.img
+  dd if="${SYSTEM:-apple/$version}/kernel" of=results/kernels.img bs=1048576 seek=1 conv=notrunc 2> /dev/null
   dd if=/dev/zero of=results/kernels.img bs=1 count=1 seek=$((96 * 1048576 - 1)) conv=notrunc 2> /dev/null
 }
 kernels_out() {
   dd if=results/kernels.img of=results/packed bs=1048576 skip=32 2> /dev/null
-  ./recovery kernel results/packed "apple/$version/linked.kc" && echo "linked: linked.kc, $(wc -c < "apple/$version/linked.kc") bytes" || rm -f "apple/$version/linked.kc"
+  local to=${SYSTEM:-apple/$version}/linked.kc
+  ./recovery kernel results/packed "$to" && echo "linked: linked.kc, $(wc -c < "$to") bytes" || rm -f "$to"
   rm -f results/packed results/kernels.img
 }
 
@@ -380,14 +381,21 @@ for step in $steps; do
       base && full_base || { echo "full: no system, $(tail -1 "results/full-$version-base.txt" 2> /dev/null)"; continue; }
       SYSTEM=apple/$version/full
       copy "$SYSTEM/disk.img" results/window.img
+      kernels_disk
+      # The first start makes the user, and a kernel file with the drivers that are loaded by then, for starts 2 and 3. Start 4 has Apple's again.
       for n in 1 2 3 4; do
-        with_screen "results/full-$version-$n"
+        name=full-$version-$n KERNEL= disks=() steps_file=full
+        case $n in 1) steps_file=full-first disks=(-s 8,ahci-hd,results/kernels.img) ;; [23]) [ ! -s "$SYSTEM/linked.kc" ] || KERNEL=linked ;; esac
+        with_screen "results/$name"
         export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
-        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/full-$version-$n-tally.txt agent "full-$version-$n" 4 4096 "${WINDOW:-400}" "$([ $n = 1 ] && echo full-first || echo full)" results/window.img "${screen_options[@]}"
-        what_came "results/full-$version-$n.txt"
-        grep -v '\$' "results/full-$version-$n-steps.txt" | head -60
-        pictures "results/full-$version-$n"
+        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent "$name" 4 4096 "${WINDOW:-400}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
+        [ $n != 1 ] || kernels_out
+        what_came "results/$name.txt"
+        echo "$name: kernel ${KERNEL:-of Apple}"
+        grep -v '\$' "results/$name-steps.txt" | head -60
+        pictures "results/$name"
       done
+      unset KERNEL
       unset SYSTEM
       rm -f results/window.img ;;
     window | alone | quick | small | cached | linked)
