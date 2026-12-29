@@ -46,7 +46,7 @@ cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console
 /uvm-show &
-[ ! -x /uvm-stacks ] || { /uvm-stacks Terminal 45 200 & /uvm-stacks WindowServer 14 400 & /uvm-stacks kextd 14 400 & }
+[ ! -x /uvm-stacks ] || { /uvm-stacks Terminal 45 200 & /uvm-stacks WindowServer 14 400 & /uvm-stacks fontd 45 200 & }
 (which ioreg; for t in 1 1 1 1 2 6; do sleep $t; echo UVM-BUSY; ioreg -w 0 | grep -E 'busy [1-9]' | cut -c1-150 | head -12; done) > /dev/console 2>&1 &
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
 exec /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /dev/console 2>&1
@@ -67,6 +67,14 @@ kept=/private/var.copy/uvm-kept r=/System/Library/Frameworks/ApplicationServices
 fonts() { find /private/var/folders /private/tmp -name fontregistry.user 2> /dev/null | tail -1; }
 service() { for p in $(ps -axo pid,comm | sed -n 's|^ *\([0-9]*\) .*/fontd$|\1|p'); do kill $p; done; }
 if [ ! -e $kept ] && mount -uw /; then
+  # Only whole: with a journal beside it that still counts, the next start would undo the half list and begin anew.
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    f=$(fonts)
+    [ -n "$f" ] || break
+    ls -l "${f%/*}"
+    [ -n "$(head -c 8 "$f-journal" 2> /dev/null | tr -d '\000')" ] || break
+    sleep 1
+  done
   if [ -z "$(fonts)" ]; then
     service
     /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal &
@@ -85,6 +93,10 @@ if [ ! -e $kept ] && mount -uw /; then
     fi
   fi
   find /private/var/folders -type f | head -30
+  service
+  sleep 1
+  f=$(fonts)
+  [ -z "$f" ] || ls -l "${f%/*}"
   rm -rf /private/var.copy/folders
   cp -pR /private/var/folders /private/var.copy/folders && : > $kept
   # A kernel file with the drivers that are loaded by now, for run.sh's disk with the kernel on it: the loader of drivers has nothing left to do then.

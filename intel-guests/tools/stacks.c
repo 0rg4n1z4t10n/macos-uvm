@@ -1,6 +1,6 @@
 /*
- * uvm-stacks NAME TIMES EVERY_MS: what the threads of a program wait for, by the names of the functions that they are in, on the console. For Intel guests up to 10.10,
- * whose recoveries come without Apple's sample.
+ * uvm-stacks NAME TIMES EVERY_MS: what the threads of a program wait for, by the names of the functions that they are in, on the console, with the path if a
+ * system call has one first. For Intel guests, whose recoveries come without Apple's sample.
  */
 #include <dlfcn.h>
 #include <fcntl.h>
@@ -32,7 +32,7 @@ find_images(task_t task)
 {
 	struct task_dyld_info info;
 	mach_msg_type_number_t count = TASK_DYLD_INFO_COUNT;
-	struct { uint32_t version, count; uint64_t array; } all;
+	struct { uint32_t version, count; uint64_t array, notification; uint8_t flags[8]; uint64_t loader; } all;
 	struct { uint64_t base, path, date; } one;
 
 	images = 0;
@@ -46,6 +46,10 @@ find_images(task_t task)
 		for (size_t n = sizeof(image[0].path); n >= 64 && !get(task, one.path, image[images].path, n); n /= 2)
 			;
 		image[images++].path[sizeof(image[0].path) - 1] = '\0';
+	}
+	if (images < IMAGES && all.loader != 0) {
+		image[images].base = all.loader;
+		strcpy(image[images++].path, "/usr/lib/dyld");
 	}
 }
 
@@ -102,7 +106,13 @@ look(pid_t pid, long ms)
 				break;
 			at = frame[0];
 		}
-		printf("\n");
+		char path[128] = "";
+		uint16_t before = 0;
+		if (get(task, state.__rip - 2, &before, sizeof(before)) && before == 0x050f)
+			for (size_t size = sizeof(path); size >= 16 && !get(task, state.__rdi, path, size); size /= 2)
+				path[0] = '\0';
+		path[sizeof(path) - 1] = '\0';
+		printf(path[0] == '/' ? " for %s\n" : "\n", path);
 	}
 }
 
