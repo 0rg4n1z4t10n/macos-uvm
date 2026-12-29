@@ -65,7 +65,7 @@ END
 cat > /etc/uvm-kept.sh << 'END'
 kept=/private/var.copy/uvm-kept r=/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/ReadOnlyDB
 fonts() { find /private/var/folders /private/tmp -name fontregistry.user 2> /dev/null | tail -1; }
-service() { ps -axo pid,comm | sed -n 's|^ *\([0-9]*\) .*/fontd$|\1|p' | xargs kill; }
+service() { for p in $(ps -axo pid,comm | sed -n 's|^ *\([0-9]*\) .*/fontd$|\1|p'); do kill $p; done; }
 if [ ! -e $kept ] && mount -uw /; then
   if [ -z "$(fonts)" ]; then
     service
