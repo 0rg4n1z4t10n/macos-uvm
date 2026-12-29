@@ -477,8 +477,10 @@ void tr_census(void) {
     fprintf(stderr, "engine: %u models of blocks, %u of them from the file, used %llu times, %llu of them with a page's first, %llu wrong\n", model_count, models_read, (unsigned long long)models_used, (unsigned long long)models_around, (unsigned long long)models_wrong);
     if (kept_ms)
         fprintf(stderr, "engine: the last start's %u blocks read in %llu ms\n", kept_count, (unsigned long long)kept_ms);
+    fprintf(stderr, "engine: %llu returns from a fault or an interrupt went on in the middle of a block\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->resumed);
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
-    fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
+    fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu with another of their page, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
+            (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->around,
             (unsigned long long)stats.pages_found);
     fprintf(stderr, "engine: blocks asked for by one address space: %llu of the kernel's kind, %llu at a page's end, %llu not mapped, %llu of a page that it was the first to run, %llu of a page with too many addresses, %llu its first\n",
             (unsigned long long)alone_why[0], (unsigned long long)alone_why[1], (unsigned long long)alone_why[2], (unsigned long long)alone_why[3], (unsigned long long)alone_why[4], (unsigned long long)alone_why[5]);

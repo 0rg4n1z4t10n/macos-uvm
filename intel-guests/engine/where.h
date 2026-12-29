@@ -5,7 +5,7 @@
 //   H, the host call that the engine is at work on, outside the VM
 //   M, the place in the monitor and what called it
 //   S, the place in the stubs and what called it
-//   C, the place in the code cache, its instruction, the guest's block, the words since the block's entry, and the words around it
+//   C, the place in the code cache, its instruction, the guest's block, and the words since the block's entry
 // The Hypervisor framework's hv_vcpu_run is wrapped for that: this file's comes first when the engine is linked.
 #ifdef __APPLE__
 typedef int hv_return_t;
@@ -91,9 +91,6 @@ static void where_note(u32 cpu, hv_vcpu_t id) {
         }
         const HostBlock *hb = lo != first ? &hblocks[lo - 1] : NULL;
         n += snprintf(line + n, sizeof line - n, "C %llx %08x %llx %llu", (unsigned long long)word, cc_base[word], hb ? (unsigned long long)hb->rip : 0, hb ? (unsigned long long)(word - hb->entry_word) : 0);
-        for (int i = -4; i <= 4; i++)
-            if (i)
-                n += snprintf(line + n, sizeof line - n, " %08x", cc_base[word + i]);
     } else
         n += snprintf(line + n, sizeof line - n, "? %llx %llx", (unsigned long long)pc, (unsigned long long)flags);
     fprintf(where_file, "%s\n", line);

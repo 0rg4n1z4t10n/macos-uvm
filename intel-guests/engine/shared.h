@@ -163,6 +163,12 @@ static void hash_lock(int view) {
 static void hash_unlock(int view) { __atomic_store_n(&view_hashes()->lock[view], 0, __ATOMIC_RELEASE); }
 
 static void shared_inside(void) {
+    static int resume = -1;
+    if (resume < 0) {
+        const char *asked = getenv("UVM_VMM_ENGINE_RESUME");
+        resume = !asked || strcmp(asked, "0");
+    }
+    view_hashes()->no_resume = !resume;
     u32 may = page_seen && stats.invalidation_membership_reliable && enter_inside && !cfg.profile_invalidations;
     if (view_hashes()->inside != may)
         __atomic_store_n(&view_hashes()->inside, may, __ATOMIC_RELEASE);
