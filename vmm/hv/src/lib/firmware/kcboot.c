@@ -461,6 +461,37 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 }
 
 /*
+ * The kernel asks opendirectoryd who is in which group when a user other than root looks up a path. As long as no opendirectoryd has said that it answers,
+ * kauth_resolver_submit sleeps half a second and then goes on without an answer, for each question anew. In the recoveries of 10.11 and 10.12 it never says so,
+ * and the window server and the font service sleep for 3 to 4 s in all. The sleep is there for a machine whose one processor such a program could keep from
+ * opendirectoryd. Without it the same answer comes at once. UVM_VMM_GROUPS_WAIT=1 leaves it in.
+ */
+static void
+no_wait_for_groups(const uint8_t *kc, size_t kc_size)
+{
+	static const char *const in[] = {"_kauth_resolver_submit", "_kauth_cred_cache_lookup", "_kauth_cred_ismember_gid"};
+	static const uint8_t returns_0[5] = {0x31, 0xc0, 0x0f, 0x1f, 0x00};
+	uint64_t start, end, sleep, unused;
+	int found = 0;
+
+	if (symbol_range(kc, kc_size, "_tsleep", &sleep, &unused))
+		for (int f = 0; f < 3; f++) {
+			if (!symbol_range(kc, kc_size, in[f], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x4000)
+				continue;
+			uint8_t *p = gpa(start - KERNEL_BASE);
+			for (uint64_t i = 0; i + 5 <= end - start; i++) {
+				int32_t offset;
+				memcpy(&offset, p + i + 1, 4);
+				if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == sleep) {
+					memcpy(p + i, returns_0, sizeof(returns_0));
+					found++;
+				}
+			}
+		}
+	fprintf(stderr, "kcboot: the wait for who is in a group found %d times%s\n", found, found > 0 ? ", taken out" : "");
+}
+
+/*
  * UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy.
  * NAME=OLD:VALUE for one that isn't 0 there.
  */
@@ -862,7 +893,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "NOT_LOADED", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "FIXED_ADDRESSES", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "FIXED_ADDRESSES", "GROUPS_WAIT", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1669,6 +1700,8 @@ kcboot(void)
 	const char *addresses = getenv("UVM_VMM_FIXED_ADDRESSES");
 	if (weakens("UVM_VMM_FIXED_ADDRESSES") || (addresses != NULL && !secure() && (strcmp(addresses, "start") == 0 || strncmp(addresses, "0x", 2) == 0)))
 		program_addresses(kc, (size_t)st.st_size, addresses);
+	if (getenv("UVM_VMM_GROUPS_WAIT") == NULL || *getenv("UVM_VMM_GROUPS_WAIT") != '1')
+		no_wait_for_groups(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
