@@ -1,5 +1,6 @@
 Our two parts of the translator, kept.h and shared.h, and where it calls them: translations kept between starts, and one translation of a program's
-code for all processes that run it. And dead_slot: the key was shifted out of the hash, so one address had one place for all processes.
+code for all processes that run it. And dead_slot: the key was shifted out of the hash, so one address had one place for all processes. In the monitor: an
+instruction across two pages, whose second one another processor maps just then, is fetched again and not handed back as one outside of RAM.
 diff --git a/Sources/CEngine/include/translator.h b/Sources/CEngine/include/translator.h
 index 81b75b1e..bac74d88 100644
 --- a/Sources/CEngine/include/translator.h
@@ -320,3 +321,24 @@ index 30e0fb50..ff564a2b 100644
          o +=
              "view lookup tables emptied: \(t.hash_refills) as full, \(t.hash_forgets) forgetting a shared directory. Code cache resets: \(t.cache_resets), and of its private part \(t.cache_private_resets). Block map rebuilds: \(t.map_rebuilds)\n"
          o += "stopped for another vCPU's exclusive section: \(exclusiveStops.pointee)\n"
+diff --git a/Monitor/monitor.c b/Monitor/monitor.c
+index 6a8d38f..8c949ed 100644
+--- a/Monitor/monitor.c
++++ b/Monitor/monitor.c
+@@ -2033,6 +2033,7 @@ static u64 translate_here(u64 rip, u64 site, u32 kind, bool single) {
+     stack_check();
+     u32 attempts = 0;
+     bool no_busy = false;
++    u32 mapped_since = 0;
+ again:;
+     View *v = view_current();
+     if (!single) {
+@@ -2255,6 +2256,8 @@ again:;
+         if (!c->model_kernel)
+             shim_fault(14, 0x10, rip, fault - 1);
+         Walk f = x86_walk(c->cr3, fault - 1, 16 | (c->cpl == 3 ? 4 : 0), false);
++        if (c->hybrid && f.ok && is_ram(f.gpa) && mapped_since++ < 16) // another vCPU has mapped it since
++            goto again;
+         if (c->hybrid && f.ok) // mapped, but the rest of the instruction is not in RAM
+             stop(STOP_FALLBACK, rip, FB_FETCH_NOT_RAM, f.gpa, 0);
+         raise_pf(fault - 1, f.fault_err, rip);
