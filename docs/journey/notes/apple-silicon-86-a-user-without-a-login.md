@@ -24,4 +24,6 @@ The whole step takes a few milliseconds.
 
 The lesson: we had switched it off for one symptom and had forgotten what it's for. Nothing complained about it by name, for a day.
 
+**A real disk for the user.** Two apps were left. Archive Utility couldn't write to the user's Downloads: our script had called `chown` where it couldn't find it. Script Editor said that its draft couldn't be saved. `dtrace` on Apple's file calls gave the reason, -1407: the file system has no resource forks. The user's folder was on a memory disk, and those can't hold any. On a small APFS disk it works. The host makes the disk once and gives each VM a clone, and mounting takes 4 ms, less than copying the template did.
+
 What it isn't: a login. No password is checked. The keychain's password is the user's name, since the VM is thrown away with everything in it.

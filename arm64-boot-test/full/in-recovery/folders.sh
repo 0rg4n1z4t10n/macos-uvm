@@ -9,14 +9,18 @@ mount_apfs -o ro,nobrowse /dev/disk${d}s2 $D
 $U/uvm-bind $D/Library $V/Hardware $D/private $V/iSCPreboot
 mount_tmpfs -s 32m /Volumes
 for n in private Library Users Applications usr/local opt; do mount_tmpfs /$n || echo "UVM folders: $n"; done
+if [ -e $U/system/session ]; then for d in /dev/disk[1-9]*s1; do
+	case $($R/System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -p ${d#/dev/} 2>/dev/null) in UVMHome) umount /Users; mount_apfs $d /Users; break ;; esac
+done; fi
 ln -s $U /usr/local/uvm
 never() { rm $1; printf '#!/bin/sh\nexit 0\n' > $1; chmod 755 $1; }
+relinked() { local l; l=$(find $1 -maxdepth 1 -type l) && [ -n "$l" ] && cp -RPf $l $2/; }
 keep_job() { rm $1; printf '#!/bin/sh\n[ "$XPC_SERVICE_NAME" = %s ] && exec %s\nexit 0\n' $2 $3 > $1; chmod 755 $1; }
-mount_tmpfs /sbin; ln -s $V/FieldServiceRepair/d/sbin/* /sbin/
+mount_tmpfs /sbin; ln -s $V/FieldServiceRepair/d/sbin/* /sbin/; relinked $V/FieldServiceRepair/d/sbin /sbin
 rm /sbin/launchd /sbin/mount; cp $V/FieldServiceRepair/d/sbin/launchd /sbin/launchd
 ln -s $V/FieldServiceRepair/d/sbin/mount /sbin/mount.apple
 printf '#!/bin/sh\n[ "$1" = -P ] && exit 0\nexec /sbin/mount.apple "$@"\n' > /sbin/mount; chmod 755 /sbin/mount
-for d in libexec sbin; do mount_tmpfs /usr/$d; ln -s $O/$d/* /usr/$d/; done
+for d in libexec sbin; do mount_tmpfs /usr/$d; ln -s $O/$d/* /usr/$d/; relinked $O/$d /usr/$d; done
 for n in libexec/init_data_protection sbin/BootCacheControl libexec/cc_fips_test libexec/aidearlyboot; do [ -e $O/$n ] && never /usr/$n; done
 keep_job /usr/libexec/applekeystored com.apple.applekeystored $O/libexec/applekeystored; never /sbin/fsck; never /usr/libexec/tzinit; never /usr/libexec/init_exclavekit
 rm /usr/libexec/init_featureflags; cp $R/usr/libexec/init_featureflags /usr/libexec/; ln -s $O/libexec/init_featureflags /usr/libexec/init_featureflags.apple
@@ -44,8 +48,8 @@ if [ -e $U/system/session ]; then
 	(cd /System/Library/LaunchDaemons; rm -f $(ls ../LaunchAgents))
 	cp $U/system/tester.plist /private/var/db/dslocal/nodes/Default/users/; chmod 600 /private/var/db/dslocal/nodes/Default/users/tester.plist
 	mkdir -p /private/var/db/com.apple.xpc.launchd; T="/System/Library/User Template"
-	cp -R "$T/Non_localized" /Users/tester; cp -R "$T/English.lproj/" /Users/tester/; cp $U/system/user.plist /Users/tester/Library/Preferences/.GlobalPreferences.plist
-	mkdir -p /Users/tester/Library/Caches; chmod 700 /Users/tester/Library; chown -R 501:20 /Users/tester
+	[ -d /Users/tester ] || { cp -R "$T/Non_localized" /Users/tester; cp -R "$T/English.lproj/" /Users/tester/; cp $U/system/user.plist /Users/tester/Library/Preferences/.GlobalPreferences.plist
+	mkdir -p /Users/tester/Library/Caches; chmod 700 /Users/tester/Library; /usr/sbin/chown -R 501:20 /Users/tester; }
 	(echo '<plist version="1.0"><dict>'; sed 's#.*#<key>&</key><true/>#' $U/system/off.txt; echo '</dict></plist>') > /private/var/db/com.apple.xpc.launchd/disabled.501.plist
 fi
 L=/System/Library/xpc

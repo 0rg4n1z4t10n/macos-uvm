@@ -55,4 +55,6 @@ With an empty file `/private/tmp/uvm/system/session`, `user.plist`, `tester.plis
 
 What works then: `open`, one app in front, keys and menus, all of a user's helpers, Safari with a local file, System Settings. It isn't a login: no password is checked. The login keychain's password is the user's name.
 
+`/Users` is a disk of its own, made once by `home-disk.sh`; each VM gets a clone. A memory disk can't hold resource forks, and Script Editor couldn't save because of that. Mounting it takes 4 ms. Without such a disk `folders.sh` copies the user's template to a memory disk.
+
 How it was found: `docs/journey/notes/apple-silicon-86-a-user-without-a-login.md`.

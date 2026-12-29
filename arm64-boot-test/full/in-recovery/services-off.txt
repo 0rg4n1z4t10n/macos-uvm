@@ -47,7 +47,6 @@ com.apple.suhelperd
 com.apple.cmio.videodriverkithostextension
 com.apple.appleh13camerad
 com.apple.cmio.uvcassistantextension
-com.apple.revisiond
 com.apple.uarpassetmanagerd
 com.apple.XProtect.daemon.scan.startup
 com.apple.XProtect.daemon.scan
