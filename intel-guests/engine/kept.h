@@ -33,6 +33,8 @@ static u32 kept_was[KEPT_DOMAINS], kept_is[KEPT_DOMAINS]; // the key that a doma
 static u32 kept_domains;
 // Blocks of a page that belong together have the key they had then in kept_domain, and a ring: kept_ring leads from each to the next. By address: kept_at, kept_next.
 static u32 *kept_at, *kept_ring;
+// The key that a page's blocks came back under. They lead to each other without asking, so none of them may come back for another page that has the same bytes only there.
+static u32 *kept_page;
 static u64 kept_ms;
 
 static inline u32 kept_slot(u64 rip) { return (u32)((rip >> 12) * 0x9E3779B97F4A7C15ULL >> 46) & (KEPT_HEADS - 1); }
@@ -190,6 +192,7 @@ static bool kept_load(void) {
     kept_domain = malloc((h.blocks + 1) * sizeof(u32));
     kept_at = calloc(KEPT_HEADS, sizeof(u32));
     kept_ring = malloc((h.blocks + 1) * sizeof(u32));
+    kept_page = calloc(h.blocks + 1, sizeof(u32));
     const u32 pages = 1u << 20;
     u32 *newest = calloc(pages, 2 * sizeof(u32)); // of each page: its key, and its newest block + 1
     kept_domains = 0;
@@ -261,10 +264,24 @@ static bool kept_back(u32 it, u32 key, int cpl, TrResult *res) {
 // The same for a page of a program. Another program's page can have been at this address too: the bytes tell.
 static bool kept_reuse_page(u32 key, int cpl, u64 rip, TrResult *res) {
     u32 found = kept_at[kept_place(rip)];
-    while (found && !(hblocks[found - 1].rip == rip && hblocks[found - 1].dead && kept_back(found, key, cpl, res)))
-        found = kept_next[found - 1];
+    for (; found; found = kept_next[found - 1]) {
+        HostBlock *hb = &hblocks[found - 1];
+        if (hb->rip != rip || !hb->dead || (kept_page[found - 1] && kept_page[found - 1] != key))
+            continue;
+        const int was = hb->view;
+        if (kept_back(found, key, cpl, res))
+            break;
+        if (!kept_page[found - 1])
+            hb->view = block_table[found - 1].key = (u32)was;
+    }
     if (!found)
         return false;
+    if (!kept_page[found - 1]) {
+        u32 it = found;
+        do
+            kept_page[it - 1] = key;
+        while ((it = kept_ring[it - 1]) != found);
+    }
     HostBlock *asked = &hblocks[found - 1];
     for (u32 it = kept_ring[found - 1]; it != found; it = kept_ring[it - 1]) {
         HostBlock *hb = &hblocks[it - 1];

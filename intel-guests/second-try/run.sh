@@ -433,10 +433,10 @@ for step in $steps; do
       # 3 and 4, and 4 has eight processors. Start 5 has Apple's kernel file again.
       # STARTS="1 2 6": 6 is as 3, and says 500 times a second where each processor is. 7 and 8 are 3 and 4 with
       # the disks behind Apple's virtio driver, which stops the VM twice for a request where the AHCI driver does some 16 times. "less" switches off, by launchd's own
-      # list, what serves Apple Accounts, phones, Siri, search and statistics (guest/full-less), "fast" is as 3 without them, "fast8" as 4; put them last, as the disk stays so.
+      # list, what serves Apple Accounts, phones, Siri, search and statistics (guest/full-less), "fast" is as 3 without them, "fast8" as 4; put them last, as the disk stays so. "early" and "early8" are 3 and 4 with Terminal asked for from the first moment on and not after the Dock.
       for n in ${STARTS:-1 2 3 4 5}; do
         name=full-$version-$n KERNEL= disks=() steps_file=full cpus=4
-        case $n in 1) steps_file=full-first disks=(-s 8,ahci-hd,results/kernels.img) ;; [2346789] | less | fast | fast8) [ $n != less ] || steps_file=full-less; [ ! -s "$SYSTEM/linked.kc" ] || KERNEL=linked ;; esac
+        case $n in 1) steps_file=full-first disks=(-s 8,ahci-hd,results/kernels.img) ;; [2346789] | less | fast | fast8 | early | early8) [ $n != less ] || steps_file=full-less; case $n in early*) steps_file=full-early; sed 2d guest/full > guest/full-early ;; esac; [ ! -s "$SYSTEM/linked.kc" ] || KERNEL=linked ;; esac
         [[ $n != 4 && $n != *8 ]] || cpus=8
         [[ $n != [789] ]] || export DISK=virtio-blk
         [ $n != 6 ] || export UVM_VMM_ENGINE_PROFILE=results/$name-profile.txt
