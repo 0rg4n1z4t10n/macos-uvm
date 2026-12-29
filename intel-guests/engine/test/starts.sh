@@ -26,10 +26,10 @@ again() { # NAME KERNEL: the second start begins with the first one's translatio
 shared() { # NAME PROCESSORS PROGRAM: processes that share translated code and change it under their own feet (pages.c), or enter more of it than a table holds (wide.c)
   local work; work=$(mktemp -d)
   ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/$3")" "$(realpath "$folder/mavericks.kernel")" "$work"
-  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=$3 UVM_VMM_ENGINE_WHERE=1; $vmm -c $2 -m 1024M -f 'kcboot,mavericks.kernel,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat" > "$folder/log/$1.txt" 2>&1
+  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=$3 UVM_VMM_ENGINE_WHERE=1 UVM_VMM_ENGINE_CENSUS=1; $vmm -c $2 -m 1024M -f 'kcboot,mavericks.kernel,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat" > "$folder/log/$1.txt" 2>&1
   rm -rf "$work"
   if grep -q '^UVM-INIT wrong in the first process: 0' "$folder/log/$1.txt" && grep -q '^UVM-INIT wrong in all: 0' "$folder/log/$1.txt" &&
-    awk '/^engine: .* shared pages/ { shared = $(NF - 3) } END { exit !(shared > 1000) }' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
+    awk '/^engine: .* shared pages found inside the VM/ { shared = $2 + $(NF - 3) } END { exit !(shared > 1000) }' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
 }
 
 checks() { # NAME PROCESSORS KNOWN_FAILURES OPTIONS
