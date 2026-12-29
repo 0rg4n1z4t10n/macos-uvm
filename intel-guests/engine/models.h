@@ -45,6 +45,9 @@ static ModelExit *model_exits;
 static bool models_on, models_check;
 static u64 models_used, models_around, models_wrong;
 static const Model *model_taken; // by the last do_translate
+static const Model *model_given; // for the next one
+static bool model_batch; // whoever asks for many blocks makes them visible to the processors at once
+static u32 *model_batch_from;
 #define MODEL_PAGES 65536u
 static struct {
     u64 page;
