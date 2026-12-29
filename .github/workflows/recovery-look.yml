@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 79
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 80
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -23,7 +23,7 @@ jobs:
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
           for v in 10.8.5 10.9.5; do
-            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"; rm -rf root inner; d=out/disk.img; ! 7z l $d | grep -q "disk image.hfs" || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }; 7z x -y -oroot "$d" -r CoreGraphics 2>&1 | grep -iE "error|type|cannot" | head -5; [ -d root ] || { file -b out/disk.img | cut -c1-150; 7z l "$d" | tail -5; continue; }; for d in root/*; do [ ! -d "$d/System" ] || mv "$d" root/v; done; r=root/v
+            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"; rm -rf root inner; d=out/disk.img; [ $v != 10.7.5 ] || { 7z x -y -oinner $d "disk image.hfs" > /dev/null; d="inner/disk image.hfs"; }; 7z x -y -oroot "$d" -r CoreGraphics 2>&1 | grep -iE "error|type|cannot" | head -5; [ -d root ] || { file -b out/disk.img | cut -c1-150; 7z l "$d" | tail -5; continue; }; for d in root/*; do [ ! -d "$d/System" ] || mv "$d" root/v; done; r=root/v
             g=$(find $r -name CoreGraphics -size +3M | head -1); ls -l $g | cut -c1-200
             strings -a $g | grep -iE 'boot|delay|holdoff|first (update|flush)|defer|fade|screenlock|login ?window' | sort -u | cut -c1-140 | head -120
             echo "-- by three seconds"
