@@ -1,5 +1,5 @@
-# One small job for each bundled app, for "uvm-apps do OUT bundled.txt". First version, written before any of it ran: names of buttons and texts are from what's known of macOS 13 to 26, so a job that fails says at
-# first as much about this file as about the app. Steps: file, with, key, type, wait, menu A | B, click, press, maybe, see, holds, can't (guest/bundled.m).
+# One small job for each bundled app, for "uvm-apps do OUT bundled.txt". Corrected after its first run on 27.3.1; a job that fails can still say as much about this file as about the app, so
+# look at its picture and its "words". Steps: file, with, network, key, type, wait, sheets, menu A | B, click, double, press, maybe, see, holds, can't (guest/bundled.m).
 # "see" of something that's there before the app did anything proves little: those are marked "weak".
 
 app Calculator
@@ -11,9 +11,9 @@ app TextEdit
 file /tmp/uvm-text.txt | first line\n
 with /tmp/uvm-text.txt
 key cmd+down
-type second line 42
+type 42 lines more
 key cmd+s
-holds /tmp/uvm-text.txt | second line 42
+holds /tmp/uvm-text.txt | 42 lines more
 
 app Terminal
 type echo uvm-$((40+2)) > /tmp/uvm-terminal
@@ -44,20 +44,22 @@ key cmd+r
 holds /tmp/uvm-script | script-42
 
 app Notes
-maybe Continue
+sheets
 key cmd+n
+sheets
 type uvm note 42
 see uvm note 42
 
 app Reminders
-maybe Continue
+sheets
+click No Reminders
 key cmd+n
 type uvm reminder 42
 key return
 see uvm reminder 42
 
 app Stickies
-key cmd+n
+menu File | New Note
 type uvm sticky 42
 see uvm sticky 42
 
@@ -86,23 +88,26 @@ press General
 see Appearance
 
 app Activity Monitor
+menu View | All Processes
 see kernel_task
 
 app Disk Utility
 see Macintosh HD
 
 app System Information
-maybe More Info…
-see macOS
+see Model Name
 
 app Console
 see Crash Reports
 
 app Keychain Access
 maybe Open Keychain Access
+wait 3
 see login
 
 app Font Book
+key cmd+f
+type Helvet
 see Helvetica
 
 app QuickTime Player
@@ -110,6 +115,7 @@ with /System/Library/Sounds/Ping.aiff
 see Ping
 
 app Dictionary
+network
 type bicycle
 key return
 see wheels
@@ -120,12 +126,14 @@ click World Clock
 see Cupertino
 
 app Weather
-maybe Continue
+network
+sheets
 wait 5
 see °
 
 app Maps
-maybe Continue
+network
+sheets
 wait 3
 key cmd+f
 type Lisbon
@@ -133,22 +141,23 @@ key return
 see Portugal
 
 app Stocks
-maybe Continue
+network
+sheets
 wait 5
 see AAPL
 
 app Automator
-maybe New Document
-press Workflow
-press Choose
-see Actions
+key return
+wait 1
+double Ask for Confirmation
+see Results
 
 app Shortcuts
 maybe Continue
 see All Shortcuts
 
 app ColorSync Utility
-menu Window | Profiles
+press Profiles
 see sRGB
 
 app Grapher
@@ -172,9 +181,8 @@ wait 5
 see Home
 
 app Books
-maybe Get Started
-maybe Continue
-see Library
+sheets
+see Reading Goals
 
 app Music
 maybe Start Listening
@@ -186,7 +194,8 @@ wait 5
 see Tips
 
 app App Store
-maybe Continue
+network
+sheets
 wait 5
 see Discover
 
