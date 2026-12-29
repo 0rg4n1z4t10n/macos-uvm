@@ -74,11 +74,34 @@ recovery_ready() {
   from=apple/$version
 }
 
+whole() { case $version in 10.[789] | 10.[789][.-]* | 10.1[0-2]*) base && old_full_base ;; *) base && full_base ;; esac }
+
+# A release of which Apple has no installer, but an update: the system it belongs on, a copy of it, and the update put on that by Apple's installer in the recovery below it.
+updated() { # BASE ADDRESS...
+  local to=apple/$name/full below=$1 made= from= n=0 disks=() address; shift
+  [ -s "$to/boot-uuid" ] && return
+  export VERSION=$below; version=$below
+  whole && recovery_ready || return
+  mkdir -p "$to"
+  for address; do
+    n=$((n + 1)); say "$name full: $below is there, now the update ${address##*/}"
+    [ -s "$to/update-$n.img" ] || { get "$address" "$to/update.dmg" && ./recovery disk "$to/update.dmg" "$to/update.part" && rm "$to/update.dmg" && mv "$to/update.part" "$to/update-$n.img"; } || return
+    disks+=(-s "$((8 + n)),ahci-hd,$to/update-$n.img")
+  done
+  copy "apple/$below/full/disk.img" "$to/new.img"; copy "$made" results/window.img
+  part results/update.img 0 < "$here/update.sh"
+  dd if=/dev/zero of=results/update.img bs=1 count=1 seek=$((2 * 1048576 - 1)) conv=notrunc 2> /dev/null
+  WATCH_QUIET=1500 begin update 7200 "$from" results/window.img -s 8,ahci-hd,results/update.img "${disks[@]}" -s 7,ahci-hd,"$to/new.img"
+  grep -q 'UVM-UPDATE made' results/update.txt && ./recovery system "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to"/update-*.img || return
+  [ -n "${UVM_TESTS_KEEP:-}" ] || rm -rf "apple/$below/full"
+  export VERSION=$name; version=$name
+}
+get() { curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$2" "https://updates.cdn-apple.com/$1" || { echo "fetch.sh: $1 didn't come"; return 1; }; }
+
 full_ready() {
-  case $version in
-    10.[789] | 10.[789][.-]* | 10.1[0-2]*) base && old_full_base || return ;;
-    *) base && full_base || return ;;
-  esac
+  local plan
+  plan=$(collect updates "$UVM_ADDRESSES")
+  if [ -n "$plan" ]; then updated $plan || return; else whole || return; fi
   from=apple/$version/full made=apple/$version/full/disk.img
   copy "$made" results/window.img
   say "$name full: its files are there, now the first log-in"
@@ -92,6 +115,7 @@ main() {
   local need why made= from= try=0 n left tail
   place
   case $system$number in recovery*) need=6 ;; full10.[789].* | full10.1[0-2].*) need=25 ;; *) need=36 ;; esac
+  [ "$system" = recovery ] || [ -z "$(collect updates "$here/releases-intel.json")" ] || need=$((need + 14))
   [ -s "apple/$version/full/boot-uuid" ] && need=6
   keep=${UVM_TESTS_KEEP_GB:-16}
   [ "$(gb_free)" -ge $((need + keep)) ] || cannot "needs $need GB on the Mac's disk besides the $keep GB that stay free, $(gb_free) GB are free"
@@ -100,7 +124,7 @@ main() {
   why=$(collect offered "$UVM_ADDRESSES") || cannot "$why"
   : > results/done; : > results/only
   [ -z "${UVM_TESTS_ONLY:-}" ] || tr '|' '\n' <<< "$UVM_TESTS_ONLY" > results/only
-  echo 'for d in 1 2 3 4 5 6 0; do [ "$(dd if=/dev/disk$d bs=512 count=1 2> /dev/null | head -c 12)" = "#UVM-ORDERS " ] || continue; dd if=/dev/disk$d bs=1048576 count=1 2> /dev/null | tr -d "\000" > /private/var/tmp/orders; /bin/sh /private/var/tmp/orders $d; break; done' > guest/orders
+  echo 'for d in 1 2 3 4 5 6 7 8 9 0; do [ "$(dd if=/dev/disk$d bs=512 count=1 2> /dev/null | head -c 12)" = "#UVM-ORDERS " ] || continue; dd if=/dev/disk$d bs=1048576 count=1 2> /dev/null | tr -d "\000" > /private/var/tmp/orders; /bin/sh /private/var/tmp/orders $d; break; done' > guest/orders
   say "$name $system: getting it from Apple and making its disk"
   ${system}_ready > results/making.txt 2>&1 || { tail=$(collect why results/*.txt); cannot "${tail:-its disk could not be made}"; }
   [ "$system" = full ] || copy "$made" results/window.img

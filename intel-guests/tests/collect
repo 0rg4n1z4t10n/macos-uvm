@@ -2,6 +2,7 @@
 # collect RESULTS_DIR VERSION BUILD SYSTEM WHAT...: from the lines of the starts to the lines of the result.
 #   start needs WHY           one line, that it couldn't begin
 #   offered LIST              says why and ends with 1 if Apple doesn't offer this release, by the list of releases
+#   updates LIST              the system below and the addresses of Apple's updates, where a release is made of them
 #   why FILE...               the last line of a making that says why it failed
 #   next DONE FILE...         writes the paths of all tested apps to DONE; ends with 0 if the last start came to its end
 #   again ONLY FILE...        writes the paths of all apps that failed to ONLY; ends with 1 if there are none
@@ -21,12 +22,17 @@ if ($what eq 'offered') {
 	exit 0 if !-e $rest[0] || !length $build;
 	local $/; open my $f, '<', $rest[0] or die; my ($r) = grep { $_->{version} eq $version && $_->{build} eq $build } @{decode_json(<$f>)->{releases}};
 	if (!$r) { print "no release $version $build in the list"; exit 1 }
-	exit 0 if $r->{$system}{from} ne 'none' && $r->{recovery}{from} ne 'none';
+	exit 0 if $r->{$system}{from} eq 'updates' || $r->{$system}{from} ne 'none' && $r->{recovery}{from} ne 'none';
 	print "Apple doesn't offer it: ", $r->{$system}{why} // $r->{recovery}{why} // 'no address'; exit 1;
+}
+if ($what eq 'updates') {
+	exit 0 if !-e $rest[0] || !length $build;
+	local $/; open my $f, '<', $rest[0] or die; my ($r) = grep { $_->{version} eq $version && $_->{build} eq $build } @{decode_json(<$f>)->{releases}};
+	print join ' ', $r->{full}{base}, map { $_->{address} } @{$r->{full}{updates}} if $r && $r->{full}{from} eq 'updates'; exit;
 }
 if ($what eq 'why') {
 	my $why;
-	for (@rest) { open my $f, '<', $_ or next; while (my $l = <$f>) { $why = $1 if $l =~ /((?:fetch\.sh:|full:|apple:|.*UVM-BASE failed|.*panic\(cpu|curl:).*)/ } }
+	for (@rest) { open my $f, '<', $_ or next; while (my $l = <$f>) { $why = $1 if $l !~ /^\d\d:\d\d:\d\d / && $l =~ /((?:fetch\.sh:|full:|apple:|.*UVM-BASE failed|.*UVM-UPDATE failed|.*panic\(cpu|curl:).*)/ } }
 	$why =~ s/^\s*\d+ //, print substr $why, 0, 200 if defined $why; exit;
 }
 

@@ -40,7 +40,7 @@ cp vmm/hv/build/uvm-vmm-core "$out/"
 
 LD64=$intel ZIG="$ZIG cc" "$here/second-try/programs.sh" "$work/programs"
 cp "$work/programs"/{agent,payload,recovery} "$out/"
-cp "$here"/second-try/{functions.sh,ts,newdisk.pl} "$here"/recovery/{fetch.sh,xarsig.sh} "$here"/tests/{tests.sh,watch,collect,orders.sh,jobs.txt} "$here/releases-intel.json" "$out/"
+cp "$here"/second-try/{functions.sh,ts,newdisk.pl} "$here"/recovery/{fetch.sh,xarsig.sh} "$here"/tests/{tests.sh,watch,collect,orders.sh,update.sh,jobs.txt} "$here/releases-intel.json" "$out/"
 cp "$work/programs/guest"/{uvm-init,uvm-hand,uvm-show,uvm-no-sound,uvm-apps,uvm-apps-old,install-window.sh,changes-small,var-in-memory,old-terminal.sh,install-full.sh,full-first,install-old.sh,desktop.sh} "$out/guest/"
 { echo "The programs in this folder are part of uvm, under the Apache License 2.0, but for these."; echo; echo "uvm-vmm-core holds the engine of Hybrid Hypervisor:"; echo; cat "$work/LICENSE.engine"
   echo; echo "uvm-vmm-core holds parts of HyperKit and bhyve:"; echo; cat "$top/vmm/hv/LICENSE.hyperkit"; echo; cat "$top/LICENSE"; } > "$out/LICENSES.txt"
