@@ -108,14 +108,44 @@ Ordered by the gain that we expect.
 
 | Idea | In the engine? | What we would add | Expected gain [E] |
 |---|---|---|---|
-| Keep translations | No. Each start begins from nothing | A file per base, checked against the guest's bytes at first use | The largest, for starting the VM and programs |
-| Translate ahead | No | Run the engine once when the base is made and keep what a start used. The whole library set wouldn't fit: 500 MB are reserved for shared code | Part of the row above |
+| Keep translations | Yes, since 28 December the kernel's, since 29 December programs' too: a file per base, checked against the guest's bytes at first use | | The largest, for starting the VM and programs |
+| Translate ahead | In part: what a first start used is there at the second | Translate the rest of the kernel and its drivers when the base is made. The whole library set wouldn't fit: 500 MB are reserved for shared code | What is still made anew at a second start |
 | Share between processes | Yes, kernel and system libraries | Share the file between VMs too, read only | Memory, and the second VM's start |
 | Fixed registers | Yes | | |
 | Calls and returns stay paired | Yes | | |
 | Flags only when needed | Yes, two of them kept as raw values | Perhaps `EnAPFLG` | A few percent at most |
 | Little work in the kernel's way | Mostly: system calls, faults, timers and interrupts stay in the VM | Fewer device accesses, since each leaves the VM | Some milliseconds per start |
 | Fast vector loops, AES | Partly | Improve upstream's code where our measurements show it | Single programs only |
+
+## What Rosetta uses, and what a VM can have of it
+
+As of 29 December 2026. **[M]** is measured on the M5 Max with macOS 26.7.2. The rows about the kernel come from the Apple silicon work, which got Rosetta itself to run in a macOS 27.3.1 VM on that day; its record is to join the docs there.
+
+| What | On the Mac | In a VM | In our engine | Worth |
+|---|---|---|---|---|
+| Intel's memory order, `EnTSO` | Per thread | Works, from outside and by the VM itself, 0.8 µs for each access [M] | Used, always on | Without it a wrong order in 1.48 million of 3 million reads [M] |
+| PF and AF from the processor, `EnAPFLG` | Per thread | **Not to be had.** Hypervisor.framework refuses the bit, and set from inside it has no effect; the register that saves the two flags is an undefined instruction [M]. Rosetta in a VM works PF out by itself, and AF is silently 0 there [M] | Kept as raw values, a move each, made only where somebody may ask | Little: with the bit Rosetta takes 231 ns for our whole number job and the engine without it 223 [M] |
+| Intel's floating point, `EnAFP` and `EnPRSV` | Per thread | Not to be had either | `FPCR.AH`, `NEP` and `FIZ`, Arm's own form, which works in a VM on this Mac [M] | Nothing on an M3 or later [E]; M1 and M2 lack the form and would need slower code |
+| Flag instructions, atomics, `crc32` | Yes | Yes | Used | |
+| 4 KB pages | The kernel gives them to a translated process | The guest's own tables, any size | Used | |
+| A whole program translated ahead | `oahd`, a file for each | Our own | Kept from the last start and found by the bytes, the kernel, the libraries and, since 29 December, the programs too | See [intel-speed.md](intel-speed.md) |
+| Translations that fit any address | Its files are mapped where the program lies | Our own | Since 29 December: a copy, with the places filled in that depend on the address | Same |
+| Calls and returns in pairs | Yes | Yes | Used | |
+
+**Every way to the three bits that we know of:**
+
+| Way | Result |
+|---|---|
+| Hypervisor.framework, the VM's `ACTLR_EL1` | Takes `EnTSO`, answers "bad argument" to the others [M] |
+| The VM sets them itself | The write is taken, only `EnTSO` stays [M] |
+| Other calls of Hypervisor.framework | None among the exported ones that opens Apple's own registers to a VM [M] |
+| Virtualization's private processor emulator | Loads a program into the VM; nothing found that sets the bits, and it needs a private right ([cpu-emulator.md](cpu-emulator.md)) |
+| Running the engine without a VM, as a process that the kernel treats as translated | The kernel sets them for programs that Rosetta runs, and only for those. It would leave the VM, and pretending to be such a program is a line we don't cross |
+| A kernel extension, or a hypervisor of one's own below macOS | Would work [E]. Needs the Mac's security lowered. Not built; Pedro's decision, and by the row above it would bring a few percent at most |
+
+**Handing long stretches to Rosetta itself.** One way there and back between a VM and a process beside it takes 15.7 to 24 µs [M]. On whole numbers, memory and forks the engine is ahead of Rosetta already, and at worst 18 % behind it (system calls, which can't be handed over). The jobs where Rosetta
+leads by pure computing are floating point (5 %), sorting (7 %) and jumps that can't be foreseen (10 %). At 7 % a stretch has to last 0.3 ms before 24 µs are earned back. In a build an interrupt comes every 0.8 ms on average, and system calls and page faults
+50 times as often [M], so nearly no stretch lasts that long, and the few that do gain 4 % at most [E]. The guest's code would also have to leave the VM for it. So closing those 5 to 10 % in the engine comes first, and the trial waits.
 
 ## After macOS 27
 
