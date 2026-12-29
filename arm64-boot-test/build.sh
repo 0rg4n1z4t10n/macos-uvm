@@ -59,6 +59,12 @@ ln -s uvm-boot-test "$app/Contents/Helpers/uvm-start"
 cp $out/uvm-boot-test "$app/Contents/Helpers/uvm-windows"
 codesign -s - --force --options runtime --identifier uvm-windows "$app/Contents/Helpers/uvm-windows"
 codesign -s - --force --options runtime "$app/Contents/Helpers/gvproxy"
+# What starts and tests macOS for Intel Macs (intel-guests/pack.sh), if INTEL says where it is.
+if [ -n "${INTEL:-}" ]; then
+  mkdir -p "$app/Contents/Resources"; cp -R "$INTEL" "$app/Contents/Resources/intel"
+  codesign -s - --force --options runtime --identifier uvm-vmm-core --entitlements app/entitlements.plist "$app/Contents/Resources/intel/uvm-vmm-core"
+  for f in agent payload recovery; do codesign -s - --force --options runtime "$app/Contents/Resources/intel/$f"; done
+fi
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

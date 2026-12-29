@@ -1,7 +1,6 @@
 #import "tests.h"
 #import "../src/releases.h"
-#import "../src/base.h"
-#include "../src/ask.h"
+#import "drive.h"
 #include <pwd.h>
 #include <signal.h>
 #include <sys/mount.h>
@@ -17,11 +16,6 @@ static NSString *const recovery_jobs = @
 #include "bundled-recovery.inc"
 ;
 static NSString *folder;
-static volatile sig_atomic_t stopped;
-static volatile pid_t child;
-static void stop(int s) { (void)s, stopped = 1; if (child > 0) kill(child, SIGTERM); }
-
-static double now(void) { return CFAbsoluteTimeGetCurrent(); }
 static NSString *at(NSString *name) { return [folder stringByAppendingPathComponent:name]; }
 static NSString *text(id o) { return [o isKindOfClass:[NSString class]] ? o : @""; }
 static void say(NSString *s) { printf("%s\n", s.UTF8String), fflush(stdout); }
@@ -62,87 +56,6 @@ static void keep(NSDictionary *d) {
     NSString *s = [clean([[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:l options:2 /* its keys in order */ error:nil] encoding:NSUTF8StringEncoding]) stringByAppendingString:@"\n"];
     FILE *f = fopen(at(@"steps.jsonl").fileSystemRepresentation, "a");
     if (f) fputs(s.UTF8String, f), fclose(f);
-}
-
-/* One of this program's own commands, with its output in a file that grows. */
-@interface Run : NSObject
-@property NSTask *task;
-@property NSString *log;
-@property double from;
-@end
-@implementation Run
-@end
-
-static Run *start_with(NSString *program, NSArray<NSString *> *args, NSDictionary *more, NSString *log) {
-    Run *r = [Run new];
-    NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:more];
-    r.task = [NSTask new], r.log = log, r.from = now();
-    r.task.executableURL = [NSURL fileURLWithPath:program];
-    r.task.arguments = args, r.task.environment = env;
-    [NSFileManager.defaultManager createFileAtPath:log contents:nil attributes:nil];
-    r.task.standardOutput = r.task.standardError = [NSFileHandle fileHandleForWritingAtPath:log];
-    if (stopped || ![r.task launchAndReturnError:nil]) return nil;
-    child = r.task.processIdentifier;
-    return r;
-}
-static Run *start(NSArray<NSString *> *args, NSDictionary *more, NSString *log) { return start_with(beside(@"uvm-boot-test"), args, more, log); }
-static NSString *said(Run *r) { return [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:r.log] ?: [NSData data] encoding:NSISOLatin1StringEncoding] ?: @""; }
-static NSString *line_with(Run *r, NSString *what) {
-    for (NSString *l in [said(r) componentsSeparatedByString:@"\n"]) if ([l containsString:what]) return l;
-    return nil;
-}
-/* The program asks its VM to end when it is asked itself. */
-static void end(Run *r) {
-    if (!r) return;
-    for (int s = 0; s < 3 && r.task.running; s++) {
-        kill(r.task.processIdentifier, s < 2 ? SIGTERM : SIGKILL);
-        for (int i = 0; i < 200 && r.task.running; i++) usleep(100000);
-    }
-    [r.task waitUntilExit];
-    child = 0;
-}
-static bool wait_for(Run *r, double seconds) {
-    double until = now() + seconds;
-    while (r.task.running && now() < until && !stopped) usleep(100000);
-    if (r.task.running) return false;
-    child = 0;
-    return true;
-}
-
-enum { LOST = -1, LATE = -2 };
-/* A line of shell in the VM, with a limit for all of it. */
-static int inside(NSString *vm, NSString *line, NSData *input, double seconds, NSMutableData *out) {
-    static char piece[1 << 20];
-    NSData *ask = [NSJSONSerialization dataWithJSONObject:@{@"op": @"exec", @"argv": @[@"/bin/sh", @"-c", line]} options:0 error:nil];
-    char kind = 0, dir[200];
-    snprintf(dir, sizeof dir, "%s/vsock", vm.fileSystemRepresentation);
-    int fd = ask_open(dir, 3, 7070, [[NSString alloc] initWithData:ask encoding:NSUTF8StringEncoding].UTF8String), status = LOST;
-    if (fd < 0) return LOST;
-    double until = now() + seconds;
-    struct timeval t = {.tv_sec = 1};
-    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &(struct timeval){.tv_sec = 20}, sizeof t);
-    for (NSUInteger o = 0; o < input.length; o += 32768) if (ask_send(fd, (const char *)input.bytes + o, (unsigned)MIN(32768, input.length - o))) return close(fd), LOST;
-    if (input) ask_send(fd, piece, 0);
-    while (!stopped) {
-        fd_set ready;
-        FD_ZERO(&ready), FD_SET(fd, &ready);
-        t = (struct timeval){.tv_sec = 0, .tv_usec = 200000};
-        int is = select(fd + 1, &ready, NULL, NULL, &t);
-        if (now() > until) { status = LATE; break; }
-        if (is <= 0) continue;
-        int n = ask_next(fd, &kind, piece, sizeof piece);
-        if (n < 0) break;
-        const char *s = kind == ASK_EXIT ? strstr(piece, "\"status\":") : NULL;
-        if (s) status = atoi(s + 9);
-        if (kind == ASK_EXIT) break;
-        [out appendBytes:piece length:(NSUInteger)n];
-    }
-    close(fd);
-    return status;
-}
-static bool put(NSString *vm, NSData *d, NSString *path, NSString *mode) {
-    return d && !inside(vm, [NSString stringWithFormat:@"head -c %lu > %@ && chmod %@ %@", (unsigned long)d.length, path, mode, path], d, 60, nil);
 }
 
 /* A VM at work for one part. */
@@ -459,7 +372,7 @@ static bool one_part(part p) {
 static void tidy(part p) {
     NSString *name = name_of(p);
     NSArray *all = lines_of(at(@"steps.jsonl"));
-    if (!is_done(all, name, @"mine", nil) || is_done(all, name, @"deleted", nil)) return;
+    if (!is_done(all, name, @"mine", nil) || is_done(all, name, @"deleted", nil) || getenv("UVM_TESTS_KEEP")) return;
     Run *r = start([p.kind isEqual:@"full"] ? @[@"full", @"delete", p.version] : @[@"delete", p.version], @{}, at([NSString stringWithFormat:@"logs/%@-delete.txt", name]));
     if (r && wait_for(r, 300) && !r.task.terminationStatus) keep(@{@"part": name, @"what": @"deleted"});
 }

@@ -19,13 +19,18 @@ jobs:
   build:
     name: Build the app
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
       VERSION: ${{ inputs.version }}
       PREVIEW: ${{ inputs.preview && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+      - if: ${{ !inputs.preview }}
+        run: |
+          git clone -q --filter=blob:none --no-checkout https://github.com/0rg4n1z4t10n/macos-uvm "$RUNNER_TEMP/for-intel" && cd "$RUNNER_TEMP/for-intel"
+          git checkout -q "$(cat "$GITHUB_WORKSPACE/arm64-boot-test/app/intel-commit")"
+          intel-guests/pack.sh "$RUNNER_TEMP/intel" && echo "INTEL=$RUNNER_TEMP/intel" >> "$GITHUB_ENV"
       - run: arm64-boot-test/build.sh
       - name: The disk image holds nothing unexpected
         run: |
@@ -66,6 +71,10 @@ jobs:
           ./remote-licenses.txt
           ./sign.sh
           L
+          [ -n "$PREVIEW" ] || for f in LICENSES.txt agent collect fetch.sh functions.sh jobs.txt newdisk.pl orders.sh payload recovery releases-intel.json tests.sh ts uvm-vmm-core watch xarsig.sh \
+            guest/{changes-small,desktop.sh,full-first,install-full.sh,install-old.sh,install-window.sh,old-terminal.sh,uvm-apps,uvm-apps-old,uvm-hand,uvm-init,uvm-no-sound,uvm-show,var-in-memory}; do
+            echo "./APP/Contents/Resources/intel/$f" >> /tmp/expected.txt
+          done
           [ -z "$PREVIEW" ] || sed -i '/remote\|ios-hello/d' /tmp/expected.txt
           sed -i "s#/APP/#/$name.app/#" /tmp/expected.txt
           cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - <(LC_ALL=C sort /tmp/expected.txt)

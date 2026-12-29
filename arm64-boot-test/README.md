@@ -10,9 +10,14 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 
 ## Automatic tests
 
-**Automatic Tests…** opens a window with every release of macOS for Apple silicon that could be found, 11.0.1 to 27.3.1. Pick single ones, a whole major release, the newest of each, or all; the Recovery, all of macOS, or both.
+**Automatic Tests…** opens a window with every release of macOS that could be found, 10.7 to 27.3.1. Pick single ones, a whole major release, the newest of each, or all; the Recovery, all of macOS, or both.
 It then starts each by itself, opens each of its apps, looks whether they draw and end, and lets some do a small job. What fails is tried once more: it counts as *unsteady* if it passes then. A run can be stopped and goes on later.
 **Show Results** opens the table, **Save Results…** gives one small file to pass on. A release that can't be tested is greyed out, with the reason.
+
+10.7 to 10.15 are for Intel Macs. They run in a VM of their own, which translates their programs (`intel-guests` on the branch named in `app/intel-commit`), and so far only in these tests. They need the file `smc-keys` in this app's
+folder in `~/Library/Caches/macos-uvm-boot-test`, with the two values that an Intel Mac's SMC tells its macOS. The app doesn't bring them.
+
+A full system is made in about 26 GB of room when there's no more. With 45 GB more than what has to stay free, its download is kept until the disk is done, so a stopped try goes on after it.
 
 The same without the window: `uvm-boot-test tests plan recovery newest` says what a choice downloads, and `uvm-boot-test tests FOLDER --new both 15 14.6.1` runs it (`recovery`, `full` or `both`, then `all`, `newest`, major releases, releases or
 builds). `--go-on` takes up a run that was stopped. The list is `releases.json`; `rig/releases.py` reads the sizes from Apple.
