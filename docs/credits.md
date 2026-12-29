@@ -72,6 +72,7 @@ Facts and ideas only, no code.
 | [vz](https://github.com/Code-Hex/vz) | Code-Hex | MIT | Names of calls in the Virtualization framework |
 | [UTM](https://github.com/utmapp/UTM) | the UTM project | Apache-2.0 | Limits of macOS guests |
 | [Lima](https://github.com/lima-vm/lima) | the Lima project | Apache-2.0 | That GitHub's Intel Macs get lost with two VMs at once, seen without our code |
+| [Rosettus for Mojave](https://github.com/pf67j9nwfh-web/Rosettus) | Rosettus contributors | MIT | Read, not used: PowerPC programs on 10.14 with the Rosetta of 10.6. Names Apple's own addresses for the 10.6.8 updates, and that without a library cache each start links and translates far more, as we saw |
 | [rund](https://github.com/darwin-containers/rund) | darwin-containers | Apache-2.0 | Why containers for macOS itself don't work, and what programs miss there |
 | [container](https://github.com/apple/container), [security-pcc](https://github.com/apple/security-pcc) | Apple | Apache-2.0; Apple's research licence, 90 days, no redistribution | Direct kernel starts for Linux guests; Apple's research VMs |
 | [scaleset](https://github.com/actions/scaleset) | GitHub | MIT | Short-lived runners |
