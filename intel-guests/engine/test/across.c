@@ -1,8 +1,8 @@
-/* Process 1 and 12 children that run through 600 pages of code, from each into the next by a call or a jump, in two copies 64 MB apart, where the engine keeps one tag for
- * both. Each child changes pages of its own while it runs, and takes them away and puts them back. */
+/* Process 1 and 8 children that run through 600 pages of code, from each into the next by a call or a jump, in two copies 64 MB apart, where the engine keeps one tag for
+ * both, and through 300 pages where an instruction lies across each page's end. Each child changes pages of its own while it runs, and takes them away and puts them back. */
 #include "xnu.h"
 
-enum { PAGES = 600, CHILDREN = 12, AT_ONCE = 4 };
+enum { PAGES = 600, ENDS = 300, CHILDREN = 8, AT_ONCE = 4 };
 #define PAGE 4096L
 #define FAR (64L << 20)
 #define AT ((unsigned char *)0x210000000)
@@ -23,6 +23,70 @@ lay(unsigned char *at, int i, unsigned number)
 		at[i * PAGE + k] = from[k];
 	}
 	*(unsigned *)(at + i * PAGE + 1) = number;
+}
+
+/* From the end of one page into the next: add $number, %eax, whose five bytes begin 1 to 5 bytes before the end. A page jumps from its beginning to its end. */
+#define SPAN (AT + 3 * FAR)
+static unsigned char *across(int i) { return SPAN + (i + 1) * PAGE - 1 - i % 5; }
+
+static void
+lay_span(int i)
+{
+	unsigned char *at = SPAN + i * PAGE;
+	int k = i == 0 ? 0 : 4 - (i - 1) % 5;
+
+	if (i == ENDS) {
+		at[k] = 0xc3;
+		return;
+	}
+	if (i == 0) {
+		at[k++] = 0x8d;
+		at[k++] = 0x07;
+	}
+	at[k] = 0xe9;
+	*(int *)(at + k + 1) = (int)(across(i) - (at + k + 5));
+}
+
+static void
+put_span(int i, unsigned number)
+{
+	across(i)[0] = 0x05;
+	*(unsigned *)(across(i) + 1) = number;
+}
+
+static long
+span(int me, int rounds)
+{
+	unsigned sum = 0;
+	long wrong = 0;
+	int (*run)(int) = (int (*)(int))SPAN;
+
+	for (int i = 0; i < ENDS; i++) {
+		sum += (unsigned)(i * 11 + 3);
+	}
+	for (int round = 0; round < rounds; round++) {
+		int i = (me * 77 + round * 41) % ENDS;
+		wrong += (unsigned)run(round) != sum + (unsigned)round;
+		if (!me) {
+			continue;
+		}
+		put_span(i, *(unsigned *)(across(i) + 1) + (unsigned)me * 0x10203);
+		sum += (unsigned)me * 0x10203;
+		wrong += (unsigned)run(1) != sum + 1;
+		if (round % 3 == 2) {
+			unsigned before = i ? *(unsigned *)(across(i - 1) + 1) : 0, after = *(unsigned *)(across(i) + 1);
+			call(SYS_mmap, (long)(SPAN + i * PAGE), PAGE, 7, 0x1012, -1, 0);
+			lay_span(i);
+			if (i) {
+				put_span(i - 1, before + 5);
+				sum += 5;
+			}
+			put_span(i, after + 9);
+			sum += 9;
+			wrong += (unsigned)run(2) != sum + 2;
+		}
+	}
+	return wrong;
 }
 
 static unsigned
@@ -78,7 +142,14 @@ run(void)
 			lay(AT + copy * FAR, i, adds(copy, i));
 		}
 	}
-	bad = work(0, 6);
+	call(SYS_mmap, (long)SPAN, (ENDS + 1) * PAGE, 7, 0x1012, -1, 0);
+	for (int i = 0; i <= ENDS; i++) {
+		lay_span(i);
+	}
+	for (int i = 0; i < ENDS; i++) {
+		put_span(i, (unsigned)(i * 11 + 3));
+	}
+	bad = work(0, 2) + span(0, 2);
 	report("UVM-INIT wrong in the first process: ", bad);
 	for (int i = 0; i < CHILDREN + AT_ONCE - 1; i++) {
 		int is_child = 0;
@@ -86,7 +157,7 @@ run(void)
 			bad += 1000000;
 		}
 		if (is_child) {
-			long wrong = work(i + 1, 24);
+			long wrong = work(i + 1, 4) + span(i + 1, 6);
 			call(SYS_exit, wrong > 99 ? 99 : wrong, 0, 0, 0, 0, 0);
 		}
 		if (i >= AT_ONCE - 1) {

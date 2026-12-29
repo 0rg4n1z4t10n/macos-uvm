@@ -98,7 +98,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      c->view = vi;
      if (v->cpl == 3 && v->shared_slot_mask) {
          u32 sgen = v->shared_slot_gen;
-@@ -1778,21 +1809,125 @@
+@@ -1778,21 +1809,138 @@
      deliver(14, err, true, rip, false);
  }
  
@@ -171,12 +171,13 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
 +
 +static bool page_enter(u64 gpa, u64 rip) {
 +    ViewHashes *hashes = (ViewHashes *)PRIV(OFF_HASH_LENT);
-+    if (!hashes->inside || c->cpl != 3 || c->compat || rip >> 47 || (rip & 0xfff) > 4096 - 15 || c->tr_flushed || !is_ram(gpa) || gpa >> 39)
++    if (!hashes->inside || c->cpl != 3 || c->compat || rip >> 47 || c->tr_flushed || !is_ram(gpa) || gpa >> (12 + PAGE_WAY_SHIFT))
 +        return false;
 +    const SharedHashEntry *e = 0;
++    const u32 end = (rip & 0xfff) > 4096 - 15 ? KEY_PAGE_END : 0;
 +    u32 key = 0;
 +    for (u32 way = 0; way < PAGE_WAYS && !e; way++) {
-+        key = KEY_PAGE | way << 27 | (u32)(gpa >> 12);
++        key = KEY_PAGE | end | way << PAGE_WAY_SHIFT | (u32)(gpa >> 12);
 +        e = shared_hash_entry(key, rip);
 +    }
 +    if (!e)
@@ -185,6 +186,16 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
 +    u64 arm = e->arm, block = e->block;
 +    if (!block || block > BLOCKS_MAX || __atomic_load_n((u32 *)arm, __ATOMIC_ACQUIRE) == (0xD4000001u | SVC_DEAD << 5))
 +        return false;
++    u64 second = 0;
++    if (end) { // the block stands for this address space only if the next page is the same too
++        const u32 pad = ((BlockEntry *)PRIV(OFF_BLOCKS))[block - 1].pad;
++        if (pad > 1) {
++            Walk next = x86_walk(c->cr3, (rip | 0xfff) + 1, 16 | 4, false);
++            if (!next.ok || !is_ram(next.gpa) || next.gpa >> 12 != pad - 2)
++                return false;
++            second = (u64)(pad - 2) << 12 | 1;
++        }
++    }
 +    if (__atomic_exchange_n(&hashes->lock[view], 1, __ATOMIC_ACQUIRE))
 +        return false;
 +    bool in = false;
@@ -192,6 +203,8 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
 +        in = page_enter_block(key, rip, arm, (u32)block, view, entries, hashes, 0);
 +        if (in) {
 +            hashes->entered++;
++        }
++        if (in && !end) {
 +            __atomic_store_n((u64 *)(HASH_ALIAS_VA - (HASH_ALIAS_GB << 30) + OFF_PAGE_TAGS + (u64)view * PAGE_TAGS_BYTES) + engine_page_tag_at(rip), engine_page_tag(key, rip), __ATOMIC_RELEASE);
 +            page_enter_others(key, rip, (u32)block, view, entries, hashes);
 +        }
@@ -202,7 +215,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
 +    c->req_r[0] = arm;
 +    c->req_r[1] = 0;
 +    c->req_r[2] = (gpa & ~0xfffULL) | 1;
-+    c->req_r[3] = 0;
++    c->req_r[3] = second;
 +    return true;
 +}
 +
@@ -227,7 +240,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      }
  }
  
-@@ -1802,10 +1937,11 @@
+@@ -1802,10 +1950,11 @@
  
  // tr_link, for a target this view already knows, with no way out of the VM. Half of all host calls in a fork loop did only this.
  static void link_here(u64 site, u32 kind, u64 arm) {
@@ -241,7 +254,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
          hostcall(HC_CALL_TAIL);
          return;
      }
-@@ -1820,12 +1956,13 @@
+@@ -1820,12 +1969,13 @@
      if (!__atomic_compare_exchange_n(s, &was, (kind == SVC_CALL ? 0x94000000u : 0x14000000u) | ((u32)d & 0x3ffffff), false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
          return;
      code_changed(s);
@@ -261,7 +274,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
          }
      }
      c->stat_links_here++;
-@@ -2033,8 +2170,10 @@
+@@ -2033,8 +2183,10 @@
      stack_check();
      u32 attempts = 0;
      bool no_busy = false;
@@ -272,7 +285,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      if (!single) {
          u64 hit = view_lookup(rip);
          if (hit && *(u32 *)hit != 0) {
-@@ -2236,8 +2375,12 @@
+@@ -2236,8 +2388,12 @@
      bool may_busy = c->hybrid && smp && !single && !no_busy && (c->rflags_sys & RF_IF) && rip != c->irq_shadow_rip;
      c->req_a[4] = (u64)single | (may_busy ? 2 : 0);
      c->req_a[5] = c->cr3;
@@ -287,7 +300,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
          apic_merge_host();
          apic_timer_check();
          if (__atomic_load_n(&c->irq_line, __ATOMIC_ACQUIRE) && !c->irq_pending)
-@@ -2255,6 +2398,8 @@
+@@ -2255,6 +2411,8 @@
          if (!c->model_kernel)
              shim_fault(14, 0x10, rip, fault - 1);
          Walk f = x86_walk(c->cr3, fault - 1, 16 | (c->cpl == 3 ? 4 : 0), false);
@@ -296,7 +309,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
          if (c->hybrid && f.ok) // mapped, but the rest of the instruction is not in RAM
              stop(STOP_FALLBACK, rip, FB_FETCH_NOT_RAM, f.gpa, 0);
          raise_pf(fault - 1, f.fault_err, rip);
-@@ -2662,12 +2807,17 @@
+@@ -2662,12 +2820,17 @@
  // A guest wrote a tracked table: drop every shadow entry that mirrors the slot. The next access refaults and refills.
  // A frame written many times with no walk through it in between has stopped being a page table (a freed one reused as data, say). Unshadow
  // it, or every store to it would trap for as long as the frame lives.
@@ -315,7 +328,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      bool threshold = ++d->writes > max_writes;
      if (c->keeper_inactive_guard && nobody_home && views[d->view].keeper) {
          if (!threshold) {
-@@ -2766,6 +2916,7 @@
+@@ -2766,6 +2929,7 @@
  static void pt_slot_changed_impl(u64 gpa_slot, bool same64, bool exec_same64) {
      if (!same64)
          __atomic_fetch_add(&pt_write_seq, 1, __ATOMIC_RELEASE);
@@ -323,7 +336,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      bool retain = (me->pt_old_valid || me->retain_n) && pt_retain_begin(gpa_slot);
      u32 fr = (u32)(gpa_slot >> 12), i = (u32)((gpa_slot & 0xfff) >> 3);
      bool prev_tlbi_va = me->batch_tlbi_va;
-@@ -2796,7 +2947,7 @@
+@@ -2796,7 +2960,7 @@
          }
          // A user table of an address space no vCPU is in: it is being torn down or its frame reused, and every store would trap. It refills if that address space ever runs.
          bool nobody_home = d->view != c->view && d->va_base >> 47 == 0 && !view_pinned(d->view);
@@ -332,7 +345,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
              u64 *parent = d->parent;
              ShadowDesc pd = desc[pool_index(parent)];
              c->stat_pt_unshadow++;
-@@ -3426,6 +3577,28 @@
+@@ -3426,6 +3590,28 @@
      c->stat_mmu_store_unchanged[kind] += before == after;
  }
  
@@ -361,7 +374,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  static void handle_data_abort(bool lower) {
      (void)lower;
      u64 far = c->far, esr = c->esr;
-@@ -3515,6 +3688,8 @@
+@@ -3515,6 +3701,8 @@
          arm_finish(&a, r);
          return;
      }
@@ -370,7 +383,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      mon_lock();
      me->lock_site = 4;
      if (smp && (!w.all_tracked || __atomic_load_n(&pt_write_seq, __ATOMIC_RELAXED) != walk_seq)) {
-@@ -3930,6 +4105,73 @@
+@@ -3930,6 +4118,76 @@
      return true;
  }
  
@@ -409,6 +422,9 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
 +static bool resume_reaches(u32 key, u32 block, u64 rip) { // whether this address space may run the block now, as translate_here would find
 +    if (key < MAX_VIEWS)
 +        return key == c->view;
++    if (KEY_IS_PAGE(key) && !(key & KEY_PAGE_END) &&
++        __atomic_load_n((u64 *)PRIV(OFF_PAGE_TAGS + (u64)c->view * PAGE_TAGS_BYTES) + engine_page_tag_at(rip), __ATOMIC_ACQUIRE) == engine_page_tag(key, rip))
++        return true;
 +    if (KEY_IS_PAGE(key))
 +        return block < BLOCKS_MAX && ((ViewHashes *)PRIV(OFF_HASH_LENT))->inside &&
 +               __atomic_load_n((u64 *)PRIV(OFF_HASH_VIEWS) + (u64)block * (MAX_VIEWS / 64) + c->view / 64, __ATOMIC_ACQUIRE) >> (c->view % 64) & 1;
@@ -444,7 +460,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  static void deliver(u32 vector, u32 err, bool has_err, u64 ret_rip, bool sw_int) {
      if (!c->model_kernel) {
          shim_fault(vector, err, ret_rip, c->far);
-@@ -3960,6 +4202,8 @@
+@@ -3960,6 +4218,8 @@
      }
      if (deliver_depth >= 3)
          stop(STOP_TRIPLE_FAULT, ret_rip, vector, err, c->cr2);
@@ -453,7 +469,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      deliver_depth++;
      u64 gate[2];
      if ((vector * 16 + 15) > c->idtr_limit ||
-@@ -4540,7 +4784,8 @@
+@@ -4540,7 +4800,8 @@
      c->seg_sel[1] = (u16)cs;
      c->seg_sel[2] = (u16)ss;
      set_mode(new_cpl, to_compat);
@@ -463,7 +479,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
  }
  
  // The page of [va, va + n) that refused the access, as the fault it is.
-@@ -5984,6 +6229,7 @@
+@@ -5984,6 +6245,7 @@
  }
  
  void mon_sync(void) {
@@ -471,7 +487,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      u32 ec = (u32)(c->esr >> 26);
      u32 n = (u32)c->esr & 0xffff;
      u64 prof_t0 = RSR(cntvct_el0), prof_pt = c->stat_pt_writes, prof_fill = c->stat_fills, prof_dev = c->stat_mmio + c->stat_mmio_vm;
-@@ -6479,6 +6725,7 @@
+@@ -6479,6 +6741,7 @@
  }
  
  void mon_irq(void) {
@@ -479,7 +495,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      c->irq_ack_gen++;
      if (me->smc_held)
          __atomic_store_n(&me->smc_held, 0, __ATOMIC_RELEASE);
-@@ -6506,6 +6753,10 @@
+@@ -6506,6 +6769,10 @@
      hole_entry_ram = desc_hole[1];
      if (desc_hole[2])
          priv_ipa = desc_hole[2];
@@ -490,7 +506,7 @@ diff -ruN a/Monitor/monitor.c b/Monitor/monitor.c
      if (!((RSR(id_aa64mmfr0_el1) >> 4) & 0xf)) // ASIDBits 0: 8-bit ASIDs (M1..M3)
          asid8 = true;
      // Shared kernel tables are for 8-bit-ASID hosts (M1..M3), where a guest with hundreds of processes otherwise refills the
-@@ -6522,7 +6773,7 @@
+@@ -6522,7 +6789,7 @@
          view_rs_prepare(c->view);
      c->x[R_RS] = me->rs_saved[c->view];
      c->rs_top = view_rs_top(c->view);
@@ -638,7 +654,7 @@ diff -ruN a/Sources/CEngine/emit_x87.c b/Sources/CEngine/emit_x87.c
 diff -ruN a/Sources/CEngine/include/engine_abi.h b/Sources/CEngine/include/engine_abi.h
 --- a/Sources/CEngine/include/engine_abi.h
 +++ b/Sources/CEngine/include/engine_abi.h
-@@ -130,12 +130,46 @@
+@@ -130,12 +130,49 @@
  // Per-view indirect-branch tables (256 MB) and per-vCPU return stacks (512 MB) (5504..6272 MB < 8192 MB PRIV_SIZE, lazily paged).
  #define OFF_HASH (5504ULL << 20) // EL0 ro, per view: 512 * 512 KB = 256 MB (5504..5760 MB)
  #define OFF_RSTACKS (OFF_HASH + MAX_VIEWS * HASH_BYTES) // EL0 rw, per vCPU and view: 64 * 512 * 16 KB = 512 MB (5760..6272 MB)
@@ -661,9 +677,12 @@ diff -ruN a/Sources/CEngine/include/engine_abi.h b/Sources/CEngine/include/engin
 +#define PAGE_LISTS (1ULL << 20)
 +#define PAGE_LIST_END 0xFFFFFFFFu
 +#define HASH_ALIAS_VA (PRIV_VA + PRIV_SIZE) // EL1 rw: the private memory from OFF_HASH's GB on once more, as its own mapping of the tables is read only
-+// Keys of blocks that belong to a page of code: KEY_PAGE, one of PAGE_WAYS addresses at which one frame may be shared, and the frame.
++// Keys of blocks that belong to a page of code: KEY_PAGE, one of PAGE_WAYS addresses at which one frame may be shared, and the frame. A block that begins in the page's last
++// 15 bytes may run into the next page. It has KEY_PAGE_END besides, and its BlockEntry's pad is that page's frame + 2 if it does.
 +#define KEY_PAGE 0x20000000u
-+#define PAGE_WAYS 4u
++#define KEY_PAGE_END 0x10000000u
++#define PAGE_WAYS 16u
++#define PAGE_WAY_SHIFT 24
 +#define KEY_IS_PAGE(key) ((uint32_t)(key) >> 29 == 1)
 +typedef struct {
 +    uint32_t lent[MAX_VIEWS]; // which of the large tables, + 1
@@ -686,7 +705,7 @@ diff -ruN a/Sources/CEngine/include/engine_abi.h b/Sources/CEngine/include/engin
  } SharedHashEntry;
  
  // RAM alias, EL1 only: x86 GPA + RAM_ALIAS_VA reaches guest RAM for the monitor's walker.
-@@ -443,6 +477,7 @@
+@@ -443,6 +480,7 @@
      // cores only this vCPU's own ISB discards instructions fetched before that write.
      uint64_t code_gen __attribute__((aligned(8)));
      uint64_t code_synced;
@@ -694,7 +713,7 @@ diff -ruN a/Sources/CEngine/include/engine_abi.h b/Sources/CEngine/include/engin
      // Upper 128 bits of YMM0..15 for AVX/AVX2 (low 128 bits live in ARM64 v0..v15).
      uint64_t ymm_hi[16][2] __attribute__((aligned(16)));
      uint64_t xcr0; // synced from host/QEMU; bit 2 (0x4) enables AVX state
-@@ -452,7 +487,7 @@
+@@ -452,7 +490,7 @@
      // Active view's shared 1 GB user directory keys (indexed by (rip - SHARED_USER_BASE) >> 30, 0..30) for EL0 _stub_lookup_shared.
      uint32_t shared_slot_key[32];
      // Active view's kernel PML4 domain keys (for CPL0 upper-half rips) for EL0 _stub_lookup_shared.
@@ -703,7 +722,7 @@ diff -ruN a/Sources/CEngine/include/engine_abi.h b/Sources/CEngine/include/engin
      uint32_t kern_pml4_idx[4];
      uint32_t kern_pml4_key[4];
      // Expanded DMA/TCG write-notification ring (4096 entries = 16 MB of tracked DMA frames in flight before overflow).
-@@ -485,6 +520,7 @@
+@@ -485,6 +523,7 @@
  #define CTX_CODE_GEN_OFFSET 30680
  #define CTX_CODE_SYNCED_OFFSET 30688
  #define CTX_SHARED_SLOT_ACTIVE_OFFSET 31484
@@ -711,13 +730,13 @@ diff -ruN a/Sources/CEngine/include/engine_abi.h b/Sources/CEngine/include/engin
  #define CTX_SHARED_SLOT_KEY_OFFSET 31488
  #define CTX_KERN_PML4_ACTIVE_OFFSET 31616
  #define CTX_KERN_PML4_IDX_OFFSET 31624
-@@ -508,7 +544,8 @@
+@@ -508,7 +547,8 @@
      uint32_t arm_words;
      uint32_t map_off; // index of the first PcMap in the map array
      uint32_t map_count;
 -    uint32_t key, pad; // a view, or a shared domain: links stay within one
 +    uint32_t key; // a view, or a shared domain: links stay within one
-+    uint32_t pad; // 1 for one instruction that runs once
++    uint32_t pad; // 1 for one instruction that runs once; KEY_PAGE_END
  } BlockEntry;
  
  // One x86 instruction boundary inside a block.
@@ -1002,7 +1021,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      int jmps_followed = 0;
      do {
          if ((pc & 0xfff) > 4096 - 15) {
-+            if (KEY_IS_PAGE(key))
++            if (KEY_IS_PAGE(key) && !(key & KEY_PAGE_END))
 +                break;
              if (!fetch_walk((pc | 0xfff) + 1, &gpa1))
                  gpa1 = ~0ULL;
@@ -1102,7 +1121,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      BlockEntry *be = &block_table[cur_part ? BLOCK_TABLE_PART2 + (idx - BLOCK_BASE(1)) : idx];
      be->rip = rip;
      be->key = hb->view;
-+    be->pad = single;
++    be->pad = single ? 1 : KEY_IS_PAGE(key) && res.frames[1] != ~0ULL ? (u32)(res.frames[1] >> 12) + 2 : 0;
      be->arm_off = (u32)(start - cc_base);
      be->arm_words = (u32)(tr_cc - start);
      be->map_off = map0;
@@ -1271,7 +1290,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      if (!single) {
          u32 hit = map_find(key, rip);
          if (hit) {
-@@ -2112,16 +2242,24 @@
+@@ -2112,16 +2242,25 @@
              r.frames[0] = hblocks[hit - 1].frame[0];
              r.frames[1] = hblocks[hit - 1].frame[1];
              r.key = key;
@@ -1280,7 +1299,8 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
                  shared_hash_insert((u32)key, rip, r.arm);
 +            if (KEY_IS_PAGE(key)) {
 +                stats.pages_found++;
-+                shared_fill(view, (u32)key, rip);
++                if (!(key & KEY_PAGE_END))
++                    shared_fill(view, (u32)key, rip);
 +            }
              return r;
          }
@@ -1291,14 +1311,14 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
 -    if (!single && (key & KEY_DOMAIN) && !r.unprotected && !r.fetch_fault_va && r.arm)
 +    if (!single && (key & (KEY_DOMAIN | KEY_PAGE)) && !r.unprotected && !r.fetch_fault_va && r.arm)
          shared_hash_insert((u32)key, rip, r.arm);
-+    if (KEY_IS_PAGE(key) && r.arm && !r.unprotected)
++    if (KEY_IS_PAGE(key) && !(key & KEY_PAGE_END) && r.arm && !r.unprotected)
 +        shared_fill(view, (u32)key, rip);
 +    if (model_taken)
 +        model_neighbours(key, view, cr3, cpl, rip, r.frames[0]);
      r.key = key;
      return r;
  }
-@@ -2142,6 +2280,8 @@
+@@ -2142,6 +2281,8 @@
      return lo != first ? &hblocks[lo - 1] : 0;
  }
  
@@ -1307,7 +1327,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  // A cross-key transfer cannot bind permanently to one view's ARM target. Give
  // calls AND jumps an ordinary view lookup instead of trapping on every visit.
  // The lookup preserves NZCV; keep LR too, whether the original site was BL or
-@@ -2149,16 +2289,56 @@
+@@ -2149,16 +2290,58 @@
  // through in the same way as the existing call and lookup stubs.
  void tr_lookup_tail(uint64_t site, uint64_t target) {
      u32 *s = cc_host(site), was = *s;
@@ -1329,7 +1349,9 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      tr_cc = cc_cursor[cur_part];
      u32 *tail = tr_cc;
      i64 dt = tail - s;
-+    if (dt >= -(1 << 25) && dt < (1 << 25) && tag_way_fits(to)) {
++    TagNeed need;
++    HostBlock *from = block_at((u32)((was == (0xD4000001u | SVC_JCC << 5) ? s - s[3] : s) - cc_base));
++    if (dt >= -(1 << 25) && dt < (1 << 25) && tag_way_fits(from, to, &need)) {
 +        u32 *slow = way_at[cur_part] -= 8;
 +        tr_cc = slow;
 +        movimm(S0, target);
@@ -1339,7 +1361,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
 +        br(S2);
 +        sys_icache_invalidate(slow, 32);
 +        tr_cc = tail;
-+        tag_way(to, slow);
++        tag_way(to, &need, slow);
 +        cc_cursor[cur_part] = tr_cc;
 +        sys_icache_invalidate(tail, (u8 *)tr_cc - (u8 *)tail);
 +        code_published();
@@ -1366,7 +1388,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      if (dt < -(1 << 25) || dt >= (1 << 25)) {
          // Tail cursor crossed out of +-128 MB reach of site: emit the 5-word lookup tail in the site's bank midpoint island region.
          int bank = cc_bank(s);
-@@ -2196,12 +2376,13 @@
+@@ -2196,12 +2379,13 @@
  void tr_link(uint64_t site, int kind, uint64_t arm, int key) {
      u32 *s = cc_host(site);
      // A link is forever, so it may only join blocks of one domain: a chain from shared code into one view's code would be wrong in the next.
@@ -1382,7 +1404,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          return;
      }
      if (!from || (int)from->view != key || site == arm || (kind != SVC_CALL && (was & 0xFFE0001Fu) != 0xD4000001u)) // a dead block's entry may have come back: that site runs on as it is
-@@ -2228,24 +2409,23 @@
+@@ -2228,24 +2412,23 @@
      }
      if (!__atomic_compare_exchange_n(s, &was, (kind == SVC_CALL ? 0x94000000u : 0x14000000u) | ((u32)d & 0x3ffffff), false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
          return;
@@ -1419,7 +1441,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  
  static inline u32 crc32c64(u64 v) {
      u32 c = 0;
-@@ -2254,13 +2434,20 @@
+@@ -2254,13 +2437,20 @@
  }
  
  // A lookup ends at an empty slot, in the stub and in the monitor, so a table must always have some. It is only a cache of the block map: when it fills, start again.
@@ -1442,7 +1464,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          t[i * 2] = 0;
      hash_has_part1[view] = false;
  }
-@@ -2277,11 +2464,13 @@
+@@ -2277,11 +2467,13 @@
      HostBlock *hb = block_at(word);
      if (!hb || hb->entry_word != word || hb->rip != rip || hb->dead || !hb->registered)
          goto uncertain;
@@ -1458,7 +1480,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          stats.invalidation_membership_inserts++;
      }
      return;
-@@ -2299,22 +2488,23 @@
+@@ -2299,22 +2491,23 @@
      }
  }
  
@@ -1487,7 +1509,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          if (key == rip) {
              t[h * 2 + 1] = arm;
-@@ -2334,10 +2524,26 @@
+@@ -2334,10 +2527,26 @@
      }
  }
  
@@ -1516,7 +1538,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          if (key == 0)
              return;
-@@ -2351,9 +2557,10 @@
+@@ -2351,9 +2560,10 @@
  // The disabled path continues to use hash_remove unchanged, with no per-probe profiling branch.
  static void hash_remove_profiled(int view, u64 rip) {
      u64 *t = hash_table(view);
@@ -1529,7 +1551,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          probes++;
          if (key == 0)
-@@ -2372,9 +2579,10 @@
+@@ -2372,9 +2582,10 @@
  // Conservative bits can outlive a hash entry or view. Never remove a different block that now has the same RIP.
  static void hash_remove_entry(int view, u64 rip, u64 arm, bool sample) {
      u64 *t = hash_table(view);
@@ -1542,7 +1564,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          u64 key = t[h * 2];
          probes++;
          if (!key)
-@@ -2399,7 +2607,7 @@
+@@ -2399,7 +2610,7 @@
  
  static void invalidate_shared_hashes(u32 idx, bool sample) {
      HostBlock *hb = &hblocks[idx];
@@ -1551,7 +1573,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          SharedHashEntry *st = (SharedHashEntry *)(cfg.priv + OFF_SHARED_HASH);
          u32 sh = crc32c64(hb->rip ^ ((u64)hb->view << 40)) & (u32)(SHARED_HASH_ENTRIES - 1);
          for (u32 n = 0; n < SHARED_HASH_ENTRIES; n++, sh = (sh + 1) & (u32)(SHARED_HASH_ENTRIES - 1)) {
-@@ -2411,14 +2619,20 @@
+@@ -2411,14 +2622,20 @@
                  break;
              }
          }
@@ -1573,7 +1595,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              }
          }
      } else {
-@@ -2433,6 +2647,7 @@
+@@ -2433,6 +2650,7 @@
      }
  }
  
@@ -1581,7 +1603,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  static void kill_block(u32 idx) {
      HostBlock *hb = &hblocks[idx];
      if (hb->dead)
-@@ -2443,6 +2658,8 @@
+@@ -2443,6 +2661,8 @@
          stats.invalidation_sampled_shared += (hb->view & KEY_DOMAIN) != 0;
      }
      hb->dead = true;
@@ -1590,7 +1612,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      if (hb->registered) {
          if (sample) {
              stats.invalidation_sampled_registered++;
-@@ -2450,21 +2667,19 @@
+@@ -2450,21 +2670,19 @@
              map_remove((int)hb->view, hb->rip);
              stats.invalidation_map_unlink_ns += invalidation_ns(mach_absolute_time() - began);
              began = mach_absolute_time();
@@ -1614,7 +1636,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      // Keep eager removal of every lookup to this entry and entry poisoning: SVC_DEAD starts with view_lookup,
      // and dead-block reuse can revive an entry. Conservative membership never makes lookup entries lazy.
      u32 *entry = cc_base + hb->entry_word;
-@@ -2480,6 +2695,7 @@
+@@ -2480,6 +2698,7 @@
          dead_slots[dead_slot(hb->view, hb->rip)] = idx + 1;
  }
  
@@ -1622,7 +1644,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  int tr_invalidate_frame(uint64_t gpa, uint32_t why) {
      int n = 0;
      stats.kill_calls[why]++;
-@@ -2487,6 +2703,7 @@
+@@ -2487,6 +2706,7 @@
          return 0;
      u32 fr = (u32)(gpa >> 12);
      u64 frame = gpa & ~0xfffULL;
@@ -1630,7 +1652,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      for (int part = 0; part < 2; part++) {
          u32 it = frame_head[part][fr];
          frame_head[part][fr] = 0;
-@@ -2506,15 +2723,23 @@
+@@ -2506,15 +2726,23 @@
  }
  
  void tr_view_forget(int view) {
@@ -1654,7 +1676,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      for (int part = 0; part < 2; part++) {
          u32 *link = &page_head[part][slot];
          while (*link) {
-@@ -2527,7 +2752,9 @@
+@@ -2527,7 +2755,9 @@
              }
              u64 first = hb->rip & ~0xfffULL;
              bool here = first == page || (hb->frame[1] != ~0ULL && first + 4096 == page);
@@ -1665,7 +1687,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
                  hash_remove(view, hb->rip);
              } else if (here && (view == MAX_VIEWS - 1 || (int)hb->view == view || (hb->view & KEY_DOMAIN))) { // MAX_VIEWS - 1: the kernel views' shared tables, any view's block
                  if (hb->rip >> 47)
-@@ -2571,9 +2798,12 @@
+@@ -2571,9 +2801,12 @@
          }
      }
      view_head[view] = 0;
@@ -1679,7 +1701,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
  }
  
  void tr_flush_all(void) {
-@@ -2680,8 +2910,12 @@
+@@ -2680,8 +2913,12 @@
      cc_zeroed_to[part] = target;
  }
  
@@ -1692,7 +1714,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      ctx_ptr->tr_flushed = 1;
      memset(frame_head[1], 0, (cfg.ram_size >> 12) * sizeof(u32));
      memset(page_head[1], 0, PAGE_HEADS * sizeof(u32));
-@@ -2706,7 +2940,7 @@
+@@ -2706,7 +2943,7 @@
      flush_dead_slots(everything);
      for (int v = 0; v <= view_high; v++) {
          if (hash_slots_used[v] && (everything || hash_has_part1[v])) {
@@ -1701,7 +1723,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
              hash_slots_used[v] = 0;
              hash_has_part1[v] = false;
          }
-@@ -2718,21 +2952,25 @@
+@@ -2718,21 +2955,25 @@
          membership_clear_all();
      // Schedule lazy zero+icache clearing of the reused span, immediately priming a 1 MB
      // UDF guard ahead of the reset cursor while vCPUs are parked.
@@ -1731,7 +1753,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
          cc_zeroed_to[0] = cc_cursor[0];
          ensure_code_cleared(0, cc_cursor[0]);
      }
-@@ -2754,3 +2992,6 @@
+@@ -2754,3 +2995,6 @@
  
  TrStats tr_stats(void) { return stats; }
  

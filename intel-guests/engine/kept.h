@@ -485,7 +485,7 @@ void tr_census(void) {
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu with another of their page, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->around,
             (unsigned long long)stats.pages_found);
-    fprintf(stderr, "engine: blocks asked for by one address space: %llu of the kernel's kind, %llu at a page's end, %llu not mapped, %llu of a page that it was the first to run, %llu of a page with too many addresses, %llu its first\n",
+    fprintf(stderr, "engine: blocks asked for by one address space: %llu of the kernel's kind, %llu that run into another page than the shared one does, %llu not mapped, %llu of a page that it was the first to run, %llu of a page with too many addresses, %llu its first\n",
             (unsigned long long)alone_why[0], (unsigned long long)alone_why[1], (unsigned long long)alone_why[2], (unsigned long long)alone_why[3], (unsigned long long)alone_why[4], (unsigned long long)alone_why[5]);
     for (int s = 0; s < 60; s++) {
         const u32 *m = census_of[0][s], *b = census_of[1][s];

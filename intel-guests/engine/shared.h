@@ -7,7 +7,8 @@
 // address gets blocks that belong to the page, not to an address space.
 //
 // What makes such a block safe:
-// - It ends with its page and is made from that page alone. A jump to another page looks the target up in the table of the address space that runs it, since
+// - It ends with its page and is made from that page alone. One that begins in the last 15 bytes may need the next page: it has a key of its own, no block is joined to it, and an
+//   address space gets it only after both pages have been looked at. A jump to another page looks the target up in the table of the address space that runs it, since
 //   links join only blocks with the same key, and the key says frame and address.
 // - A table gets an entry only after its own page tables have led to the frame. When they change, the monitor says so, the entries go (shared_unmap) and the monitor
 //   empties the return stacks.
@@ -37,15 +38,37 @@ static void shared_init(void) {
     free(page_entered);
     page_seen = NULL;
     page_entered = NULL;
-    if (!cfg.share_pages || !cfg.priv || !stats.invalidation_membership_reliable)
+    if (!cfg.share_pages || !cfg.priv || cfg.ram_size > 1ULL << (12 + PAGE_WAY_SHIFT) || !stats.invalidation_membership_reliable)
         return;
     page_seen = calloc(cfg.ram_size >> 12, sizeof *page_seen);
     page_entered = calloc(BLOCKS_MAX, 1);
 }
 
+// The key of a page that is shared at this address, or 0.
+static u32 shared_key_there(u64 frame, u64 page) {
+    for (u32 way = 0; page_seen && way < PAGE_WAYS; way++)
+        if (page_seen[frame >> 12][way].page == (page | 1))
+            return KEY_PAGE | way << PAGE_WAY_SHIFT | (u32)(frame >> 12);
+    return 0;
+}
+
+// A block at the page's end is made from the next page too. If there is one, it stands for whoever has the same next page.
+static int shared_end(u32 key, u64 rip) {
+    if ((rip & 0xfff) <= PAGE_LAST_START)
+        return (int)key;
+    key |= KEY_PAGE_END;
+    const u32 hit = map_find((int)key, rip);
+    u64 next;
+    if (hit && hblocks[hit - 1].frame[1] != ~0ULL && (!fetch_walk((rip | 0xfff) + 1, &next) || (next & ~0xfffULL) != hblocks[hit - 1].frame[1])) {
+        alone_why[1]++;
+        return 0;
+    }
+    return (int)key;
+}
+
 static int shared_page_key(u64 cr3, int cpl, u64 rip) {
-    if (!page_seen || !page_entered || cpl != 3 || tr_compat || rip >> 47 || (rip & 0xfff) > PAGE_LAST_START) {
-        alone_why[(rip & 0xfff) > PAGE_LAST_START]++;
+    if (!page_seen || !page_entered || cpl != 3 || tr_compat || rip >> 47) {
+        alone_why[0]++;
         return 0;
     }
     u64 gpa, page = rip & ~0xfffULL, table = cr3 & 0x000FFFFFFFFFF000ULL;
@@ -70,7 +93,7 @@ static int shared_page_key(u64 cr3, int cpl, u64 rip) {
             return 0;
         }
         seen[way].page |= 1;
-        return KEY_PAGE | (int)(way << 27) | (int)(gpa >> 12);
+        return shared_end(KEY_PAGE | way << PAGE_WAY_SHIFT | (u32)(gpa >> 12), rip);
     }
     if (!room) {
         alone_why[4]++;
@@ -82,7 +105,7 @@ static int shared_page_key(u64 cr3, int cpl, u64 rip) {
         return 0;
     }
     room->page |= 1;
-    return KEY_PAGE | (int)((room - seen) << 27) | (int)(gpa >> 12);
+    return shared_end(KEY_PAGE | (u32)(room - seen) << PAGE_WAY_SHIFT | (u32)(gpa >> 12), rip);
 }
 
 // The walk that made the key is the block's too: the tables can change in between.
