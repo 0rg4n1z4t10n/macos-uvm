@@ -494,6 +494,21 @@ void tr_census(void) {
             (unsigned long long)stats.pages_found);
     fprintf(stderr, "engine: blocks asked for by one address space: %llu of the kernel's kind, %llu that run into another page than the shared one does, %llu not mapped, %llu of a page that it was the first to run, %llu of a page with too many addresses, %llu its first\n",
             (unsigned long long)alone_why[0], (unsigned long long)alone_why[1], (unsigned long long)alone_why[2], (unsigned long long)alone_why[3], (unsigned long long)alone_why[4], (unsigned long long)alone_why[5]);
+    const ViewHashes *h = (const ViewHashes *)(cfg.priv + OFF_HASH_LENT);
+    for (int n = 0; n < 24; n++) {
+        static bool told[256];
+        int most = -1;
+        u64 sum = 0;
+        for (int i = 0; i < 256; i++)
+            if (!told[i] && h->stores[i].at && (u64)h->stores[i].count[0] + h->stores[i].count[1] + h->stores[i].count[2] + h->stores[i].count[3] > sum)
+                sum = (u64)h->stores[most = i].count[0] + h->stores[i].count[1] + h->stores[i].count[2] + h->stores[i].count[3];
+        if (most < 0)
+            break;
+        told[most] = true;
+        const HostBlock *hb = block_at((u32)(cc_host(h->stores[most].at) - cc_base));
+        fprintf(stderr, "engine: %llu stores to page tables from the block of 0x%llx: %u entries made, %u taken away, %u changed, %u neither\n", (unsigned long long)sum, (unsigned long long)(hb ? hb->rip : 0),
+                h->stores[most].count[0], h->stores[most].count[1], h->stores[most].count[2], h->stores[most].count[3]);
+    }
     for (int s = 0; s < 60; s++) {
         const u32 *m = census_of[0][s], *b = census_of[1][s];
         if (m[0] | m[1] | m[2] | m[3] | b[0] | b[1] | b[2] | b[3])
