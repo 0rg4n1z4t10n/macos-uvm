@@ -8,7 +8,7 @@ import sys
 
 root = sys.argv[1]
 LOADS = {0xC: False, 0x80000018: True, 0x8000001F: False, 0x80000023: False, 0x20: False}  # command: may be missing
-libraries, why = {}, {}
+libraries, why, installs = {}, {}, collections.defaultdict(list)
 
 
 def slices(d):
@@ -50,6 +50,7 @@ for top, _, names in os.walk(root):
                 needs.append((text(d, o, o + n), LOADS[c]))
             o += n
         libraries[at] = needs
+        installs[install].append(at)
         foreign = [need for need, _ in needs if not need.startswith(("/usr/lib/", "/System/Library/", "/System/iOSSupport/"))]
         reason = "names " + foreign[0] if foreign else "no split info" if 0x1E not in seen else "flat namespace" if not flags & 0x80 else "install name " + install if install != at else None
         if reason:
@@ -59,6 +60,9 @@ alias = lambda n: os.path.realpath(root + n)[len(os.path.realpath(root)) :]
 print(len(libraries), "libraries;", len(why), "can't be in a cache by themselves:")
 for name, reason in sorted(why.items()):
     print("  ", name, "-", reason)
+for install, files in sorted(installs.items(), key=str):
+    if len(files) > 1:
+        print("more than one say they are", install, "-", *sorted(files))
 missing = collections.defaultdict(set)
 while True:
     more = {}

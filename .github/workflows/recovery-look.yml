@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 60
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 61
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,20 +15,12 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { version: [10.6.8] }
+      matrix: { version: [10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6] }
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools 7zip > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools 7zip dmg2img > /dev/null
       - run: |
-          set +e; at=http://swcdn.apple.com/content/downloads/49/43/041-98179-A_LECWR24EMQ/2dml09vesnhzp7lgix8nrewu5moiymbfw8
-          for f in SUBaseSystemCombo10.6.8 $(for i in $(seq 0 12); do echo MacOSXUpdCombo10.6.8.Part$i; done) RosettaForCombo10.6.8; do
-            curl -sf -o p.pkg $at/$f.pkg || { echo "no $f"; continue; }
-            bash intel-guests/recovery/xarsig.sh p.pkg > sig 2>&1 && ok=signed || ok="not signed: $(head -c 200 sig | tr '\n' ' ')"
-            rm -rf x; mkdir x; 7z x -y -ox p.pkg > /dev/null 2>&1; echo "PKG $f $(stat -c %s p.pkg) $ok"
-            mkdir -p root; bsdtar xf x/Payload* -C root 2>&1 | head -3
-          done; cd root; du -sm .; ls; ls private private/etc usr usr/sbin | tr '\n' ' '; echo
-          need() { [ -e ".$1" ] || { echo "MISSING $1 for $2"; return; }; grep -qxF "$1" ../seen && return; echo "$1" >> ../seen
-            llvm-objdump --macho --dylibs-used ".$1" 2>/dev/null | sed -n 's/^\t\(\/[^ ]*\) .*/\1/p' | sort -u > /tmp/l.$$; for d in $(cat /tmp/l.$$); do need "$d" "$1"; done; }
-          touch ../seen; for f in /sbin/launchd /bin/sh /bin/launchctl /bin/ls /bin/ps /sbin/mount /usr/sbin/kextcache /usr/libexec/kextd /usr/bin/sw_vers /usr/bin/uname /usr/sbin/ioreg /sbin/reboot /usr/bin/grep /usr/lib/dyld /System/Library/CoreServices/SystemVersion.plist \
-            /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/CoreGraphics.framework/Versions/A/Resources/WindowServer /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow; do need $f start; done
-          wc -l < ../seen; ls System/Library/Extensions | tr '\n' ' '; find . -name 'libkxld*'
+          v=${{ matrix.version }}; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out > /dev/null; 7z x -y -oparts out/disk.img > /dev/null 2>&1 || true
+          intel-guests/recovery/cacheable.py "$(find parts -maxdepth 1 -name '*Base System')" > all; grep "more than one\|libraries;" all
+          ./recovery programs out/disk.img | grep -c introspection
