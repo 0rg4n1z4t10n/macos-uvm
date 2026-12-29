@@ -4,7 +4,7 @@ name: The Intel part of the tests, as one folder
 on:
   push:
     branches: ['claude/project-thread-0yh58v']
-    paths: [.github/workflows/intel-pack.yml, intel-guests/pack.sh, intel-guests/engine/*on-linux.sh, 'intel-guests/tests/**', 'intel-guests/ask/**']
+    paths: [.github/workflows/intel-pack.yml, intel-guests/pack.sh, intel-guests/engine/*on-linux.sh, 'intel-guests/tests/**', 'intel-guests/ask/**', intel-guests/releases-intel.json]
 
 permissions:
   contents: read
