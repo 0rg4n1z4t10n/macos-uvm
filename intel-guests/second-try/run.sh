@@ -375,17 +375,21 @@ for step in $steps; do
         [ $there = 0 ] || { echo "$step: no base of $version, $(tail -1 results/$disk-base.txt)"; continue; }
         copy "apple/$version/$disk.img" results/window.img
         for n in $(seq "${QUICK:-3}"); do
-          name=$step-$version-$n
+          name=$step-$version-$n KERNEL=boot disks=()
+          # The first start makes a kernel file with the drivers that it has loaded, for the others.
+          if [ $n = 1 ]; then kernels_disk; disks=(-s 8,ahci-hd,results/kernels.img); elif [ -z "${UNLINKED:-}" ] && [ -s "apple/$version/linked.kc" ]; then KERNEL=linked; fi
           with_screen results/$name
           export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-0} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
-          UVM_VMM_ENGINE_KEPT=results/terminal-$version.kept UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "${SCREEN:-90}" 'UVM-SHELL in Terminal' 4 4096 \
-            -s 3,ahci-hd,results/window.img "${screen_options[@]}" -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
+          UVM_VMM_ENGINE_KEPT=results/terminal-$version-$KERNEL.kept UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "$([ $n = 1 ] && echo 300 || echo "${SCREEN:-90}")" 'UVM-SHELL in Terminal' 4 4096 \
+            -s 3,ahci-hd,results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"} -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/$KERNEL.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
+          [ $n != 1 ] || { rm -f "apple/$version/linked.kc"; kernels_out; }
           what_came results/$name.txt
-          echo "$name: $(grep -a -m1 'UVM-WINDOWS can' results/$name.txt | awk '{print $1}') ms to the window server, $(grep -a -m1 'UVM-SHELL in' results/$name.txt | awk '{print $1}') ms to the shell in Terminal"
+          echo "$name: kernel $KERNEL, $(grep -a -m1 'UVM-WINDOWS can' results/$name.txt | awk '{print $1}') ms to the window server, $(grep -a -m1 'UVM-SHELL in' results/$name.txt | awk '{print $1}') ms to the shell in Terminal"
           pictures results/$name
         done
-        rm -f results/window.img results/terminal-$version.kept*
+        rm -f results/window.img results/terminal-$version-*.kept*
       done
+      unset KERNEL
       unset version ;;
     snow)
       # 10.6.8's kernel out of Apple's update, 337 MB once, without a driver, up to our own first program.
@@ -470,25 +474,25 @@ for step in $steps; do
       unset MAKING MAKERS MAKING_MB; tag=; [ "$version" = 10.15.7 ] || tag=-$version
       copy "apple/$version/$changes.img" results/window.img
       # quick, small, cached and linked start more than once from the same disk, with what the starts before have left on it.
-      case $step in quick | small | cached) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5"; kernels_disk ;; *) turns=0 ;; esac
+      case $step in quick | small | cached) turns=$(seq "${QUICK:-3}") ;; linked) turns="1 2 3 4 5 6"; kernels_disk ;; *) turns=0 ;; esac
       for n in $turns; do
         name=$step$tag steps_file=${changes/cached/small} disks=() KERNEL=; [ "$n" = 0 ] || name=$step$tag-$n
         case $step-$n in
           linked-1) steps_file=linked-first disks=(-s 8,ahci-hd,results/kernels.img) ;;
-          linked-[23]) KERNEL=linked ;;
+          linked-[2-6]) KERNEL=linked ;;
         esac
         [ -z "$KERNEL" ] || [ -s "apple/$version/$KERNEL.kc" ] || { echo "$name: no $KERNEL.kc"; continue; }
         with_screen results/$name
         [ "$n" = 0 ] || export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
         [ -z "${STACKS:-}" ] || { # uvm-stacks on a disk of its own, so that a disk that was made before does
           dd if=guest/uvm-stacks of=results/stacks.img bs=1048576 conv=sync 2> /dev/null
-          { echo 't=/private/var/tmp/st; for d in 0 1 2 3 4 5; do dd if=/dev/rdisk$d bs=1048576 count=1 of=$t 2> /dev/null && grep -q "uvm-stacks:" $t && break; done; chmod 755 $t; for p in Terminal:60 fontd:60 WindowServer:30; do $t ${p%:*} ${p#*:} 100 > /dev/console 2>&1 & done'; cat guest/$steps_file; } > guest/with-stacks
+          { echo 't=/private/var/tmp/st; for d in 0 1 2 3 4 5; do dd if=/dev/rdisk$d bs=1048576 count=1 of=$t 2> /dev/null && grep -q "uvm-stack[s]:" $t && break; done; chmod 755 $t; for p in Terminal:60 fontd:60 WindowServer:30; do $t ${p%:*} ${p#*:} 100 > /dev/console 2>&1 & done'; cat guest/$steps_file; } > guest/with-stacks
           steps_file=with-stacks; disks+=(-s 9,ahci-hd,results/stacks.img)
         }
         ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent $name 4 4096 "${WINDOW:-240}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
         [ $step-$n != linked-1 ] || kernels_out
         what_came results/$name.txt
-        [ "$n" -gt 1 ] || grep -v '\$' results/$name-steps.txt | head -120
+        [ "$n" -gt 1 ] && [ $step != linked ] || grep -v '\$' results/$name-steps.txt | head -120
         echo "$name: $(grep -h ' there after ' results/$name-steps.txt | grep -v '\$' | awk '{ t = $1; $1 = ""; printf "%s, %d ms from the start;", $0, t }')"
         pictures results/$name
       done

@@ -87,6 +87,17 @@ if [ ! -e $kept ] && mount -uw /; then
   find /private/var/folders -type f | head -30
   rm -rf /private/var.copy/folders
   cp -pR /private/var/folders /private/var.copy/folders && : > $kept
+  # A kernel file with the drivers that are loaded by now, for run.sh's disk with the kernel on it: the loader of drivers has nothing left to do then.
+  for d in 0 1 2 3 4 5 6; do
+    [ "$(dd if=/dev/rdisk$d bs=512 count=1 2> /dev/null | head -c 10)" = UVM-KERNEL ] || continue
+    n=$(dd if=/dev/rdisk$d bs=512 count=1 2> /dev/null | tr -s ' ' '\n' | sed -n 2p)
+    dd if=/dev/rdisk$d bs=1048576 skip=1 count=$((n / 1048576 + 1)) 2> /dev/null | head -c $n > /kernel.uvm
+    _com_apple_kextd_skiplocks=1 /usr/sbin/kextcache -v 2 -arch x86_64 -all-loaded -no-authentication -kernel /kernel.uvm -prelinked-kernel /linked.uvm /System/Library/Extensions 2>&1 | grep -v 'not demanded\|skipping' | head -20
+    ls -l /kernel.uvm /linked.uvm
+    dd if=/linked.uvm of=/dev/rdisk$d bs=1048576 seek=32 conv=sync 2> /dev/null && echo UVM-KERNEL made
+    rm -f /kernel.uvm /linked.uvm
+    break
+  done
 fi
 END
 cp /var/root/.bash_profile /var/root/.profile
