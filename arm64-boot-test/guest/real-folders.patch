@@ -1,0 +1,39 @@
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -363,6 +363,28 @@
+ 	symlink("/private", DATA "/private");
+ }
+ 
++/*
++ * With uvm.folders=1, and a system disk that takes writes: /private, /Library and
++ * /Users are folders of their own, and the data volume links to them. In a full
++ * macOS these places' own names never have the data volume in front, and the
++ * sandbox rules of its programs count on that.
++ */
++static void real_folders(void)
++{
++	static const char *const names[] = {"private", "Library", "Users"};
++	char v[8], at[32], data[64];
++	if (!bootarg("uvm.folders", v, sizeof v) || *v != '1' || !remount_root(0))
++		return;
++	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
++		snprintf(at, sizeof at, "/%s", names[i]);
++		snprintf(data, sizeof data, DATA "/%s", names[i]);
++		if (unlink(at) || mkdir(at, 0755) || !mount_tmpfs(at, 1024ULL << 20, 1000000))
++			say("UVM-PID1 %s stays a link: %s\n", at, strerror(errno));
++		else
++			symlink(at, data);
++	}
++}
++
+ static void mount_data(void)
+ {
+ 	char v[16];
+@@ -373,6 +395,7 @@
+ 		say("UVM-PID1 the system disk takes what the VM writes\n");
+ 		private_folder();
+ 	}
++	real_folders();
+ 	mount_preboot();
+ 	mark("mounted");
+ }
