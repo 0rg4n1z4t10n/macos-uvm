@@ -60,3 +60,9 @@ What works then: `open`, one app in front, keys and menus, all of a user's helpe
 `/Users` is a disk of its own, made once by `home-disk.sh`; each VM gets a clone. A memory disk can't hold resource forks, and Script Editor couldn't save because of that. Mounting it takes 4 ms. Without such a disk `folders.sh` copies the user's template to a memory disk.
 
 How it was found: `docs/journey/notes/apple-silicon-86-a-user-without-a-login.md`.
+
+## The folders made once
+
+`folders.sh` takes 0.35 s at each start. With an empty file `/usr/local/uvm/system/bake` and an empty disk of 8 GB beside it (a sparse file), it copies its result there: twelve APFS volumes, one for each place that it fills (`PLACES`), named UVMPlaces, UVMPlace2 and so on. It says "baked" in `/private/tmp/baked`. That is before launchd starts, so no state of a running system is on it. The host gives each VM a clone. A start that finds such a disk mounts the twelve volumes side by side and skips the rest.
+
+Three things to know: a 4 GB disk takes only eight volumes. `mount.sh` has to pass over disks named UVM, or it takes this one for the system. `/private/var/run` stays a memory disk, because macOS empties it at each start when it lies on a disk, and with it goes the socket through which our first agent hands over to launchd's. The disk belongs to one build of macOS and one set of our files, so it's made again when either changes.

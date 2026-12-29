@@ -36,3 +36,5 @@ The lesson: we had switched it off for one symptom and had forgotten what it's f
 The helpers all run, only later. We had looked at what is slow for an hour; the answer was in who starts, and when.
 
 What it isn't: a login. No password is checked. The keychain's password is the user's name, since the VM is thrown away with everything in it.
+
+**The folders made once.** Laying out macOS's folders took 0.35 s of each start, always with the same result. Now one start copies them to a small disk before launchd begins, and later VMs get a clone and only mount it. The first try hung: everything ran, but no session opened. The agent, our program in the VM, first runs beside process 1 and then hands over to one that launchd starts. It does that through a file in `/private/var/run`, and the file was gone, most likely because macOS empties that folder at each start when it lies on a disk. In memory, as before, it stays. So the old agent went on serving, and nothing it starts can reach launchd's services. With that folder in memory again, Notes, Calculator and Terminal show their first picture 0.4 s earlier: 2.7 to 3.0 s after the click.

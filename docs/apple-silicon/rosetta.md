@@ -56,6 +56,21 @@ The names are in Apple's public `proc_reg.h`, the code that uses them isn't publ
 So Rosetta works PF out by itself and takes AF from the processor. A 64-bit program sees AF only through `pushf` and `lahf`, since the instructions that calculate with it (`daa`, `aaa`) don't exist there. Emulators and
 debuggers may read it. **This is wrong without a word**, and stays on the open list: Rosetta has no setting for it that we found.
 
+**PF is wrong after all, where it matters most.** `flags.c` reads PF with `pushf` after adding and subtracting, and there it's right. [Project Malum](https://github.com/Cam396/ProjectMalum)'s four test programs, built by us from source, ask more:
+
+| 29 December 2026 | The Mac (M5 Max) against Malum's answers of an M1 | VM against the Mac |
+| --- | --- | --- |
+| `sselanes`: 95 results of single floating-point instructions, upper half of the register, NaN, min and max; 105 with AVX | two estimates (`rcpss`, `rsqrtss`) differ in the last digits, which Intel leaves open | **all the same** |
+| `x86libs`: 117 results of Apple's libm, libc and Accelerate, and 3 of its own code | two of Accelerate differ in the last digits | **all the same** |
+| `x86signal`: registers over signals, 10 s | 192,359 signals, no wrong round | 153,725 signals, no wrong round |
+| `pfcheck`: PF after comparing floating-point numbers | the same | **36 of 65 lines differ** |
+
+After a comparison with NaN, Intel says "equal" and PF = 1, which means "can't be compared". In the VM PF stays 0. `isnan` says no, and V8's test for small whole numbers takes NaN for one. `setp` after `test` and `add` is wrong too.
+Nothing complains. Until this is cured, an Intel program that may meet NaN can't be trusted in the VM.
+
+A cure to try, not built: after such a comparison Rosetta's flags should be "Z and not C" for "can't be compared", and for nothing else. So the two instructions that fetch PF (`mrs`, then one bit of it) could be two others of the same length that work it out of Z and C.
+Malum changes Rosetta's translator, in the way of [Pectin](https://github.com/Cosmo/pectin), and translates Apple's libraries again, 3 GB. With equal lengths that might not be needed. PF after whole-number instructions would stay wrong.
+
 Floating point is right on this Mac without bit 5 and the second register, most likely because it has FEAT_AFP, the standard form of the same. **A Mac without it (M1) wasn't tried**, and there a wrong result would be silent too: run flags.c first.
 
 ## How fast
@@ -89,6 +104,7 @@ start takes 16 ms instead of 4. For the test the files were copied onto the root
 
 ## Open
 
+- **PF after comparisons with NaN**, see above. First on this list
 - AF, see above
 - A Mac without FEAT_AFP
 - Real Intel apps, and releases other than 27.3.1

@@ -299,3 +299,7 @@ The last version of macOS 11 starts to its desktop with Apple's kernel as it com
 Five starts in a row on 29 December, load 7 to 8.5, from the VM's start (lowest to highest): first command 1.1 s (1.0 to 1.5), window server 1.2, Dock 2.8 (2.7 to 3.6), Finder 2.9 (2.8 to 3.6), the whole desktop 3.0 s (2.9 to 3.7). The first of the five is the slowest in every column. That makes it the fastest full macOS here. Its disk is deleted again to make room; the scripts and the list of what it needs are kept.
 
 What isn't right yet stands in [broken.md](broken.md).
+
+## For later: a full disk made on Linux
+
+[Project Malum](https://github.com/Cam396/ProjectMalum) builds a disk with all of macOS 27.2.1 from Apple's download on Linux, without a Mac: `core/installer/apfs_write.py` writes the APFS volumes, `boards/raspberry-pi-5/installer/linux_build.py` the whole disk. The system's image stays as it is and is only registered in the new container, so nothing is stored twice. MIT. For us it would move the making of disks from Macs to Linux runners. Read on 29 December 2026, nothing tried. Their systems start with the check of the system volume's seal off, so it doesn't say how to keep ours.

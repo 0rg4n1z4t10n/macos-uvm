@@ -31,5 +31,7 @@ Open source and research behind the start on Apple silicon and its windows. "Ada
 | [purego](https://github.com/ebitengine/purego) | Apache-2.0 | Calls into macOS's libraries from small Go tools built on Linux, for looking at the guest's programs | Used in tools, not in the app |
 | [golang.org/x/arch](https://pkg.go.dev/golang.org/x/arch/arm64/arm64asm) | BSD-3-Clause | Reading which functions a function calls, inside the guest | Used in tools, not in the app |
 | [WebKit](https://github.com/WebKit/WebKit), its declarations of private Metal calls and the sandbox of its graphics process | BSD, LGPL-2.1 | `MTLSetShaderCachePath`; the names of the device facts that a program needs to draw | Read |
+| [Project Malum](https://github.com/Cam396/ProjectMalum), after [Pectin](https://github.com/Cosmo/pectin) | MIT | What Rosetta takes from Apple's processors, and four test programs that found our wrong PF; services that a machine without Apple's chips can't run; a full macOS disk made on Linux | Read; the test programs built from source and run, not kept in this repo |
+| [EL1EVEN](https://github.com/surfine/el1even) | MIT; its kernel patches APSL-2.0, its QEMU patch GPL | macOS 11 in a VM: the kernel's limit for locks, errors in the driver of the virtual card, waits at the start | Read |
 
 More links stand beside each fact in the other files of this folder.

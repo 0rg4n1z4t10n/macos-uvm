@@ -4,10 +4,22 @@ exec > /dev/console 2>&1
 $U/uvm-bind /usr $V/BaseSystem /sbin $V/FieldServiceRepair /System/Library $V/FieldServiceDiagnostic
 O=$V/BaseSystem/d/usr
 umount $D /Volumes
-for d in 0 1 2 3 4 5 6 7 8 9; do [ -e /dev/disk${d}s4 ] && break; done
+d=$(mount | sed -n 's#^/dev/disk\([0-9]*\)s[0-9]* on / .*#\1#p')
 mount_apfs -o ro,nobrowse /dev/disk${d}s2 $D
 $U/uvm-bind $D/Library $V/Hardware $D/private $V/iSCPreboot
 mount_tmpfs -s 32m /Volumes
+PLACES="/Users /private /Library /Applications /usr/local /opt /sbin /usr/libexec /usr/sbin /System/Library/LaunchDaemons /System/Library/LaunchAgents /System/Library/xpc"
+apfs=$R/System/Library/Filesystems/apfs.fs/Contents/Resources
+for d in /dev/disk[1-9]*s1; do
+	case $($apfs/apfs.util -p ${d#/dev/} 2>/dev/null) in UVMPlaces)
+		n=0; for p in $PLACES; do n=$((n + 1)); $apfs/mount_apfs -o nobrowse ${d%1}$n $p & done; wait
+		mount_tmpfs /private/var/run; chmod 775 /private/var/run
+		mount_tmpfs /System/Library/Audio/Plug-Ins/HAL/BTAudioHALPlugin.driver
+		A=/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Versions/A/Support; [ -d $A ] || A=/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support
+		mount_tmpfs $A; ln -s $V/FieldServiceDiagnostic/d/Library/${A#/System/Library/}/* $A/; rm $A/auearlyboot; ln -s /usr/bin/true $A/auearlyboot
+		exit 0 ;;
+	esac
+done
 for n in private Library Users Applications usr/local opt; do mount_tmpfs /$n || echo "UVM folders: $n"; done
 if [ -e $U/system/session ]; then for d in /dev/disk[1-9]*s1; do
 	case $($R/System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -p ${d#/dev/} 2>/dev/null) in UVMHome) umount /Users; mount_apfs $d /Users; break ;; esac
@@ -59,4 +71,15 @@ fi
 L=/System/Library/xpc
 mount_tmpfs $L; ln -s $V/FieldServiceDiagnostic/d/Library/xpc/* $L/; rm $L/launchd.plist
 if [ -e $U/system/launchd.plist ]; then cp $U/system/launchd.plist $L/; else cp $R$L/launchd.plist $L/; fi
+if [ -e $U/system/bake ]; then
+	for d in 0 1 2 3 4 5 6 7 8 9; do [ -e /dev/rdisk$d ] && [ -z "$(dd if=/dev/rdisk$d bs=65536 count=16 2>/dev/null | LC_ALL=C tr -d '\0' | head -c 1)" ] && break; done
+	ls /dev/disk* > /private/tmp/before
+	$apfs/newfs_apfs -v UVMPlaces /dev/disk$d; sleep 0.5; c=$(ls /dev/disk* | comm -13 /private/tmp/before - | grep 's1$'); c=${c%s1}; rm /private/tmp/before
+	n=0; at=/Volumes/bake; mkdir $at
+	for p in $PLACES; do
+		n=$((n + 1)); [ $n = 1 ] || $apfs/newfs_apfs -A -v "UVMPlace$n" $c
+		$apfs/mount_apfs ${c}s$n $at; (cd $p; tar cpf - . ) | tar xpf - -C $at; chown $(stat -f %u:%g $p) $at; chmod $(stat -f %Lp $p) $at; umount $at
+	done
+	sync; echo "baked $c $n" > /private/tmp/baked
+fi
 exit 0

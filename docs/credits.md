@@ -81,6 +81,7 @@ Facts and ideas only, no code.
 | [mac-os-debloat](https://github.com/binary-person/mac-os-debloat) | binary-person | not checked | Which services macOS can do without |
 | [yabai](https://github.com/asmvik/yabai), [iShareScreen](https://github.com/renegadelink/iShareScreen), [macOS-API](https://github.com/BarutSRB/macOS-API) | asmvik; renegadelink; BarutSRB | MIT; AGPL-3.0; none stated | Showing single windows |
 | [osmates](https://github.com/osmates/osmates), [macOS-vz-kubelet](https://github.com/DynacomSolutions/macOS-vz-kubelet), [ctrs](https://github.com/joshuarli/ctrs), [nixidae](https://github.com/nixidae/nixidae) | their authors | MIT; not checked; Apache-2.0; Apache-2.0 | Measured start times, and traps with vsock |
+| [Project Malum](https://github.com/Cam396/ProjectMalum), [Pectin](https://github.com/Cosmo/pectin), [EL1EVEN](https://github.com/surfine/el1even) | Cam396; Cosmo; surfine | MIT; EL1EVEN's kernel patches APSL-2.0, its QEMU patch GPL | Malum's four test programs showed what Rosetta gets wrong in our VM; how macOS 27 runs without Apple's chips, macOS 11 in a VM |
 
 ## Articles, talks, documentation and forum threads
 
