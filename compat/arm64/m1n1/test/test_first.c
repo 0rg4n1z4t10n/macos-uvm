@@ -72,6 +72,7 @@ int main(void) {
     dt_node *t = calloc(1, sizeof *t), *back;
     dt_setstr(dt_ensure(t, "chosen"), "firmware-version", "uvm");
     dt_ensure(t, "arm-io/uart0");
+    dt_set64(dt_ensure(t, "chosen/asmb"), "lp-sip0", 0xfff);
     l.dt_size = dt_size(t);
     dt_write(t, ram + 0x200000);
     memset(ram + 0x100000, 0x11, 0x4000);
@@ -87,6 +88,8 @@ int main(void) {
     memcpy(&v, a + 96, 8), memcpy(&len, a + 104, 4);
     back = dt_parse(ram + (v - l.virt_base), len);
     assert(back && !memcmp(dt_get(dt_path(back, "chosen"), "firmware-version")->data, "iBoot-", 6) && dt_get(dt_path(back, "arm-io"), "#size-cells"));
+    memcpy(&v, dt_get(dt_path(back, "chosen/asmb"), "lp-sip0")->data, 8);
+    assert(!v);
     m.ram_size = 0x2000000;
     assert(first_place(&m, &l, ram, image, &f));
     puts("m1n1's place and port: right");

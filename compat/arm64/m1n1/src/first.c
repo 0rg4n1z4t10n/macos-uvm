@@ -9,12 +9,15 @@
 #define WIDTH 1024
 #define HEIGHT 768
 
-/* m1n1 gets a tree of its own, since it reads two things that the kernel's hasn't got or says otherwise: how long the addresses are, and a boot loader's version of Apple's, from which
- * it tells where the kernel's arguments say how much memory there is. */
+/* m1n1 gets a tree of its own, since it reads three things that the kernel's hasn't got or says otherwise: how long the addresses are; a boot loader's version of Apple's, from which
+ * it tells where the kernel's arguments say how much memory there is; and whether system integrity protection is off, which makes m1n1 2 switch a Mac's USB port to its console and
+ * wait a second for that. */
 static dt_node *own_tree(const boot_layout *l, const machine *m, const uint8_t *ram) {
     dt_node *root = dt_parse(ram + (l->dt_pa - m->ram_base), l->dt_size), *io = root ? dt_child(root, "arm-io") : NULL;
     if (!io) return NULL;
     dt_setstr(dt_ensure(root, "chosen"), "firmware-version", "iBoot-13822.61.10");
+    dt_node *policy = dt_path(root, "chosen/asmb");
+    if (policy && dt_get(policy, "lp-sip0")) dt_set64(policy, "lp-sip0", 0);
     if (!dt_get(root, "#address-cells")) dt_set32(root, "#address-cells", 2), dt_set32(root, "#size-cells", 2);
     if (!dt_get(io, "#address-cells")) dt_set32(io, "#address-cells", 2), dt_set32(io, "#size-cells", 2);
     return root;
