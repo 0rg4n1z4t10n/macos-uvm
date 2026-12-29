@@ -48,7 +48,7 @@ base() {
   # 10.7's driver for the processor's power states uses MONITOR without asking whether there is one.
   unset UVM_VMM_NOT_LOADED
   case $version in 10.7* | 10.8* | 10.9* | 10.1[0-2]*) export UVM_VMM_NOT_LOADED=com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
-  case $version in 10.7*) UVM_VMM_NOT_LOADED+=,com.apple.driver.AppleIntelCPUPowerManagement ;; esac
+  case $version in 10.7*) UVM_VMM_NOT_LOADED+=,com.apple.driver.AppleIntelCPUPowerManagement,com.apple.driver.AppleIntelCPUPowerManagementClient ;; esac
   if [ -s "apple/$version/boot-uuid" ]; then
     [ -s "apple/$version/kernel" ] || ./recovery plain "apple/$version/boot.kc" "apple/$version/kernel"
     return

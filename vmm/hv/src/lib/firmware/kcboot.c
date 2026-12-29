@@ -501,6 +501,8 @@ fixed_addresses(const uint8_t *kc, size_t kc_size)
  */
 static volatile uint32_t *cache_check;
 
+bool kcboot_clock_by_ratio;
+
 static void
 cache_check_off(const uint8_t *kc, size_t kc_size)
 {
@@ -1613,6 +1615,10 @@ kcboot(void)
 		kept.commands_first = 1;
 		commands_first();
 	}
+	uint64_t text, text_end;
+	if (symbol_range(kc, (size_t)st.st_size, "_version", &text, &text_end) && text >= KERNEL_BASE && text + 32 - KERNEL_BASE <= lowmem &&
+	    memcmp(gpa(text - KERNEL_BASE), "Darwin Kernel Version ", 22) == 0)
+		kcboot_clock_by_ratio = atoi((const char *)gpa(text - KERNEL_BASE) + 22) < 12;
 	if (weakens("UVM_VMM_FIXED_ADDRESSES"))
 		fixed_addresses(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)

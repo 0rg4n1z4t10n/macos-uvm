@@ -37,6 +37,7 @@
 #include <xhyve/vmm/io/vioapic.h>
 #include <xhyve/vmm/io/vlapic.h>
 #include <xhyve/vmm/io/vlapic_priv.h>
+#include <xhyve/firmware/kcboot.h>
 #include <xhyve/inout.h>
 #include <xhyve/mem.h>
 #include "cpu.h"
@@ -261,7 +262,7 @@ msr(int vcpuid, uint32_t number, bool write, uint64_t *val)
 		return (true);
 	case MSR_PLATFORM_INFO:
 		if (!write)
-			*val = ratio << 8 | ratio << 40;
+			*val = kcboot_clock_by_ratio ? uvm_host_tsc_hz() / UVM_APIC_HZ << 8 : ratio << 8 | ratio << 40;
 		return (!write);
 	case MSR_TURBO_RATIO_LIMIT:
 	case MSR_TURBO_RATIO_LIMIT1:
