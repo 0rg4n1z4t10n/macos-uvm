@@ -15,3 +15,9 @@ Until now only Apple's recovery systems ran: small, read-only by design, made fo
 - Terminal wouldn't open. The user had number 502, and our test spoke to 501.
 
 **A find on the way back in time.** The start script of every recovery from 10.7 to 10.12 calls a file that doesn't exist on it: a hook for Apple's own network installations, right after the window server. A program under that name comes up in place of the language window, and nothing of Apple's needs a change.
+
+**10.8.5 and 10.7.5.** Mountain Lion came to a shell at the first try. Lion stopped after a fifth of a second: its driver for the processor's power states uses an instruction, MONITOR, without asking whether the processor has it. Ours says no. With that one driver left out, Lion answers too.
+
+**Waiting again.** Terminal opened in 10.11.6 after 35 s, and for half of that the VM did nothing at all. One line in the log gave it away, at second 30.4: "Missing Bluetooth Controller Transport!" The window server of those years waits until every driver has settled, and Bluetooth's looks for its chip for half a minute. In 10.15 it was the language window that waited for Bluetooth, three times. A Mac without Bluetooth isn't something that Apple had to think of.
+
+**A lesson in linkers.** The VMM for the Mac is linked on Linux. With LLVM's linker in place of Apple's it broke twice within minutes: lists that end at a segment's end got longer, as that linker rounds the end up, and the names of methods in the Swift part pointed to nowhere. Apple's own linker, which others build for Linux, does both right.

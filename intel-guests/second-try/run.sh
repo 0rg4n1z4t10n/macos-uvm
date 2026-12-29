@@ -44,8 +44,11 @@ xnu() { # NAME PROCESSORS ROUND
 
 base() {
   version=${VERSION:-10.15.7}
+  # The window server waits until no driver is busy. Up to 10.12 Bluetooth's is for 30 s, looking for its chip, and a power driver for 5 s, waiting for another.
   # 10.7's driver for the processor's power states uses MONITOR without asking whether there is one.
-  case $version in 10.7*) export UVM_VMM_NOT_LOADED=com.apple.driver.AppleIntelCPUPowerManagement ;; *) unset UVM_VMM_NOT_LOADED ;; esac
+  unset UVM_VMM_NOT_LOADED
+  case $version in 10.7* | 10.8* | 10.9* | 10.1[0-2]*) export UVM_VMM_NOT_LOADED=com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
+  case $version in 10.7*) UVM_VMM_NOT_LOADED+=,com.apple.driver.AppleIntelCPUPowerManagement ;; esac
   if [ -s "apple/$version/boot-uuid" ]; then
     [ -s "apple/$version/kernel" ] || ./recovery plain "apple/$version/boot.kc" "apple/$version/kernel"
     return
@@ -280,7 +283,7 @@ for step in $steps; do
         VERSION=$version base || continue
         for UVM_VMM_CPU_MODEL in ${MODELS:-306a9 10677}; do
           export UVM_VMM_CPU_MODEL
-          apple "old-$version-$UVM_VMM_CPU_MODEL" 1 '-v -s'
+          apple "old-$version-$UVM_VMM_CPU_MODEL" 1 "-v -s${IO:+ io=$IO}"
           grep -a -A8 '[0-9] UVM-FIRST' "results/old-$version-$UVM_VMM_CPU_MODEL.txt" | grep -a 'Product\|Build' && break
           grep -a -m1 'panic(' "results/old-$version-$UVM_VMM_CPU_MODEL.txt" | cut -c1-200
         done
@@ -351,7 +354,7 @@ for step in $steps; do
         for n in $(seq "${QUICK:-3}"); do
           name=old-terminal-$version-$n
           with_screen results/$name
-          export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-$((n % 2))} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
+          export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-0} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
           UVM_VMM_ENGINE_KEPT=results/terminal-$version.kept UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "${SCREEN:-90}" 'UVM-SHELL in Terminal' 4 4096 \
             -s 3,ahci-hd,results/window.img "${screen_options[@]}" -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
           what_came results/$name.txt
