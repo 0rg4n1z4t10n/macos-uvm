@@ -1,0 +1,27 @@
+port 49536
+lab: the Mac's disk has only 43.5 GB free. The session has 10 minutes to delete files, and downloads nothing meanwhile
+lab: its folder holds 0.0 GB of 0
+lab: connection 1 opens
+lab: 1: perl -MPOSIX -e 'exit if fork; POSIX::setsid(); exit if fork; sleep 910'
+lab: connection 1 is closed
+lab: connection 2 opens
+lab: 2: cat /Users/runner/Library/Caches/macos-uvm-lab-test/disk-short
+lab: connection 2 is closed
+lab: connection 3 opens
+lab: 3: true
+lab: connection 3 is closed
+lab: connection 4 opens
+lab: 4: echo no > /Users/runner/Library/Caches/macos-uvm-lab-test/disk-short && echo changed
+lab: connection 4 is closed
+lab: connection 5 opens
+lab: 5: curl -s -m 20 -o /dev/null -w '%{http_connect} %{http_code}' -r 0-9 https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw
+lab: no download from updates.cdn-apple.com: the Mac's disk is nearly full
+lab: connection 5 is closed
+lab: connection 6 opens
+lab: 6: dd if=/dev/zero of=low bs=1m count=60
+lab: connection 6 is closed
+lab: the Mac's disk has only 43.4 GB free and the session's folder grew, so what ran in it was ended. The session stays open, so files can be deleted
+lab: connection 7 opens
+lab: 7: rm low; echo here
+lab: connection 7 is closed
+lab: the session is closed, and nothing that it started runs any more
