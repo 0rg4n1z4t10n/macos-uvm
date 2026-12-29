@@ -1,7 +1,7 @@
 #pragma once
 #include <stdbool.h>
 
-/* The time in front of each line of a log: the wall clock, and the milliseconds since the click that asked for it.
+/* The time in front of each line of a log: the wall clock, and the milliseconds since the click that asked for it, whole seconds after a thousand of them.
  *     22:20:53.123 +   412 ms | text
  * UVM_CLICK is that click, in milliseconds since 1970; without it the count is from this program's start. */
 #define STAMP_LENGTH 26

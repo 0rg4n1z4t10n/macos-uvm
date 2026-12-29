@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           cd arm64-boot-test
-          for t in use:src/use.c lab_room: lab_count: place:-lm keys: name: "own:src/own.c -lcrypto" "full_disk:full/disk.c -lcrypto" "loader:src/loader.c src/dt.c"; do
+          for t in use:src/use.c lab_room: lab_count: place:-lm keys: name: "own:src/own.c -lcrypto" "full_disk:full/disk.c -lcrypto" "loader:src/loader.c src/dt.c" "stamp:src/stamp.c -lm"; do
             n=${t%%:*}; clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/$n test/test_$n.c ${t#*:} && ASAN_OPTIONS=detect_leaks=0 /tmp/$n
           done
           bash -n full/inside.sh; test/one-app.sh; (cd guest/ticket && go vet . && go test .)
