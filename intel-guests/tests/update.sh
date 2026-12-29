@@ -16,19 +16,16 @@ for p in /Volumes/*/*.pkg; do
   pkgutil --check-signature "$p" | grep -q 'Apple Root CA' || { say "failed: ${p##*/} is not signed by Apple"; exit 1; }
   say "package ${p##*/}"
   put "$p"
-  # From 10.14 on Apple's packages refuse a disk that isn't APFS, and ours isn't. What is in them doesn't mind: so its parts one by one, in Apple's order, but for firmware, recovery and Touch Bar.
+  # From 10.14 on Apple's packages refuse a disk that isn't APFS, and ours isn't; what is in them doesn't mind. So that question goes out of the package's list, and with it the parts for a real Mac's firmware and recovery.
   grep -q APFS $said || continue
   parts="$full/private/var/tmp/uvm-parts"
-  say "in parts"
+  say "the same without the question for APFS"
   pkgutil --expand "$p" "$parts" || { say "failed: the package can't be opened"; exit 1; }
-  for part in $(tr '<' '\n' < "$parts/Distribution" | sed -n 's/^pkg-ref [^>]*>#\(.*\.pkg\).*/\1/p' | sed 's/%20/ /g' | awk '!seen[$0]++'); do
-    case $part in EmbeddedOSFirmware* | FirmwareUpdate* | SecureBoot* | macOSBrain* | *RecoveryHDUpdate*) say "without $part"; continue ;; esac
-    [ -d "$parts/$part" ] || { say "no $part in it"; continue; }
-    say "part $part"
-    pkgutil --flatten "$parts/$part" "$parts/one.pkg" && put "$parts/one.pkg"
-    mv "$parts/one.pkg" "$parts/$part/"
-  done
-  rm -rf "/Volumes/Macintosh HD/private/var/tmp/uvm-parts"
+  perl -0pi -e 's{<(?:volume|installation)-check\b[^>]*/>}{}g;
+    s{<pkg-ref id="com\.apple\.pkg\.(?:EmbeddedOSFirmware|FirmwareUpdate|SecureBoot|macOSBrain|[^"]*RecoveryHDUpdate[^"]*)"(?:[^>]*/>|(?:[^>]*[^/>])?>.*?</pkg-ref>)}{}gs' "$parts/Distribution"
+  grep -o '#[^<]*\.pkg' "$parts/Distribution"
+  pkgutil --flatten "$parts" "$full/private/var/tmp/uvm-one.pkg" && rm -rf "/Volumes/Macintosh HD/private/var/tmp/uvm-parts" && put "$full/private/var/tmp/uvm-one.pkg"
+  rm -f "/Volumes/Macintosh HD/private/var/tmp/uvm-one.pkg"
 done
 tail -60 /var/log/install.log | cut -c1-300
 ls -l "$full" "$full/System/Library/PrelinkedKernels" "$full/private/var/db/dyld"; df -m "$full"; sync
