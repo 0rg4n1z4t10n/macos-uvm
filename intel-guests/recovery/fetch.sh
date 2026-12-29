@@ -90,21 +90,36 @@ kept=${UVM_DOWNLOADS:+$UVM_DOWNLOADS/$version${full:+-full}}
 keep() { [ -z "$kept" ] || { cp -c "$file" "$kept.part" 2> /dev/null || cp "$file" "$kept.part"; mv "$kept.part" "$kept"; }; }
 [ -z "$kept" ] || [ ! -s "$kept" ] || { cp -c "$kept" "$file" 2> /dev/null || cp "$kept" "$file"; touch "$kept"; exit 0; }
 
-# A line "FROM ADDRESS SHA256" for a release and its build in the list of releases; the addresses are Apple's, and the sums were made of files whose signature was looked at.
+# FROM|ADDRESS|SHA256|PACKAGE|MEMBER for a release and its build in the list of releases. The addresses are Apple's; the sums were made of files that Apple's own list of pieces fits.
 listed() {
   perl -MJSON::PP -e 'my ($file, $version, $build, $kind) = @ARGV; local $/; open my $f, "<", $file or die; for my $r (@{decode_json(<$f>)->{releases}}) {
-    next unless $r->{version} eq $version && $r->{build} eq $build; my $h = $r->{$kind}; print join(" ", map { $_ // "-" } @$h{qw(from address hash)}), "\n"; last }' "${UVM_ADDRESSES:?}" "${version%%-*}" "${version#*-}" "${full:-recovery}"
+    next unless $r->{version} eq $version && $r->{build} eq $build; my $h = $r->{$kind}; print join("|", map { $_ // "" } @$h{qw(from address hash package member)}), "\n"; last }' "${UVM_ADDRESSES:?}" "${version%%-*}" "${version#*-}" "${full:-recovery}"
+}
+get() { command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$1" "$2"; }
+same() { [ "$(shasum -a 256 "$file" | cut -d' ' -f1)" = "$1" ] || { echo "fetch.sh: not the file that Apple had" >&2; rm -f "$file"; return 1; }; }
+
+# Apple's updates from 10.13 on bring the whole recovery system of their release, in one of their packages.
+from_update() { # ADDRESS PACKAGE MEMBER: PACKAGE in a disk image, or nothing for an address that is the package itself
+  local tool=./recovery part=$file.part; [ -x "$(dirname "$0")/recovery" ] && tool=$(dirname "$0")/recovery
+  tool=$(cd "$(dirname "$tool")" && pwd)/recovery
+  rm -rf "$part"; mkdir "$part"
+  get "$part/got" "$1"
+  [ -z "$2" ] || { "$tool" disk "$part/got" "$part/disk" && rm "$part/got" && "$tool" file "$part/disk" "$2" "$part/got" && rm "$part/disk"; }
+  (cd "$part" && xar -xf got "$3" && rm got && "$tool" disk "$3" disk && "$tool" file disk BaseSystem.dmg system)
+  mv "$part/system" "$file"; rm -rf "$part"
 }
 case $version in *-[0-9]*)
-  read -r from address sum <<< "$(listed)"
+  IFS='|' read -r from address sum package member <<< "$(listed)"
+  case $address in '' | https://*) ;; *) address=https://updates.cdn-apple.com/$address ;; esac
   case ${from:-none} in
     none) echo "fetch.sh: Apple doesn't offer $version" >&2; exit 2 ;;
     service) version=${version%%-*} ;;
     *)
       [[ $address == https://swcdn.apple.com/* || $address == https://updates.cdn-apple.com/* ]] || { echo "fetch.sh: no address of Apple's for $version" >&2; exit 2; }
-      if [[ $address == *.dmg && -n $full ]]; then address=${address#https://updates.cdn-apple.com/}; image "${address%.dmg}"; keep; exit; fi
-      command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file" "$address"
-      if [ -n "$full" ]; then package; else [ "$(shasum -a 256 "$file" | cut -d' ' -f1)" = "$sum" ] || { echo "fetch.sh: not the file that Apple had" >&2; rm -f "$file"; exit 1; }; fi
+      if [[ $address == *.dmg && -n $full ]]; then address=${address#https://updates.cdn-apple.com/}; image "${address%.dmg}"
+      elif [ -n "$full" ]; then get "$file" "$address"; package
+      elif [ "$from" = update ]; then from_update "$address" "$package" "$member"; same "$sum"
+      else get "$file" "$address"; same "$sum"; fi
       keep; exit ;;
   esac ;;
 esac
