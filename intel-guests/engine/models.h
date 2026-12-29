@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Translations that serve a page of code at any address, a part of the engine's translate.c (kept.patch includes it there).
+// Translations that serve a page of code at any address and at each start, a part of the engine's translate.c (kept.patch includes it there).
 //
 // macOS draws a program's addresses anew for each process, so the same code runs at another address each time and was translated each time: 17 of the
 // 31 s that three builds took. What is written for a block depends on its address in few places: constants made from rip, and branches to the stubs. The first
-// translation of a block of a program is noted here with those places, and found by the bytes that it begins with. At another address it's copied and the places are
+// translation of a block is noted here with those places, and found by the bytes that it begins with. At another address it's copied and the places are
 // filled in, and only its ways out are written as for a new block. All bytes are compared first, as for a block that comes back.
 //
 // UVM_VMM_ENGINE_MODELS=0 does without, =check translates each block after all and compares.
-#define MODELS (1u << 20)
-#define MODEL_SLOTS (1u << 21)
-#define MODEL_WORDS (64u << 20)
-#define MODEL_PLACES (16u << 20)
-#define MODEL_BYTES (64u << 20)
+#define MODELS (2u << 20)
+#define MODEL_SLOTS (1u << 22)
+#define MODEL_WORDS (192u << 20)
+#define MODEL_PLACES (48u << 20)
+#define MODEL_BYTES (192u << 20)
 #define MODEL_MAX 2048 // words of one block
 #define MODEL_WAYS 4
 
@@ -26,7 +26,7 @@ typedef struct {
     u64 rip, begins;
     u32 words_at, places_at, bytes_at, maps_at, exits_at;
     u16 words, places, bytes, maps, exits, read_off, next_off; // next_off: from rip to the end of the last instruction
-    u8 avx, falls, ends;
+    u8 avx, falls, ends, cpl;
     u32 next; // of the models that come from one page: a ring
 } Model;
 
@@ -86,21 +86,27 @@ static void place_note(u32 kind, u64 value) {
     places[place_count++] = (Place){value, (u32)(tr_cc - places_from), kind};
 }
 
-static void words_rip(u32 *at, u64 v) { // movz, movk, movk; the register stays
-    for (int i = 0; i < 3; i++)
-        at[i] = (at[i] & ~(0xffffu << 5)) | (u32)(v >> (16 * i) & 0xffff) << 5;
+static inline bool rip_good(u64 v) { return v >> 47 == 0 || v >> 47 == 0x1ffff; }
+
+// movz, movk, movk from the lowest part up, or in the kernel's half movn, movk, movk from the highest down; the register stays.
+static void words_rip(u32 *at, u64 v) {
+    const bool high = v >> 63;
+    for (int i = 0; i < 3; i++) {
+        const int part = high ? 2 - i : i;
+        const u32 h = (u32)(v >> (16 * part)) & 0xffff;
+        at[i] = (at[i] & 31) | (high && !i ? 0x92800000u : high || i ? 0xF2800000u : 0xD2800000u) | (u32)part << 21 | (high && !i ? h ^ 0xffff : h) << 5;
+    }
 }
 
 void movimm_rip(int rd, u64 v) {
-    if (!places_on || v >> 47) {
+    if (!places_on || !rip_good(v)) {
         places_bad = true;
         movimm(rd, v);
         return;
     }
     place_note(PLACE_RIP, v);
-    E(0xD2800000u | (u32)rd);
-    E(0xF2A00000u | (u32)rd);
-    E(0xF2C00000u | (u32)rd);
+    for (int i = 0; i < 3; i++)
+        E((u32)rd);
     words_rip(tr_cc - 3, v);
 }
 
@@ -158,25 +164,25 @@ static void model_exits_of(const Model *m, u64 rip, u32 *start) {
         add_pending(start + e->site, rip + (u64)(i64)e->target, e->kind, e->form);
 }
 
-static const Model *model_at(u32 it, u64 begins, u64 gpa, u64 rip) {
+static const Model *model_at(u32 it, u64 begins, u64 gpa, u64 rip, int cpl) {
     if (!it)
         return NULL;
     const Model *m = &models[it - 1];
-    if (m->begins != begins || m->avx != tr_has_avx || (rip ^ m->rip) & 0xfff || memcmp(ram_at((gpa & ~0xfffULL) + m->read_off), model_bytes + m->bytes_at, m->bytes))
+    if (m->begins != begins || m->avx != tr_has_avx || m->cpl != cpl || (rip ^ m->rip) & 0xfff || memcmp(ram_at((gpa & ~0xfffULL) + m->read_off), model_bytes + m->bytes_at, m->bytes))
         return NULL;
     for (const Place *p = model_places + m->places_at, *end = p + m->places; p < end; p++)
-        if (p->kind <= PLACE_WORDS && (p->value + (rip - m->rip)) >> 47)
+        if (p->kind <= PLACE_WORDS && (p->value ^ (p->value + (rip - m->rip))) >> 47)
             return NULL;
     return m;
 }
 
-static const Model *model_find(u64 gpa, u64 rip) {
+static const Model *model_find(u64 gpa, u64 rip, int cpl) {
     if (gpa >= cfg.ram_size)
         return NULL;
     const u64 begins = model_begins(gpa);
     const Model *m = NULL;
     for (u32 way = 0; way < MODEL_WAYS && !m; way++)
-        m = model_at(*model_slot(begins, way), begins, gpa, rip);
+        m = model_at(*model_slot(begins, way), begins, gpa, rip, cpl);
     return m;
 }
 
@@ -194,7 +200,7 @@ static void model_joins(u32 idx, u32 key, u64 rip, bool made) {
 }
 
 // Before the ways out are written, which later get other targets. What reaches a page's end depends on the page behind it, and whether the block may go on there.
-static void model_note(u32 key, u64 gpa, u64 rip, const u32 *start, u32 maps_at, u32 maps, u64 next, bool falls, bool ends) {
+static void model_note(u32 key, int cpl, u64 gpa, u64 rip, const u32 *start, u32 maps_at, u32 maps, u64 next, bool falls, bool ends) {
     const u64 page_end = (rip & ~0xfffULL) + 4096, lo = fetch_lo, hi = fetch_hi;
     const u32 words = (u32)(tr_cc - start);
     if (places_bad || words > MODEL_MAX || gpa >= cfg.ram_size || lo < (rip & ~0xfffULL) || lo >= hi || hi > page_end || (falls && next > page_end - 15) || model_count == MODELS || model_words_used + words > MODEL_WORDS ||
@@ -204,7 +210,7 @@ static void model_note(u32 key, u64 gpa, u64 rip, const u32 *start, u32 maps_at,
     *m = (Model){
         .rip = rip, .begins = model_begins(gpa), .words_at = model_words_used, .places_at = model_places_used, .bytes_at = model_bytes_used, .maps_at = model_maps_used,
         .exits_at = model_exits_used, .words = (u16)words, .places = (u16)place_count, .bytes = (u16)(hi - lo), .maps = (u16)maps, .exits = (u16)pend_count,
-        .read_off = (u16)(lo & 0xfff), .next_off = (u16)(next - rip), .avx = tr_has_avx, .falls = falls, .ends = ends,
+        .read_off = (u16)(lo & 0xfff), .next_off = (u16)(next - rip), .avx = tr_has_avx, .cpl = (u8)cpl, .falls = falls, .ends = ends,
     };
     for (int i = 0; i < pend_count; i++) {
         const i64 target = (i64)(pend[i].target - rip);

@@ -664,8 +664,8 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      fetch_walk(rip, &gpa0);
      res.frames[0] = gpa0 & ~0xfffULL;
      compile_inputs_begin(rip, cpl, tr_compat, (u32)key, res.frames[0], single);
-+    const bool modelled = models_on && cpl == 3 && !tr_compat && !single;
-+    const Model *model = modelled ? model_find(gpa0, rip) : NULL, *compared = models_check ? model : NULL;
++    const bool modelled = models_on && !tr_compat && !single;
++    const Model *model = modelled ? model_find(gpa0, rip, cpl) : NULL, *compared = models_check ? model : NULL;
 +    Insn *last = NULL;
 +    u32 *start, map0;
 +    bool fallthrough_end, last_ends;
@@ -742,7 +742,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
 +    if (compared)
 +        model_compare(compared, rip, start, map0, (u32)count, last_next, fallthrough_end, last_ends);
 +    else if (modelled && res.frames[1] == ~0ULL)
-+        model_note((u32)key, gpa0, rip, start, map0, (u32)count, last_next, fallthrough_end, last_ends);
++        model_note((u32)key, cpl, gpa0, rip, start, map0, (u32)count, last_next, fallthrough_end, last_ends);
      stats.op_words[last->op & 127] += (u64)(tr_cc - insn_arm[count - 1]);
 +ways_out:;
 +    u32 *tail = tr_cc;
@@ -778,7 +778,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
      sys_icache_invalidate(start, (u8 *)tr_cc - (u8 *)start);
      code_published();
      stats.blocks++;
-+    census(0, hb);
++    census(model != NULL && compared == NULL, hb);
      stats.words += tr_cc - start;
      stats.exit_words += (u64)(tr_cc - tail);
      res.arm = tr_cc_va(start);
@@ -854,17 +854,17 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
 +static void models_load(void);
 +static void shared_fill(int view, u32 key, u64 rip);
 +// A page whose code is known from another address gets all of it at its first block, in place of a stop of the guest for each.
-+static void model_neighbours(int key, int view, u64 cr3, u64 rip, u64 frame) {
++static void model_neighbours(int key, int view, u64 cr3, int cpl, u64 rip, u64 frame) {
 +    HostBlock *asked = last_tr_block;
 +    const u32 first = (u32)(model_taken - models);
 +    for (u32 it = models[first].next, n = 0; it != first && n < 512 && !tr_needs_flush(); it = models[it].next, n++) {
 +        const u64 at = (rip & ~0xfffULL) | (models[it].rip & 0xfff), gpa = frame | (at & 0xfff);
-+        if (map_find(key, at) || model_begins(gpa) != models[it].begins || !model_at(it + 1, models[it].begins, gpa, at))
++        if (map_find(key, at) || model_begins(gpa) != models[it].begins || !model_at(it + 1, models[it].begins, gpa, at, cpl))
 +            continue;
-+        const TrResult r = do_translate(key, view, cr3, 3, at, false);
++        const TrResult r = do_translate(key, view, cr3, cpl, at, false);
 +        if (!r.arm || r.unprotected || r.fetch_fault_va || r.frames[0] != frame)
 +            break;
-+        if (KEY_IS_PAGE(key))
++        if (key & (KEY_DOMAIN | KEY_PAGE))
 +            shared_hash_insert((u32)key, at, r.arm);
 +        tr_hash_insert(view, at, r.arm);
 +        models_around++;
@@ -912,7 +912,7 @@ diff -ruN a/Sources/CEngine/translate.c b/Sources/CEngine/translate.c
 +    if (KEY_IS_PAGE(key) && r.arm && !r.unprotected)
 +        shared_fill(view, (u32)key, rip);
 +    if (model_taken)
-+        model_neighbours(key, view, cr3, rip, r.frames[0]);
++        model_neighbours(key, view, cr3, cpl, rip, r.frames[0]);
      r.key = key;
      return r;
  }

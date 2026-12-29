@@ -148,6 +148,10 @@ static bool kept_io(int fd, bool out, void *at, u64 bytes, u64 *offset) {
     return true;
 }
 
+static bool kept_fits(const KeptHeader *h) {
+    return h->blocks <= BLOCKS_MAX / 4 * 3 && h->code_words * 4 <= cc_limit[0] / 4 * 3 && h->maps <= PCMAP_ENTRIES / 4 * 3 && h->copies <= READ_COPY_BYTES / 8 * 3;
+}
+
 // Before the first translation. True if there is something to come back.
 static bool kept_load(void) {
     const u64 began = mach_absolute_time();
@@ -159,8 +163,7 @@ static bool kept_load(void) {
     if (fd < 0)
         return false;
     bool good = kept_io(fd, false, &h, sizeof h, &offset) && h.magic == KEPT_MAGIC && h.settings == kept_settings() && h.block_size == sizeof(HostBlock) &&
-                h.blocks <= BLOCKS_MAX / 4 * 3 && h.code_words * 4 <= cc_limit[0] / 4 * 3 && h.maps <= PCMAP_ENTRIES / 4 * 3 && h.copies <= READ_COPY_BYTES / 4 &&
-                h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.reason_bytes <= 1 << 20 &&
+                kept_fits(&h) && h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.reason_bytes <= 1 << 20 &&
                 !hblock_count[0] && !fstat(fd, &st) && !cfg.no_reuse;
     char *reasons = good ? malloc(h.reason_bytes + 1) : NULL;
     int parts = good ? kept_parts(&h, part) : 0;
@@ -376,7 +379,7 @@ static void models_load(void) {
 static bool models_save(const char *path);
 // Once a tenth of them is new.
 void tr_models_save(const char *path) {
-    if (model_count > models_read + models_read / 10 + 1000)
+    if (!models_read || model_count > models_read + models_read / 10 + 1000)
         models_save(path);
 }
 
@@ -406,13 +409,21 @@ void tr_kept(const char *path) {
     kept_asked = false;
 }
 
+// Not if the next start would refuse it, or with UVM_VMM_ENGINE_CODE=0: the models do alone then.
 bool tr_kept_save(const char *path) {
+    const char *code = getenv("UVM_VMM_ENGINE_CODE");
     KeptHeader h = {
         .magic = KEPT_MAGIC, .settings = kept_settings(), .block_size = sizeof(HostBlock), .blocks = hblock_count[0], .code_words = (u64)(cc_cursor[0] - cc_base),
         .maps = pc_map_used[0], .copies = read_copied[0], .reasons = stop_reason_count,
         .islands = {(u64)(island_cursor[0] - cc_base) - (OFF_STUBS - OFF_CC + 4096) / 4, (u64)(island_cursor[1] - cc_base) - (OFF_STUBS_0B - OFF_CC + 4096) / 4},
     };
     KeptPart part[12];
+    fprintf(stderr, "engine: %llu blocks of %llu MB to keep\n", (unsigned long long)h.blocks, (unsigned long long)h.code_words >> 18);
+    if (!kept_fits(&h) || (code && !strcmp(code, "0"))) {
+        unlink(path);
+        tr_models_save(path);
+        return true;
+    }
     for (u32 i = 0; i < hblock_count[0]; i++) {
         HostBlock *hb = &hblocks[i];
         u32 *entry = cc_base + hb->entry_word;
@@ -462,7 +473,7 @@ static void census(int back, const HostBlock *hb) {
 void tr_census(void) {
     fprintf(stderr, "engine: of %llu instructions translated %llu keep PF and %llu AF, %llu and %llu ask for them\n", (unsigned long long)flags_kept[0], (unsigned long long)flags_kept[1],
             (unsigned long long)flags_kept[2], (unsigned long long)flags_read[0], (unsigned long long)flags_read[1]);
-    fprintf(stderr, "engine: %u models of programs' blocks, %u of them from the file, used %llu times, %llu of them with a page's first, %llu wrong\n", model_count, models_read, (unsigned long long)models_used, (unsigned long long)models_around, (unsigned long long)models_wrong);
+    fprintf(stderr, "engine: %u models of blocks, %u of them from the file, used %llu times, %llu of them with a page's first, %llu wrong\n", model_count, models_read, (unsigned long long)models_used, (unsigned long long)models_around, (unsigned long long)models_wrong);
     if (kept_ms)
         fprintf(stderr, "engine: the last start's %u blocks read in %llu ms\n", kept_count, (unsigned long long)kept_ms);
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
