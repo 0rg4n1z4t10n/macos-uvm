@@ -1,4 +1,5 @@
 #import "full.h"
+#import "../src/releases.h"
 #import "../src/base.h"
 #include "../src/ask.h"
 #include "../src/use.h"
@@ -29,7 +30,11 @@ static const full_release RELEASES[] = {
 };
 static const full_release *release_of(NSString *v) {
     for (size_t i = 0; i < sizeof RELEASES / sizeof *RELEASES; i++) if ([v isEqual:RELEASES[i].version]) return &RELEASES[i];
-    return NULL;
+    NSDictionary *r = release_named(v);
+    if (!r || release_lacks(r, true)) return NULL;
+    static full_release other;
+    other = (full_release){release_name(r), r[@"build"], nil, true, false, false, false};
+    return &other;
 }
 bool full_known(NSString *v) { return release_of(v); }
 NSString *full_folder(NSString *first, NSString *v) { return [[first stringByAppendingPathComponent:@"full-macos"] stringByAppendingPathComponent:v]; }

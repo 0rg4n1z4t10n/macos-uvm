@@ -1,4 +1,5 @@
 #import "tests.h"
+#import "../src/releases.h"
 #import "../src/base.h"
 #include "../src/ask.h"
 #include <pwd.h>
@@ -9,8 +10,11 @@
 #include <unistd.h>
 
 typedef NSMutableDictionary<NSString *, id> Line;
-static NSString *const jobs = @
+static NSString *const full_jobs = @
 #include "bundled.inc"
+;
+static NSString *const recovery_jobs = @
+#include "bundled-recovery.inc"
 ;
 static NSString *folder;
 static volatile sig_atomic_t stopped;
@@ -108,7 +112,7 @@ static bool wait_for(Run *r, double seconds) {
 enum { LOST = -1, LATE = -2 };
 /* A line of shell in the VM, with a limit for all of it. */
 static int inside(NSString *vm, NSString *line, NSData *input, double seconds, NSMutableData *out) {
-    static char piece[1 << 16];
+    static char piece[1 << 20];
     NSData *ask = [NSJSONSerialization dataWithJSONObject:@{@"op": @"exec", @"argv": @[@"/bin/sh", @"-c", line]} options:0 error:nil];
     char kind = 0, dir[200];
     snprintf(dir, sizeof dir, "%s/vsock", vm.fileSystemRepresentation);
@@ -184,8 +188,9 @@ static NSString *apps_line(part p, NSString *args) {
     if ([p.kind isEqual:@"full"]) return [NSString stringWithFormat:@"cd /Users/Shared; exec launchctl asuser 501 sudo -H -u tester /private/tmp/uvm-apps %@ 2>&1", args];
     return [NSString stringWithFormat:@"cd /private/tmp; export HOME=/var/root __OSINSTALL_ENVIRONMENT=1; exec ./uvm-apps %@ 2>&1", args];
 }
+static NSString *jobs_of(part p) { return [p.kind isEqual:@"full"] ? full_jobs : recovery_jobs; }
 static bool bring(part p) {
-    return put(vm_dir, [NSData dataWithContentsOfFile:beside(@"uvm-apps")], @"/private/tmp/uvm-apps", @"755") && put(vm_dir, [jobs dataUsingEncoding:NSUTF8StringEncoding], @"/private/tmp/bundled.txt", @"644");
+    return put(vm_dir, [NSData dataWithContentsOfFile:beside(@"uvm-apps")], @"/private/tmp/uvm-apps", @"755") && put(vm_dir, [jobs_of(p) dataUsingEncoding:NSUTF8StringEncoding], @"/private/tmp/bundled.txt", @"644");
 }
 
 static NSString *quoted(NSString *s) { return [NSString stringWithFormat:@"'%@'", [s stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"]]; }
@@ -270,6 +275,8 @@ static bool one_app(part p, NSDictionary *app, bool job) {
         if (stopped) return false;
         [tries addObject:text(l[@"verdict"])];
         is = judged(tries.lastObject);
+        /* A part of the system that lies among the apps and only does something when it's called. */
+        if ([tries.lastObject isEqual:@"ended by itself"] && ![(NSNumber *)l[@"status"] intValue] && [[text(app[@"path"]) stringByDeletingLastPathComponent] isEqual:@"/System/Library/CoreServices"]) is = @"needs", l[@"note"] = @"a part of the system that waits to be called";
         if (![is isEqual:@"passed"] || i) take_picture(p, app, job, at(picture));
         if (![is isEqual:@"failed"]) break;
     }
@@ -315,10 +322,13 @@ static bool one_part(part p) {
     bool full = [p.kind isEqual:@"full"];
     NSArray<NSDictionary *> *all = lines_of(at(@"steps.jsonl"));
     if (is_done(all, name, @"end", nil)) return true;
+    NSDictionary *release = release_named(p.version);
+    NSString *lacks = release_lacks(release, full);
+    if (lacks) return keep(@{@"part": name, @"what": @"end", @"result": @"left out", @"seen": lacks}), true;
     double from = now();
     say([NSString stringWithFormat:@"tests: part %@", name]);
     if (!is_done(all, name, @"mine", nil) && !here(p)) keep(@{@"part": name, @"what": @"mine"});
-    double needs = full ? 50 : 8, stays = setting("UVM_TESTS_KEEP_GB", 35);
+    double needs = release_disk(release, full), stays = setting("UVM_TESTS_KEEP_GB", 35);
     if (!here(p) && free_gb() - needs < stays) {
         keep(@{@"part": name, @"what": @"end", @"result": @"no room", @"seen": [NSString stringWithFormat:@"%.0f GB are free, it needs %.0f for a while and %.0f stay free", free_gb(), needs, stays]});
         return true;
@@ -365,7 +375,7 @@ static bool one_part(part p) {
         all = lines_of(at(@"steps.jsonl"));
         bool opened = false;
         for (NSDictionary *d in all) if ([d[@"part"] isEqual:name] && [d[@"what"] isEqual:@"app"] && [d[@"path"] isEqual:path]) opened = ![d[@"result"] isEqual:@"failed"] && ![d[@"result"] isEqual:@"needs"];
-        if (opened && [jobs containsString:[NSString stringWithFormat:@"\napp %@\n", a[@"name"]]] && !is_done(all, name, @"job", path) && !one_app(p, a, true)) break;
+        if (opened && [[@"\n" stringByAppendingString:jobs_of(p)] containsString:[NSString stringWithFormat:@"\napp %@\n", a[@"name"]]] && !is_done(all, name, @"job", path) && !one_app(p, a, true)) break;
         tests_report(folder);
     }
     if (stopped) return false;
@@ -382,6 +392,43 @@ static void tidy(part p) {
     if (!is_done(all, name, @"mine", nil) || is_done(all, name, @"deleted", nil)) return;
     Run *r = start([p.kind isEqual:@"full"] ? @[@"full", @"delete", p.version] : @[@"delete", p.version], @{}, at([NSString stringWithFormat:@"logs/%@-delete.txt", name]));
     if (r && wait_for(r, 300) && !r.task.terminationStatus) keep(@{@"part": name, @"what": @"deleted"});
+}
+
+NSArray<NSString *> *tests_parts(NSArray<NSString *> *words) {
+    NSMutableArray *parts = [NSMutableArray array];
+    NSString *kind = words.firstObject, *bad = nil;
+    if (![@[@"recovery", @"full", @"both"] containsObject:kind ?: @""]) {
+        for (NSString *w in words) {
+            NSArray<NSString *> *two = [w componentsSeparatedByString:@":"];
+            NSDictionary *r = two.count == 2 ? release_named(two[1]) : nil;
+            if (!r || (![two[0] isEqual:@"full"] && ![two[0] isEqual:@"recovery"])) return printf("error: \"%s\" is neither recovery:VERSION nor full:VERSION\n", w.UTF8String), nil;
+            [parts addObject:[NSString stringWithFormat:@"%@:%@", two[0], release_name(r)]];
+        }
+        return parts;
+    }
+    words = [words subarrayWithRange:NSMakeRange(1, words.count - 1)];
+    for (NSString *k in [kind isEqual:@"both"] ? @[@"recovery", @"full"] : @[kind]) {
+        NSArray *picked = releases_picked(words, [k isEqual:@"full"], &bad);
+        if (!picked) return printf("error: \"%s\" is no release or build in the list, no major release, and not \"all\" or \"newest\"\n", bad.UTF8String), nil;
+        for (NSDictionary *r in releases_in_turn(picked)) [parts addObject:[NSString stringWithFormat:@"%@:%@", k, release_name(r)]];
+    }
+    return parts;
+}
+
+void tests_plan(NSArray<NSString *> *parts) {
+    double gb = 0, most = 0, minutes = 0;
+    int runs = 0, not = 0;
+    bool tools = false;
+    for (NSString *t in parts) {
+        NSArray<NSString *> *w = [t componentsSeparatedByString:@":"];
+        const bool full = [w[0] isEqual:@"full"];
+        NSDictionary *r = release_named(w[1]);
+        if (release_lacks(r, full)) { not++; continue; }
+        runs++, tools = tools || full;
+        gb += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += full ? 55 : 6;
+    }
+    if (tools) most += 7;
+    printf("plan\t%d\t%d\t%.1f\t%.0f\t%.0f\n", runs, not, gb, most, minutes);
 }
 
 int tests_run(NSString *to, NSArray<NSString *> *parts) {

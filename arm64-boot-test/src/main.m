@@ -1568,9 +1568,13 @@ int main(int argc, char **argv) {
             return [cmd isEqual:@"get"] ? get_version() : [cmd isEqual:@"delete"] ? delete_version() : say_apps();
         }
         if ([cmd isEqual:@"tests"] && argc > 3) {
-            NSMutableArray *parts = [NSMutableArray array];
-            for (int i = 3; i < argc; i++) [parts addObject:@(argv[i])];
-            return tests_run(@(argv[2]), parts);
+            NSMutableArray *words = [NSMutableArray array];
+            for (int i = 3; i < argc; i++) [words addObject:@(argv[i])];
+            NSArray *parts = tests_parts(words);
+            if (!parts) return 2;
+            if (![@(argv[2]) isEqual:@"plan"]) return tests_run(@(argv[2]), parts);
+            for (NSString *p in parts) printf("%s\n", p.UTF8String);
+            return tests_plan(parts), 0;
         }
         if ([cmd isEqual:@"tests-report"] && argc == 3) return tests_report(@(argv[2]));
         if ([cmd isEqual:@"guest"] && argc > 3) return guest_line(argv[2], argv[3]);

@@ -1,0 +1,16 @@
+# The small jobs of the apps in Recovery, in the form of bundled.txt.
+
+app Terminal
+type echo uvm-$((40+2)) > /tmp/uvm-terminal
+key return
+holds /tmp/uvm-terminal | uvm-42
+
+app Disk Utility
+see Mount Point
+
+app Web Browser
+file /tmp/uvm-page.html | <title>none</title><body><p id=a>none</p><script>document.title="uvm title "+(40+2);document.getElementById("a").textContent="uvm page "+(6*7)</script>\n
+key cmd+l
+type file:///private/tmp/uvm-page.html
+key return
+see uvm page 42

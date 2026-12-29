@@ -118,9 +118,12 @@ static NSDictionary *largest(NSArray<NSDictionary *> *of) {
     return best;
 }
 
+/* RepairAssistant's window holds nothing itself: what shows there is drawn by others, so its picture is one of the screen. */
+static bool of_screen;
 static CGImageRef picture(NSDictionary *window) {
     static CGImageRef (*take)(CGRect, uint32_t, uint32_t, uint32_t);
     if (!take) take = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage"); /* not in the headers since macOS 15 */
+    if (take && of_screen) return take(place(window), kCGWindowListOptionOnScreenOnly, kCGNullWindowID, 0);
     return take ? take(CGRectNull, kCGWindowListOptionIncludingWindow, (uint32_t)[(NSNumber *)window[(__bridge NSString *)kCGWindowNumber] intValue], kCGWindowImageBoundsIgnoreFraming) : NULL;
 }
 
@@ -310,6 +313,7 @@ static void test(Line *a, NSString *out, bool direct) {
         double limit = [a[@"kind"] isEqual:@"app"] ? 12 : 4;
         while (now() - start < limit && alive(p) && !(w = largest(windows_of(p, -20, 24)))) rest(0.02);
         int n = 0, black = 0, clear = 0;
+        of_screen = false;
         if (w) {
             a[@"ms to window"] = ms(start);
             double seen = now();
@@ -319,6 +323,7 @@ static void test(Line *a, NSString *out, bool direct) {
                 w = largest(windows_of(p, -20, 24)) ?: w;
                 CGImageRef i = picture(w);
                 if (i) n = colors(i, &black, &clear), CGImageRelease(i);
+                if (clear > 99 && !of_screen && now() - seen > 1.5) of_screen = true, a[@"picture"] = @"of the screen";
                 if (n >= 16 && !drawn) drawn = true, a[@"ms to picture"] = ms(start);
                 if (drawn && now() - seen > 2.5) break;
                 rest(0.05);

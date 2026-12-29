@@ -21,7 +21,9 @@ for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "
 { echo 'one_app() {'; for f in full/quick-login.sh full/one-app/*.sh full/one-app/*.txt; do echo "cat > ${f##*/} << 'END OF FILE'"; cat "$f"; echo 'END OF FILE'; done; echo '}'; cat full/inside.sh; } |
   sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' > $out/full-inside.inc
 sed '1,3d; s/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' guest/bundled.txt > $out/bundled.inc
-src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
+sed '1,2d; s/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' guest/bundled-recovery.txt > $out/bundled-recovery.inc
+sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' releases.json > $out/releases.inc
+src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m src/releases.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(full/full.m full/tests.m full/disk.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $out/guest/vmm/hv/src/lib/block_cow.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c src/lab-count.c src/awake.m} -framework IOKit) && flags+=(${LAB:+-DLAB})
