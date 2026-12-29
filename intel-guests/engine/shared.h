@@ -31,6 +31,8 @@ static u64 alone_why[6]; // why a program's block was given to one address space
 
 static bool kept_wants(u64 rip);
 static void shared_init(void) {
+    if (cfg.priv)
+        view_hashes()->no_times = !getenv("UVM_VMM_ENGINE_TALLY");
     const char *inside = getenv("UVM_VMM_ENGINE_INSIDE");
     enter_inside = !inside || strcmp(inside, "0");
     hash_big_lent = ~0ULL << HASH_BIG_LENT;
