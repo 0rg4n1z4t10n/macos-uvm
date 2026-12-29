@@ -75,6 +75,8 @@ installer() { # NAME_OF_THE_RELEASE
 # The service answers with the release that a model came with, by the board and the model's code at the end of a number that is zeros otherwise and no Mac's.
 # With zeros only it gives the newest one for that board (asked.sh).
 case $version in
+  10.7.5) service Mac-C3EC7CD22292981F 00000000000F0HM00 ;;
+  10.8.5) service Mac-7DF2A3B5E5D671ED 00000000000F65100 ;;
   10.9.5) service Mac-F60DEB81FF30ACF6 00000000000FNN100 ;;
   10.10.5) service Mac-E43C1C25D4880AD6 00000000000GDVW00 ;;
   10.11.6) service Mac-FFE5EF870D7BA81A 00000000000GQRX00 ;;

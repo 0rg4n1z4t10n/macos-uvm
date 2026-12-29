@@ -11,9 +11,10 @@ for d in 0 1 2 3 4 5 6; do
 done
 /sbin/newfs_hfs -J -v 'Macintosh HD' /dev/rdisk${new}s1
 mkdir /full; mount -t hfs /dev/disk${new}s1 /full
-dd if=/dev/rdisk$files bs=1048576 2> /dev/null | ditto -x - /full
+dd if=/dev/rdisk$files bs=1048576 2> /dev/null | ditto -x - /full || echo "ditto: $?"
+[ -x /full/usr/libexec/xpcproxy ] && [ -d /full/System/Library/CoreServices/Finder.app ]
 echo "UVM-FULL files are there"; df -m /full
-data=/full/System/Library/Templates/Data; [ ! -d $data ] || ditto $data /full
+data=/full/System/Library/Templates/Data; [ ! -d $data ] || ditto $data /full || echo "ditto: $?"
 cd /full
 mkdir -p Volumes dev cores Network Users/Shared usr/local/uvm Library/LaunchDaemons private/etc private/tmp private/var/tmp private/var/db/dyld System/Library/Receipts
 chmod 1777 private/tmp private/var/tmp Users/Shared
