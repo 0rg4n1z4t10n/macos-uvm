@@ -22,7 +22,7 @@ clang -O2 -Wall -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-where" "$here
 codesign -s - --force --entitlements "$here/where-entitlements.plist" "$out/uvm-where"
 if [ -z "${NO_REMOTE:-}" ]; then
   clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-apps" "$here/bundled.m" -framework AppKit -framework ApplicationServices
-  codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-apps"
+  codesign -s - --force --entitlements "$here/apps-entitlements.plist" "$out/uvm-apps"
 fi
 (cd "$here" && clang -O2 -Wall -Wl,-x,-S -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-task" task.c)
 python3 "$here/platform.py" "$out/uvm-task" arm64e

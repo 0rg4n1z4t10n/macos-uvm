@@ -152,6 +152,16 @@ static id ask(id of, NSString *what, AXError *bad) {
     return e ? nil : CFBridgingRelease(v);
 }
 
+/* A question that has to be answered first, as a window of its own: an app doesn't quit then, on any Mac. */
+static bool asks_something(pid_t p) {
+    id app = CFBridgingRelease(AXUIElementCreateApplication(p));
+    AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)app, 1);
+    NSArray *all = ask(app, @"AXWindows", NULL);
+    if ([all isKindOfClass:[NSArray class]])
+        for (id w in all) if (yes(ask(w, @"AXModal", NULL)) || [text(ask(w, @"AXSubrole", NULL)) isEqual:@"AXDialog"]) return true;
+    return false;
+}
+
 /* What the window says and holds, by the names that it gives to screen readers. */
 static int read_window(id window, NSMutableArray<NSString *> *words, NSCountedSet *kinds) {
     NSMutableArray *todo = [NSMutableArray array];
@@ -246,6 +256,16 @@ static pid_t opened_app(Line *a, NSString *out, bool direct, NSString *with, dou
         a[@"verdict"] = @"doesn't start", a[@"note"] = bad ? [NSString stringWithFormat:@"%s", strerror(bad)] : [NSString stringWithFormat:@"status %d: %@", status, said.length > 300 ? [said substringToIndex:300] : said ?: @""];
     }
     return p;
+}
+
+/* A sandboxed app may only read a file that somebody hands to it. `open` does that. Without a login there is no `open`, and an Apple event carries the right as well. */
+static NSString *hand_over(pid_t p, NSString *file) {
+    NSAppleEventDescriptor *e = [NSAppleEventDescriptor appleEventWithEventClass:kCoreEventClass eventID:kAEOpenDocuments targetDescriptor:[NSAppleEventDescriptor descriptorWithProcessIdentifier:p]
+                                                                        returnID:kAutoGenerateReturnID transactionID:kAnyTransactionID];
+    [e setParamDescriptor:[NSAppleEventDescriptor descriptorWithFileURL:[NSURL fileURLWithPath:file]] forKeyword:keyDirectObject];
+    NSError *bad = nil;
+    [e sendEventWithOptions:NSAppleEventSendWaitForReply timeout:8 error:&bad];
+    return bad ? [NSString stringWithFormat:@"the file wasn't taken: %@", bad.localizedDescription] : nil;
 }
 
 static void quit_app(Line *a, pid_t p, int patience) {
@@ -369,8 +389,9 @@ static void test(Line *a, NSString *out, bool direct) {
                 if (![l containsString:@"Keyboard Layouts"] && kept.length < 9000) [kept appendFormat:@"%@\n", l];
             a[@"said"] = kept, a[@"status"] = @(how_it_ended);
         }
+        if (!ended && asks_something(p)) a[@"question open"] = @YES;
         if (!ended && !was) quit_app(a, p, 6);
-        bool sheet = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil;
+        bool sheet = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil || yes(a[@"question open"]);
         a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? (sheet ? @"runs, sheet open" : @"no menu") : @"runs";
     }
     rest(0.7);
@@ -417,7 +438,7 @@ static bool has(id e, NSString *what, bool whole) {
     for (NSString *k in @[@"AXTitle", @"AXDescription", @"AXValue", @"AXIdentifier", @"AXHelp", @"AXPlaceholderValue"]) {
         id v = ask(e, k, NULL);
         NSString *t = [v isKindOfClass:[NSNumber class]] ? [NSString stringWithFormat:@"%@", v] : text(v);
-        if (whole ? [t isEqual:what] : [t rangeOfString:what].location != NSNotFound) return true;
+        if (whole ? [t isEqual:what] : [t rangeOfString:what options:NSCaseInsensitiveSearch].location != NSNotFound) return true; /* macOS begins a line with a capital letter by itself */
     }
     return false;
 }
@@ -538,6 +559,22 @@ static bool network(void) {
     return good;
 }
 
+/* A button that opens a sheet answers only once the sheet is closed. */
+static bool pressed(id e) {
+    AXError how = AXUIElementPerformAction((__bridge AXUIElementRef)e, (__bridge CFStringRef)@"AXPress");
+    return !how || how == kAXErrorCannotComplete;
+}
+
+/* As a click on it in the Dock: most apps then open the window that they lack. */
+static bool open_again(pid_t p) {
+    NSString *path = [NSRunningApplication runningApplicationWithProcessIdentifier:p].bundleURL.path;
+    const char *words[] = {"/usr/bin/open", path.fileSystemRepresentation, NULL};
+    pid_t child;
+    int status = -1;
+    if (path && !posix_spawn(&child, words[0], NULL, NULL, (char **)words, environ)) waitpid(child, &status, 0);
+    return !status;
+}
+
 /* One line of an app's job. nil when it went well. */
 static NSString *step(NSString *line, id app, pid_t p, bool *checked) {
     NSUInteger gap = [line rangeOfString:@" "].location;
@@ -547,12 +584,13 @@ static NSString *step(NSString *line, id app, pid_t p, bool *checked) {
     if ([verb isEqual:@"key"]) to_front(app), good = shortcut(what), rest(0.4);
     else if ([verb isEqual:@"type"]) to_front(app), type_text(what), good = true, rest(0.4);
     else if ([verb isEqual:@"sheets"]) close_sheets(app), good = true;
+    else if ([verb isEqual:@"again"]) good = open_again(p), rest(1);
     else if ([verb isEqual:@"wait"]) rest(what.doubleValue), good = true;
     else if ([verb isEqual:@"menu"]) good = choose(app, two), rest(0.5);
     else if ([verb isEqual:@"click"] || [verb isEqual:@"double"] || [verb isEqual:@"press"]) {
         to_front(app);
         id e = part_with(app, what, true, 4) ?: part_with(app, what, false, 0);
-        good = e && (![verb isEqual:@"press"] ? click(e, [verb isEqual:@"double"] ? 2 : 1) : !AXUIElementPerformAction((__bridge AXUIElementRef)e, (__bridge CFStringRef)@"AXPress")), rest(0.5);
+        good = e && (![verb isEqual:@"press"] ? click(e, [verb isEqual:@"double"] ? 2 : 1) : pressed(e)), rest(0.5);
     } else if ([verb isEqual:@"maybe"]) { /* a welcome sheet that shows only the first time */
         id e = part_with(app, what, true, 1.5);
         if (e) AXUIElementPerformAction((__bridge AXUIElementRef)e, (__bridge CFStringRef)@"AXPress"), rest(0.8);
@@ -564,7 +602,7 @@ static NSString *step(NSString *line, id app, pid_t p, bool *checked) {
     return good ? nil : [NSString stringWithFormat:@"%@%@", alive(p) ? @"" : @"(ended) ", line];
 }
 
-/* TASKS: "app NAME", then "file PATH | TEXT" (made before, \\n for a new line), "with PATH" (opened with it) and steps; "network" where the job needs one, "can't REASON" where no program in a test VM can tell. */
+/* TASKS: "app NAME", then "file PATH | TEXT" (made before, \\n for a new line), "with PATH" (opened with it) and steps; "network" where the job needs one, "run COMMAND" to make what it opens, "can't REASON" where no program in a test VM can tell. */
 static NSDictionary<NSString *, NSArray<NSString *> *> *jobs(NSString *file) {
     NSMutableDictionary *out = [NSMutableDictionary dictionary];
     NSMutableArray *of = nil;
@@ -585,16 +623,27 @@ static void job(Line *a, NSArray<NSString *> *steps, NSString *out, bool direct)
         if ([l isEqual:@"network"]) {
             if (!network()) { a[@"verdict"] = @"no network"; return; }
         } else if ([l hasPrefix:@"with "]) with = [l substringFromIndex:5];
-        else if ([l hasPrefix:@"file "]) {
+        else if ([l hasPrefix:@"run "]) {
+            pid_t child;
+            int status = -1;
+            const char *shell[] = {"/bin/sh", "-c", [l substringFromIndex:4].UTF8String, NULL};
+            if (!posix_spawn(&child, shell[0], NULL, NULL, (char **)shell, environ)) waitpid(child, &status, 0);
+            if (status) { a[@"verdict"] = @"doesn't do its job", a[@"note"] = l; return; }
+        } else if ([l hasPrefix:@"file "]) {
             NSArray<NSString *> *two = [[l substringFromIndex:5] componentsSeparatedByString:@" | "];
             const char *t = two.count > 1 ? [[two[1] componentsSeparatedByString:@"\\n"] componentsJoinedByString:@"\n"].UTF8String : "";
             [[NSData dataWithBytes:t length:strlen(t)] writeToFile:two[0] atomically:NO];
         } else [todo addObject:l];
     }
     double start = now();
-    pid_t was = running(tail(a[@"path"], a[@"program"])), p = opened_app(a, out, direct, with, start);
+    pid_t was = running(tail(a[@"path"], a[@"program"])), p = opened_app(a, out, direct, direct ? nil : with, start);
     if (p) {
         bool checked = false;
+        if (direct && with) {
+            rest(2);
+            NSString *bad = hand_over(p, with);
+            if (bad) a[@"file"] = bad;
+        }
         while (now() - start < 12 && alive(p) && !windows_of(p, -20, 24).count) rest(0.05);
         id app = CFBridgingRelease(AXUIElementCreateApplication(p));
         AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)app, 3);
@@ -602,7 +651,7 @@ static void job(Line *a, NSArray<NSString *> *steps, NSString *out, bool direct)
         rest(1);
         for (NSString *l in todo) if ((failed = step(l, app, p, &checked))) break;
         keep_picture(largest(windows_of(p, -20, 24)), [out stringByAppendingPathComponent:[NSString stringWithFormat:@"pictures/%@-task.jpg", a[@"name"]]]);
-        a[@"verdict"] = !alive(p) ? @"ended by itself" : failed ? @"doesn't do its job" : checked ? @"does its job" : @"not checked";
+        a[@"verdict"] = !alive(p) && (failed || !checked) ? @"ended by itself" : failed ? @"doesn't do its job" : checked ? @"does its job" : @"not checked";
         if (failed && alive(p)) {
             /* What was there instead, so that the next version of the job can be right. */
             NSMutableArray *words = [NSMutableArray array], *titles = [NSMutableArray array];
@@ -618,6 +667,7 @@ static void job(Line *a, NSArray<NSString *> *steps, NSString *out, bool direct)
     }
     rest(0.7);
     tell_reports(a, before);
+    for (NSString *x in (NSArray *)a[@"reports"]) if ([x hasPrefix:[a[@"name"] stringByAppendingString:@":"]]) a[@"verdict"] = @"crashes";
     a[@"seconds"] = @((int)(now() - start));
 }
 

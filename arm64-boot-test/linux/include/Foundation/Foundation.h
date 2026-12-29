@@ -25,6 +25,7 @@ typedef CGRect NSRect;
 typedef struct { NSUInteger location, length; } NSRange;
 typedef struct { NSInteger majorVersion, minorVersion, patchVersion; } NSOperatingSystemVersion;
 typedef struct { unsigned long state; id __unsafe_unretained *itemsPtr; unsigned long *mutationsPtr; unsigned long extra[5]; } NSFastEnumerationState;
+enum { NSCaseInsensitiveSearch = 1 };
 static const NSInteger NSNotFound = 0x7fffffffffffffff;
 static inline NSRange NSMakeRange(NSUInteger at, NSUInteger length) { return (NSRange){at, length}; }
 static inline NSUInteger NSMaxRange(NSRange r) { return r.location + r.length; }
@@ -103,6 +104,7 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 - (NSString *)substringFromIndex:(NSUInteger)i;
 - (NSString *)substringToIndex:(NSUInteger)i;
 - (NSArray<NSString *> *)componentsSeparatedByString:(NSString *)s;
+- (NSRange)rangeOfString:(NSString *)s options:(NSUInteger)o;
 - (NSRange)rangeOfString:(NSString *)s;
 - (BOOL)hasPrefix:(NSString *)s;
 - (BOOL)hasSuffix:(NSString *)s;
@@ -367,10 +369,12 @@ enum { NSActivityUserInitiatedAllowingIdleSystemSleep = 0x00EFFFFF };
 - (NSURLSessionDataTask *)dataTaskWithRequest:(NSMutableURLRequest *)r completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))h;
 @end
 typedef uint32_t AEEventID;
-enum { kCoreEventClass = 'aevt', kAEReopenApplication = 'rapp', kAEQuitApplication = 'quit', kAutoGenerateReturnID = -1, kAnyTransactionID = 0, errAETimeout = -1712, userCanceledErr = -128 };
+enum { kCoreEventClass = 'aevt', kAEReopenApplication = 'rapp', kAEQuitApplication = 'quit', kAEOpenDocuments = 'odoc', keyDirectObject = '----', kAutoGenerateReturnID = -1, kAnyTransactionID = 0, errAETimeout = -1712, userCanceledErr = -128 };
 enum { NSAppleEventSendWaitForReply = 3 };
 @interface NSAppleEventDescriptor : NSObject
 + (instancetype)descriptorWithProcessIdentifier:(pid_t)p;
++ (instancetype)descriptorWithFileURL:(NSURL *)u;
+- (void)setParamDescriptor:(NSAppleEventDescriptor *)d forKeyword:(uint32_t)k;
 + (instancetype)appleEventWithEventClass:(uint32_t)c eventID:(uint32_t)e targetDescriptor:(NSAppleEventDescriptor *)t returnID:(int16_t)r transactionID:(int32_t)n;
 - (NSAppleEventDescriptor *)sendEventWithOptions:(unsigned long)o timeout:(double)t error:(NSError **)e;
 @end

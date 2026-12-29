@@ -345,6 +345,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 - (void)performAsCurrentDrawingAppearance:(void (^)(void))b;
 @end
 @interface NSRunningApplication : NSObject
+@property(readonly) NSURL *bundleURL;
 + (instancetype)runningApplicationWithProcessIdentifier:(int)p;
 + (NSArray<NSRunningApplication *> *)runningApplicationsWithBundleIdentifier:(NSString *)i;
 @property (readonly) pid_t processIdentifier;

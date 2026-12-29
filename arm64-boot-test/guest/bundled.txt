@@ -1,5 +1,5 @@
 # One small job for each bundled app, for "uvm-apps do OUT bundled.txt". Corrected after its first run on 27.3.1; a job that fails can still say as much about this file as about the app, so
-# look at its picture and its "words". Steps: file, with, network, key, type, wait, sheets, menu A | B, click, double, press, maybe, see, holds, can't (guest/bundled.m).
+# look at its picture and its "words". Steps: file, run, with, network, key, type, wait, sheets, again, menu A | B, click, double, press, maybe, see, holds, can't (guest/bundled.m).
 # "see" of something that's there before the app did anything proves little: those are marked "weak".
 
 app Calculator
@@ -47,28 +47,34 @@ app Notes
 sheets
 key cmd+n
 sheets
-type uvm note 42
-see uvm note 42
+type test note 42
+see test note 42
 
 app Reminders
+maybe Continue
 sheets
-click No Reminders
-key cmd+n
-type uvm reminder 42
+maybe Not Now
+press Add Reminder
+wait 1
+type test reminder 42
 key return
-see uvm reminder 42
+see test reminder 42
 
 app Stickies
 menu File | New Note
-type uvm sticky 42
-see uvm sticky 42
+wait 1
+type test note 42
+see test note 42
 
 app Calendar
 maybe Continue
+wait 1
 key cmd+n
-type uvm meeting 42 tomorrow at 10
+wait 1
+type test meeting 42 tomorrow at 10
+wait 1
 key return
-see uvm meeting 42
+see test meeting 42
 
 app Contacts
 maybe Continue
@@ -102,7 +108,8 @@ see Crash Reports
 
 app Keychain Access
 maybe Open Keychain Access
-wait 3
+wait 2
+again
 see login
 
 app Font Book
@@ -158,6 +165,8 @@ see All Shortcuts
 
 app ColorSync Utility
 press Profiles
+click System
+key right
 see sRGB
 
 app Grapher
@@ -240,3 +249,118 @@ can't it needs a base station of Apple's nearby
 
 app Boot Camp Assistant
 can't it's for Intel Macs
+
+app Archive Utility
+run mkdir -p /tmp/uvm-in && echo uvm archive 42 > /tmp/uvm-in/uvm-a.txt && ditto -c -k /tmp/uvm-in /tmp/uvm-archive.zip
+with /tmp/uvm-archive.zip
+holds /tmp/uvm-a.txt | uvm archive 42
+
+app Installer
+run pkgbuild --quiet --nopayload --identifier io.uvm.test --version 1 /tmp/uvm.pkg
+with /tmp/uvm.pkg
+see Introduction
+press Continue
+see Install
+
+app Finder
+run mkdir -p /tmp/uvm-folder && touch /tmp/uvm-folder/uvm-seen.txt
+with /tmp/uvm-folder
+see uvm-seen.txt
+key cmd+shift+n
+see untitled folder
+
+app Journal
+sheets
+key cmd+n
+wait 1
+type test journal 42
+see test journal 42
+
+app Chess
+sheets
+key cmd+n
+wait 1
+sheets
+see pawn
+
+app Digital Color Meter
+see Aperture Size
+see G:
+
+app VoiceOver Utility
+click Speech
+see Voice
+
+app Directory Utility
+click Search Policy
+see /Local/Default
+
+app Folder Actions Setup
+press add
+see Desktop
+
+app Ticket Viewer
+press Add Identity
+see Password
+
+app Certificate Assistant
+press Continue
+see Create
+
+app WidgetKit Simulator
+click Clock
+press Open
+wait 2
+see Clock
+
+app AddPrinter
+click IP
+see Protocol
+
+app News
+network
+sheets
+wait 5
+see Top Stories
+
+app Games
+can't it needs an Apple Account
+
+app TV
+can't films need an Apple Account
+
+app Feedback Assistant
+can't it needs an Apple Account
+
+app Image Capture
+can't the VM has no camera and no scanner
+
+app Magnifier
+can't the VM has no camera
+
+app Desk View
+can't the VM has no camera
+
+app Batteries
+can't the VM has no battery
+
+app DVD Player
+can't the VM has no DVD drive
+
+app Wireless Diagnostics
+can't the VM has no Wi-Fi card
+
+app Screen Sharing
+can't it needs a second Mac
+
+app Passwords
+can't it asks for the user's password, which no program types here
+
+app Apple Diagnostics
+can't it needs Apple's support
+
+app Enhanced Logging
+can't it sends reports to Apple
+
+app Expansion Slot Utility
+can't it's for a Mac with slots
