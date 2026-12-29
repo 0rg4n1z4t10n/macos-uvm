@@ -338,6 +338,16 @@ What starts what in 10.15.7's recovery, read on Linux: `com.apple.install.cd` ru
 | third | 2.2 s | 2.8 s | 6.0 s | 8.9 s |
 | fourth | 1.8 s | 2.8 s | 5.7 s | 9.1 s |
 
+**With a kernel file that holds the loaded drivers**, made by Apple's `kextcache` in the first start, the disk's loader of drivers has less to do and the desktop comes 1.4 s earlier [M, next round, one start each]:
+
+| Start | Agent | Dock's process there | Terminal's window there |
+|---|---|---|---|
+| second, new kernel file | 1.5 s | 4.2 s | 8.3 s |
+| third, new kernel file | 1.3 s | 4.2 s | 7.5 s |
+| fourth, Apple's kernel file | 2.1 s | 5.6 s | 8.8 s |
+
+Some 20 s of processor time go by until the system is quiet, spread over 200 programs that start at once after the login. That fills four processors between the Dock and Terminal's window; eight are the next try.
+
 None of the last start's translations served these starts (1.2 million blocks made anew, 0 came back). Two causes: the file of them was over the size that we took, and the shared libraries came to another address each time. 10.15's loader follows `-disable_aslr` only where System Integrity Protection's flags say that the system is one of Apple's own (0x10, read in its public source). Both are changed; the gain isn't measured yet.
 
 The desktop itself is drawn between second 5.6 and 9.5. A command typed into Terminal by our agent answers in its window [M, one round]. 221 programs run by then.
