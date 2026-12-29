@@ -210,6 +210,20 @@ Pictures are taken every quarter to half second, so the second column can be tha
 | The app is opened with Apple's `open`, and once more until it's in front | A program started bare gets no "open" event: Terminal then makes no window. While the login lasts no other app may come to the front | the keyboard works at once |
 | The list of apps to reopen is removed when the disk is prepared | A Terminal from the last login started too | – |
 
+### Two waits in the login, since 29 December
+
+[`quick-login.sh`](../../arm64-boot-test/full/quick-login.sh) takes both out, and `--undo` puts them back. No file of the system volume changes.
+
+| Change | Why | Terminal's window is made after |
+|---|---|---|
+| none | | 2.59 s (2.54 to 2.73) |
+| The test user's password hash has 1 round instead of 158,730 | A check of the password takes 0.1 s by design, up to 0.4 s in the crowd of a start, and the login checks up to five times: first an empty password, to see whether the user has one at all. The password of a throwaway VM protects nothing | 2.29 s (2.26 to 2.42) |
+| The same, and `MCXMechanism:login` is out of the login's steps (`security authorizationdb`) | It fetches a company's settings for a managed Mac, 0.13 s, and there are none | **2.16 s** (2.13 to 2.21) |
+
+Five to ten starts each in turns, 27.3.1, eight processors, load 2 to 5, 29 December 2026. This clock is another one than in the table above: it stops when the window exists. The card's pictures come twice a second, so they can't show how much sooner the window is seen. A wrong password is refused as before.
+
+**The whole desktop gains nothing clear** from the rounds: the Dock runs after 4.25 s against 4.45, with 3.8 to 5.3 s from start to start (4 to 5 starts each). There the 450 services are the limit, not one wait.
+
 ### Tried, and no help
 
 - **No login at all**, with a helper of ours in the login window's place. The window server accepts it with Apple's entitlement for that, but the app's windows stay off the screen. `SLSessionOwner` gives a program in an audit session of its own nothing back, and it can't connect any more ("not permitted to connect … before login").
@@ -217,6 +231,7 @@ Pictures are taken every quarter to half second, so the second column can be tha
 - **All four of Dock, Control Centre, SystemUIServer and Finder switched off**: the user is logged out.
 - **Taking over more or less of the VM's memory ahead** (0, 2 or 5 GB): 6.08, 6.15 and 5.91 s, no difference (3 starts each).
 - **Letting the disk's reads go side by side** where a VM keeps its writes apart: 6.23 s against 5.73 s, no gain, so it's not in.
+- **The window server started by a job of ours, before the login window asks for it**: 0.1 s alone, nothing on top of the quick login (5 starts each).
 - Busy processors or an empty file cache alone don't explain the crowd's price: a settled VM opens Calculator in 0.28 to 0.31 s, 0.59 to 0.65 s after `purge`, and 0.32 s beside eight busy loops.
 
 ### Open
@@ -224,7 +239,8 @@ Pictures are taken every quarter to half second, so the second column can be tha
 - The window's three buttons stay grey, as if the window weren't in use, though the keyboard reaches it.
 - What an app does later may ask for something that is off: location, calls, sharing, media keys, Siri. The app tests have to run in this form too.
 - Only 27.3.1 is tried. The lists fit its names.
-- 2.6 s of the 3.1 pass before the user's session is there.
+- What's left before the user's session: the window server's own start 0.28 s, the login window's preparation 0.33 s, the keychain with its helpers 0.29 s.
+- About 0.9 s pass between the window and its picture, not looked into yet.
 
 ## 26.6.2: what differs from 27
 
@@ -264,3 +280,16 @@ The steps of 26.6.2 worked for 14.6.1 at the first try: the restore disk's tools
 Medians of five starts each on an M5 Max, 28 December 2026, from the VM's start, with a user who had logged in before. The desktop's picture is the first full one, and the background can still follow after it.
 
 12.6.1's first command comes 1.6 to 2 s earlier than that of every later version. It's the only one here without library images to check and mount before process 1 goes on; whether that is where the time goes isn't measured yet.
+
+### 11.7.11 (20G1443), 29 December 2026
+
+The last version of macOS 11 starts to its desktop with Apple's kernel as it comes, without a ticket. It needed the most, because it expects a chip where later versions expect a virtual machine:
+
+- **The system volume** is found by `boot-uuid`. By a matching rule, as in the later versions, the kernel mounted the volume itself in place of its sealed snapshot.
+- **The disk has to be a built-in one.** The kernel takes a system only from a disk whose driver says so (`EmbeddedDeviceTypeRoot`). The driver of the virtual disk doesn't, so it gets a second entry in its own list of matches that does.
+- **The clock.** 11 asks a chip on the board for the date. Our VM program answers that one question. Without it the login and every certificate live in 1970.
+- **The chip's own cipher and settings store.** `AppleImage4` and the driver behind user passwords wait for both, 42 s and then without end. They go on without them now. This VM's secrets are bound to nothing but the VM's own disk.
+- **The helper volumes** have to be made by 11.7.11's own recovery. It can't read the ones that 27.3.1 made.
+- **The user** is made with `dscl`, since `sysadminctl` hangs.
+
+What isn't right yet stands in [broken.md](broken.md).

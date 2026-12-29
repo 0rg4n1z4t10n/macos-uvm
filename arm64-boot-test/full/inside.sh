@@ -90,7 +90,9 @@ settle() {
 look() { pgrep -lx "Setup Assistant|Dock|Finder"; pgrep -x Dock > /dev/null && pgrep -x Finder > /dev/null || fail "no desktop"; echo "DONE look"; off; }
 # On a copy of the test user's disk: its next starts are for one app, without the desktop. one_app (build.sh) writes the files of one-app/.
 alone() {
-  one_app; bash prepare.sh 501 agents-kept.txt services-off.txt || fail "launchd's list of what is switched off"
+  one_app; for _ in $(seq 300); do pgrep -x Dock > /dev/null && break; sleep 0.1; done # the login that runs needs the password's service, which quick-login.sh ends
+  bash quick-login.sh tester uvm-tester || echo "the login stays as slow as Apple's"
+  bash prepare.sh 501 agents-kept.txt services-off.txt || fail "launchd's list of what is switched off"
   cp open.sh /Library/uvm/open-app && cat > /Library/uvm/hands << 'H' || fail "our programs"
 #!/bin/sh
 until launchctl print gui/501/dev.uvm.app > /dev/null 2>&1; do sleep 0.05; done

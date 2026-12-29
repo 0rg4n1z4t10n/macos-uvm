@@ -7,4 +7,6 @@ Tried with 27.3.1 only. No system file is changed: launchd's own list of service
 
 `agents-kept.txt` lists the 27 agents of the user's session that stay, `services-off.txt` the 71 system services that go. Why, and what was measured: [full-macos.md](../../../docs/apple-silicon/full-macos.md#one-app-without-the-desktop).
 
-The boot test's program carries these files as text (`build.sh`), makes the copy at the first start of a single app and keeps it beside the desktop's disk (`alone` in `inside.sh`, `alone_disk` in `full.m`).
+The boot test's program carries these files as text (`build.sh`), makes the copy at the first start of a single app and keeps it beside the desktop's disk (`alone` in `inside.sh`, `alone_disk` in `full.m`). `quick-login.sh` runs on that copy only: it leaves the hash of the test user's password with one round, so nobody may use that user with a password of their own. The desktop's disk keeps Apple's hash.
+
+`../quick-login.sh NAME PASSWORD`, run once in the VM before or after `prepare.sh`, makes the window about 0.4 s sooner. `--undo NAME PASSWORD` takes it back.

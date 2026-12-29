@@ -18,7 +18,7 @@ flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out -I$out/guest/vmm/hv/
 # The names of macOS 11's drivers and of the parts to fetch, as text in the program.
 for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "$f"; echo '},'; done > $out/old-lists.inc
 # What runs inside of a full system's VMs, as text in the program.
-{ echo 'one_app() {'; for f in full/one-app/*.sh full/one-app/*.txt; do echo "cat > ${f##*/} << 'END OF FILE'"; cat "$f"; echo 'END OF FILE'; done; echo '}'; cat full/inside.sh; } |
+{ echo 'one_app() {'; for f in full/quick-login.sh full/one-app/*.sh full/one-app/*.txt; do echo "cat > ${f##*/} << 'END OF FILE'"; cat "$f"; echo 'END OF FILE'; done; echo '}'; cat full/inside.sh; } |
   sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' > $out/full-inside.inc
 src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.

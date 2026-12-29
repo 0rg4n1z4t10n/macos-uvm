@@ -587,6 +587,41 @@ static void set_values(dt_node *root, const char *list) {
     }
 }
 
+static void dt_set_root(dt_node *root, const char *volume) {
+    dt_node *chosen = dt_ensure(root, "chosen");
+    char matching[256];
+    snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", volume);
+    dt_setstr(chosen, "root-matching", matching);
+    /* Lab: a whole system, UVM_FULL="PREBOOT GROUP SYSTEM", the UUIDs of its volumes. */
+    char preboot[40], group[40], system[40];
+    if (getenv("UVM_FULL") && sscanf(getenv("UVM_FULL"), "%39s %39s %39s", preboot, group, system) == 3) {
+        dt_remove(chosen, "osenvironment"), dt_remove(chosen, "boot-type"), dt_remove(chosen, "boot-command");
+        if (!getenv("UVM_MATCH")) dt_remove(chosen, "root-matching");
+        dt_setstr(chosen, "boot-uuid", getenv("UVM_BOOT_GROUP") ? group : system);
+        dt_setstr(chosen, "apfs-preboot-uuid", preboot);
+        dt_setstr(chosen, "associated-volume-group", group);
+        snprintf(matching, sizeof matching, "/%s/boot", group);
+        dt_setstr(chosen, "boot-objects-path", matching);
+        if (getenv("UVM_SNAPSHOT")) dt_setstr(chosen, "root-snapshot-name", getenv("UVM_SNAPSHOT"));
+        if (getenv("UVM_LIVE")) dt_set32(chosen, "root-live-fs", 1);
+        /* Lab: UVM_BLOB, the system volume's hash with its ticket (IMG4) behind the 48 bytes of that ticket's own hash, as iBoot hands it over. */
+        FILE *f = getenv("UVM_BLOB") ? fopen(getenv("UVM_BLOB"), "rb") : NULL;
+        if (f) {
+            static uint8_t blob[65536];
+            size_t n = fread(blob, 1, sizeof blob, f);
+            fclose(f);
+            if (n > 48) dt_set(chosen, "boot-manifest-hash", blob, 48), dt_set(dt_ensure(root, "chosen/secure-boot-hashes"), "system-volume-auth-blob", blob + 48, (uint32_t)(n - 48));
+        }
+        /* Lab: UVM_SPIH, 48 bytes: the hash of the cryptexes' ticket, which the Mac's own policy holds and iBoot hands over. macOS 13 compares it with the ticket. */
+        f = getenv("UVM_SPIH") ? fopen(getenv("UVM_SPIH"), "rb") : NULL;
+        if (f) {
+            uint8_t spih[48];
+            if (fread(spih, 1, 48, f) == 48) dt_set(dt_ensure(root, "chosen/asmb"), "lp-spih", spih, 48);
+            fclose(f);
+        }
+    }
+}
+
 static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boot_layout *l, uint64_t panic_pa) {
     dt_resolve_placeholders(root);
     /* They promise a small storage for the key store. Without that device the key store's driver waits for it, and so does each program in a sandbox. */
@@ -634,37 +669,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_setrange(map, "DeviceTree", l->dt_pa, l->dt_size);
     dt_setrange(map, "BootArgs", l->bootargs_pa, PAGE);
     if (in->root_volume) {
-        char matching[256];
-        snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", in->root_volume);
-        dt_setstr(chosen, "root-matching", matching);
-        /* Lab: a whole system, UVM_FULL="PREBOOT GROUP SYSTEM", the UUIDs of its volumes. */
-        char preboot[40], group[40], system[40];
-        if (getenv("UVM_FULL") && sscanf(getenv("UVM_FULL"), "%39s %39s %39s", preboot, group, system) == 3) {
-            dt_remove(chosen, "osenvironment"), dt_remove(chosen, "boot-type"), dt_remove(chosen, "boot-command");
-            if (!getenv("UVM_MATCH")) dt_remove(chosen, "root-matching");
-            dt_setstr(chosen, "boot-uuid", getenv("UVM_BOOT_GROUP") ? group : system);
-            dt_setstr(chosen, "apfs-preboot-uuid", preboot);
-            dt_setstr(chosen, "associated-volume-group", group);
-            snprintf(matching, sizeof matching, "/%s/boot", group);
-            dt_setstr(chosen, "boot-objects-path", matching);
-            if (getenv("UVM_SNAPSHOT")) dt_setstr(chosen, "root-snapshot-name", getenv("UVM_SNAPSHOT"));
-            if (getenv("UVM_LIVE")) dt_set32(chosen, "root-live-fs", 1);
-            /* Lab: UVM_BLOB, the system volume's hash with its ticket (IMG4) behind the 48 bytes of that ticket's own hash, as iBoot hands it over. */
-            FILE *f = getenv("UVM_BLOB") ? fopen(getenv("UVM_BLOB"), "rb") : NULL;
-            if (f) {
-                static uint8_t blob[65536];
-                size_t n = fread(blob, 1, sizeof blob, f);
-                fclose(f);
-                if (n > 48) dt_set(chosen, "boot-manifest-hash", blob, 48), dt_set(dt_ensure(root, "chosen/secure-boot-hashes"), "system-volume-auth-blob", blob + 48, (uint32_t)(n - 48));
-            }
-            /* Lab: UVM_SPIH, 48 bytes: the hash of the cryptexes' ticket, which the Mac's own policy holds and iBoot hands over. macOS 13 compares it with the ticket. */
-            f = getenv("UVM_SPIH") ? fopen(getenv("UVM_SPIH"), "rb") : NULL;
-            if (f) {
-                uint8_t spih[48];
-                if (fread(spih, 1, 48, f) == 48) dt_set(dt_ensure(root, "chosen/asmb"), "lp-spih", spih, 48);
-                fclose(f);
-            }
-        }
+        dt_set_root(root, in->root_volume);
     } else {
         dt_setrange(map, "RAMDisk", l->ramdisk_pa, in->ramdisk.len);
         char preboot[40], group[40], system[40], place[64];

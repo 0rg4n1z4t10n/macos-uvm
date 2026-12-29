@@ -45,7 +45,7 @@ int main(int argc, char **argv) {
     if (m.cpus > 1) dt_dump_shape(dt_path(full, "arm-io/gpio"), 0), dt_dump_shape(dt_path(full, "cpus"), 0);
     printf("as a kernel for VMs, the memory switch: answered %d\n", vm_answer_switch(ram + (l->kc_pa - m.ram_base), l->kc_size, CHIP_REG(3, 3, 13, 0, 7)));
     printf("the kernel's own exception vectors are at %#llx of its code\n", (unsigned long long)old_vectors);
-    printf("waits for a clock chip cut: %d, uses of a register moved: %d, the memory switch: answered %d, hidden %d, idle pictures left out: %d, shorter swaps taken: %d\n", old_clock_waits, old_moved_register, old_switch_answered, old_no_switch, old_idle_left_out, old_swaps_taken);
+    printf("waits for a clock chip cut: %d, the host's time: %d, a built-in disk: %d, waits for a settings store cut: %d, for a cipher: %d, uses of a register moved: %d, the memory switch: answered %d, hidden %d, idle pictures left out: %d, shorter swaps taken: %d\n", old_clock_waits, old_time, old_built_in, old_no_store, old_no_cipher, old_moved_register, old_switch_answered, old_no_switch, old_idle_left_out, old_swaps_taken);
     /* Every register that the kernel and its drivers name in code, with the number of places. */
     static unsigned uses[0x8000];
     const uint8_t *k = ram + (l->kc_pa - m.ram_base);
