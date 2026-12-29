@@ -566,3 +566,8 @@ Small texts and icons (menu bar, side bars, dialogs) are often drawn by a progra
 
 **Not covered:** a second view of such a texture (`newTextureViewWithPixelFormat`). None was seen.
 
+## Rosetta: two registers left out, one switched less often
+
+29 December 2026. **Change:** in the kernel's memory, the ten accesses to `S3_6_C15_C8_3` and `S3_6_C15_C2_5` are replaced (reads give 0, writes do nothing), and `ACTLR_EL1`'s bit for Intel's memory order changes only
+when a processor goes back to a program of the other kind. **Why:** Hypervisor.framework gives a VM like ours neither register, so the first Intel program ended the kernel, and each switch of the order costs 0.8 us.
+**What it costs:** the flag AF of Intel programs is always 0. ARM programs aren't touched: a system call takes 89 ns against 87 to 88 before. **Way back:** `UVM_OWN_REGISTERS=1`, `UVM_ORDER_EACH_TIME=1`. All of it is in [rosetta.md](rosetta.md).
