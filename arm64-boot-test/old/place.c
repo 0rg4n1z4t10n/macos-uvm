@@ -23,8 +23,8 @@ static void set_settings(dt_node *chosen) {
 
 int old_clock_waits;
 
-/* The kernel gives a clock chip 30 s to show up before it goes on without one, and this machine has none. This finds the 30 beside the chip's name, "IORTC", and makes it 0. The time is then 1970, until
- * our agent sets it. */
+/* The kernel gives a clock chip 30 s to show up before it goes on without one, and this machine has none. This finds the 30 beside the chip's name, "IORTC", and makes it 0. The time is then 1970,
+ * unless host_answers_time() below works. */
 static int no_clock_chip(uint8_t *k, size_t klen) {
     int found = 0;
     for (uint8_t *name = k; (name = memmem(name, klen - (size_t)(name - k), "\0IORTC", 7)); name++) {
@@ -372,6 +372,67 @@ int older_swaps(uint8_t *k, size_t klen) {
     return 1;
 }
 
+int old_time;
+
+/* What the kernel asks for the time, which would ask the clock chip: it reads the host's time from a register of ours instead. */
+static int host_answers_time(uint8_t *k, size_t klen) {
+    static const uint32_t c[] = {
+        0xd5200008 | HOST_TIME << 5, 0xd2994009, 0xf2a77349, /* mrs x8, the time; mov x9, #1000000000 */
+        0x9ac9090a, 0x9b09a148, 0xf900002a, 0xb9000048,      /* udiv x10, x8, x9; msub x8, x10, x9, x8; str x10, [x1]; str w8, [x2] */
+        0x52800000, 0xd65f03c0,                              /* mov w0, #0; ret */
+    };
+    uint64_t off = 32, va, at;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 32 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == 0x80000035 && (at = code_of(k, klen, rd64(k + off + 16), "__ZN10AppleARMPE15getUTCTimeOfDayEPmPj", sizeof c, &va))) return memcpy(k + at, c, sizeof c), 1;
+    return 0;
+}
+
+int old_built_in, old_no_store;
+
+/* A whole system's start looks for its helper volumes on the disk that a Mac has built in, and finds that disk by a mark on its driver, which the driver for plain disks doesn't set. This adds a second
+ * entry for that driver to the kernel's list, for the disk in slot SLOT alone and with the mark. The room comes from the spaces between that entry and the next. */
+static int built_in_disk(char *k, size_t klen, const char *slot) {
+    static const char name[] = "<key>AppleVirtIOBlock</key>", last[] = "<key>_PrelinkBundlePath</key>";
+    char more[320], *at = memmem(k, klen, name, sizeof name - 1), *end = at ? memmem(at, klen - (size_t)(at - k), last, sizeof last - 1) : NULL;
+    if (!end || end - at > 0x4000) return 0;
+    size_t room = (size_t)(end - at), used = 0, n = (size_t)snprintf(more, sizeof more, "<key>IOProbeScore</key><integer>1000</integer><key>EmbeddedDeviceTypeRoot</key><true/><key>IOParentMatch</key><dict><key>IOLocationMatch</key><string>%s</string></dict></dict>", slot);
+    char *text = malloc(room), *new = NULL;
+    for (size_t i = 0; i < room; i++) {
+        size_t next = i;
+        while (next < room && strchr(" \t\n", at[next])) next++;
+        if (next > i && i && at[i - 1] == '>' && next < room && at[next] == '<') i = next;
+        if (next > i && next == room && i && at[i - 1] == '>') break;
+        text[used++] = at[i];
+    }
+    char *first = text + sizeof name - 1, *stop = memmem(first, used - sizeof name + 1, "</dict>", 7);
+    size_t one = stop ? (size_t)(stop - first) : 0, key = sizeof "<key>AppleVirtIOBuiltIn</key>" - 1;
+    if (one && !memmem(first + 1, one, "<dict>", 6) && used + key + one + n <= room && (new = malloc(room))) {
+        size_t o = 0, head = (size_t)(stop + 7 - text);
+        memset(new, '\n', room);
+        memcpy(new, text, head), o = head;
+        memcpy(new + o, "<key>AppleVirtIOBuiltIn</key>", key), o += key;
+        memcpy(new + o, first, one), o += one;
+        memcpy(new + o, more, n), o += n;
+        memcpy(new + o, text + head, used - head);
+        memcpy(at, new, room);
+    }
+    int made = new != NULL;
+    free(text), free(new);
+    return made;
+}
+
+/* Drivers that wait for the store of the Mac's settings, which this machine hands over in the device tree instead: they start with the others. */
+static int no_settings_store(char *k, size_t klen) {
+    static const char key[] = "<key>IOResourceMatch</key>", was[] = "<string>IONVRAM</string>", now[] = "<string>IOKit</string>  ";
+    int found = 0;
+    for (char *at = k; (at = memmem(at, klen - (size_t)(at - k), key, sizeof key - 1));) {
+        at += sizeof key - 1;
+        while (strchr(" \t\n", *at)) at++;
+        if (!memcmp(at, was, sizeof was - 1)) memcpy(at, now, sizeof now - 1), found++;
+    }
+    return found;
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -384,6 +445,8 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     readonly[0] = out->tc_pa, readonly[1] = out->kc_pa + out->kc_size;
     if (!in->sites) {
         old_clock_waits = no_clock_chip(AT(out->kc_pa), out->kc_size);
+        old_time = getenv("UVM_HOST_TIME") && !atoi(getenv("UVM_HOST_TIME")) ? 0 : host_answers_time(AT(out->kc_pa), out->kc_size);
+        if (getenv("UVM_FULL")) old_built_in = built_in_disk((char *)AT(out->kc_pa), out->kc_size, "0,2"), old_no_store = no_settings_store((char *)AT(out->kc_pa), out->kc_size);
         old_moved_register = old_spares[0] ? answer_inside(AT(out->kc_pa), out->kc_size) : 0;
         old_switch_answered = old_answer ? answer_switch(AT(out->kc_pa), out->kc_size, old_answer, 0) : 0;
         old_no_switch = old_switch_answered ? 0 : no_memory_switch(AT(out->kc_pa), out->kc_size);
@@ -419,11 +482,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
     dt_set(chosen, "boot-nonce", in->seed, 8), dt_set(chosen, "boot-manifest-hash", in->seed + 8, 48);
     dt_setstr(chosen, "firmware-version", "uvm-boot-test"), dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
     set_settings(chosen);
-    if (in->root_volume) {
-        char matching[256];
-        snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", in->root_volume);
-        dt_setstr(chosen, "root-matching", matching);
-    }
+    if (in->root_volume) dt_set_root(root, in->root_volume);
     dt_node *asmb = dt_ensure(root, "chosen/asmb");
     dt_set64(asmb, "lp-sip0", in->sip_flags), dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
     dt_setrange(dt_ensure(root, "memory"), "reg", m->ram_base, m->ram_size);

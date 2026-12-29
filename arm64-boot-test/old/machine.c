@@ -170,6 +170,7 @@ bool old_access(int id, uint64_t pc, uint64_t pa, unsigned size, bool write, uin
 uint64_t old_register(int id, uint64_t pc, uint64_t esr, uint64_t value) {
     uint32_t which = CHIP_REG((uint32_t)(esr >> 20 & 3), (uint32_t)(esr >> 14 & 7), (uint32_t)(esr >> 10 & 15), (uint32_t)(esr >> 1 & 15), (uint32_t)(esr >> 17 & 7));
     if (which == CHIP_REG(3, 3, 14, 0, 1) || which == CHIP_REG(3, 3, 14, 0, 5)) return now(NULL);
+    if (which == HOST_TIME) return clock_gettime_nsec_np(CLOCK_REALTIME);
     pthread_mutex_lock(&one);
     uint64_t v = chip_register(c, id, pc, which, !(esr & 1), value);
     if (!(esr & 1)) poke_others(id);

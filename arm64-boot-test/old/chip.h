@@ -29,6 +29,7 @@ enum { LOCK_FIRST = 0x10, LOCK_LAST = 0x14, LOCK_CACHE = 0x18, LOCK_WRITES = 0x1
 
 /* op0, op1, CRn, CRm and op2 of a system register, as in the instruction. */
 #define CHIP_REG(op0, op1, crn, crm, op2) ((op0) << 14 | (op1) << 11 | (crn) << 7 | (crm) << 3 | (op2))
+#define HOST_TIME CHIP_REG(3, 7, 15, 15, 6) /* ours: the host's time in nanoseconds since 1970 */
 
 typedef struct { uint64_t at, value, pc; uint32_t reads, writes; } chip_kept;
 
