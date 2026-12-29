@@ -21,6 +21,8 @@
 # each started once to a shell, about 3 min each.
 # old-screen: only when asked for. The same four as Apple starts them, with a screen, 10 min.
 # old-terminal: only when asked for. The same (OLD="10.12.6 ... 10.7.5") without Apple's language window: Terminal alone, three starts each, about 4 min for each version.
+# old-cached: only when asked for. As old-terminal, on a disk 1 GB larger, with a cache of the system's libraries as a full macOS has one, made once by Apple's own
+# update_dyld_shared_cache in the VM: some minutes more for each version.
 # old-full: only when asked for. All of 10.8.5 and 10.7.5, or with OLD also 10.12.6, 10.11.6 and 10.10.5, 4.4 to 5.7 GB each from Apple's server once, put on a disk by Apple's own installer in the VM, then four starts up to
 # the desktop as in full. Some 40 min each the first time and 41 GB of free room, 12 GB kept.
 # full: only when asked for. All of macOS (10.15.7, or VERSION 10.14.6 or 10.13.6), 5 to 8 GB from Apple's server once, put on a disk in the VM, then four starts up to the
@@ -87,6 +89,7 @@ made_base() { # NAME SCRIPT PROGRAM...
   for part in "${@:2}"; do n=$((n + 1)); dd if="guest/$part" of=results/parts.img bs=1048576 seek=$n conv=notrunc 2> /dev/null; done
   dd if=/dev/zero of=results/parts.img bs=1 count=1 seek=$(((n + 3) * 1048576 - 1)) conv=notrunc 2> /dev/null
   copy "apple/$version/disk.img" results/made.img
+  [ -z "${GROW:-}" ] || /usr/bin/perl grow.pl results/made.img "$GROW" || return 1
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 SAY="(sh|bash|root)[^\n]*# \$=d=1;[ -e /dev/disk1s1 ]&&d=0;/sbin/mount -uw /;/bin/cat /dev/disk\$d>/s;exec /bin/sh /s" \
     vm "$name-base" "${MAKING:-240}" '^UVM-BASE made' "${MAKERS:-1}" "${MAKING_MB:-2048}" -s 3,ahci-hd,results/made.img -s 4,ahci-hd,results/parts.img -s 31,lpc -l com1,stdio \
     -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 -v -s"
@@ -346,14 +349,18 @@ for step in $steps; do
         pictures results/$name
       done
       unset version ;;
-    old-terminal)
+    old-terminal | old-cached)
       for version in ${OLD:-10.12.6 10.11.6 10.10.5 10.9.5 10.8.5 10.7.5}; do
         export UVM_VMM_CPU_MODEL=306a9
-        VERSION=$version base && made_base terminal old-terminal.sh || { echo "old-terminal: no base of $version, $(tail -1 results/terminal-base.txt)"; continue; }
-        cp results/terminal-base.txt "results/old-terminal-$version-base.txt"
-        copy "apple/$version/terminal.img" results/window.img
+        disk=terminal; [ $step = old-terminal ] || { disk=old-cached; export GROW=1024 MAKING=900 MAKERS=4 MAKING_MB=4096; }
+        VERSION=$version base && { [ $step = old-terminal ] || ./recovery programs "apple/$version/disk.img" | grep -E '^/(bin|sbin|usr|System|Applications)/' | grep -v '/share/\|/Extensions/' > guest/programs.txt; } &&
+          made_base $disk old-terminal.sh $([ $step = old-terminal ] || echo programs.txt)
+        there=$?; unset GROW MAKING MAKERS MAKING_MB; rm -f guest/programs.txt
+        cp results/$disk-base.txt "results/$step-$version-base.txt" 2> /dev/null
+        [ $there = 0 ] || { echo "$step: no base of $version, $(tail -1 results/$disk-base.txt)"; continue; }
+        copy "apple/$version/$disk.img" results/window.img
         for n in $(seq "${QUICK:-3}"); do
-          name=old-terminal-$version-$n
+          name=$step-$version-$n
           with_screen results/$name
           export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-0} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
           UVM_VMM_ENGINE_KEPT=results/terminal-$version.kept UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "${SCREEN:-90}" 'UVM-SHELL in Terminal' 4 4096 \

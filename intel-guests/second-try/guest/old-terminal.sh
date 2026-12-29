@@ -31,6 +31,20 @@ sw_vers; ls /
 [ -e /var/tmp/uvm-end ] || { touch /var/tmp/uvm-end; (sleep 15; ps -axo pid,time,comm | sort -k2 -r | head -40; df -k; echo UVM-END; sync; reboot -q) > /dev/console 2>&1 & }
 END
 cp /var/root/.bash_profile /var/root/.profile
+# With a list of programs behind this script: a cache of the libraries that they use, as a full macOS has one and recoveries don't.
+paths=/private/var/db/dyld/shared_region_roots/uvm.paths
+mkdir -p ${paths%/*}
+dd if=/s bs=1048576 skip=1 2> /dev/null | tr -d '\000' > $paths
+if [ -s $paths ]; then
+  echo "UVM-CACHE of the libraries of $(wc -l < $paths) programs"
+  update_dyld_shared_cache -force -arch x86_64 > /var/root/cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
+  grep -v "can't use root" /var/root/cache.txt | cut -c1-200 | tail -40 || true
+  [ -s /private/var/db/dyld/dyld_shared_cache_x86_64 ]
+  grep -c '^/' /private/var/db/dyld/dyld_shared_cache_x86_64.map || true
+fi
+rm -f $paths
+ls -l /private/var/db/dyld
+df -m /
 rm /s
 sync
 echo UVM-BASE made
