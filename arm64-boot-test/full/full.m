@@ -4,6 +4,7 @@
 #include "../src/ask.h"
 #include "../src/use.h"
 #include "disk.h"
+#include "words.h"
 #include <CommonCrypto/CommonDigest.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -25,7 +26,6 @@ static const full_release RELEASES[] = {
     {@"26.6.2", @"25G83", nil, true, false, false},
     {@"15.6.1", @"24G90", nil, true, false, false},
     {@"14.6.1", @"23G93", nil, true, false, false},
-    {@"13.6", @"22G120", @"0xfffffe0008746a14:aa1f03e1,0xfffffe0008746a18:97ec6305", true, true, false},
     {@"12.6.1", @"21G217", @"0xfffffe0007cd421c:1400004b,0xfffffe00081e79cc:aa1f03e1,0xfffffe00081e79d0:97ed2ff8,0xfffffe00081e79ec:92800001", false, false, true},
 };
 static const full_release *release_of(NSString *v) {
@@ -33,7 +33,7 @@ static const full_release *release_of(NSString *v) {
     NSDictionary *r = release_named(v);
     if (!r || release_unopened(r, true)) return NULL;
     static full_release other;
-    other = (full_release){release_name(r), r[@"build"], nil, true, false, false, false};
+    other = (full_release){release_name(r), r[@"build"], nil, true, release_major(r).intValue == 13, false, false};
     return &other;
 }
 bool full_known(NSString *v) { return release_of(v); }
@@ -414,6 +414,12 @@ static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *
         @"UVM_BLOB": at(@"root.boot"), @"UVM_TRUST": [trust componentsJoinedByString:@":"], @"DISKS": helper, @"WRITES": writes, @"MEM": @"8G", @"CPUS": sysconf(_SC_NPROCESSORS_ONLN) < 8 ? @"4" : @"8", @"NET": @"1", @"DRIVER_LIST": @"apple",
         @"WINDOWS": @"/usr/bin/false", @"BOOT_ARGS": @(getenv("UVM_FULL_ARGS") ?: "serial=0 wdt=-1 keepsyms=1 +no-restore")} mutableCopy];
     if (now->words) all[@"UVM_WORDS"] = now->words;
+    else {
+        blob kernel = map_file(at(@"kernel.raw"));
+        char words[80] = "";
+        if (kernel.data) full_words(kernel.data, kernel.len, words, sizeof words);
+        if (*words) all[@"UVM_WORDS"] = @(words);
+    }
     if (now->ticket_hash) all[@"UVM_SPIH"] = at(@"ticket-hash");
     if (strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) {
         all[@"UVM_SHADERS"] = at(@"kept");

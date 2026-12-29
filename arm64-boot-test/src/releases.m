@@ -69,7 +69,7 @@ NSString *release_lacks(NSDictionary *r, bool full) {
     if (release_is_intel(r)) return !intel_tools() ? @"it's for Intel Macs, and this build can't start those yet" : !intel_keys() ? @"it's for Intel Macs, and needs the file smc-keys in this app's folder" : nil;
     if (!full) return major == 11 && !old_ready(r) ? @"its drivers aren't sorted yet" : nil;
     if (major == 11) return @"all of macOS 11 doesn't start yet";
-    if (major < 14 && ![@[@"13.6", @"12.6.1"] containsObject:r[@"version"]]) return @"the places in its kernel that all of macOS needs aren't known yet";
+    if (major < 13 && ![r[@"version"] isEqual:@"12.6.1"]) return @"the places in its kernel that all of macOS needs aren't known yet";
     return nil;
 }
 
