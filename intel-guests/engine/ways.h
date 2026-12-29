@@ -79,3 +79,37 @@ static void ways_shown(u32 *from) {
     }
     sys_icache_invalidate(way_at[cur_part], (size_t)((u8 *)from - (u8 *)way_at[cur_part]));
 }
+
+// Blocks that come back with the one that was asked for are shown together: one pass over the instruction caches and one word to the other processors.
+#define BACK_MOST 512
+static u32 back_block[BACK_MOST], back_blocks;
+static bool back_batch;
+static void shared_hash_insert(u32 key, u64 rip, u64 arm);
+
+static void back_shown(u32 key) {
+    if (!back_blocks)
+        return;
+#ifndef __APPLE__
+    for (u32 i = 0; i < back_blocks; i++)
+        __asm__ volatile("dc cvau, %0" ::"r"(cc_base + hblocks[back_block[i]].entry_word));
+#endif
+    __asm__ volatile("dsb ish" ::: "memory");
+    for (u32 i = 0; i < back_blocks; i++)
+        __asm__ volatile("ic ivau, %0" ::"r"(cc_base + hblocks[back_block[i]].entry_word));
+    __asm__ volatile("dsb ish\n\tisb" ::: "memory");
+    code_published();
+    for (u32 i = 0; i < back_blocks; i++) {
+        last_tr_block = &hblocks[back_block[i]]; // it asks for it
+        shared_hash_insert(key, last_tr_block->rip, tr_cc_va(cc_base + last_tr_block->entry_word));
+    }
+    back_blocks = 0;
+}
+
+static void back_made(u32 idx, u32 key) {
+    if (back_batch && back_blocks < BACK_MOST) {
+        back_block[back_blocks++] = idx;
+        return;
+    }
+    sys_icache_invalidate(cc_base + hblocks[idx].entry_word, 4);
+    code_published();
+}

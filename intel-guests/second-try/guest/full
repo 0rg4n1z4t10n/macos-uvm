@@ -4,4 +4,5 @@ u="/bin/launchctl asuser $(/usr/bin/id -u tester)"; as='$( = $) = 20; $< = $> = 
 /bin/ps -axo time,pid,etime,comm | /usr/bin/sort -r | /usr/bin/head -110; echo "domain system"; /bin/launchctl list | /usr/bin/awk '$1 != "-"'; echo "domain gui"; /bin/launchctl asuser $(/usr/bin/id -u tester) /bin/launchctl list | /usr/bin/awk '$1 != "-"'
 u="/bin/launchctl asuser $(/usr/bin/id -u tester)"; $u /usr/local/uvm/uvm-hand any 20 Dock; $u /usr/local/uvm/uvm-hand windows
 u="/bin/launchctl asuser $(/usr/bin/id -u tester)"; sleep 3; $u /usr/local/uvm/uvm-hand type 'sw_vers; ls /'; $u /usr/local/uvm/uvm-hand key 36; sleep 8; /bin/ps -axo pid,time,comm | sort -k2 -r | head -50; /bin/ps -ax | wc -l
+for c in "/usr/libexec/cc_fips_test" "/usr/sbin/kextcache -Boot -U /" "/sbin/fsck -q" /usr/bin/true; do for n in 1 2; do echo "== $c"; ( time $c > /dev/null 2>&1 ) 2>&1 | /usr/bin/grep real; done; done
 /bin/df -m /; /bin/ls -l /private/var/db/dyld; /usr/bin/awk '/^\// { f = $1 } /__TEXT/ { print "MAP", $2, $4, f }' /private/var/db/dyld/dyld_shared_cache_x86_64*.map; /bin/sync

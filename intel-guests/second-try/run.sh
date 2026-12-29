@@ -37,6 +37,7 @@ steps=${*:-devices mavericks sequoia where kept several apple speed fixed agent 
 starts=${STARTS:-5} uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 id=00112233445566778899aabbccddeeff
 mkdir -p results
 export UVM_VMM_ENGINE_WHERE=1 UVM_VMM_ENGINE_CENSUS=1
+export UVM_VMM_DTRACE=${DTRACE:-0} UVM_VMM_PAGE_CHECKS=${PAGE_CHECKS:-0} # DTRACE=1 PAGE_CHECKS=1: as Apple's kernel does it
 chmod +x ts uvm-vmm-core recovery fetch.sh speed.arm64 speed.x86_64 agent gvproxy payload tools.sh starts.arm64 starts.x86_64
 
 vm() { # NAME SECONDS TEXT PROCESSORS MB OPTIONS...

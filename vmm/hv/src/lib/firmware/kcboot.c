@@ -498,6 +498,69 @@ no_wait_for_groups(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: the wait for who is in a group found %d times%s\n", found, found > 0 ? ", taken out" : "");
 }
 
+static bool
+left_out(const char *name)
+{
+	const char *v = getenv(name);
+	return v != NULL && strcmp(v, "0") == 0 && !secure();
+}
+
+static int
+kernel_version(const uint8_t *kc, size_t kc_size)
+{
+	uint64_t text, end;
+
+	if (!symbol_range(kc, kc_size, "_version", &text, &end) || text < KERNEL_BASE || text + 32 - KERNEL_BASE > lowmem ||
+	    memcmp(gpa(text - KERNEL_BASE), "Darwin Kernel Version ", 22) != 0)
+		return 0;
+	return atoi((const char *)gpa(text - KERNEL_BASE) + 22);
+}
+
+static bool
+starts_with(const uint8_t *kc, size_t kc_size, const char *name, const void *code, size_t size)
+{
+	uint64_t start, end;
+
+	if (!symbol_range(kc, kc_size, name, &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start < size)
+		return false;
+	memcpy(gpa(start - KERNEL_BASE), code, size);
+	return true;
+}
+
+/*
+ * UVM_VMM_DTRACE=0: the kernel looks for the static probes of DTrace in its table of symbols at each start, and for each of them goes through the whole
+ * table to find the function it is in: 57 ms of 10.15.7's start on the engine. Without it DTrace has no probes of the provider sdt; its others stay.
+ */
+static void
+no_static_probes(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t ret[] = {0xc3};
+	const bool done = starts_with(kc, kc_size, "_sdt_early_init", ret, sizeof(ret)) || starts_with(kc, kc_size, "_sdt_init", ret, sizeof(ret));
+	fprintf(stderr, "kcboot: DTrace's static probes %s\n", done ? "left out" : "not found, kernel left as it is");
+}
+
+/*
+ * UVM_VMM_PAGE_CHECKS=0: each page of signed code counts as checked, and as good, when a program first touches it. The kernel hashes it otherwise, 4 % of
+ * all the work in a start of 10.15.7 on the engine. A program whose code was changed on the disk then runs. The signature itself is still checked.
+ * Which argument says where "changed" goes to depends on the version.
+ */
+static void
+no_page_checks(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t range[] = {0x41, 0xc7, 0x01, 0, 0, 0, 0, 0xb8, 1, 0, 0, 0, 0xc3}, page[] = {0x41, 0xc7, 0x00, 0, 0, 0, 0, 0xb8, 1, 0, 0, 0, 0xc3},
+	    old_page[] = {0xc7, 0x01, 0, 0, 0, 0, 0xb8, 1, 0, 0, 0, 0xc3};
+	const int version = kernel_version(kc, kc_size);
+	bool done = false;
+
+	if (version >= 16 && version <= 19)
+		done = starts_with(kc, kc_size, "_cs_validate_range", range, sizeof(range));
+	else if (version >= 12 && version <= 15)
+		done = starts_with(kc, kc_size, "_cs_validate_page", page, sizeof(page));
+	else if (version >= 10 && version <= 11)
+		done = starts_with(kc, kc_size, "_cs_validate_page", old_page, sizeof(old_page));
+	fprintf(stderr, "kcboot: the check of each page of signed code %s\n", done ? "left out" : "not known in this kernel, left as it is");
+}
+
 /*
  * UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy.
  * NAME=OLD:VALUE for one that isn't 0 there.
@@ -900,7 +963,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "NOT_LOADED", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "FIXED_ADDRESSES", "GROUPS_WAIT", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "FIXED_ADDRESSES", "GROUPS_WAIT", "DTRACE", "PAGE_CHECKS", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1709,6 +1772,10 @@ kcboot(void)
 		program_addresses(kc, (size_t)st.st_size, addresses);
 	if (getenv("UVM_VMM_GROUPS_WAIT") == NULL || *getenv("UVM_VMM_GROUPS_WAIT") != '1')
 		no_wait_for_groups(kc, (size_t)st.st_size);
+	if (left_out("UVM_VMM_DTRACE"))
+		no_static_probes(kc, (size_t)st.st_size);
+	if (left_out("UVM_VMM_PAGE_CHECKS"))
+		no_page_checks(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
@@ -1721,10 +1788,7 @@ kcboot(void)
 	}
 prepared:
 	free(key);
-	uint64_t text, text_end;
-	if (symbol_range(kc, (size_t)st.st_size, "_version", &text, &text_end) && text >= KERNEL_BASE && text + 32 - KERNEL_BASE <= lowmem &&
-	    memcmp(gpa(text - KERNEL_BASE), "Darwin Kernel Version ", 22) == 0)
-		darwin = atoi((const char *)gpa(text - KERNEL_BASE) + 22), kcboot_clock_by_ratio = darwin < 12;
+	darwin = kernel_version(kc, (size_t)st.st_size), kcboot_clock_by_ratio = darwin != 0 && darwin < 12;
 	if (kept.clock_later)
 		tell_the_time();
 	uvm_mark("kernel prepared");

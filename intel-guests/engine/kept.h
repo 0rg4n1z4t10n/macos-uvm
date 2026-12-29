@@ -12,6 +12,7 @@
 // hasn't come back they end in the trap of a dead block.
 #include <errno.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -151,6 +152,53 @@ static bool kept_io(int fd, bool out, void *at, u64 bytes, u64 *offset) {
     return true;
 }
 
+// Several threads read the parts: what takes the time is the first touch of all that memory.
+#define KEPT_PIECE (4u << 20)
+#define KEPT_READERS 6
+typedef struct {
+    int fd;
+    KeptPart *piece;
+    u64 *offset;
+    u32 count, next;
+    bool failed;
+} KeptRead;
+
+static void *kept_reader(void *of) {
+    KeptRead *r = of;
+    for (u32 i; (i = __atomic_fetch_add(&r->next, 1, __ATOMIC_RELAXED)) < r->count;) {
+        KeptPart *p = &r->piece[i];
+        u64 offset = r->offset[i];
+        if (!kept_io(r->fd, false, p->at, p->bytes, &offset))
+            __atomic_store_n(&r->failed, true, __ATOMIC_RELAXED);
+        if ((u32 *)p->at >= cc_base && (u8 *)p->at < (u8 *)cc_base + cc_limit[0])
+            sys_icache_invalidate(p->at, p->bytes);
+    }
+    return NULL;
+}
+
+static bool kept_read(int fd, const KeptPart *part, int parts, u64 bytes, u64 offset) {
+    KeptRead r = {.fd = fd};
+    u64 most = bytes / KEPT_PIECE + (u64)parts;
+    pthread_t thread[KEPT_READERS];
+    int threads = 0;
+    r.piece = malloc(most * sizeof *r.piece);
+    r.offset = malloc(most * sizeof *r.offset);
+    for (int i = 0; i < parts; offset += kept_room(part[i++].bytes))
+        for (u64 done = 0; done < part[i].bytes; done += KEPT_PIECE) {
+            u64 left = part[i].bytes - done;
+            r.piece[r.count] = (KeptPart){(u8 *)part[i].at + done, left < KEPT_PIECE ? left : KEPT_PIECE};
+            r.offset[r.count++] = offset + done;
+        }
+    while (threads < KEPT_READERS && (u32)threads + 1 < r.count && !pthread_create(&thread[threads], NULL, kept_reader, &r))
+        threads++;
+    kept_reader(&r);
+    while (threads)
+        pthread_join(thread[--threads], NULL);
+    free(r.piece);
+    free(r.offset);
+    return !r.failed;
+}
+
 static bool kept_fits(const KeptHeader *h) {
     return h->blocks <= BLOCKS_MAX / 4 * 3 && h->code_words * 4 <= cc_limit[0] / 4 * 3 && h->maps <= PCMAP_ENTRIES / 4 * 3 && h->copies <= READ_COPY_BYTES / 8 * 3;
 }
@@ -174,9 +222,7 @@ static bool kept_load(void) {
     for (int i = 0; i < parts; i++)
         size += kept_room(part[i].bytes);
     good = good && (u64)st.st_size == size; // before anything of it is in the cache
-    good = reasons && kept_io(fd, false, reasons, h.reason_bytes, &offset);
-    for (int i = 0; good && i < parts; i++)
-        good = kept_io(fd, false, part[i].at, part[i].bytes, &offset);
+    good = good && kept_io(fd, false, reasons, h.reason_bytes, &offset) && kept_read(fd, part, parts, size, offset);
     close(fd);
     if (!good) {
         free(reasons);
@@ -247,9 +293,6 @@ static bool kept_load(void) {
     ways_forget(0);
     island_cursor[0] += h.islands[0];
     island_cursor[1] += h.islands[1];
-    sys_icache_invalidate(cc_base, h.code_words * 4);
-    for (int i = 0; i < 2; i++)
-        sys_icache_invalidate(cc_base + ((i ? OFF_STUBS_0B : OFF_STUBS) - OFF_CC + 4096) / 4, h.islands[i] * 4);
     kept_ms = (mach_absolute_time() - began) / 24000;
     return true;
 }
@@ -259,6 +302,35 @@ static bool kept_back(u32 it, u32 key, int cpl, TrResult *res) {
     hb->view = block_table[it - 1].key = key;
     dead_slots[dead_slot(key, hb->rip)] = it;
     return reuse_dead_block(key, cpl, hb->rip, res);
+}
+
+// Those of back_list that lie in the page of rip. Nearly all the time goes into waiting for memory, so it is asked for ahead.
+static u32 back_list[BACK_MOST];
+
+static void kept_neighbours(u32 key, int cpl, u64 rip, u32 n) {
+    u32 near = 0;
+    for (u32 i = 0; i < n; i++)
+        __builtin_prefetch(&hblocks[back_list[i] - 1]);
+    for (u32 i = 0; i < n; i++) {
+        HostBlock *hb = &hblocks[back_list[i] - 1];
+        if (!hb->dead || (hb->rip ^ rip) >> 12)
+            continue;
+        back_list[near++] = back_list[i];
+        __builtin_prefetch(read_copies + hb->read_copy);
+        __builtin_prefetch(cc_base + hb->entry_word, 1);
+        __builtin_prefetch(&block_map[map_hash((int)key, hb->rip)], 1);
+    }
+    back_batch = true;
+    for (u32 i = 0; i < near; i++) {
+        HostBlock *hb = &hblocks[back_list[i] - 1];
+        TrResult other = {0};
+        if (map_find((int)key, hb->rip) || !kept_back(back_list[i], key, cpl, &other))
+            continue;
+        stats.kept_neighbours++;
+        census(1, hb);
+    }
+    back_batch = false;
+    back_shown(key);
 }
 
 // The same for a page of a program. Another program's page can have been at this address too: the bytes tell.
@@ -283,14 +355,11 @@ static bool kept_reuse_page(u32 key, int cpl, u64 rip, TrResult *res) {
         while ((it = kept_ring[it - 1]) != found);
     }
     HostBlock *asked = &hblocks[found - 1];
-    for (u32 it = kept_ring[found - 1]; it != found; it = kept_ring[it - 1]) {
-        HostBlock *hb = &hblocks[it - 1];
-        TrResult other = {0};
-        if (hb->dead && !map_find((int)key, hb->rip) && kept_back(it, key, cpl, &other)) {
-            shared_hash_insert(key, hb->rip, other.arm);
-            stats.kept_neighbours++;
-            census(1, hb);
-        }
+    for (u32 it = kept_ring[found - 1]; it != found;) {
+        u32 n = 0;
+        for (; it != found && n < BACK_MOST; it = kept_ring[it - 1])
+            back_list[n++] = it;
+        kept_neighbours(key, cpl, rip, n);
     }
     stats.kept_asked++;
     census(1, asked);
@@ -324,18 +393,12 @@ static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
     if (!found)
         return false;
     HostBlock *asked = &hblocks[found - 1];
-    for (u32 it = page; it; it = kept_next[it - 1]) {
-        HostBlock *hb = &hblocks[it - 1];
-        TrResult other = {0};
-        if (!hb->dead || (hb->rip ^ rip) >> 12 || kept_domain[it - 1] != kept_domain[found - 1] || map_find((int)key, hb->rip))
-            continue;
-        hb->view = block_table[it - 1].key = key;
-        dead_slots[dead_slot(key, hb->rip)] = it;
-        if (reuse_dead_block(key, cpl, hb->rip, &other)) {
-            shared_hash_insert(key, hb->rip, other.arm);
-            stats.kept_neighbours++;
-            census(1, hb);
-        }
+    for (u32 it = page; it;) {
+        u32 n = 0;
+        for (; it && n < BACK_MOST; it = kept_next[it - 1])
+            if (kept_domain[it - 1] == kept_domain[found - 1])
+                back_list[n++] = it;
+        kept_neighbours(key, cpl, rip, n);
     }
     stats.kept_asked++;
     census(1, asked);
@@ -501,7 +564,7 @@ void tr_census(void) {
     if (kept_ms)
         fprintf(stderr, "engine: the last start's %u blocks read in %llu ms\n", kept_count, (unsigned long long)kept_ms);
     fprintf(stderr, "engine: %llu returns from a fault or an interrupt went on in the middle of a block\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->resumed);
-    fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
+    fprintf(stderr, "engine: %llu stores to page tables done without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
     fprintf(stderr, "engine: %llu calls and %llu jumps to another page looked up or checked on their way, %u words lead to a check\n", (unsigned long long)stats.call_tails, (unsigned long long)stats.jump_tails, tag_way_count);
     fprintf(stderr, "engine: pages asked for that others have elsewhere: %llu found at home, %llu not, %llu of no program that was found, %llu without room; %u programs, %u of them met again from the last start, %llu distances noted, %llu times after another program\n", (unsigned long long)anywhere_given, (unsigned long long)anywhere_not, (unsigned long long)anywhere_unknown, (unsigned long long)anywhere_full, image_count, images_met,
             (unsigned long long)anywhere_distances, (unsigned long long)anywhere_again);

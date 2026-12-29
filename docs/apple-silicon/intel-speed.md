@@ -140,6 +140,29 @@ Why a tenth of the samples didn't turn into time isn't known. Pedro doesn't want
 
 Rosetta on the same Mac in the same half hour: 2.50 to 2.73 s and 0.70. With both out, in turns with the engine before it and with other work on the Mac: 3.17 and 3.21 s against 3.12 and 3.17 one at a time, 0.85 to 0.93 against 0.87 to 0.88 four at a time, and 5.3 s for the full 10.15.7.
 
+**Five cuts from the samples of one start of all of 10.15.7** (29 December, evening). Where each processor was, a thousand times a second, read stretch by stretch:
+
+| What the samples showed | The cut |
+|---|---|
+| 0 to 0.04 s: the VMM reads the translations of the last start, 32 ms | Several threads read the file |
+| 0.14 to 0.20 s: one processor in `sdt_early_init`. The kernel looks for DTrace's static probes among its symbols, and goes through all symbols again for each | `UVM_VMM_DTRACE=0`: it returns at once. DTrace's provider `sdt` has no probes then |
+| All along: 4 % of the translated code that runs is the kernel's hash, for each page of signed code at its first use | `UVM_VMM_PAGE_CHECKS=0`: the page counts as good. A program changed on the disk runs then, so it's an option (`docs/boot-decisions.md`, S13) |
+| 2.45 to 2.9 s: the automatic log-in checks the password twice, 0.1 s each, on one processor. The system set 67,567 rounds when it made the user | The user's record gets 1,000 rounds. The password lies readable in `/etc/kcpassword` for such a log-in anyway |
+| 3.25 to 5 s: 7.7 % of all processors' time is waiting for the monitor's one lock. Two of three million stores that take it set or clear a bit in a page table that only macOS reads | Such stores, and those that fill an empty entry, are done without the lock (`marks.h`) |
+
+And blocks that come back from the last start are shown to the other processors page by page, not one by one: each had its own pass over the instruction caches and a word to every processor.
+
+What they bring [M, M5 Max with other work, load 5 to 14, three rounds in turns]:
+
+| | Before | With the engine's cuts | With the kernel's two as well |
+|---|---|---|---|
+| All of 10.15.7, Terminal's window, start 4 | 6.0, 6.8, 6.3 s | 6.5, 7.0, 6.7 | **5.4, 5.3, 5.7** |
+| 10.15.7 Recovery, shell in Terminal, starts 4 to 6 | 1.93, 1.99, 1.88 | 1.93, 1.82, 1.87 | **1.84, 1.76, 1.84** |
+| Build, one file at a time | 3.04, 3.05 | 2.95, 2.99 | |
+| Four at a time | 0.83, 0.82 | **0.77, 0.77** | |
+
+Rosetta in the same minutes: 2.56 to 2.64 s and 0.71 to 0.73. So the lock counts where processors work side by side, and in the full system the kernel's own two weigh most.
+
 ## Causes, and what can be reached
 
 | Gap | Cause, and how we know | Side | What we do | Goal [E] | Can Rosetta do it, or its technique | Leaves the VM |
