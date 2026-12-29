@@ -88,10 +88,9 @@ static pid_t running(NSString *end) {
     return found;
 }
 
-static bool alive(pid_t p) {
-    char path[PROC_PIDPATHINFO_MAXSIZE];
-    return p > 0 && proc_pidpath(p, path, sizeof path) > 0;
-}
+/* Not by its path, which the kernel can fail to tell for a program that runs. */
+static int how_it_ended;
+static bool alive(pid_t p) { return p > 0 && waitpid(p, &how_it_ended, WNOHANG) != p && (!kill(p, 0) || errno == EPERM); }
 
 static NSArray<NSDictionary *> *on_screen(void) { return CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID)) ?: @[]; }
 
@@ -277,6 +276,7 @@ static void keep_picture(NSDictionary *w, NSString *file) {
     [jpeg writeToFile:file atomically:NO];
 }
 
+#define STILL(what) if (!alive(p) && !a[@"gone after"]) a[@"gone after"] = @what
 static void test(Line *a, NSString *out, bool direct) {
     NSString *name = a[@"name"];
     NSMutableSet *before = reports(), *owners = [NSMutableSet set];
@@ -317,6 +317,7 @@ static void test(Line *a, NSString *out, bool direct) {
         ask(app, @"AXRole", &e);
         if (e == kAXErrorCannotComplete && alive(p)) rest(1), ask(app, @"AXRole", &e);
         a[@"answers"] = @(e);
+        STILL("asked");
         bool hangs = e == kAXErrorCannotComplete && alive(p);
         NSArray *front = hangs ? nil : ask(app, @"AXWindows", NULL);
         if ([front isKindOfClass:[NSArray class]] && front.count) {
@@ -328,19 +329,24 @@ static void test(Line *a, NSString *out, bool direct) {
             for (NSString *k in kinds) how[k] = @([kinds countForObject:k]);
             a[@"kinds"] = how;
         }
+        STILL("read");
         id bar = hangs ? nil : ask(app, @"AXMenuBar", NULL);
+        STILL("bar");
         NSArray *menus = bar ? ask(bar, @"AXChildren", NULL) : nil;
         if ([menus isKindOfClass:[NSArray class]] && menus.count) {
             a[@"menus"] = @(menus.count);
             [[NSRunningApplication runningApplicationWithProcessIdentifier:p] activateWithOptions:3];
             rest(0.3);
+            STILL("activated");
             id one = menus[menus.count > 2 ? 2 : menus.count - 1];
             AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)one, 0.4f); /* the press answers only once the menu is closed */
             AXUIElementPerformAction((__bridge AXUIElementRef)one, (__bridge CFStringRef)@"AXPress");
             bool shown = false;
             for (double t = now(); now() - t < 2 && !shown; rest(0.03)) shown = windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count > 0;
             a[@"menu opens"] = @(shown);
-            press(53);
+            STILL("menu");
+            if (shown) press(53); /* else it would close a welcome sheet, and Mail, Notes and Photos quit with theirs */
+            STILL("escape");
             for (double t = now(); now() - t < 1 && windows_of(p, kCGPopUpMenuWindowLevel, kCGPopUpMenuWindowLevel).count; ) rest(0.05);
         }
 
@@ -359,11 +365,11 @@ static void test(Line *a, NSString *out, bool direct) {
             NSMutableString *kept = [NSMutableString string];
             for (NSString *l in [said componentsSeparatedByString:@"\n"])
                 if (![l containsString:@"Keyboard Layouts"] && kept.length < 9000) [kept appendFormat:@"%@\n", l];
-            a[@"said"] = kept;
+            a[@"said"] = kept, a[@"status"] = @(how_it_ended);
         }
         if (!ended && !was) quit_app(a, p, 6);
         bool sheet = [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXSheet"] != nil;
-        a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? @"no menu" : @"runs";
+        a[@"verdict"] = ended ? @"ended by itself" : hangs ? @"hangs" : !w ? @"no window" : n < 16 ? @"draws nothing" : a[@"quits"] && !yes(a[@"quits"]) ? (sheet ? @"runs, sheet open" : @"doesn't quit") : a[@"menu opens"] && !yes(a[@"menu opens"]) ? (sheet ? @"runs, sheet open" : @"no menu") : @"runs";
     }
     rest(0.7);
     tell_reports(a, before);

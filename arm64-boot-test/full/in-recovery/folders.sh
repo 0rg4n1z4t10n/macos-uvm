@@ -1,0 +1,30 @@
+R=/System/Volumes/FieldService D=/System/Volumes/Data U=/System/Volumes/FieldService/usr/local/uvm V=/System/Volumes
+export PATH=$R/bin:$R/sbin:$R/usr/bin
+exec > /dev/console 2>&1
+$U/uvm-bind /usr $V/BaseSystem /sbin $V/FieldServiceRepair /System/Library $V/FieldServiceDiagnostic
+O=$V/BaseSystem/d/usr
+umount $D /Volumes
+for d in 0 1 2 3 4 5 6 7 8 9; do [ -e /dev/disk${d}s4 ] && break; done
+mount_apfs -o ro,nobrowse /dev/disk${d}s2 $D
+mount_tmpfs -s 32m /Volumes
+for n in private Library Users Applications usr/local opt; do mount_tmpfs /$n || echo "UVM folders: $n"; done
+ln -s $U /usr/local/uvm
+never() { rm $1; printf '#!/bin/sh\nexit 0\n' > $1; chmod 755 $1; }
+mount_tmpfs /sbin; ln -s $V/FieldServiceRepair/d/sbin/* /sbin/
+rm /sbin/launchd /sbin/mount; cp $V/FieldServiceRepair/d/sbin/launchd /sbin/launchd
+ln -s $V/FieldServiceRepair/d/sbin/mount /sbin/mount.apple
+printf '#!/bin/sh\n[ "$1" = -P ] && exit 0\nexec /sbin/mount.apple "$@"\n' > /sbin/mount; chmod 755 /sbin/mount
+for d in libexec sbin; do mount_tmpfs /usr/$d; ln -s $O/$d/* /usr/$d/; done
+for n in libexec/applekeystored libexec/init_data_protection sbin/BootCacheControl libexec/cc_fips_test libexec/aidearlyboot; do [ -e $O/$n ] && never /usr/$n; done
+never /sbin/fsck; never /usr/libexec/tzinit
+$R/usr/libexec/rc.temporaryDataVolume
+mkdir -p /private/var/db/timezone; ln -s /usr/share/zoneinfo.default /private/var/db/timezone/zoneinfo
+for n in LaunchDaemons LaunchAgents; do
+	mount_tmpfs /System/Library/$n; cp -R $R/System/Library/$n/ /System/Library/$n/
+	[ -d $U/system/$n ] && cp -R $U/system/$n/ /System/Library/$n/
+done
+(cd /System/Library/LaunchDaemons; rm -f $(sed 's/$/.plist/' $U/system/services-off.txt))
+L=/System/Library/xpc
+mount_tmpfs $L; ln -s $V/FieldServiceDiagnostic/d/Library/xpc/* $L/; rm $L/launchd.plist
+if [ -e $U/system/launchd.plist ]; then cp $U/system/launchd.plist $L/; else cp $R$L/launchd.plist $L/; fi
+exit 0

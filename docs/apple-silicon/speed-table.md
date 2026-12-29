@@ -57,6 +57,8 @@ Our own processor engine runs them, 4 processors, HFS+ disk, 29 December 2026. F
 
 | macOS | First command | Dock | Terminal with a shell, first proper start | Terminal, later | Load |
 |---|---|---|---|---|---|
+| 10.15.7, engine of 10:05 (-anywhere2), macOS's own random addresses for each program | 2.7 | – | 8.2 | **6.6**, one start | 4 to 6 |
+| the same with addresses drawn once per start | 2.5 | – | 8.4 | 7.4, one start | 4 to 6 |
 | 10.15.7, engine of 09:00 (-dense2) | 2.0 | – | 8.1 | **6.7**, one start; 5.9 with eight processors | 3 to 5 |
 | 10.15.7, engine before | 3.0 to 3.8 | – | 9.0 to 9.3 | 7.6 to 8.2, 5 starts; 5.8 and 5.9 with eight processors | 2.5 to 5 |
 | 10.15.7 with 85 services off, a try | 2.0 to 2.6 | – | – | 5.3 to 5.5; **4.8 with eight processors**. A message about Apple Accounts comes up, so that's not a default | 3 to 5 |
