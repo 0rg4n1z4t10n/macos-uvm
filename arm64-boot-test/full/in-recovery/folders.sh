@@ -11,13 +11,14 @@ mount_tmpfs -s 32m /Volumes
 for n in private Library Users Applications usr/local opt; do mount_tmpfs /$n || echo "UVM folders: $n"; done
 ln -s $U /usr/local/uvm
 never() { rm $1; printf '#!/bin/sh\nexit 0\n' > $1; chmod 755 $1; }
+keep_job() { rm $1; printf '#!/bin/sh\n[ "$XPC_SERVICE_NAME" = %s ] && exec %s\nexit 0\n' $2 $3 > $1; chmod 755 $1; }
 mount_tmpfs /sbin; ln -s $V/FieldServiceRepair/d/sbin/* /sbin/
 rm /sbin/launchd /sbin/mount; cp $V/FieldServiceRepair/d/sbin/launchd /sbin/launchd
 ln -s $V/FieldServiceRepair/d/sbin/mount /sbin/mount.apple
 printf '#!/bin/sh\n[ "$1" = -P ] && exit 0\nexec /sbin/mount.apple "$@"\n' > /sbin/mount; chmod 755 /sbin/mount
 for d in libexec sbin; do mount_tmpfs /usr/$d; ln -s $O/$d/* /usr/$d/; done
-for n in libexec/applekeystored libexec/init_data_protection sbin/BootCacheControl libexec/cc_fips_test libexec/aidearlyboot; do [ -e $O/$n ] && never /usr/$n; done
-never /sbin/fsck; never /usr/libexec/tzinit; never /usr/libexec/init_exclavekit
+for n in libexec/init_data_protection sbin/BootCacheControl libexec/cc_fips_test libexec/aidearlyboot; do [ -e $O/$n ] && never /usr/$n; done
+keep_job /usr/libexec/applekeystored com.apple.applekeystored $O/libexec/applekeystored; never /sbin/fsck; never /usr/libexec/tzinit; never /usr/libexec/init_exclavekit
 rm /usr/libexec/init_featureflags; cp $R/usr/libexec/init_featureflags /usr/libexec/; ln -s $O/libexec/init_featureflags /usr/libexec/init_featureflags.apple
 A=PrivateFrameworks/MobileAccessoryUpdater.framework/Versions/A/Support; [ -d /System/Library/$A ] || A=PrivateFrameworks/MobileAccessoryUpdater.framework/Support
 mount_tmpfs /System/Library/$A; ln -s $V/FieldServiceDiagnostic/d/Library/$A/* /System/Library/$A/; never /System/Library/$A/auearlyboot

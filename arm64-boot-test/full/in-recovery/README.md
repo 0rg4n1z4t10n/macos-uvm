@@ -53,6 +53,6 @@ How the crash reports were found: an app that starts 6 s later opens its window 
 
 With an empty file `/private/tmp/uvm/system/session`, `user.plist`, `tester.plist` and `uvm-session` beside the other files, a person called tester (501) is there from the start, without the login window. `uvm-session open 501 tester uvm-window` in place of `uvm-window` makes the session, and has to be the window server's first client. `uvm-session in 501 tester PROGRAM` waits for it and starts an app as that user. Entitlements: `guest/session-entitlements.plist`.
 
-What works then: `open`, one app in front, keys and menus, all of a user's helpers, Safari with a local file, System Settings. It isn't a login: no password is checked and no keychain is opened.
+What works then: `open`, one app in front, keys and menus, all of a user's helpers, Safari with a local file, System Settings. It isn't a login: no password is checked. The login keychain's password is the user's name.
 
 How it was found: `docs/journey/notes/apple-silicon-86-a-user-without-a-login.md`.

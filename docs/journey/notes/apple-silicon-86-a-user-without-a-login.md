@@ -20,4 +20,8 @@ The whole step takes a few milliseconds.
 
 **Logged in.** `kCGSessionLoginDoneKey` stayed 0 until `SLSSetLoginwindowConnection` and `SLSSetLoginName`, two more names from the login window's imports. Since then macOS says: user 501, tester, login done.
 
-What it isn't: a login. No password is checked, no keychain and no key bag are opened. What needs those doesn't work yet.
+**The keys.** Five apps still didn't do their job. Chess showed no window, Journal a wheel that turned for ever, Music and Podcasts stayed dark. `sample`, Apple's own tool, said where Chess waits: for Game Center's helper. launchd had started that one 33 times, and each time it left with 255. `dtrace` showed its last question before it leaves: `MKBDeviceUnlockedSinceBoot`, has this Mac been unlocked since it started? A Mac without a security processor, like our VM, keeps such keys in a program, `applekeystored`. That was one of the programs that we had silenced on the way, because launchd's first steps stopped at it. As one of launchd's services it runs fine. With it, and with the login keychain opened by `SecKeychainLogin` as a login does it, all four work.
+
+The lesson: we had switched it off for one symptom and had forgotten what it's for. Nothing complained about it by name, for a day.
+
+What it isn't: a login. No password is checked. The keychain's password is the user's name, since the VM is thrown away with everything in it.

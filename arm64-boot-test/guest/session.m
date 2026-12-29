@@ -1,6 +1,7 @@
 /* A user's session without the login window, for the full system on Recovery's start (uvm.system=1).
  * uvm-session open UID NAME PROGRAM...   makes the session, puts it on the screen and runs PROGRAM in it, as root. The session lasts as long as this process.
  * uvm-session in UID NAME PROGRAM...     waits for that session and becomes PROGRAM in it, as the user.
+ * It also opens the user's login keychain, which makes the keys that a login makes. Its password is the user's name: the VM is thrown away and the keychain guards nothing.
  * The calls are those of Apple's login window, in its order: a session of the kernel's with graphics, launchd's domain for the user, on request only, and the window server's one session, which so far was the system's. */
 #import <Foundation/Foundation.h>
 #include <dlfcn.h>
@@ -29,7 +30,14 @@ static int screen(int id, uid_t user, const char *name) {
     return CALL(k, int (*)(int, int), "SLSSetLoginwindowConnection")(me, 1) | CALL(k, int (*)(int, const char *, uid_t, gid_t, CFTypeRef), "SLSSetLoginName")(me, name, user, 20, NULL);
 }
 
+static int keychain(const char *name) {
+    void *security = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_NOW);
+    int bad = CALL(security, int (*)(uint32_t, const void *, uint32_t, const void *), "SecKeychainLogin")((uint32_t)strlen(name), name, (uint32_t)strlen(name), name);
+    return bad ? fprintf(stderr, "uvm-session: the keychain: %d\n", bad), 1 : 0;
+}
+
 int main(int argc, char **argv) {
+    if (argc == 3 && !strcmp(argv[1], "keychain")) return keychain(argv[2]);
     if (argc < 5) return 2;
     uid_t user = (uid_t)atoi(argv[2]);
     const char *name = argv[3];
@@ -63,6 +71,13 @@ int main(int argc, char **argv) {
     pid_t child = fork();
     if (!child) execv(argv[4], argv + 4), _exit(said(argv[4]));
     fclose(fopen(READY, "w"));
+    if (!fork()) {
+        char home[256];
+        snprintf(home, sizeof home, "/Users/%s", name);
+        setenv("HOME", home, 1);
+        execl(argv[0], argv[0], "in", argv[2], name, argv[0], "keychain", name, NULL);
+        _exit(said(argv[0]));
+    }
     int status = 0;
     while (waitpid(child, &status, 0) != child) {}
     return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
