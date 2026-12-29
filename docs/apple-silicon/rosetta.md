@@ -77,6 +77,11 @@ Our own little jobs (`speed`), ns a step, best of the run; other VMs ran beside 
 
 The very first Intel program after a start took 0.6 to 4.2 s, the next one 15 to 55 ms.
 
+## A window
+
+`rig/x86/window.c`, an Intel program that opens a window in all of 27.3.1: AppKit, a text, a button, and the paravirtual graphics card fills 4096 of 4096 bytes for it. Picture looked at, all right.
+Apple's own apps of macOS 27 have no part for Intel any more, so none of them can be tried this way.
+
 ## Recovery
 
 The same cure. Recovery has no `oahd` running in this test (our own process 1, no launchd), and Rosetta then translates while the program runs: `/bin/echo` for Intel answers, both tests above give the same results, a program's
@@ -86,6 +91,6 @@ start takes 16 ms instead of 4. For the test the files were copied onto the root
 
 - AF, see above
 - A Mac without FEAT_AFP
-- Apps with a window, and releases other than 27.3.1
+- Real Intel apps, and releases other than 27.3.1
 - A layer for Rosetta: 10 MB of files and the 6.5 GB disk, fetched only when somebody wants Intel programs
 - The old way in `rosetta_parts` takes the Mac's own files, of another release. It goes once the layer is there
