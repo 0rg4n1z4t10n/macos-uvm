@@ -57,7 +57,8 @@ Our own processor engine runs them, 4 processors, HFS+ disk, 29 December 2026. F
 
 | macOS | First command | Dock | Terminal with a shell, first proper start | Terminal, later | Load |
 |---|---|---|---|---|---|
-| 10.15.7 | 3.0 to 3.8 | – | 9.0 | 7.6, 7.8 and 8.0; **5.8 and 5.9 with eight processors** | 2.5 to 4 |
+| 10.15.7 | 3.0 to 3.8 | – | 9.0 to 9.3 | 7.6 to 8.2, 5 starts; **5.8 and 5.9 with eight processors** | 2.5 to 5 |
+| 10.15.7 with 85 services off, a try | 2.0 to 2.6 | – | – | 5.3 to 5.5; **4.8 with eight processors**. A message about Apple Accounts comes up, so that's not a default | 3 to 5 |
 | 10.8.5 | 2.9 | 4.0 and 4.3 | 8.6 | 4.5 and 4.8 | 9 to 14 |
 | 10.7.5 | 3.3 and 3.5 | 4.4 and 4.8 | 9.0 | 4.6 and 5.1 | 7 to 14 |
 
