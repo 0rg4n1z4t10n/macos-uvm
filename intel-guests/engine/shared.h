@@ -45,8 +45,10 @@ static void shared_init(void) {
 }
 
 // The key of a page that is shared at this address, or 0.
-static u32 shared_key_there(u64 frame, u64 page) {
-    for (u32 way = 0; page_seen && way < PAGE_WAYS; way++)
+static u32 shared_key_there(u64 frame, u64 page, int kind) {
+    if (kind >= 0)
+        return page_home && page_home[frame >> 12].kind == (u32)kind + 1 && page_home[frame >> 12].home == page ? KEY_PAGE | (ANY_WAY + (u32)kind) << PAGE_WAY_SHIFT | (u32)(frame >> 12) : 0;
+    for (u32 way = 0; page_seen && way < ANY_WAY; way++)
         if (page_seen[frame >> 12][way].page == (page | 1))
             return KEY_PAGE | way << PAGE_WAY_SHIFT | (u32)(frame >> 12);
     return 0;
@@ -66,7 +68,7 @@ static int shared_end(u32 key, u64 rip) {
     return (int)key;
 }
 
-static int shared_page_key(u64 cr3, int cpl, u64 rip) {
+static int shared_page_key(int view, u64 cr3, int cpl, u64 rip) {
     if (!page_seen || !page_entered || cpl != 3 || tr_compat || rip >> 47) {
         alone_why[0]++;
         return 0;
@@ -82,8 +84,10 @@ static int shared_page_key(u64 cr3, int cpl, u64 rip) {
     }
     page_frame = gpa & ~0xfffULL;
     PageSeen *seen = page_seen[gpa >> 12], *room = NULL;
-    for (u32 way = 0; way < PAGE_WAYS; way++) {
+    bool elsewhere = false;
+    for (u32 way = 0; way < ANY_WAY; way++) {
         if ((seen[way].page & ~1ULL) != page) {
+            elsewhere |= seen[way].page != 0;
             if (!seen[way].page || (!(seen[way].page & 1) && !(room && !room->page)))
                 room = &seen[way];
             continue;
@@ -95,6 +99,18 @@ static int shared_page_key(u64 cr3, int cpl, u64 rip) {
         seen[way].page |= 1;
         return shared_end(KEY_PAGE | way << PAGE_WAY_SHIFT | (u32)(gpa >> 12), rip);
     }
+    if (elsewhere) {
+        const u32 key = any_key(view, page_frame, page);
+        const int end = key ? shared_end(key, rip - tr_moved) : 0;
+        if (end)
+            return end;
+        if (key) {
+            tr_kind = -1;
+            tr_moved = 0;
+            return 0;
+        }
+    } else
+        any_first(view, page_frame, page);
     if (!room) {
         alone_why[4]++;
         return 0;
@@ -136,8 +152,8 @@ static void shared_fill(int view, u32 key, u64 rip) {
     for (u32 it = page_head[0][page_slot(rip)]; it;) {
         HostBlock *hb = &hblocks[it - 1];
         u32 next = hb->next_on_page[(hb->rip >> 12 & (PAGE_HEADS - 1)) == page_slot(rip) ? 0 : 1];
-        if (!hb->dead && hb->view == key && hb->rip != rip && page_entered[it - 1] && !shared_known(view, hb->rip)) {
-            tr_hash_insert(view, hb->rip, tr_cc_va(cc_base + hb->entry_word));
+        if (!hb->dead && hb->view == key && hb->rip != rip && page_entered[it - 1] && !shared_known(view, hb->rip + tr_moved)) {
+            tr_hash_insert(view, hb->rip + tr_moved, tr_cc_va(cc_base + hb->entry_word));
             stats.pages_filled++;
         }
         it = next;
@@ -149,7 +165,7 @@ static void shared_unmap(u32 idx, int view) {
     if (stats.invalidation_membership_reliable && !shared_in_table(idx, view))
         return;
     hash_lock(view);
-    hash_take_out(view, hblocks[idx].rip);
+    hash_take_out(view, rip_here(&hblocks[idx], view));
     if (stats.invalidation_membership_reliable)
         __atomic_and_fetch(&shared_hash_views[idx][view / 64], ~(1ULL << (view % 64)), __ATOMIC_RELEASE);
     hash_unlock(view);
@@ -161,7 +177,7 @@ static void shared_left(const HostBlock *hb) {
     if (!page_seen || hb->cpl != 3 || hb->compat || hb->frame[0] == ~0ULL || hb->frame[0] >= cfg.ram_size)
         return;
     PageSeen *seen = page_seen[hb->frame[0] >> 12];
-    for (u32 way = 0; way < PAGE_WAYS; way++)
+    for (u32 way = 0; way < ANY_WAY; way++)
         if (seen[way].page == (hb->rip & ~0xfffULL))
             seen[way].page |= 1;
 }
@@ -169,6 +185,8 @@ static void shared_left(const HostBlock *hb) {
 static void shared_frame_gone(u64 gpa) {
     if (page_seen)
         memset(page_seen[gpa >> 12], 0, sizeof *page_seen);
+    if (page_home)
+        page_home[gpa >> 12] = (PageHome){0};
 }
 
 // ---- Entries made in the monitor ----
@@ -202,7 +220,7 @@ static void shared_inside(void) {
 // times in each run, and each came back by a way out of the VM. A table that fills now moves into a larger one, lent until the address space ends.
 
 static void hash_clear(int view) {
-    memset(hash_table(view), 0, hash_entries(view) * 16);
+    memset(hash_table(view) + 2 * ANY_PLACES, 0, (hash_entries(view) - ANY_PLACES) * 16);
     tags_clear(view);
 }
 
@@ -218,7 +236,8 @@ static bool hash_grow(int view) {
         return false;
     u32 n = (u32)__builtin_ctzll(~hash_big_lent), used = 0, mask = HASH_BIG_ENTRIES - 1;
     u64 *from = hash_table(view), *to = (u64 *)(cfg.priv + OFF_HASH_BIG + n * HASH_BIG_BYTES);
-    for (u32 i = 0; i < HASH_ENTRIES; i++) {
+    memcpy(to, from, ANY_PLACES * 16);
+    for (u32 i = ANY_PLACES; i < HASH_ENTRIES; i++) {
         u64 rip = from[i * 2];
         if (rip <= 1)
             continue;
@@ -232,7 +251,7 @@ static bool hash_grow(int view) {
     hash_big_lent |= 1ULL << n;
     __atomic_store_n(hash_lent(view), n + 1, __ATOMIC_RELEASE);
     // Another processor may still look here until its next miss, which sends it to the monitor and on to the new one. It must find nothing that a kill would miss.
-    for (u32 i = 0; i < HASH_ENTRIES; i++)
+    for (u32 i = ANY_PLACES; i < HASH_ENTRIES; i++)
         __atomic_store_n(&from[i * 2], 0, __ATOMIC_RELAXED);
     hash_slots_used[view] = used;
     return true;

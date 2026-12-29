@@ -8,7 +8,7 @@ engine_source() { # FOLDER: puts it there and says where the engine is in it
 	git -C "$1" checkout -q -f HEAD
 	local hh=$1/Source/HybridHypervisor ours; ours=$(dirname "${BASH_SOURCE[0]}")
 	patch -s -d "$hh" -p1 < "$ours/patches/kept.patch"
-	{ echo "#define TR_BUILD \"$commit $(cat "$ours/kept.h" "$ours/shared.h" "$ours/models.h" "$ours/where.h" "$ours/ways.h" "$ours/tags.h" "$ours/waits.h" "$ours/joins.h" "$ours/patches/kept.patch" | cksum)\""; cat "$ours/kept.h"; } > "$hh/Sources/CEngine/kept.h"
-	cp "$ours/shared.h" "$ours/models.h" "$ours/where.h" "$ours/ways.h" "$ours/tags.h" "$ours/waits.h" "$ours/joins.h" "$hh/Sources/CEngine/"
+	{ echo "#define TR_BUILD \"$commit $(cat "$ours/kept.h" "$ours/shared.h" "$ours/models.h" "$ours/where.h" "$ours/ways.h" "$ours/tags.h" "$ours/waits.h" "$ours/joins.h" "$ours/anywhere.h" "$ours/patches/kept.patch" | cksum)\""; cat "$ours/kept.h"; } > "$hh/Sources/CEngine/kept.h"
+	cp "$ours/shared.h" "$ours/models.h" "$ours/where.h" "$ours/ways.h" "$ours/tags.h" "$ours/waits.h" "$ours/joins.h" "$ours/anywhere.h" "$hh/Sources/CEngine/"
 	echo "$hh"
 }

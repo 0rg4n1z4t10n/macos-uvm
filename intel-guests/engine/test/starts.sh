@@ -52,7 +52,7 @@ moved() { # the same code at many addresses (moved.c): each copy of a translatio
 own() { # NAME PROGRAM PROCESSORS OPTIONS: a program of ours that counts what is wrong: flags (flags.py), away (away.c)
   local work; work=$(mktemp -d)
   ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/$2")" "$(realpath "$folder/mavericks.kernel")" "$work"
-  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=$2 $4; $vmm -c $3 -m 1024M -f 'kcboot,mavericks.kernel,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat" > "$folder/log/$1.txt" 2>&1
+  "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=$2 ${4:-}; $vmm -c $3 -m 1024M -f 'kcboot,mavericks.kernel,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat" > "$folder/log/$1.txt" 2>&1
   rm -rf "$work"
   if grep -q '^UVM-INIT wrong in all: 0' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
 }
@@ -69,7 +69,7 @@ both "shared pages 1 pages" "shared pages-several 4 pages"
 both "shared across 1 across" "shared across-several 4 across"
 shared wide 4 wide || bad=1
 both "own flags flags 2" "own flags-exact flags 1 UVM_VMM_ENGINE_DENSE=0"
-own away away 4 UVM_VMM_ENGINE_OWN_MB=2 || bad=1
+both "own away away 4 UVM_VMM_ENGINE_OWN_MB=2" "own apart apart 4"
 moved || bad=1
 # By itself, as some checks count what comes in a second.
 checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' || bad=1

@@ -91,6 +91,10 @@ static inline bool rip_good(u64 v) { return v >> 47 == 0 || v >> 47 == 0x1ffff; 
 
 // movz, movk, movk from the lowest part up, or in the kernel's half movn, movk, movk from the highest down; the register stays.
 static void words_rip(u32 *at, u64 v) {
+    if (tr_kind >= 0) {
+        any_words(at, tr_kind, v);
+        return;
+    }
     const bool high = v >> 63;
     for (int i = 0; i < 3; i++) {
         const int part = high ? 2 - i : i;
@@ -100,7 +104,12 @@ static void words_rip(u32 *at, u64 v) {
 }
 
 void movimm_rip(int rd, u64 v) {
-    if (!places_on || !rip_good(v)) {
+    if (tr_kind >= 0 && !any_fits(v)) {
+        places_bad = true;
+        any_far(rd, v);
+        return;
+    }
+    if (tr_kind < 0 && (!places_on || !rip_good(v))) {
         places_bad = true;
         movimm(rd, v);
         return;
@@ -113,6 +122,7 @@ void movimm_rip(int rd, u64 v) {
 
 void words_of_rip(u64 v) {
     place_note(PLACE_WORDS, v);
+    v = any_mark(v);
     E((u32)v);
     E((u32)(v >> 32));
 }
@@ -151,8 +161,8 @@ static u32 *model_copy(const Model *m, u64 rip, u32 *start) {
         if (p->kind == PLACE_RIP)
             words_rip(at, v);
         else if (p->kind == PLACE_WORDS) {
-            at[0] = (u32)v;
-            at[1] = (u32)(v >> 32);
+            at[0] = (u32)any_mark(v);
+            at[1] = (u32)(any_mark(v) >> 32);
         } else
             *at = (p->kind == PLACE_CALL ? 0x94000000u : 0x14000000u) | ((u32)((i64)(STUB(p->value) - tr_cc_va(at)) / 4) & 0x3ffffff);
     }
@@ -172,7 +182,7 @@ static const Model *model_at(u32 it, u64 begins, u64 gpa, u64 rip, int cpl) {
     if (m->begins != begins || m->avx != tr_has_avx || m->cpl != cpl || (rip ^ m->rip) & 0xfff || memcmp(ram_at((gpa & ~0xfffULL) + m->read_off), model_bytes + m->bytes_at, m->bytes))
         return NULL;
     for (const Place *p = model_places + m->places_at, *end = p + m->places; p < end; p++)
-        if (p->kind <= PLACE_WORDS && (p->value ^ (p->value + (rip - m->rip))) >> 47)
+        if ((p->kind <= PLACE_WORDS && (p->value ^ (p->value + (rip - m->rip))) >> 47) || (p->kind == PLACE_RIP && tr_kind >= 0 && !any_fits(p->value + (rip - m->rip))))
             return NULL;
     return m;
 }

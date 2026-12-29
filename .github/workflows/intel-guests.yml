@@ -52,6 +52,7 @@ jobs:
             "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld -static -platform_version macos 10.9 10.9 -e start "$RUNNER_TEMP/$p.o" -o kernels/$p
           done
           intel-guests/engine/test/flags.sh 2500 "$GITHUB_RUN_ID" "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld kernels/flags
+          intel-guests/engine/test/apart.sh 300 "$GITHUB_RUN_ID" "$(ls "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld)" kernels/apart
           get() { curl -fsSL --retry 3 -o "$RUNNER_TEMP/x.deb" "http://ports.ubuntu.com/pool/main/$1" && echo "$2 $RUNNER_TEMP/x.deb" | sha256sum -c --quiet && dpkg-deb -x "$RUNNER_TEMP/x.deb" "$RUNNER_TEMP/deb"; }
           get l/linux-signed/linux-image-6.8.0-31-generic_6.8.0-31.31_arm64.deb 7d0168a6ea0ebc7263fed3cce3dc45153ddd4e0e4a4b2737f74f0bd72cbaa292
           gzip -dc "$RUNNER_TEMP"/deb/boot/vmlinuz* > kernels/Image
@@ -67,7 +68,7 @@ jobs:
           mkdir "$RUNNER_TEMP/starts"
           aarch64-linux-gnu-strip -o "$RUNNER_TEMP/starts/uvm-vmm-core" vmm/hv/build/uvm-vmm-core
           cp "$RUNNER_TEMP/tk/testkernel.kc" "$RUNNER_TEMP/starts/test-kernel.kc"
-          cp kernels/{init,pages,wide,moved,across,away,flags,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
+          cp kernels/{init,pages,wide,moved,across,away,flags,apart,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
           "$RUNNER_TEMP/engine/cc" -O2 -std=gnu11 -D_GNU_SOURCE -w -static -Iintel-guests/engine/linux/include -I"$RUNNER_TEMP/engine/include" \
             intel-guests/engine/test/covers.c vmm/hv/arm64/{interp,x87}.c "$RUNNER_TEMP"/engine/work/o/{translate,x86_decode,emit_int,emit_sse,emit_x87,recip_tables,api_atomics}.o \
             -fuse-ld=lld -lm -o "$RUNNER_TEMP/covers"

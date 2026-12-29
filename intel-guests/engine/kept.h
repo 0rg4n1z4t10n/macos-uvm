@@ -281,6 +281,8 @@ static bool kept_reuse_page(u32 key, int cpl, u64 rip, TrResult *res) {
 
 // A block of the file for this address, and with it the others of its page that still hold.
 static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
+    if (KEY_KIND(key) >= 0)
+        return false;
     if (kept_count && KEY_IS_PAGE(key))
         return kept_reuse_page(key, cpl, rip, res);
     if (!kept_count || !(key & KEY_DOMAIN))
@@ -433,6 +435,8 @@ bool tr_kept_save(const char *path) {
             *entry = WORD_DEAD;
         else if (*entry != WORD_DEAD)
             hb->read_bytes = 0;
+        if (KEY_KIND(hb->view) >= 0)
+            hb->read_bytes = 0;
         hb->dead = true;
         hb->on_frame = hb->on_page = hb->on_view = false;
     }
@@ -482,6 +486,8 @@ void tr_census(void) {
     fprintf(stderr, "engine: %llu returns from a fault or an interrupt went on in the middle of a block\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->resumed);
     fprintf(stderr, "engine: %llu page-table entries filled in without the lock\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->filled);
     fprintf(stderr, "engine: %llu calls and %llu jumps to another page looked up or checked on their way, %u words lead to a check\n", (unsigned long long)stats.call_tails, (unsigned long long)stats.jump_tails, tag_way_count);
+    fprintf(stderr, "engine: pages asked for that others have elsewhere: %llu found at home, %llu not; %llu distances noted, %llu times after another program\n", (unsigned long long)anywhere_given, (unsigned long long)anywhere_not,
+            (unsigned long long)anywhere_distances, (unsigned long long)anywhere_again);
     fprintf(stderr, "engine: ways joined ahead of their first use: %llu within a page or program, %llu to another page\n", (unsigned long long)joined_straight, (unsigned long long)joined_pages);
     fprintf(stderr, "engine: %llu blocks of shared pages found inside the VM, %llu with another of their page, %llu by the host\n", (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->entered,
             (unsigned long long)((ViewHashes *)(cfg.priv + OFF_HASH_LENT))->around,

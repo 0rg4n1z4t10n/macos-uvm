@@ -36,7 +36,7 @@ static void join_wait(const u32 *trap, u64 target) {
             join_traps = mmap(NULL, JOINS * sizeof *join_traps, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
         }
     }
-    if (!joins_on || join_count == JOINS)
+    if (!joins_on || join_count == JOINS || cur_part) // one address space's own blocks are too many and live too short
         return;
     u32 *head = &join_heads[join_slot(target)];
     join_traps[join_count] = (u32)(trap - cc_base);
@@ -45,6 +45,6 @@ static void join_wait(const u32 *trap, u64 target) {
 }
 
 static void join_block(const HostBlock *hb) {
-    if (joins_on > 0 && join_dues < JOIN_DUE)
+    if (joins_on > 0 && join_dues < JOIN_DUE && !KEY_PART(hb->view))
         join_due[join_dues++] = (u32)(hb - hblocks);
 }

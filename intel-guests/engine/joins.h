@@ -22,7 +22,7 @@ static void join_try(int view, u32 asked, u32 which, const HostBlock *due) {
     const u32 what = *trap;
     if (what != (0xD4000001u | SVC_JCC << 5) && what != (0xD4000001u | SVC_CALL << 5))
         return;
-    const u64 target = trap[1] | (u64)trap[2] << 32;
+    const u64 target = any_plain(trap[1] | (u64)trap[2] << 32);
     if (due && due->rip != target)
         return;
     u32 *branch = trap - trap[3];
@@ -46,10 +46,10 @@ static void join_try(int view, u32 asked, u32 which, const HostBlock *due) {
     if (!KEY_IS_PAGE(key) || key & KEY_PAGE_END || (target ^ from->rip) >> 12 == 0 || target >> 47 || (key != asked && *tag_place(view, from->rip) != engine_page_tag(key, from->rip)))
         return;
     if (due)
-        to = KEY_IS_PAGE(due->view) && !((u32)due->view & KEY_PAGE_END) ? due : NULL;
+        to = KEY_IS_PAGE(due->view) && KEY_KIND(due->view) == KEY_KIND(key) && !((u32)due->view & KEY_PAGE_END) ? due : NULL;
     else {
         const u64 tag = __atomic_load_n(tag_place(view, target), __ATOMIC_ACQUIRE);
-        to = tag && tag == engine_page_tag((u32)tag, target) ? join_target((u32)tag, target) : NULL;
+        to = tag && KEY_KIND((u32)tag) == KEY_KIND(key) && tag == engine_page_tag((u32)tag, target) ? join_target((u32)tag, target) : NULL;
     }
     if (to) {
         joined_pages++;
