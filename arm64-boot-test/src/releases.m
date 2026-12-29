@@ -66,6 +66,8 @@ NSString *release_lacks(NSDictionary *r, bool full) {
     NSDictionary *part = r[full ? @"full" : @"recovery"];
     int major = release_major(r).intValue;
     if ([part[@"from"] isEqual:@"none"]) return part[@"why"] ?: @"not offered by Apple";
+    /* UVM_TESTS_UPDATES=1 tries them. */
+    if ([part[@"from"] isEqual:@"updates"] && !getenv("UVM_TESTS_UPDATES")) return @"in full it takes Apple's updates, and none of them has worked yet";
     if (release_is_intel(r)) return !intel_tools() ? @"it's for Intel Macs, and this build can't start those yet" : !intel_keys() ? @"it's for Intel Macs, and needs the file smc-keys in this app's folder" : nil;
     if (!full) return major == 11 && !old_ready(r) ? @"its drivers aren't sorted yet" : nil;
     if (major == 11) return @"all of macOS 11 doesn't start yet";
