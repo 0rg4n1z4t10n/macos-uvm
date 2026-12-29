@@ -87,12 +87,12 @@ host_ns(void)
 static uint64_t host_ns(void) { return (mach_absolute_time() * 125 / 3); }
 #endif
 
-/* The guest's TSC: nanoseconds since the VM's start. */
+/* The guest's TSC: nanoseconds since the VM's start; two for each in OS X 10.7, whose clock stands still at 1 GHz or less (its rtc_set_timescale). */
 static uint64_t
 guest_tsc(void *arg)
 {
 	(void)arg;
-	return (host_ns() - started_ns);
+	return ((host_ns() - started_ns) << kcboot_clock_by_ratio);
 }
 
 /* Registers */
@@ -620,7 +620,7 @@ create(int vcpuid)
 	if (handle == NULL)
 		xhyve_abort("the engine can't make processor %d\n", vcpuid);
 	engine_get_state(handle, &v->e);
-	engine_set_tsc(handle, -started_ns, 0, 0, 1);
+	engine_set_tsc(handle, -started_ns, 0, kcboot_clock_by_ratio, 1);
 	if (vm_get_x2apic_state(the_vm, vcpuid, &x2apic) == 0 && x2apic == X2APIC_ENABLED)
 		apic.x2apic = 1, vm_lapic(the_vm, vcpuid)->apic_page->svr |= APIC_SVR_ENABLE;
 	engine_apic_sync_from_host(handle, &apic);

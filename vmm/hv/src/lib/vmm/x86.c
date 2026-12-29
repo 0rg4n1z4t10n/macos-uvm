@@ -33,6 +33,7 @@
 #include <xhyve/support/atomic.h>
 #include <xhyve/support/specialreg.h>
 #include <xhyve/vmm/vmm.h>
+#include <xhyve/firmware/kcboot.h>
 #include <xhyve/vmm/vmm_host.h>
 #include <xhyve/vmm/vmm_ktr.h>
 #include <xhyve/vmm/x86.h>
@@ -49,7 +50,7 @@ uint64_t
 uvm_host_tsc_hz(void)
 {
 #ifdef __aarch64__
-	return (1000000000);
+	return (1000000000ull << kcboot_clock_by_ratio);
 #else
 	static uint64_t hz;
 	size_t len = sizeof hz;
