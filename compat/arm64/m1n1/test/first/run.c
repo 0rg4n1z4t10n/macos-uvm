@@ -133,6 +133,8 @@ real:
     OK(uc_reg_write(u, UC_ARM64_REG_CPACR_EL1, &fp));
     uc_arm64_cp_reg sctlr = {.crn = 1, .crm = 0, .op0 = 3, .op1 = 0, .op2 = 0, .val = control};
     OK(uc_reg_write(u, UC_ARM64_REG_CP_REG, &sctlr));
+    uc_arm64_cp_reg scr = {.crn = 1, .crm = 1, .op0 = 3, .op1 = 6, .op2 = 0, .val = 0x400}; /* else Unicorn 2.1.4 finds nothing behind any page table */
+    OK(uc_reg_write(u, UC_ARM64_REG_CP_REG, &scr));
     uc_err e = uc_emu_start(u, f.entry_pa, 0, 50ull * 1000000, 0);
     printf("\nended %s at %#" PRIx64 " (m1n1 starts at %#" PRIx64 "), port state %d, what the loader placed is %s\n", ended ? "by the stand-in kernel" : e ? uc_strerror(e) : "by time", pc_of(u), f.entry_pa - 0x800, first_state(),
            memcmp(before, ram + (l.load_start - m.ram_base), kept) ? "CHANGED" : "unchanged");
