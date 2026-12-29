@@ -354,7 +354,7 @@ for step in $steps; do
         export UVM_VMM_CPU_MODEL=306a9
         disk=terminal; [ $step = old-terminal ] || { disk=old-cached; export GROW=1024 MAKING=900 MAKERS=4 MAKING_MB=4096; }
         VERSION=$version base && { [ $step = old-terminal ] || ./recovery programs "apple/$version/disk.img" | grep -E '^/(bin|sbin|usr|System|Applications)/' | grep -v '/share/\|/Extensions/' > guest/programs.txt; } &&
-          made_base $disk old-terminal.sh $([ $step = old-terminal ] || echo programs.txt)
+          made_base $disk old-terminal.sh $([ $step = old-terminal ] || echo programs.txt; [ $step$version != old-cached10.12.6 ] || echo uvm-stubs)
         there=$?; unset GROW MAKING MAKERS MAKING_MB; rm -f guest/programs.txt
         cp results/$disk-base.txt "results/$step-$version-base.txt" 2> /dev/null
         [ $there = 0 ] || { echo "$step: no base of $version, $(tail -1 results/$disk-base.txt)"; continue; }

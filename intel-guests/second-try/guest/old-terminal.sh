@@ -34,9 +34,13 @@ cp /var/root/.bash_profile /var/root/.profile
 # With a list of programs behind this script: a cache of the libraries that they use, as a full macOS has one and recoveries don't.
 paths=/private/var/db/dyld/shared_region_roots/uvm.paths
 mkdir -p ${paths%/*}
-dd if=/s bs=1048576 skip=1 2> /dev/null | tr -d '\000' > $paths
+dd if=/s bs=1048576 skip=1 count=1 2> /dev/null | tr -d '\000' > $paths
 if [ -s $paths ]; then
   echo "UVM-CACHE of the libraries of $(wc -l < $paths) programs"
+  # 10.12's tool leaves out each library that names a missing one, also one that it may do without: uvm-stubs puts empty ones there.
+  dd if=/s bs=1048576 skip=2 count=1 of=/uvm-stubs 2> /dev/null
+  [ -z "$(head -c 4 /uvm-stubs | tr -d '\000')" ] || { chmod +x /uvm-stubs; /uvm-stubs / /usr/lib /System/Library; }
+  rm -f /uvm-stubs
   update_dyld_shared_cache -force -arch x86_64 > /var/root/cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
   grep -v "can't use root" /var/root/cache.txt | cut -c1-200 | tail -40 || true
   [ -s /private/var/db/dyld/dyld_shared_cache_x86_64 ]
