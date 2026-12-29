@@ -19,7 +19,7 @@ cp "$work/source/LICENSE" "$out/LICENSE.engine"
 target=aarch64-unknown-linux-gnu host=$SWIFT/amd64/usr/bin root=$SWIFT/arm64
 cat > "$out/cc" <<-END
 	#!/bin/sh
-	exec "$host/clang" -target $target --sysroot="$root" -march=armv8.5-a+crc -isystem "$root/usr/lib/swift/Block" "\$@"
+	exec "$host/clang" -target $target --sysroot="$root" -march=armv8.5-a+crc -Xclang -target-feature -Xclang -rcpc-immo -isystem "$root/usr/lib/swift/Block" "\$@"
 END
 cat > "$out/link" <<-END
 	#!/bin/bash
@@ -28,7 +28,8 @@ cat > "$out/link" <<-END
 END
 chmod +x "$out/cc" "$out/link"
 
-mon=(-target arm64-apple-macos11 -march=armv8.5-a+crc)
+# QEMU 8.2 writes elsewhere with stlur, so no build that runs in it may hold one
+mon=(-target arm64-apple-macos11 -march=armv8.5-a+crc -Xclang -target-feature -Xclang -rcpc-immo)
 "$host/clang" "${mon[@]}" -O2 -ffreestanding -fno-builtin -fno-stack-protector -mgeneral-regs-only -fno-unwind-tables \
 	-fno-asynchronous-unwind-tables -ffixed-x18 -I"$out/include" -c "$hh/Monitor/monitor.c" -o "$work/monitor.o"
 "$host/clang" "${mon[@]}" -c "$hh/Monitor/vectors.s" -o "$work/vectors.o"

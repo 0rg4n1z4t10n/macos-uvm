@@ -414,7 +414,15 @@ The first try, to write to the system's own disk, was wrong for all but 10.15: *
 | 10.11.6 | 5.5 and 5.4 s | 6.4 and 6.2 s | shell after 7 to 8 s |
 | 10.12.6 (14:26 UTC, little other work) | 12.0 and 10.7 s | | shell after 19.6 to 21.5 s |
 
-In 10.7.5 the shell itself comes 0.8 s later than it did, though the window comes sooner; not explained. In 10.11.6 the bar of Apple's start picture stays on the screen below Terminal's window, and half of its time nobody works: all its programs together use some 2.5 s of processor time.
+**All six without the half seconds** [M, 29 December, 16:50 UTC, second and third start of each, shell in Terminal]. With another VM beside them the same starts took 1 to 2.5 s longer an hour before:
+
+| 10.7.5 | 10.8.5 | 10.9.5 | 10.10.5 | 10.11.6 | 10.12.6 |
+|---|---|---|---|---|---|
+| 2.67 and 2.45 s | 1.60 and 1.36 s | 2.03 and 1.84 s | 2.37 and 1.90 s | 3.26 and 2.90 s | 3.36 and 3.03 s |
+
+10.13.6's window is there after 2.55 to 2.75 s now, 10.14.6's after 3.25 to 3.40 and 10.15.7's after 1.94 to 2.08 [M, with other VMs beside]. In 10.11.6 Terminal still wrote 68 KB to the serial line, a complaint about each font that the recovery lacks; that is our test's fault and is gone, not measured yet.
+
+In the first round after the cure, in 10.7.5, the shell itself came 0.8 s later than it did, though the window comes sooner; not explained. In 10.11.6 the bar of Apple's start picture stays on the screen below Terminal's window, and half of its time nobody works: all its programs together use some 2.5 s of processor time.
 
 **All of 10.8.5 runs** on the M5 Max since 29 December [M]: Apple's installer puts it on a disk in the VM in 7 min 14 s. The third and fourth start have a shell in Terminal after 4.8 and 4.5 s, its prompt on the screen after 6.1 and all of the desktop after 6.9; the second still sets things up and needs 8.6. **All of 10.7.5 runs** the same way: 3 min 40 s for the installer, a shell in Terminal after 9.0 s at the second start and 4.6 and 5.1 at the next two. What the installers
 wanted beyond its own files:
@@ -440,6 +448,7 @@ All are environment variables of the VMM that begin with `UVM_VMM_ENGINE_`. A us
 | `CODE=0` | The kept file brings models only, not the finished code of the last start |
 | `ORDER=0` | A page's pieces lie in the order in which they were first needed, not in the program's |
 | `JOINS=0`, `TAGS=0`, `INSIDE=0` | Calls into another page go through the table; so without comparing a tag; the monitor in the VM asks the host for each translation |
+| `GUESS=0` | Jumps and calls through a pointer, in the kernel and the shared libraries, look their target up each time and don't remember the first |
 | `RESUME=0` | After a page fault a program goes on at a piece of its own, not in the middle of the one it was in |
 | `DENSE=0` | Flags exact at each instruction that can fault, and no shorter forms |
 | `SHARE=0` | Each process has translations of its own |
@@ -462,6 +471,7 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - 10.14.6's recovery with its system's disk left read-only doesn't end: `shutdown` stops at taking that disk out. The test ends the VM with `reboot -q`.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
+- 10.11.6's Recovery: one start of five on 29 December never got as far as Terminal. Its window server did not come up, and all processors were idle. Cause not known.
 - 10.11.6's and 10.12.6's Recovery: the bar of Apple's start picture stays on the screen beside Terminal's window.
 - The list of fonts is made once for a base. Fonts that are added to the base later need a new one; nothing checks that yet.
 - The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself now looks at `is_ram` there and goes again (`patches/kept.patch`), from the next build of it for the Mac on; our side's second try goes then.
