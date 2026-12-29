@@ -1,0 +1,233 @@
+# One small job for each bundled app, for "uvm-apps do OUT bundled.txt". First version, written before any of it ran: names of buttons and texts are from what's known of macOS 13 to 26, so a job that fails says at
+# first as much about this file as about the app. Steps: file, with, key, type, wait, menu A | B, click, press, maybe, see, holds, can't (guest/bundled.m).
+# "see" of something that's there before the app did anything proves little: those are marked "weak".
+
+app Calculator
+key escape
+type 12+30=
+see 42
+
+app TextEdit
+file /tmp/uvm-text.txt | first line\n
+with /tmp/uvm-text.txt
+key cmd+down
+type second line 42
+key cmd+s
+holds /tmp/uvm-text.txt | second line 42
+
+app Terminal
+type echo uvm-$((40+2)) > /tmp/uvm-terminal
+key return
+holds /tmp/uvm-terminal | uvm-42
+
+app Safari
+file /tmp/uvm-page.html | <title>none</title><body><p id=a>none</p><script>document.title="uvm title "+(40+2);document.getElementById("a").textContent="uvm page "+(6*7)</script>\n
+with /tmp/uvm-page.html
+maybe Continue
+see uvm page 42
+
+app Web Browser
+file /tmp/uvm-page.html | <title>none</title><body><p id=a>none</p><script>document.title="uvm title "+(40+2);document.getElementById("a").textContent="uvm page "+(6*7)</script>\n
+with /tmp/uvm-page.html
+see uvm page 42
+
+app Preview
+file /tmp/uvm-doc.pdf | %PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n4 0 obj<</Length 46>>stream\nBT /F1 24 Tf 40 100 Td (uvm paper 42) Tj ET   \nendstream endobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R/Size 6>>\n%%EOF\n
+with /tmp/uvm-doc.pdf
+see uvm paper 42
+
+app Script Editor
+maybe New Document
+key cmd+n
+type do shell script "echo script-$((40+2)) > /tmp/uvm-script"
+key cmd+r
+holds /tmp/uvm-script | script-42
+
+app Notes
+maybe Continue
+key cmd+n
+type uvm note 42
+see uvm note 42
+
+app Reminders
+maybe Continue
+key cmd+n
+type uvm reminder 42
+key return
+see uvm reminder 42
+
+app Stickies
+key cmd+n
+type uvm sticky 42
+see uvm sticky 42
+
+app Calendar
+maybe Continue
+key cmd+n
+type uvm meeting 42 tomorrow at 10
+key return
+see uvm meeting 42
+
+app Contacts
+maybe Continue
+key cmd+n
+type Uvmina
+key tab
+type Fortytwo
+key cmd+s
+see Uvmina
+
+app System Settings
+click General
+see About
+
+app System Preferences
+press General
+see Appearance
+
+app Activity Monitor
+see kernel_task
+
+app Disk Utility
+see Macintosh HD
+
+app System Information
+maybe More Info…
+see macOS
+
+app Console
+see Crash Reports
+
+app Keychain Access
+maybe Open Keychain Access
+see login
+
+app Font Book
+see Helvetica
+
+app QuickTime Player
+with /System/Library/Sounds/Ping.aiff
+see Ping
+
+app Dictionary
+type bicycle
+key return
+see wheels
+
+app Clock
+maybe Continue
+click World Clock
+see Cupertino
+
+app Weather
+maybe Continue
+wait 5
+see °
+
+app Maps
+maybe Continue
+wait 3
+key cmd+f
+type Lisbon
+key return
+see Portugal
+
+app Stocks
+maybe Continue
+wait 5
+see AAPL
+
+app Automator
+maybe New Document
+press Workflow
+press Choose
+see Actions
+
+app Shortcuts
+maybe Continue
+see All Shortcuts
+
+app ColorSync Utility
+menu Window | Profiles
+see sRGB
+
+app Grapher
+press Choose
+type y=x
+see x
+
+# Weak: only that the first view has its contents.
+app Freeform
+maybe Continue
+see All Boards
+
+app Photos
+maybe Get Started
+maybe Continue
+see Library
+
+app Podcasts
+maybe Continue
+wait 5
+see Home
+
+app Books
+maybe Get Started
+maybe Continue
+see Library
+
+app Music
+maybe Start Listening
+maybe Continue
+see Library
+
+app Tips
+wait 5
+see Tips
+
+app App Store
+maybe Continue
+wait 5
+see Discover
+
+app Audio MIDI Setup
+see Audio Devices
+
+app Print Center
+see Printers
+
+app Photo Booth
+can't the VM has no camera
+
+app FaceTime
+can't it needs an Apple Account, a camera and a microphone
+
+app Messages
+can't it needs an Apple Account
+
+app FindMy
+can't it needs an Apple Account
+
+app Phone
+can't it needs an iPhone nearby and an Apple Account
+
+app iPhone Mirroring
+can't it needs an iPhone nearby
+
+app Home
+can't it needs an Apple Account and devices at home
+
+app VoiceMemos
+can't the VM has no microphone
+
+app Image Playground
+can't it needs Apple Intelligence, which a VM doesn't get
+
+app Bluetooth File Exchange
+can't the VM has no Bluetooth
+
+app AirPort Utility
+can't it needs a base station of Apple's nearby
+
+app Boot Camp Assistant
+can't it's for Intel Macs

@@ -25,3 +25,4 @@ com.apple.TextInputMenuAgent
 com.apple.TextInputSwitcher
 com.apple.WindowManager.agent
 com.apple.backgroundtaskmanagement.agent
+com.apple.tcc.AuthorizationPromptService

@@ -85,6 +85,7 @@ FRAMEWORK CGEventRef CGEventCreateMouseEvent(CGEventSourceRef, CGEventType, CGPo
 FRAMEWORK CGEventRef CGEventCreateKeyboardEvent(CGEventSourceRef, CGKeyCode, bool down);
 FRAMEWORK CGEventRef CGEventCreateScrollWheelEvent(CGEventSourceRef, uint32_t unit, uint32_t wheels, int32_t wheel1, ...);
 FRAMEWORK void CGEventSetFlags(CGEventRef, CGEventFlags);
+FRAMEWORK void CGEventKeyboardSetUnicodeString(CGEventRef, unsigned long length, const uint16_t *text);
 FRAMEWORK void CGEventSetIntegerValueField(CGEventRef, uint32_t field, int64_t);
 FRAMEWORK void CGEventSetLocation(CGEventRef, CGPoint);
 FRAMEWORK void CGEventPost(uint32_t tap, CGEventRef);
