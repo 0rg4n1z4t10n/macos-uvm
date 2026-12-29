@@ -161,16 +161,19 @@ static atomic_bool short_of_room, short_of_disk;
 #define NEARLY_FULL "The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted."
 #define DISK_SHORT "The Mac's disk is nearly full, perhaps because its user downloads something. Please delete what this session can spare. What makes its folder grow is ended, and no new download begins until there is room."
 
-/* When and how the memory limit last ended what ran, for the commands of the next ten minutes. */
+/* What a command hears before it runs: for ten minutes that the memory limit ended what ran, and whether there is room for files. */
 static atomic_llong memory_at, memory_used;
-static const char *memory_note(char *to, size_t room) {
-    char at[16];
+static const char *note(char *to, size_t room) {
+    char at[16], memory[256] = "";
     time_t t = (time_t)atomic_load(&memory_at);
-    if (!t || time(NULL) > t + ROOM_SECONDS) return NULL;
-    strftime(at, sizeof at, "%H:%M:%S", localtime(&t));
-    snprintf(to, room, "At %s the session's programs used %.1f GB of memory together, more than the %.0f GB allowed, and were ended. Over it again within %d seconds, the session ends.", at,
-             (double)atomic_load(&memory_used) / (1 << 30), (double)now.most_memory / (1 << 30), MEMORY_SECONDS);
-    return to;
+    const char *files = atomic_load(&short_of_disk) ? DISK_SHORT : atomic_load(&short_of_room) ? NEARLY_FULL : "";
+    if (t && time(NULL) <= t + ROOM_SECONDS) {
+        strftime(at, sizeof at, "%H:%M:%S", localtime(&t));
+        snprintf(memory, sizeof memory, "At %s the session's programs used %.1f GB of memory together, more than the %.1f GB allowed, and were ended. Over it again within %d seconds, the session ends.", at,
+                 (double)atomic_load(&memory_used) / (1 << 30), (double)now.most_memory / (1 << 30), MEMORY_SECONDS);
+    }
+    snprintf(to, room, "%s%s%s", memory, *memory && *files ? " " : "", files);
+    return *to ? to : NULL;
 }
 
 static void memory_is_over(int is, long long used, long long largest, int programs) {
@@ -178,7 +181,7 @@ static void memory_is_over(int is, long long used, long long largest, int progra
     if (is != MEMORY_ENDS_PROGRAMS) return;
     atomic_store(&memory_used, used), atomic_store(&memory_at, (long long)time(NULL));
     if (!end_all(mark, not_ours)) return passed("its programs used more memory than is allowed together, and not all could be ended");
-    say("%d programs used %.1f GB of memory together, more than the %.0f GB allowed, the largest %.1f GB, so what ran in the session was ended. The session stays open", programs, (double)used / (1 << 30),
+    say("%d programs used %.1f GB of memory together, more than the %.1f GB allowed, the largest %.1f GB, so what ran in the session was ended. The session stays open", programs, (double)used / (1 << 30),
         (double)now.most_memory / (1 << 30), (double)largest / (1 << 30));
 }
 
@@ -351,11 +354,11 @@ static pid_t start(const char *const *argv, int in, int out, int err) {
 static void *one_connection(void *arg) {
     static atomic_int number;
     int c = (int)(intptr_t)arg, said[2], n = atomic_fetch_add(&number, 1) + 1, slot = -1;
-    char note[256];
+    char told[768];
     if (pipe(said)) return close(c), NULL;
     pthread_mutex_lock(&children_lock);
     for (int i = 0; i < COUNT(children) && slot < 0; i++) if (!children[i]) slot = i;
-    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, atomic_load(&short_of_disk) ? DISK_SHORT : atomic_load(&short_of_room) ? NEARLY_FULL : memory_note(note, sizeof note), NULL}, c, c, said[1]));
+    pid_t p = slot < 0 || atomic_load(&closing) ? 0 : (children[slot] = start((const char *const[]){now.server, now.key, folder_is, note(told, sizeof told), NULL}, c, c, said[1]));
     pthread_mutex_unlock(&children_lock);
     close(c), close(said[1]);
     say(p ? "connection %d opens" : "connection %d can't be served", n);
