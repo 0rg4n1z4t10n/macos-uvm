@@ -11,6 +11,13 @@ touch /var/run/rc.cdrom.done
 launchctl load -D system
 sleep 9999999
 RC
+# 10.13 and 10.14 tell a recovery by a disk that can't be written, so theirs stays so, and /private/var goes into memory.
+case $(sw_vers -productVersion) in 10.1[34]*)
+  part 4 /usr/local/uvm/var-in-memory
+  . /usr/local/uvm/var-in-memory
+  sed -i '' 's|^mount -uw /$|. /etc/uvm-var.sh; RAMDisk /var/log; RAMDisk /Volumes 1024; RAMDisk /System/Installation 1024|' /etc/rc.cdrom
+  sed -n 3p /etc/rc.cdrom ;;
+esac
 mkdir -p /var/log/dm /var/root/Library/Keychains /var/root/Library/Containers /var/tmp/RecoveryTemp /var/tmp/InstallerCookies /var/tmp/OSISPredicateUpdateProductTemp
 mkdir -p -m 1777 /var/db/mds
 /usr/sbin/kextcache -system-caches || echo "kextcache: $?"
@@ -23,9 +30,4 @@ for job in com.apple.apsd com.apple.icloud.findmydeviced com.apple.findmydeviced
   [ -e "$job.plist" ] && mv "$job.plist" /usr/local/uvm/apple/ && echo "out: $job" || echo "no file for $job"
 done
 cd /
-# 10.14's CoreText calls a library that its recovery hasn't got, unless the disk is read-only: that is how it tells a recovery. Ours can be written, see otsvg.c.
-if [ "$(sw_vers -productVersion | cut -d. -f1-2)" = 10.14 ] && [ ! -e /System/Library/PrivateFrameworks/OTSVG.framework ]; then
-  mkdir -p /System/Library/PrivateFrameworks/OTSVG.framework/Versions/A
-  part 4 /System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG
-fi
 return

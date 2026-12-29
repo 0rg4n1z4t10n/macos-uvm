@@ -33,6 +33,7 @@ part 3 /usr/local/uvm/changes
 </plist>
 END
 /bin/chmod 644 /System/Library/LaunchDaemons/com.github.uvm.agent.plist
+[ ! -e /etc/uvm-var.sh ] || pack_var
 /bin/rm /s
 /bin/sync
 echo UVM-BASE made

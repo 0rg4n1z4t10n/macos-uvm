@@ -385,7 +385,9 @@ Two faults of the round before, cured: macOS asked what to do with "an unreadabl
 
 What was cut: the window server of those releases waits until no driver is busy any more. `IOBluetoothFamily` looks for a Bluetooth chip for 30 s, and `ACPI_SMC_PlatformPlugin` waits 5 s for a driver that a VM doesn't have; both aren't started now, in 10.7 to 10.12. Apple's `preheat.sh`, which reads a few hundred libraries ahead for a DVD's sake, is off (some 5 s). In 10.8.5 the kernel panics when `ApplePolicyControl`, a driver for Macs with two graphics cards, starts and reads through a null pointer; it's left out too.
 
-Next to be cut: Apple's `/etc/rc.cdrom` lays a small memory disk over each of 12 to 16 folders that programs write to, one after the other, as a DVD can't be written. That is 1.9 s in 10.8.5 and 3.4 s in 10.12.6 of each start [M]. Our disk can be written, so the fast start does without; not measured yet. The larger part is the missing library cache: 1.5 million blocks translated in 10.8.5's start and 2.4 million in 10.12.6's, for a single window.
+Next to be cut: Apple's `/etc/rc.cdrom` lays a small memory disk over each of 12 to 16 folders that programs write to, one after the other, as a DVD can't be written. That is 1.9 s in 10.8.5 and 3.4 s in 10.12.6 of each start [M]. One disk for all of them does as well (`guest/var-in-memory`); not measured yet.
+
+The first try, to write to the system's own disk, was wrong for all but 10.15: **programs tell a recovery by a system disk that can't be written.** 10.14.6's CoreText then calls `OTSVG`, a library that its recovery lacks, and Terminal ends (`IsBaseSystem`). 10.13.6's font service puts itself into a sandbox whose rules its recovery lacks and ends every ten seconds, so Terminal waits for ever (`libATSServer`). Both read on Linux, both seen in every start on the M5 Max [M, 8 and 5 starts]. The cure isn't run yet. The larger part is the missing library cache: 1.5 million blocks translated in 10.8.5's start and 2.4 million in 10.12.6's, for a single window.
 
 **All of 10.7.5 and 10.8.5** (read on Linux, not installed yet). Apple offers both installers on its support pages (106383 and 106387), 4.7 and 4.4 GB. They hold 40 to 60 packages and a list with conditions in place of one package. So there Apple's own `installer`, which their recoveries have, puts them on the new disk. It starts by a hook that Apple left in `/etc/rc.install` for its own network installations: a script named `/etc/rc.cdrom.preWS` or `/etc/rc.cdrom.postWS`, before and after the window server. The same hook opens Terminal alone in the recoveries of 10.7.5 to 10.12.6, in place of the language window. The packages' signature is good; Apple's certificate on them ran out in 2019, so it's checked for the day it was made.
 
@@ -394,14 +396,13 @@ Next to be cut: Apple's `/etc/rc.cdrom` lays a small memory disk over each of 12
 Pedro's word of 28 December: move fast here, then fix everything before a merge.
 
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
-- 10.14.6's recovery with Terminal alone: CoreText calls `OTSVG`, which that recovery lacks, unless the system's disk is read-only. By that it tells a recovery from a full macOS (`IsBaseSystem`, read on Linux), and ours can be written. An empty stand-in of ours takes the call ([`otsvg.c`](../../intel-guests/stubs/otsvg.c)). Other programs may ask the same way. Not run yet.
 - `small` leaves out eleven services; which programs miss them isn't tested.
 - The engine with several processors: an instruction across two pages, of which another processor maps the second one just then, is handed back as "outside RAM" (`monitor.c`, after `HC_TRANSLATE`). Our side now has it tried again, where our interpreter doesn't know the instruction; before, that program died of an illegal instruction, seen once in 10.12.6. The engine itself now looks at `is_ram` there and goes again (`patches/kept.patch`), from the next build of it for the Mac on; our side's second try goes then.
 - One first start on a new disk took 36 s and not 10; not explained.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
 - 10.9.5 and older need 5 s more to a single-user shell: Apple's own wait there, see above. A usual start doesn't have it.
 - Windows are tried in 10.15.7 and, with Terminal alone, in the recoveries of 10.8.5 to 10.12.6.
-- The fast start of 10.7 to 10.12 writes to the disk where Apple's writes to memory disks, so what programs leave there is there at the next start (`old-terminal.sh` empties `/var/run` and `/tmp`).
+- 10.15.7's recovery still runs from a disk that can be written, by which programs may take it for a full macOS. None did so far.
 - The installed 10.7.5 and 10.8.5 have three drivers' lists of what they fit renamed on their disk (`install-old.sh`), so no Bluetooth there.
 - In the full 10.15.7 only Terminal, Finder and the Dock have been looked at. No other program was opened.
 - The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM. They also set the flag that Apple's own test systems have (0x10); what else follows it isn't known.

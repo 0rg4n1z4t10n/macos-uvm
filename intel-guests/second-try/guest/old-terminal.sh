@@ -7,9 +7,14 @@ set -ex
 # Reading the libraries ahead, for a DVD's sake; and 10.12's progress bar, which lies over all until the language window ends it.
 [ ! -e /System/Installation/CDIS/preheat.sh ] || chmod -x /System/Installation/CDIS/preheat.sh
 for f in /System/Library/LaunchDaemons/com.apple.InstallerProgress.plist /System/Library/LaunchAgents/com.apple.InstallerProgress.la.plist; do [ ! -e $f ] || mv $f /var/root/; done
-# /etc/rc.cdrom puts 16 small memory disks over the folders that programs write to, 3.4 s on 10.12's way to its windows: the disk itself can be written here.
-sed -i '' -e 's|^mount -u -o ro /$|mount -uw /; rm -rf /private/var/run/* /private/tmp/* /private/var/tmp/*|' -e '/^RAMDisk()/{n;s/{/{ return 0/;}' /etc/rc.cdrom
-grep -c '^{ return 0\|^mount -uw' /etc/rc.cdrom || true
+# /etc/rc.cdrom puts 12 to 16 small memory disks over the folders that programs write to, 3.4 s on 10.12's way to its windows. One does as well.
+dd if=/s of=/v bs=1048576 skip=1 count=1 2> /dev/null
+. /v
+rm /v
+sed -i '' '/^RAMDisk \/var\/log/i\
+. /etc/uvm-var.sh
+' /etc/rc.cdrom
+grep -n 'uvm-var\|^mount\|RAMDisk /' /etc/rc.cdrom
 # The drivers that the window server would wait for, and one that 10.8 stops at: run.sh takes them out of the kernel file, this keeps the loader of drivers
 # from starting them.
 e=/System/Library/Extensions
@@ -28,17 +33,17 @@ chmod 755 /etc/rc.cdrom.postWS
 cat > /var/root/.bash_profile << 'END'
 echo UVM-SHELL in Terminal > /dev/console
 sw_vers; ls /
-[ -e /var/tmp/uvm-end ] || { touch /var/tmp/uvm-end; (sleep 15; ps -axo pid,time,comm | sort -k2 -r | head -40; df -k; echo UVM-END; sync; reboot -q) > /dev/console 2>&1 & }
+[ -e /var/tmp/uvm-end ] || { touch /var/tmp/uvm-end; (sleep 15; mount; ps -axo pid,time,comm | sort -k2 -r | head -40; df -k; echo UVM-END; sync; reboot -q) > /dev/console 2>&1 & }
 END
 cp /var/root/.bash_profile /var/root/.profile
 # With a list of programs behind this script: a cache of the libraries that they use, as a full macOS has one and recoveries don't.
 paths=/private/var/db/dyld/shared_region_roots/uvm.paths
 mkdir -p ${paths%/*}
-dd if=/s bs=1048576 skip=1 count=1 2> /dev/null | tr -d '\000' > $paths
+dd if=/s bs=1048576 skip=2 count=1 2> /dev/null | tr -d '\000' > $paths
 if [ -s $paths ]; then
   echo "UVM-CACHE of the libraries of $(wc -l < $paths) programs"
   # 10.12's tool leaves out each library that names a missing one, also one that it may do without: uvm-stubs puts empty ones there.
-  dd if=/s bs=1048576 skip=2 count=1 of=/uvm-stubs 2> /dev/null
+  dd if=/s bs=1048576 skip=3 count=1 of=/uvm-stubs 2> /dev/null
   [ -z "$(head -c 4 /uvm-stubs | tr -d '\000')" ] || { chmod +x /uvm-stubs; /uvm-stubs / /usr/lib /System/Library; }
   rm -f /uvm-stubs
   update_dyld_shared_cache -force -arch x86_64 > /var/root/cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
@@ -47,7 +52,8 @@ if [ -s $paths ]; then
   grep -c '^/' /private/var/db/dyld/dyld_shared_cache_x86_64.map || true
 fi
 rm -f $paths
-ls -l /private/var/db/dyld
+pack_var
+ls -l /private/dyld
 df -m /
 rm /s
 sync
