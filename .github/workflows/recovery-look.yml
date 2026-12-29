@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 114
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 115
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,21 +15,13 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [10.9.5, 10.10.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6] }
+      matrix: { version: [10.8.5, 10.9.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6, 10.15.7] }
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip > /dev/null
           mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
-          v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-260} | sed "s/^/GOT|$v|/"; }
+          v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-120} | sed "s/^/GOT|$v|/"; }
           bash k/fetch.sh $v base.dmg 2>&1 | tail -1 | g; k/recovery disk base.dmg base.raw > /dev/null; mkdir r; 7z x -y -or base.raw > /dev/null 2>&1; cd r/*/ || ls r | g
-          grep -rIil keychain etc private/etc System/Library/LaunchDaemons System/Library/LaunchAgents System/Installation usr/libexec 2> /dev/null | grep -v 'lproj\|\.strings' | head -40 | g
-          grep -rIn -i 'keychain' private/etc etc System/Library/LaunchDaemons 2> /dev/null | head -30 | g
-          grep -rIn 'HOME\|EnvironmentVariables' private/etc etc System/Library/LaunchDaemons System/Library/LaunchAgents 2> /dev/null | head -30 | g
-          ls -la Library/Keychains private/var/root private/var/root/Library Library/Security Library/Preferences 2>&1 | head -60 | g
-          for f in Library/Preferences/com.apple.security*.plist private/var/root/Library/Preferences/*.plist; do [ -f "$f" ] && echo "$f $(strings -n 5 "$f" | head -12 | tr '\n' ' ')" | g; done
-          find System/Installation Applications System/Library/CoreServices System/Library/PrivateFrameworks/{Safari,OSInstaller,IASUtilities,Install}* Library Install* -type f -size +8k 2> /dev/null | while read -r f; do head -c 4 "$f" | od -An -tx1 | grep -q 'cf fa ed fe\|ca fe ba be' || continue; n=$(strings -n 6 "$f" | grep -i 'SecKeychainCreate\|SecKeychainSet\|SecKeychainCopyD\|SecKeychainGetUser\|SecKeychainSetUser\|SecItemAdd\|SecItemCopyM\|SecKeychainFind\|SecKeychainOpen\|KeychainResetLogin\|login.keychain\|__OSINSTALL_ENV' | sort -u | tr '\n' ' '); [ -z "$n" ] || echo "$f: $n"; done | g 400
-          strings -n 6 System/Library/Frameworks/Security.framework/Versions/A/Security | grep -i 'OSINSTALL\|login\.keychain\|Keychain Not Found\|SecurityUIAgent\|keychain-reset\|NoUI\|headless' | head -20 | g
-          find . -iname '*keychain*' -not -path '*.lproj*' | head -40 | g
-          cat private/etc/rc.cdrom 2> /dev/null | grep -n 'RAMDisk\|mkdir\|security\|root' | head -60 | g; ls private/etc/rc.* | g
+          for f in private/etc/rc.install private/etc/rc.cdrom; do echo "== $f $(wc -l < $f)"; grep -n '^ *#[^!]' $f; grep -no '/[A-Za-z/]*bin/[a-z_A-Z]*\|/usr/libexec/[a-z_A-Z]*\|launchctl [a-z]* [^;&|]*\|rc\.[a-zA-Z.]*' $f; done | g
