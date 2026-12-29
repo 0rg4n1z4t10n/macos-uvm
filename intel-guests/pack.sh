@@ -12,7 +12,7 @@ tools=${TOOLS:-$work/tools}; mkdir -p "$tools"
 command -v llvm-objdump > /dev/null || PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | sort -V | tail -1)
 if [ -z "${ZIG:-}" ]; then
   [ -d "$tools/zig" ] || python3 -m pip install -q --target "$tools/zig" ziglang==0.15.2
-  ZIG=$tools/zig/ziglang/zig
+  ZIG=$tools/zig/ziglang/zig; export PYTHONPATH=$tools/zig
 fi
 if [ -z "${CCTOOLS:-}" ]; then
   CCTOOLS=$tools/cctools
