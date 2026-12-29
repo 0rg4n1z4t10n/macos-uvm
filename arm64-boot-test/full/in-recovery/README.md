@@ -36,6 +36,6 @@ Recovery's kernel, our process 1 and the few jobs of Recovery that we keep, but 
 
 The data volume's folders and the user records (the newest step) cost about 0.06 s of that.
 
-Fourth round of all 57 apps in Applications and Utilities, 29 December: 46 open, draw and answer. Migration Assistant wasn't tried. Messages, Preview and QuickTime Player show no window, as after a login. The other seven are in [broken.md](../../../docs/apple-silicon/broken.md).
+Fourth round of all 57 apps in Applications and Utilities, 29 December: 46 open, draw and answer. Migration Assistant wasn't tried. Messages, Preview and QuickTime Player show no window, as after a login. Of the 45 small jobs that need no network and no account (`uvm-apps do OUT bundled.txt --direct`), 27 are done. In ten the test itself was wrong: it hands sandboxed apps a file without the right to it, looks for "test note" where macOS writes "Test note", or was too old for the step. Eight are left: Chess, Journal, Music and System Settings as above, and Clock, Podcasts, Script Editor and Ticket Viewer, not explained yet. The other seven are in [broken.md](../../../docs/apple-silicon/broken.md).
 
 How the crash reports were found: an app that starts 6 s later opens its window after 0.5 s instead of 1.6. `dtrace`, started by `folders.sh` before launchd, then showed what each processor did in every 0.2 s and what the app waited for, the pasteboard's service (0.6 s) and Apple events' (0.4 s). Both were only slow to start on busy processors.
