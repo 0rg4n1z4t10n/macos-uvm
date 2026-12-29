@@ -57,10 +57,10 @@ One entry per app and version, newest macOS first. Other programs read it, so th
 | `name`, `path`, `id`, `version`, `build` | From the app itself |
 | `kind` | `app`, `agent` or `background` |
 | `macos`, `system` | The version; `full`, `recovery` or `both` |
-| `state` | `{"full": ..., "recovery": ...}`: `works`, `opens` (its job unchecked), `opens, rest not testable`, `fails: ` and how, `helper: ` and what it did (agents without a window), `helper: ` and what it did (agents without a window), `helper: ` and what it did (agents without a window), `helper: ` and what it did (agents without a window), `not tested`, `not there` |
+| `state` | `{"full": ..., "recovery": ..., "recovery start": ...}`, the last for the full system on recovery's start and only where it was tried: `works`, `opens` (its job unchecked), `opens, rest not testable`, `fails: ` and how, `helper: ` and what it did (agents without a window), `helper: ` and what it did (agents without a window), `helper: ` and what it did (agents without a window), `helper: ` and what it did (agents without a window), `not tested`, `not there` |
 | `recovery lacks`, `services recovery lacks`, `test VM lacks`, `may use` | Only where there's something to say |
 
-An app of the full system that recovery hasn't is `not there` in recovery until the second half gives it to recovery.
+An app of the full system that recovery hasn't is `not there` in recovery; `recovery start` says how it does with the full system's disk (the second half, below).
 
 ## The test, the same for each app and version
 
@@ -96,14 +96,26 @@ For these, pass 1 still counts. Their state is "opens, rest not testable", which
 
 ## The second half: the full system's apps in recovery
 
-Files of the same release only, as a layer on recovery, noted per app. By the libraries that a program names itself, the order suggests itself:
+**What had to be added is the same for every app: the full system's own disk, read-only, of the same release.** Recovery's kernel and our first process start, and the full system's disk then takes the place of `/`. No app is copied or changed. Lists of files per app and folders laid over recovery's were tried first and given up: too large, and paths that apps and Apple's sandbox rules don't expect. How it's done and why each step is there: `arm64-boot-test/full/in-recovery/README.md` on the Apple silicon branch; it's a lab way so far.
 
-1. **Nothing missing:** in 26.6.2 for example Stickies, Font Book and Archive Utility.
-2. **One or two:** TextEdit, Dictionary, Console, Script Editor, Digital Color Meter, Keychain Access.
-3. **Six to twenty:** Calculator, Chess, Audio MIDI Setup, Preview, System Settings.
-4. **Thirty and more:** Mail, Photos, Maps, News. Here the full library cache is likely the shorter way.
+So this is recovery's quick start with the full system's files, without a login. Recovery's own small library cache isn't enough for most of these apps.
 
-Calculator and Safari of the full 27.3.1 already open in recovery this way, in the boot test app. Whether they do all of their work is for pass 2 to say.
+27.3.1 on an M5 Max, 29 December 2026, 78 of the full system's programs tried:
+
+| State | | |
+|---|---|---|
+| works | 36 | their own job is done, the same list of jobs as in the full system |
+| opens | 6 | App Store, Dictionary, Maps, News, Stocks, Weather: the VM had no network |
+| opens, rest not testable | 23 | |
+| fails: hangs | 5 | Chess, FaceTime, Journal, Music, Phone |
+| fails: doesn't do its job | 5 | Clock, Keychain Access, Podcasts, Safari, Script Editor |
+| fails: ended by itself, no window | 2 | System Settings; Messages |
+| not tested | 1 | Migration Assistant |
+
+- **What works in the full system and not here:** Chess, Clock, Journal, Keychain Access, Music, Podcasts, Safari, Script Editor, System Settings. Several lack what only a login gives: Clock its first cities, Keychain Access the login keychain, Chess a service that waits for the first unlock.
+- **Podcasts** may be the test's fault: the picture shows the "Home" that the test didn't find.
+- **Menus:** 35 apps drew and answered, but the test couldn't open a menu. That's the start's fault, not one app's, and isn't explained. They count as opened here, and only a done job counts as "works".
+- **Not tried yet:** 20 apps of the 98, all in CoreServices, and every agent but one.
 
 ## Sources
 

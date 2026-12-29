@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """merge.py FOLDER OUT.json [RESULTS]: catalogue.py's lists of single versions (FOLDER/VERSION.json) as one list, newest first, with what a test VM can't give and how far each app is tested. Prints the counts and the table of
-docs/apps/bundled.md. Without FOLDER/VERSION.json the entries of a version stay as OUT.json has them. RESULTS holds uvm-apps' lines as VERSION-full.jsonl, VERSION-recovery.jsonl and, for the jobs, VERSION-full-do.jsonl."""
+docs/apps/bundled.md. Without FOLDER/VERSION.json the entries of a version stay as OUT.json has them. RESULTS holds uvm-apps' lines as VERSION-full.jsonl, VERSION-recovery.jsonl, "VERSION-recovery start.jsonl" (the full system on Recovery's start) and, for the jobs, VERSION-full-do.jsonl."""
 import json, pathlib, re, sys
 
 # What the main job of an app needs and a test VM hasn't: by hand, since a right in a program says only what it may use.
@@ -40,7 +40,7 @@ def state(path, kind, opens, does, exists, cannot):
 
 for f in sorted(folder.glob("*.json"), key=lambda f: [-int(x) for x in f.stem.split(".")]):
     d = json.load(open(f)); rec = {a["id"] for a in d["recovery"]}
-    seen = {w: (last(d["version"] + "-" + w), last(d["version"] + "-" + w + "-do")) for w in ("full", "recovery")}
+    seen = {w: (last(d["version"] + "-" + w), last(d["version"] + "-" + w + "-do")) for w in ("full", "recovery", "recovery start")}
     for where in ("full", "recovery"):
         for a in d[where]:
             if where == "recovery" and any(b["id"] == a["id"] and b["path"] == a["path"] for b in d["full"]): continue
@@ -50,6 +50,9 @@ for f in sorted(folder.glob("*.json"), key=lambda f: [-int(x) for x in f.stem.sp
             if by_hand and a["path"] in seen["full"][0]: seen["full"][0][a["path"]] = "runs"
             cannot = any(a["name"] in v for v in NEEDS.values())
             e["state"] = {w: state(a["path"], a["kind"], *seen[w], e["system"] in ("both", w), cannot) for w in ("full", "recovery")}
+            opens, does = seen["recovery start"]; at = a["path"]
+            if at in opens or at in does:
+                e["state"]["recovery start"] = "works" if does.get(at) == "does its job" else state(at, a["kind"], {at: opens.get(at, "runs")}, does, True, cannot)
             if by_hand:
                 e["seen"] = by_hand[1]
                 if e["state"]["full"] == "opens": e["state"]["full"] = by_hand[0]

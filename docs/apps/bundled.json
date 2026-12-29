@@ -10,7 +10,8 @@
 "system": "full",
 "state": {
 "full": "opens",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens"
 },
 "test VM lacks": [
 "Apple Account"
@@ -41,7 +42,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -55,7 +57,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -69,7 +72,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -83,7 +87,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -97,7 +102,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: hangs"
 }
 },
 {
@@ -111,7 +117,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: doesn't do its job"
 }
 },
 {
@@ -125,7 +132,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -139,7 +147,8 @@
 "system": "full",
 "state": {
 "full": "opens",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens"
 }
 },
 {
@@ -153,7 +162,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: hangs"
 },
 "seen": "shows its sign-in window and waits",
 "test VM lacks": [
@@ -173,7 +183,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "Apple Account"
@@ -190,7 +201,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -204,7 +216,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -218,7 +231,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -232,7 +246,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "Apple Account"
@@ -249,7 +264,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -263,7 +279,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "Apple Intelligence"
@@ -280,7 +297,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: hangs"
 }
 },
 {
@@ -294,7 +312,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "an account with a mail service"
@@ -311,7 +330,8 @@
 "system": "full",
 "state": {
 "full": "opens",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens"
 }
 },
 {
@@ -325,7 +345,8 @@
 "system": "full",
 "state": {
 "full": "fails: no window",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: no window"
 },
 "test VM lacks": [
 "Apple Account"
@@ -356,7 +377,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: hangs"
 }
 },
 {
@@ -370,7 +392,8 @@
 "system": "full",
 "state": {
 "full": "opens",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens"
 }
 },
 {
@@ -384,7 +407,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -398,7 +422,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -412,7 +437,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: hangs"
 },
 "seen": "shows FaceTime's sign-in window and waits",
 "test VM lacks": [
@@ -431,7 +457,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "camera"
@@ -448,7 +475,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -462,7 +490,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: doesn't do its job"
 }
 },
 {
@@ -476,7 +505,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -490,7 +520,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -504,7 +535,8 @@
 "system": "full",
 "state": {
 "full": "opens",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -518,7 +550,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -560,7 +593,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -574,7 +608,8 @@
 "system": "full",
 "state": {
 "full": "opens",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens"
 }
 },
 {
@@ -588,7 +623,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: ended by itself"
 }
 },
 {
@@ -602,7 +638,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -616,7 +653,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -644,7 +682,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -658,7 +697,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -672,7 +712,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "Wi-Fi card"
@@ -689,7 +730,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -703,7 +745,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "Bluetooth"
@@ -720,7 +763,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -734,7 +778,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -748,7 +793,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -762,7 +808,8 @@
 "system": "both",
 "state": {
 "full": "works",
-"recovery": "not tested"
+"recovery": "not tested",
+"recovery start": "works"
 }
 },
 {
@@ -776,7 +823,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -790,7 +838,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -804,7 +853,8 @@
 "system": "full",
 "state": {
 "full": "not tested",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "not tested"
 }
 },
 {
@@ -818,7 +868,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -832,7 +883,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -860,7 +912,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: doesn't do its job"
 }
 },
 {
@@ -874,7 +927,8 @@
 "system": "full",
 "state": {
 "full": "fails: doesn't quit",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -888,7 +942,8 @@
 "system": "both",
 "state": {
 "full": "works",
-"recovery": "not tested"
+"recovery": "not tested",
+"recovery start": "works"
 }
 },
 {
@@ -902,7 +957,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -916,7 +972,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "microphone"
@@ -933,7 +990,8 @@
 "system": "full",
 "state": {
 "full": "opens",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens"
 }
 },
 {
@@ -947,7 +1005,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "iPhone"
@@ -964,7 +1023,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: doesn't do its job"
 }
 },
 {
@@ -1006,7 +1066,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -1020,7 +1081,8 @@
 "system": "full",
 "state": {
 "full": "fails: draws nothing",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "DVD drive"
@@ -1037,7 +1099,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "seen": "says that no camera is connected; few colors, but drawn",
 "test VM lacks": [
@@ -1056,7 +1119,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -1070,7 +1134,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "seen": "says that it isn't meant for this Mac",
 "test VM lacks": [
@@ -1088,7 +1153,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -1102,7 +1168,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -1116,7 +1183,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "fails: doesn't do its job"
 },
 "seen": "asks first whether to open Passwords instead"
 },
@@ -1131,7 +1199,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -1145,7 +1214,8 @@
 "system": "full",
 "state": {
 "full": "fails: ended by itself",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "test VM lacks": [
 "Wi-Fi card"
@@ -1235,7 +1305,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 },
 "seen": "drawn right; its menus are off while the window waits"
 },
@@ -1306,7 +1377,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 },
 "seen": "tries to reach Apple's support"
 },
@@ -1377,7 +1449,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -1464,7 +1537,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -1646,7 +1720,8 @@
 "system": "full",
 "state": {
 "full": "opens, rest not testable",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "opens, rest not testable"
 }
 },
 {
@@ -1733,7 +1808,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -1873,7 +1949,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
@@ -2823,7 +2900,8 @@
 "system": "full",
 "state": {
 "full": "works",
-"recovery": "not there"
+"recovery": "not there",
+"recovery start": "works"
 }
 },
 {
