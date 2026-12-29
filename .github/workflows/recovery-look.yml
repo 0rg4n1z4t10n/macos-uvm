@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 64
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 65
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -21,8 +21,11 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev llvm libxml2-dev libarchive-tools 7zip dmg2img > /dev/null
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
-          for v in 10.7.5 10.8.5 10.9.5 10.10.5 10.11.6 10.12.6 10.13.6 10.14.6 10.15.7; do
-            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"; ls out
-            k=out/boot.kc; [ -f $k ] || k=out/kernel
-            python3 -I intel-guests/recovery/calls.py $k _random _get_aslr_offset _vm_map_get_max_aslr_slide_pages _vm_map_get_max_loader_aslr_slide_pages _vm_map_random_address_for_size | cut -c1-400
+          export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1)
+          for v in 10.8.5 10.10.5 10.12.6 10.13.6 10.15.7; do
+            rm -rf base.dmg out; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
+            k=out/kernel; llvm-nm -n $k | grep -iE ' _?(random|read_random|read_frandom|early_random|load_machfile|parse_machfile|exec_mach_imgact|vm_map_get_max_(aslr|loader).*|prng.*random)$' | cut -c1-100
+            for f in _load_machfile _exec_mach_imgact; do
+              llvm-objdump --macho -d --no-show-raw-insn --dis-symname=$f $k > dis 2>/dev/null; echo "$f: $(wc -l < dis) lines"; grep -nE 'random|slide|aslr' dis | cut -c1-140 | head; grep -E 'call' dis | awk '{print $NF}' | sort | uniq -c | sort -rn | head -40 | awk '{printf "%s*%s ", $2, $1}'; echo
+            done
           done
