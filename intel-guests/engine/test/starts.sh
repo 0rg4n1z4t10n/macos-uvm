@@ -46,7 +46,7 @@ moved() { # the same code at many addresses (moved.c): each copy of a translatio
   ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/moved")" "$(realpath "$folder/mavericks.kernel")" "$work"
   "$here/machine.sh" -t 170 "$work" "export UVM_VMM_RAMDISK=moved UVM_VMM_ENGINE_WHERE=1 UVM_VMM_ENGINE_CENSUS=1 LC_HVDBT_TIGHT=0; for how in check 1; do UVM_VMM_ENGINE_MODELS=\$how $vmm -c 4 -m 1024M -f 'kcboot,mavericks.kernel,$uuid,serial=3 debug=0x8 rd=md0' 2>&1 | cat; done" > "$folder/log/moved.txt" 2>&1
   rm -rf "$work"
-  if [ "$(grep -c '^UVM-INIT wrong in .*: 0' "$folder/log/moved.txt")" = 4 ] && [ "$(grep -c 'models of programs.* [0-9]\{4,\} times, 0 wrong' "$folder/log/moved.txt")" = 2 ]; then echo "moved: good"; else echo "moved: failed"; tail -25 "$folder/log/moved.txt"; return 1; fi
+  if [ "$(grep -c '^UVM-INIT wrong in .*: 0' "$folder/log/moved.txt")" = 4 ] && [ "$(grep -c 'models of programs.* used [0-9]\{4,\} times.* 0 wrong' "$folder/log/moved.txt")" = 2 ]; then echo "moved: good"; else echo "moved: failed"; tail -25 "$folder/log/moved.txt"; return 1; fi
 }
 
 both() { # two commands side by side
