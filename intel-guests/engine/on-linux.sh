@@ -1,6 +1,6 @@
 #!/bin/bash
 # on-linux.sh ENGINE.a VMM OUT: from a Mac's build of the engine and of the VMM with it, OUT as build-mac.sh gives it, but for Linux. So a change to our C
-# parts needs no Mac: make -C vmm/hv ENGINE=OUT ARCH=arm64 GUEST_CC=/usr/bin/clang build/uvm-vmm-core with packaging/linux/bin in PATH, TREE and ZIG set. Which library has which symbol is read from
+# parts needs no Mac: make -C vmm/hv ENGINE=OUT ARCH=arm64 GUEST_CC=/usr/bin/clang build/uvm-vmm-core with packaging/linux/bin in PATH, TREE and ZIG set, and LD64, Apple's linker as conda-forge builds it (LLVM's breaks the selectors in Swift's part). Which library has which symbol is read from
 # the Mac's VMM, so a new call of a function that it doesn't use yet has to be named in EXTRA, as "library symbol", one a line.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd) top=$(cd "$(dirname "$0")/../.." && pwd)

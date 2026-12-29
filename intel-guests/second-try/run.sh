@@ -69,7 +69,7 @@ apple() { # NAME PROCESSORS ARGUMENTS, with the processor's model in UVM_VMM_CPU
   cp -c "apple/$version/disk.img" results/apple.img 2> /dev/null || cp "apple/$version/disk.img" results/apple.img
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 \
     SAY='(sh|bash|root)[^\n]*# $=echo UVM-FIRST; /usr/bin/sw_vers; /usr/bin/uname -a
-ProductVersion=/sbin/mount; /bin/ls /; echo UVM-LAST; /sbin/reboot -q' \
+ProductVersion=/usr/sbin/ioreg -w 0 | /usr/bin/grep "busy [1-9]"; /sbin/mount; /bin/ls /; echo UVM-LAST; /sbin/reboot -q' \
     vm "$1" 150 '^UVM-FIRST' "$2" 2048 -s 3,ahci-hd,results/apple.img -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $3"
   rm -f results/apple.img
 }
