@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <xmmintrin.h>
 
+/* Without the flag PF, which the compiler itself would use. */
+static __attribute__((noinline)) int even(uint8_t v) { v ^= v >> 4; return 0x9669 >> (v & 15) & 1; }
+
 static uint64_t rnd(void) { static uint64_t s = 88172645463325252ull; s ^= s << 13, s ^= s >> 7, s ^= s << 17; return s; }
 #define ONE(T, R, bits) \
     static int one_##bits(uint64_t x, uint64_t y, int sub) { \
@@ -11,7 +14,7 @@ static uint64_t rnd(void) { static uint64_t s = 88172645463325252ull; s ^= s << 
         if (sub) __asm__ volatile("sub %2, %0; pushfq; popq %1" : "+" R(got), "=r"(f) : R(b) : "cc"); \
         else __asm__ volatile("add %2, %0; pushfq; popq %1" : "+" R(got), "=r"(f) : R(b) : "cc"); \
         int top = bits - 1; \
-        uint64_t want = (sub ? a < b : r < a) | (uint64_t)!__builtin_parity((uint8_t)r) << 2 | (uint64_t)(((a ^ b ^ r) >> 4) & 1) << 4 | (uint64_t)(r == 0) << 6 | (uint64_t)((r >> top) & 1) << 7 | \
+        uint64_t want = (sub ? a < b : r < a) | (uint64_t)even((uint8_t)r) << 2 | (uint64_t)(((a ^ b ^ r) >> 4) & 1) << 4 | (uint64_t)(r == 0) << 6 | (uint64_t)((r >> top) & 1) << 7 | \
             (uint64_t)(((sub ? (a ^ b) & (a ^ r) : ~(a ^ b) & (a ^ r)) >> top) & 1) << 11; \
         return got != r ? 0x10000 : (int)((f ^ want) & 0x8d5); \
     }

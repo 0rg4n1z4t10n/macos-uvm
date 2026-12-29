@@ -8,8 +8,8 @@ We had written that Rosetta calculates rightly in our VM, but for one flag that 
 
 **What they showed.** Three find nothing wrong: 215 results are the same, 225 with the AVX instructions, and no round went wrong in ten seconds of signals. The fourth differs in 36 of 65. It compares numbers with NaN, "not a number". An Intel processor answers "equal", and says with a second flag (PF) that the two can't be compared. In our VM the second flag stays 0. So NaN equals everything: `isnan` says no, and the test with which JavaScript engines pick small whole numbers takes NaN for one.
 
-**Why our own test missed it.** It read PF too, but after adding, and with `pushf`, which stores all flags. There Rosetta works it out by itself. After a comparison it takes it straight from the processor, from a bit that only Apple's processors fill, and only in a mode that the hypervisor doesn't give a VM of ours. We tested the flag and not the way to it.
+**Why our own test missed it.** It read PF too, but after adding, and with `pushf`, which stores all flags. There all seemed right, but the test itself was at fault (note 88). Rosetta takes PF straight from the processor, from a bit that only Apple's processors fill, and only in a mode that the hypervisor doesn't give a VM of ours.
 
-**What it means.** An Intel program that may meet NaN can't be trusted in the VM until this is cured. Nothing complains, which is the worst kind of fault. An idea for a cure is in `docs/apple-silicon/rosetta.md`.
+**What it means.** An Intel program that may meet NaN can't be trusted in the VM until this is cured. Nothing complains, which is the worst kind of fault. Note 88 has the cure.
 
 The lesson: a test of one's own asks what one has thought of. Somebody with a machine that lacks more had to think of more.

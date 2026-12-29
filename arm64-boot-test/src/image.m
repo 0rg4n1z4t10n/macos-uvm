@@ -283,7 +283,10 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
         uint32_t *p = (uint32_t *)(*ram + (l->kc_va + at - 0xfffffe0007004000 - l->virt_base));
         printf("word at %#llx: %08x, now %08llx\n", at, *p, w), *p = (uint32_t)w;
     }
-    if (!g.check_pages && !pages_unchecked(*ram, l)) printf("note the check of signed pages wasn't found in this kernel\n");
+    const char *nan = getenv("UVM_NAN");
+    bool wanted = nan ? *nan != '0' : l->darwin >= 2700, compared = wanted && !g.check_pages && numbers_compared(*ram, l);
+    if (!g.check_pages && !compared && !pages_unchecked(*ram, l)) printf("note the check of signed pages wasn't found in this kernel\n");
+    if (wanted && !g.check_pages && !compared) printf("note the check of signed pages looks different in this kernel, so Intel programs take NaN for equal to every number\n");
     if (g.plain && !screen_can_open(*ram, l)) printf("note where the kernel switches its console wasn't found, so a screen can't be opened\n");
     if (!has_ssbs() && without_ssbs(*ram, l)) printf("note this processor lacks a bit that the kernel expects, in %d places\n", l->nssbs);
     if (!map_kernel && !getenv("UVM_OWN_REGISTERS")) intel_programs(*ram, l);

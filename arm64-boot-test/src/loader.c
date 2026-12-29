@@ -332,6 +332,20 @@ bool pages_unchecked(uint8_t *ram, const boot_layout *l) {
     return l->page_check_va;
 }
 
+/* For Rosetta. After a comparison of floating-point numbers an Intel program finds in the flag PF whether they could be compared at all: with NaN they can't. Rosetta reads PF from bit 26 of NZCV,
+ * which Apple's processors fill in a mode that Hypervisor.framework doesn't give a VM (bit 4 of ACTLR_EL1). In our VM PF is always 0, and NaN equals every number. Rosetta's comparisons end with
+ * "axflag", and after it "can't be compared" is Z and not C, so two instructions of the same length find it out: cset wD, eq; csel wD, wD, wzr, lo. Apple's Intel libraries come translated, as
+ * signed files, and each of their pages passes the check that pages_unchecked has emptied. So the change is made there, in memory, page by page. The files stay as they are. A place whose
+ * instructions lie on two pages is missed, about one in 1,000, and PF after whole numbers stays 0 there. What Rosetta translates itself is made right in its translators, guest/rosetta.c. */
+#include "compared.h"
+bool numbers_compared(uint8_t *ram, const boot_layout *l) {
+    uint8_t *at = ram + (l->page_check_va - l->virt_base);
+    if (!l->page_check_va) return false;
+    for (size_t i = 5; i < sizeof page_code / 4; i++) if (rd32(at + 4 * i) == 0xd503237f) return false;
+    memcpy(at, page_code, sizeof page_code);
+    return true;
+}
+
 /* On the way to a program without pointer authentication, as the shell of macOS 12 is, a kernel up to macOS 13.3.1 changes SCTLR_EL1 and compares it with the value that it expects, in an
  * endless loop if it's another one. The value has DSSBS, bit 44, which processors without FEAT_SSBS, as the M5, always read as 0. This finds where the bit gets into such a value:
  * "movk xN, #0x1000, lsl #32" before "cmp xM, xN" and "b.ne .", where xM was read from the register. At its start the kernel builds both sides itself, and there the bit stays. */

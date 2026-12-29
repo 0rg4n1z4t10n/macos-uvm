@@ -91,6 +91,7 @@ int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_s
 int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out);
 /* From now on the kernel takes each page of a signed file as it is, without computing its hash. False if the place isn't known. */
 bool pages_unchecked(uint8_t *ram, const boot_layout *l);
+bool numbers_compared(uint8_t *ram, const boot_layout *l); /* in its place */
 bool clock_waits_no_second(uint8_t *ram, const boot_layout *l);
 bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms);
 /* Programs ask libSystem whether they run in recovery (os_variant_is_basesystem). launchd finds out once and leaves the answer in the kernel, where the others read it. This changes

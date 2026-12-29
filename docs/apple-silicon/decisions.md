@@ -584,3 +584,10 @@ macOS writes for the first time about 0.35 s after its start and waits for the a
 | paid ahead | **0.76 s** (0.75 to 0.78) | **2.97 s** (2.96 to 3.00) |
 
 Four starts each in turns, load 8 to 9, with another VM at work. It counts for every version whose writes go to a copied file; a Recovery that throws its writes away has none. `UVM_FIRST_WRITE=late` switches it off.
+
+## Rosetta's flag PF is worked out, since a VM doesn't get it from the processor
+
+29 December 2026. **Change:** the emptied check of signed pages puts right how Apple's translated Intel libraries fetch PF after a floating-point comparison, in memory, for macOS 27, and `uvm-rosetta` changes the VM's own copies of Rosetta's two translators
+so that they work PF out. **Why:** without it NaN equals every number in each Intel program, without a word. **Why there:** the flag comes from the processor, in a mode that the hypervisor keeps from a VM, so only the translation can make up for it.
+**Not taken:** translating Apple's libraries again (3 GB for each release, and minutes), and a trap at each comparison (some microseconds each). **Costs:** nothing that shows, neither at a start nor in a loop. **Off:** `UVM_NAN=0`, and with the page checks on.
+**Checked by:** `test/test_compared.c`, `rig/x86/parity.c` and `flags.c`, and Project Malum's four programs. Only 27.3.1's Rosetta was tried: a translator that looks different stays as it is, and `uvm-rosetta` says so.

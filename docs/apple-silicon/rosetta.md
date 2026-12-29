@@ -1,6 +1,6 @@
 # Intel programs in the VM: Rosetta
 
-29 December 2026, M5 Max, macOS 26.7.2 outside. **Rosetta runs in all of 27.3.1 and in its Recovery**, unchanged, with Apple's own kernel and ten instructions of that kernel replaced in memory.
+29 December 2026, M5 Max, macOS 26.7.2 outside. **Rosetta runs in all of 27.3.1 and in its Recovery**, with Apple's own kernel. Two changes in that kernel's memory, and one in the VM's own copies of Rosetta's two translators, make it start and calculate as on the Mac.
 
 ## Where it comes from
 
@@ -39,37 +39,57 @@ The names are in Apple's public `proc_reg.h`, the code that uses them isn't publ
 2. **The memory's order changes only between programs of different kinds** (`order_kept`). Apple's kernel switches it off at every way in and on at every way out, two reads and two writes, each through the
    hypervisor. Now it stays as it is in the kernel, which is right in either order, and the way out compares the program's kind with what this processor is set to, kept in `SCXTNUM_EL1`, a register that macOS leaves alone.
    ARM programs still run in ARM's order. `UVM_ORDER_EACH_TIME=1` is Apple's way.
+3. **The flag PF** is worked out from the other flags or from the result, see "The flag PF". `UVM_NAN=0` leaves Rosetta as Apple made it.
 
 ## Is it right?
 
-`rig/x86/flags.c` and `rig/x86/try.c`, in the VM and with Rosetta on the Mac itself:
+`rig/x86/flags.c`, `try.c` and `parity.c`, in the VM and with Rosetta on the Mac itself:
 
-| | The Mac | VM |
-| --- | --- | --- |
-| CF, PF, ZF, SF, OF and the result after 400,000 adds and subs of 8 to 64 bits | all right | all right |
-| **AF** after the same | all right | **always 0**, so wrong wherever it has to be 1 |
-| 0/0, small numbers, FTZ and DAZ, min with NaN | as on Intel | as on Intel |
-| Two threads, 2,000,000 rounds, out of Intel's order | 0 | 0 |
-| The same as an ARM program | 142,101 | 66,098 to 148,782, so ARM programs keep their own order |
-| ud2 and a signal, code made and changed at run time | right | right |
+| | The Mac | VM, Apple's Rosetta | VM, ours |
+| --- | --- | --- | --- |
+| CF, ZF, SF, OF and the result after 400,000 adds and subs of 8 to 64 bits | all right | all right | all right |
+| **PF** after the same | all right | **always 0**, so half of them wrong | all right |
+| PF after 57 kinds of whole-number instruction, read in six ways | all right | wrong | all right |
+| **AF** after the adds and subs | all right | **always 0** | **always 0** |
+| 0/0, small numbers, FTZ and DAZ, min with NaN | as on Intel | as on Intel | as on Intel |
+| Two threads, 2,000,000 rounds, out of Intel's order | 0 | 0 | 0 |
+| The same as an ARM program | 142,101 | 66,098 to 148,782, so ARM programs keep their own order | |
+| ud2 and a signal, code made and changed at run time | right | right | right |
 
-So Rosetta works PF out by itself and takes AF from the processor. A 64-bit program sees AF only through `pushf` and `lahf`, since the instructions that calculate with it (`daa`, `aaa`) don't exist there. Emulators and
-debuggers may read it. **This is wrong without a word**, and stays on the open list: Rosetta has no setting for it that we found.
+AF shows only through `pushf` and `lahf` in a 64-bit program, since the instructions that calculate with it (`daa`, `aaa`) don't exist there. Emulators and debuggers may read it. **It is wrong without a word** and stays on the open list.
 
-**PF is wrong after all, where it matters most.** `flags.c` reads PF with `pushf` after adding and subtracting, and there it's right. [Project Malum](https://github.com/Cam396/ProjectMalum)'s four test programs, built by us from source, ask more:
+[Project Malum](https://github.com/Cam396/ProjectMalum)'s four test programs, built by us from source, each against the Mac's own Rosetta (which gives an M1's answers but for the last digits of four estimates):
 
-| 29 December 2026 | The Mac (M5 Max) against Malum's answers of an M1 | VM against the Mac |
-| --- | --- | --- |
-| `sselanes`: 95 results of single floating-point instructions, upper half of the register, NaN, min and max; 105 with AVX | two estimates (`rcpss`, `rsqrtss`) differ in the last digits, which Intel leaves open | **all the same** |
-| `x86libs`: 117 results of Apple's libm, libc and Accelerate, and 3 of its own code | two of Accelerate differ in the last digits | **all the same** |
-| `x86signal`: registers over signals, 10 s | 192,359 signals, no wrong round | 153,725 signals, no wrong round |
-| `pfcheck`: PF after comparing floating-point numbers | the same | **36 of 65 lines differ** |
+| 29 December 2026 | VM, Apple's Rosetta | VM, ours, full 27.3.1 | VM, ours, Recovery |
+| --- | --- | --- | --- |
+| `sselanes`: 95 results of single floating-point instructions, 105 with AVX | all the same | all the same | all the same |
+| `x86libs`: 117 results of Apple's libm, libc and Accelerate, and 3 of its own code | all the same | all the same | all the same |
+| `pfcheck`: PF after comparisons, 65 lines | **36 differ** | all the same | all the same |
+| `x86signal`: registers over signals | another sum than the Mac, since PF is 0 | the Mac's sum, 159,669 signals, no wrong round | the Mac's sum, 101,107 signals, no wrong round |
 
-After a comparison with NaN, Intel says "equal" and PF = 1, which means "can't be compared". In the VM PF stays 0. `isnan` says no, and V8's test for small whole numbers takes NaN for one. `setp` after `test` and `add` is wrong too.
-Nothing complains. Until this is cured, an Intel program that may meet NaN can't be trusted in the VM.
+## The flag PF
 
-A cure to try, not built: after such a comparison Rosetta's flags should be "Z and not C" for "can't be compared", and for nothing else. So the two instructions that fetch PF (`mrs`, then one bit of it) could be two others of the same length that work it out of Z and C.
-Malum changes Rosetta's translator, in the way of [Pectin](https://github.com/Cosmo/pectin), and translates Apple's libraries again, 3 GB. With equal lengths that might not be needed. PF after whole-number instructions would stay wrong.
+After a comparison with NaN an Intel processor says "equal" (ZF) and sets PF, which then means "can't be compared". After whole-number instructions PF says if the result's lowest byte has an even number of ones. Rosetta reads it from bit 26 of
+NZCV, and AF from bit 27. Apple's processors fill the two only with bit 4 of `ACTLR_EL1`, and Hypervisor.framework gives a VM bit 1 alone. In a VM both are 0, always. So NaN equals every number: `isnan` says no, and V8's test for small whole numbers
+takes NaN for one. Nothing complains.
+
+Nobody but Rosetta can fill in for the processor here, so the change is in what Rosetta writes:
+
+- **What it translates itself** (`src/compared.c`, `guest/rosetta.c`). Both translators, `libRosettaAot.dylib` for programs ahead of time and `libRosettaRuntime` for code that turns up while a program runs, hand each finished instruction to one small function.
+  `uvm-rosetta` puts a piece of ours in front of it, in the empty end of the file's code, in the VM's own copies. When Rosetta fetches PF, ours looks back for the instruction that set the flags. If its result is still in a register, PF is worked out of that:
+  three `eor`, each folding the byte in half, and a fourth that turns the answer round. A comparison that keeps no result gets a spare register to keep it in. After a floating-point comparison, and where the result can't be had, PF is "Z and not C", which
+  is what `axflag` leaves for "can't be compared" and for nothing else.
+- **Apple's Intel libraries** come translated already, 3 GB in signed files. Nothing can be put in between there, so the two instructions that fetch PF after a floating-point comparison become two others of the same length (`cset`, `csel`). That happens in
+  memory, each time the kernel reads a page of a signed file: the function that would compare the page's checksum, which our VM leaves empty, does this instead (`numbers_compared` in `src/loader.c`). Apple's files stay as they are.
+
+Because the two copies no longer fit their signatures, all this needs the page checks off, which is our VM's normal state. With them on (`UVM_VMM_SECURE=1`) Rosetta is Apple's, PF included.
+
+What stays wrong: AF. PF after a whole-number instruction inside Apple's own libraries. PF after a whole-number instruction if a signal arrives between it and the instruction that reads PF, if a jump lies between the two, or if the program has
+overwritten the result by then. A place in Apple's libraries whose two instructions lie on two pages, about one in 1,000. In all of these PF is now right after a comparison and after a result of zero, and 0 otherwise, as before.
+
+Cost: none that shows. Click to first picture, five starts each in turns, without and with it: Terminal 3,201 and 3,158 ms, Calculator 3,008 and 3,005 ms (medians, load 5). A hundred million adds with `setp` behind each: 80 ms before, 88 to 99 after.
+
+Malum changes Rosetta's translator too, in the way of [Pectin](https://github.com/Cosmo/pectin), and translates Apple's libraries again. We took the tests and the question from there, not code.
 
 Floating point is right on this Mac without bit 5 and the second register, most likely because it has FEAT_AFP, the standard form of the same. **A Mac without it (M1) wasn't tried**, and there a wrong result would be silent too: run flags.c first.
 
@@ -99,13 +119,12 @@ Apple's own apps of macOS 27 have no part for Intel any more, so none of them ca
 
 ## Recovery
 
-The same cure. Recovery has no `oahd` running in this test (our own process 1, no launchd), and Rosetta then translates while the program runs: `/bin/echo` for Intel answers, both tests above give the same results, a program's
+The same cures. Recovery has no `oahd` running in this test (our own process 1, no launchd), and Rosetta then translates while the program runs: `/bin/echo` for Intel answers, both tests above give the same results, a program's
 start takes 16 ms instead of 4. For the test the files were copied onto the root disk, writes thrown away.
 
 ## Open
 
-- **PF after comparisons with NaN**, see above. First on this list
-- AF, see above
+- AF, and the rest of PF, see above
 - A Mac without FEAT_AFP
 - Real Intel apps, and releases other than 27.3.1
 - A layer for Rosetta: 10 MB of files and the 6.5 GB disk, fetched only when somebody wants Intel programs
