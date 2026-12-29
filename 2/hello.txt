@@ -1,0 +1,29 @@
+The session's folder is more than 90 % full. What makes it grow is ended, and no new download begins until files are deleted.
+connected, 1 screens
+screen {{0, 0}, {1024, 768}}
+window 32 visible 1, 25 windows in all
+  36 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  35 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  34 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  33 hello layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  32 hello layer 0 {    Height = 328;    Width = 480;    X = 100;    Y = 340;}
+  31 CursorUIViewService layer 0 {    Height = 54;    Width = 54;    X = 0;    Y = 268;}
+  24 nsattributedstringagent layer 0 {    Height = 0;    Width = 0;    X = 0;    Y = 0;}
+  23 TextInputSwitcher layer 2147483628 {    Height = 100;    Width = 247;    X = 388;    Y = 316;}
+  21 Finder layer 0 {    Height = 54;    Width = 54;    X = 0;    Y = 268;}
+  20 TextInputMenuAgent layer 25 {    Height = 24;    Width = 36;    X = 0;    Y = 0;}
+  19 Spotlight layer 25 {    Height = 24;    Width = 31;    X = 806;    Y = 0;}
+  18 Control Center layer 25 {    Height = 24;    Width = 34;    X = 837;    Y = 0;}
+  17 Window Server layer 24 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  16 Finder layer -2147483603 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  15 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  14 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  13 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  12 Finder layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  11 Control Center layer 25 {    Height = 24;    Width = 153;    X = 871;    Y = 0;}
+  8 Dock layer -2147483624 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  7 Dock layer 20 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  6 Dock layer 20 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}
+  26 Window Server layer 0 {    Height = 24;    Width = 1024;    X = 0;    Y = 0;}
+  3 Window Server layer 2147483630 {    Height = 23;    Width = 17;    X = 6;    Y = 6;}
+  2 Window Server layer -2147483626 {    Height = 768;    Width = 1024;    X = 0;    Y = 0;}

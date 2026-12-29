@@ -1,0 +1,11 @@
+port 49359
+lab: its folder holds 0.4 GB of 0
+lab: more than 90 % of that is used, so no new download begins until files are deleted: 0.4 GB
+lab: that is too much: files have to be deleted within 10 minutes, and nothing may be added before
+lab: connection 1 opens
+lab: 1: hello --ready
+lab: connection 1 is closed
+lab: connection 2 opens
+lab: 2: draw metal
+lab: connection 2 is closed
+lab: the session is closed, and nothing that it started runs any more
