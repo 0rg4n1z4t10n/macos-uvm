@@ -322,7 +322,7 @@ Tried and dropped: fixed addresses for programs, so that last start's translatio
 - Then the cache was there, 541 libraries in 0.47 GB, and Terminal took 10.0 s, longer than without. We had made it with `-dylibs_removed_in_mastering`, for a disk without the libraries' own files. They are still there, and then the loader takes the file. Programs looked through the cache and linked everything themselves all the same: reads of the shared region went from 1,391 to 133,470 pages, and the code still ran at 0x10… addresses.
 - Without that option a library comes out of the cache if its file has the time and the number that the cache holds. Not run yet.
 
-There is room for it in 10.11 to 10.15 (650 to 700 MB free); in 10.9.5 and 10.10.5, with 42 and 50 MB free, the disk has to grow first.
+In 10.7 to 10.12 it's simpler: there the tool goes by lists of programs in `/var/db/dyld/shared_region_roots` and takes what these need (read in its public source). 10.8.5, 10.9.5 and 10.10.5 have only 42 to 50 MB free, so [`grow.pl`](../../intel-guests/second-try/grow.pl) makes the disk image, its partition and its HFS+ volume 1 GB larger before the VM starts. Checked on all six on Linux with `fsck.hfsplus`. `./run.sh old-cached` does all that and starts Terminal; not run yet.
 
 There is no yardstick on an Intel Mac: on GitHub's we have only macOS 15's recovery with windows, whose language window took 140 to 160 s there and which doesn't look for Bluetooth.
 
