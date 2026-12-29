@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 50
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 51
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,12 +15,14 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { version: [10.15.7] }
+      matrix: { version: [10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6] }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev 7zip > /dev/null
       - run: |
           set +e; gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg; ./recovery base.dmg out; rm base.dmg
-          ./recovery plain out/boot.kc plain; ls -l plain; sudo apt-get install -y -qq llvm > /dev/null
-          llvm-nm -n plain | awk '$2 == "T" || $2 == "t" { print "SYM", $1, $3 }'
+          7z x -y -oroot out/disk.img -r 'rc.cdrom*' 'rc.install' 'rc.imaging' 'rc.server' > /dev/null
+          find root -type f | xargs ls -l; f=$(find root -name rc.cdrom | head -1); wc "$f"
+          grep -n 'RAMDisk\|hdik\|newfs\|mount\|sleep\|^{\|^}\|swap\|fsck\|sysctl\|exit\|return' "$f" | cut -c1-160
+          grep -n 'sleep\|mount\|/$' $(find root -name rc.install | head -1) | cut -c1-160
