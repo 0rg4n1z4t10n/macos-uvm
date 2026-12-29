@@ -26,6 +26,7 @@ keep_job /usr/libexec/applekeystored com.apple.applekeystored $O/libexec/appleke
 rm /usr/libexec/init_featureflags; cp $R/usr/libexec/init_featureflags /usr/libexec/; ln -s $O/libexec/init_featureflags /usr/libexec/init_featureflags.apple
 A=PrivateFrameworks/MobileAccessoryUpdater.framework/Versions/A/Support; [ -d /System/Library/$A ] || A=PrivateFrameworks/MobileAccessoryUpdater.framework/Support
 mount_tmpfs /System/Library/$A; ln -s $V/FieldServiceDiagnostic/d/Library/$A/* /System/Library/$A/; never /System/Library/$A/auearlyboot
+A=/System/Library/Audio/Plug-Ins/HAL/BTAudioHALPlugin.driver; [ -d $A ] && mount_tmpfs $A
 $R/usr/libexec/rc.temporaryDataVolume
 cd /Library; put=() old=()
 for x in $V/Hardware/d/Library/*; do
@@ -43,14 +44,17 @@ for n in $W; do
 	[ -d $U/system/$n ] && cp -R $U/system/$n/ /System/Library/$n/
 done
 cp $V/FieldServiceDiagnostic/d/Library/LaunchDaemons/com.apple.opendirectoryd.plist /System/Library/LaunchDaemons/
-(cd /System/Library/LaunchDaemons; rm -f $(sed 's/$/.plist/' $U/system/off.txt))
 if [ -e $U/system/session ]; then
-	(cd /System/Library/LaunchDaemons; rm -f $(ls ../LaunchAgents))
+	cd $V/FieldServiceDiagnostic/d/Library/LaunchDaemons; rm -f $(ls ../LaunchAgents | sed 's#^#/System/Library/LaunchDaemons/#'); cp $(ls ../LaunchAgents | while read x; do [ -e $x ] && echo $x; done) /System/Library/LaunchDaemons/; cd /
+fi
+[ -e $U/system/session ] && { mount_tmpfs /System/Library/LaunchAgents; ln -s $V/FieldServiceDiagnostic/d/Library/LaunchAgents/* /System/Library/LaunchAgents/; }
+(cd /System/Library/LaunchDaemons; rm -f $(sed 's/$/.plist/' $U/system/off.txt); cd ../LaunchAgents; [ -e $U/system/session ] && rm -f $(sed '/MenuBarAgent/d; s/$/.plist/' $U/system/off.txt))
+if [ -e $U/system/session ]; then
 	cp $U/system/tester.plist /private/var/db/dslocal/nodes/Default/users/; chmod 600 /private/var/db/dslocal/nodes/Default/users/tester.plist
 	mkdir -p /private/var/db/com.apple.xpc.launchd; T="/System/Library/User Template"
 	[ -d /Users/tester ] || { cp -R "$T/Non_localized" /Users/tester; cp -R "$T/English.lproj/" /Users/tester/; cp $U/system/user.plist /Users/tester/Library/Preferences/.GlobalPreferences.plist
 	mkdir -p /Users/tester/Library/Caches; chmod 700 /Users/tester/Library; /usr/sbin/chown -R 501:20 /Users/tester; }
-	(echo '<plist version="1.0"><dict>'; sed 's#.*#<key>&</key><true/>#' $U/system/off.txt; echo '</dict></plist>') > /private/var/db/com.apple.xpc.launchd/disabled.501.plist
+	(echo '<plist version="1.0"><dict>'; sed '/MenuBarAgent/d; s#.*#<key>&</key><true/>#' $U/system/off.txt; echo '</dict></plist>') > /private/var/db/com.apple.xpc.launchd/disabled.501.plist
 fi
 L=/System/Library/xpc
 mount_tmpfs $L; ln -s $V/FieldServiceDiagnostic/d/Library/xpc/* $L/; rm $L/launchd.plist

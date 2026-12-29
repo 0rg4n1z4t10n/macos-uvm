@@ -8,15 +8,30 @@
 #include <errno.h>
 #include <mach/mach.h>
 #include <servers/bootstrap.h>
+#include <spawn.h>
 #include <sys/wait.h>
 
 #define READY "/private/var/run/uvm-session"
 struct session { uid_t user; unsigned success, failure; int32_t port; uint32_t type, address[4]; pid_t id; uint64_t flags; };
 int setaudit_addr(const struct session *, int);
 int getaudit_addr(struct session *, int);
+int posix_spawnattr_setprocesstype_np(posix_spawnattr_t *, int);
+int posix_spawnattr_set_darwin_role_np(posix_spawnattr_t *, uint64_t);
 #define CALL(from, type, name) ((type)dlsym(from, name))
 
 static int said(const char *what) { return fprintf(stderr, "uvm-session: %s: %s\n", what, strerror(errno)), 1; }
+
+/* As Launch Services starts an app that is in front. Without it the app has no more say over the processors than each of the user's helpers. */
+static int become_app(char **argv) {
+    extern char **environ;
+    posix_spawnattr_t a;
+    posix_spawnattr_init(&a);
+    posix_spawnattr_setflags(&a, POSIX_SPAWN_SETEXEC);
+    posix_spawnattr_setprocesstype_np(&a, 0x100);
+    posix_spawnattr_set_darwin_role_np(&a, 1);
+    errno = posix_spawn(NULL, argv[0], NULL, &a, argv, environ);
+    return said(argv[0]);
+}
 
 static int screen(int id, uid_t user, const char *name) {
     mach_port_t server;
@@ -30,7 +45,17 @@ static int screen(int id, uid_t user, const char *name) {
     return CALL(k, int (*)(int, int), "SLSSetLoginwindowConnection")(me, 1) | CALL(k, int (*)(int, const char *, uid_t, gid_t, CFTypeRef), "SLSSetLoginName")(me, name, user, 20, NULL);
 }
 
+/* Opening the keychain wakes some twenty of the user's helpers, and those wake eighty more. An app that is starting needs the processors itself, so that waits for its window. */
+static void wait_for_window(void) {
+    void *k = dlopen("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics", RTLD_NOW);
+    for (int i = 0; i < 100; i++, usleep(50000)) {
+        NSArray *all = CFBridgingRelease(CALL(k, CFArrayRef (*)(uint32_t, uint32_t), "CGWindowListCopyWindowInfo")(1, 0));
+        for (NSDictionary *w in all) if (![w[@"kCGWindowLayer"] intValue] && [w[@"kCGWindowBounds"][@"Height"] intValue] > 40) return (void)usleep(300000);
+    }
+}
+
 static int keychain(const char *name) {
+    wait_for_window();
     void *security = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_NOW);
     int bad = CALL(security, int (*)(uint32_t, const void *, uint32_t, const void *), "SecKeychainLogin")((uint32_t)strlen(name), name, (uint32_t)strlen(name), name);
     return bad ? fprintf(stderr, "uvm-session: the keychain: %d\n", bad), 1 : 0;
@@ -53,8 +78,7 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[1], "as")) {
         if (setgid(20) || initgroups(name, 20) || setuid(user)) return said(name);
         chdir(getenv("HOME") ?: "/");
-        execv(argv[4], argv + 4);
-        return said(argv[4]);
+        return become_app(argv + 4);
     }
     unlink(READY);
     struct session s = {.user = user, .type = 4, .id = -1, .flags = 0x1030};
@@ -68,6 +92,7 @@ int main(int argc, char **argv) {
     int bad = screen(s.id, user, name);
     if (bad) return bad;
     /* launchd ends the session when this process ends or becomes another program. */
+    setenv("UVM_SESSION_USER", argv[2], 1);
     pid_t child = fork();
     if (!child) execv(argv[4], argv + 4), _exit(said(argv[4]));
     fclose(fopen(READY, "w"));

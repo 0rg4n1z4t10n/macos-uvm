@@ -26,4 +26,13 @@ The lesson: we had switched it off for one symptom and had forgotten what it's f
 
 **A real disk for the user.** Two apps were left. Archive Utility couldn't write to the user's Downloads: our script had called `chown` where it couldn't find it. Script Editor said that its draft couldn't be saved. `dtrace` on Apple's file calls gave the reason, -1407: the file system has no resource forks. The user's folder was on a memory disk, and those can't hold any. On a small APFS disk it works. The host makes the disk once and gives each VM a clone, and mounting takes 4 ms, less than copying the template did.
 
+**Fast again.** The apps worked, but Calculator's window took 3 s from the app's start, against 1 s for root. What it took to get back to 1.1 s, in the order of finding:
+
+- launchd used more than half a processor all the time. Its log said why: the sound service had asked for a Bluetooth helper 2,711 times in a minute. Bluetooth is off, so the sound service's Bluetooth part stays out now.
+- The crash reporter used a whole processor. It was off on our list, but launchd's log says "Ignoring disabled state because DisableAllowed=false". Now its file is gone from the folder. What had crashed: our own menu bar job, which belongs to root, and three system services that found no sandbox helper. 14 services have a job for the system and one for each user, in files of the same name, and our script had deleted both.
+- The app had no more say over the processors than any helper. It starts now as Launch Services starts an app in front.
+- Still 2 to 3 s. With twelve processors instead of six it was one second less, so something was filling them. launchd's log showed 116 of the user's helpers starting by themselves, 20 of them within 25 ms. That was the moment when the keychain was opened: Siri, HomeKit, Messages and others wait for "first unlock" to begin their day. The keychain is opened now when the app's window is there, or after 5 s. Until then it's there but locked, and it's empty anyway.
+
+The helpers all run, only later. We had looked at what is slow for an hour; the answer was in who starts, and when.
+
 What it isn't: a login. No password is checked. The keychain's password is the user's name, since the VM is thrown away with everything in it.

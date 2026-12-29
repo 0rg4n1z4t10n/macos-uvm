@@ -604,11 +604,11 @@ static void put_dock(const char *place) {
 }
 
 /* In recovery the menu bar has a program of its own. An app asks for it only once, when it starts, so launchd has to know the job before that. guest/bar.c is a library
- * for that program: its window waits for the window server to show it, which doesn't happen there. */
+ * for that program: its window waits for the window server to show it, which doesn't happen there. A user's session (guest/session.m) has Apple's own job. */
 static void offer_menu_bar(const char *me) {
     NSString *library = [[@(me) stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"uvm-bar.dylib"], *file = @"/private/tmp/uvm-menu-bar.plist";
     NSString *program = @"/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent";
-    if (access(library.fileSystemRepresentation, R_OK) || access(program.fileSystemRepresentation, X_OK)) return;
+    if (getenv("UVM_SESSION_USER") || access(library.fileSystemRepresentation, R_OK) || access(program.fileSystemRepresentation, X_OK)) return;
     NSDictionary *job = @{@"Label": @"com.apple.MenuBarAgent", @"ProgramArguments": @[program], @"ProcessType": @"Interactive", @"RunAtLoad": @YES,
                           @"EnvironmentVariables": @{@"HOME": @"/var/root", @"DYLD_INSERT_LIBRARIES": library},
                           @"MachServices": @{@"com.apple.MenuBarAgent": @YES, @"com.apple.MenuBarAgent.systemservices": @YES, @"com.apple.MenuBarAgent.services": @YES}};
