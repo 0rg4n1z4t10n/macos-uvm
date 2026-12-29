@@ -268,7 +268,7 @@ static NSString *const merging = @"#include <metal_stdlib>\nusing namespace meta
     "kernel void whole(device uint *guest [[buffer(0)]], device const uint *card [[buffer(1)]], uint i [[thread_position_in_grid]]) { guest[i] = card[i]; }\n"
     "kernel void give(device uint *guest [[buffer(0)]], device const uint *card [[buffer(1)]], device uint *kept [[buffer(2)]], device const uint *pages [[buffer(3)]], uint i [[thread_position_in_grid]]) {\n"
     "    uint v = card[i], d = v ^ kept[i];\n"
-    "    if (pages[i / 4096]) { guest[i] = v; return; }\n"
+    "    if (pages[i / 4096]) { guest[i] = v; kept[i] = v; return; }\n"
     "    if (!d) return;\n"
     "    kept[i] = v;\n"
     "    if ((d & 0xff) && (d & 0xff00) && (d & 0xff0000) && (d & 0xff000000)) { guest[i] = v; return; }\n"
@@ -340,7 +340,7 @@ static void lent_copy(id self, id<Compute> e, id pipeline) {
         places(guest.contents, l->length, now);
         for (uint64_t i = 0; i < pages; i++) {
             ((uint32_t *)other.contents)[i] = !now[i] || now[i] != then[i];
-            if (!now[i] || now[i] != then[i]) printf("gfx: page %llu of %llu lent isn't the fetched one: %#llx, before %#llx\n", i, pages, now[i], then[i]);
+            then[i] = now[i];
         }
         [e setBuffer:other offset:0 atIndex:3];
     }
@@ -421,9 +421,11 @@ static void lent_ensure(borrowed self, SEL s) {
     id<MTLBuffer> old = objc_getAssociatedObject(self, &left_key), now = object_getIvar(self, lent_buffer);
     if (!old || !now || old == now) return;
     objc_setAssociatedObject(self, &left_key, nil, OBJC_ASSOCIATION_RETAIN);
-    uint64_t n = *(uint64_t *)((uint8_t *)(__bridge void *)self + ivar_getOffset(lent_length)), was[n / 16384 + 1], is[n / 16384 + 1];
+    uint64_t n = *(uint64_t *)((uint8_t *)(__bridge void *)self + ivar_getOffset(lent_length)), *was = calloc(2 * (n / 16384 + 1), 8), *is = was + n / 16384 + 1;
     places(old.contents, n, was), places(now.contents, n, is);
-    if (!memcmp(was, is, n / 16384 * 8)) return objc_setAssociatedObject(now, &readers_key, objc_getAssociatedObject(old, &readers_key), OBJC_ASSOCIATION_RETAIN);
+    bool same = !memcmp(was, is, (n / 16384 + 1) * 8);
+    free(was);
+    if (same) return objc_setAssociatedObject(now, &readers_key, objc_getAssociatedObject(old, &readers_key), OBJC_ASSOCIATION_RETAIN);
     NSHashTable *all = objc_getAssociatedObject(old, &readers_key);
     for (id reader in all.allObjects) {
         id<Lines, MTLTexture> t = object_getIvar(reader, reader_texture);
