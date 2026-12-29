@@ -205,6 +205,11 @@ enum { NSURLRequestReloadIgnoringLocalCacheData = 1 };
 + (instancetype)setWithArray:(NSArray<T> *)a;
 - (void)removeObject:(T)o;
 @end
+@interface NSHashTable<T> : NSObject <NSFastEnumeration>
++ (NSHashTable<T> *)weakObjectsHashTable;
+- (void)addObject:(T)o;
+@property (readonly) NSArray<T> *allObjects;
+@end
 @interface NSCountedSet<T> : NSMutableSet<T>
 + (instancetype)set;
 - (void)addObject:(T)o;

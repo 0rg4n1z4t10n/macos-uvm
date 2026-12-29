@@ -18,7 +18,10 @@ enum { MTLTextureUsageShaderRead = 1, MTLTextureUsageShaderWrite = 2, MTLTexture
 enum { MTLResourceStorageModeShared = 0, MTLLoadActionClear = 2, MTLStoreActionStore = 1, MTLPrimitiveTypeTriangle = 3 };
 
 @protocol MTLDevice, MTLFunction, MTLComputePipelineState, MTLRenderPipelineState;
+typedef struct { uint8_t red, green, blue, alpha; } MTLTextureSwizzleChannels;
 @interface MTLTextureDescriptor : NSObject
+@property NSUInteger textureType, resourceOptions;
+@property MTLTextureSwizzleChannels swizzle;
 @property MTLTextureUsage usage;
 @property MTLStorageMode storageMode;
 + (MTLTextureDescriptor *)texture2DDescriptorWithPixelFormat:(MTLPixelFormat)f width:(NSUInteger)w height:(NSUInteger)h mipmapped:(BOOL)m;

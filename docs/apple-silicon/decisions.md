@@ -551,3 +551,18 @@ A program can lend its own memory to the graphics card (`newBufferWithBytesNoCop
 **Tried and rejected: no copy at all,** by making the shared kind of buffer (`PGSharedBufferResource`) out of managed ones. It passed the small test, was 25 to 60 % faster and drew all icons. Under real apps the guest's kernel panicked within a minute, in 3 of 4 starts (`pmap_page_protect: bad pve entry`, a damaged compressed page): between two uses the guest gives those pages to others, and the card still wrote to them.
 
 Not looked at: whether Apple's own virtual machines have the fault. They use the same framework, with the card in a process of its own.
+
+## Graphics memory: pictures follow the memory that they lie in
+
+Small texts and icons (menu bar, side bars, dialogs) are often drawn by a program into its own memory. The window server lends that memory to the card as "shared" and makes a texture out of the buffer, so the card reads the picture straight out of the guest's memory.
+
+**The fault.** When a buffer isn't used for a while, the guest tells the card to let go of it and may move its pages. At the next use Apple's framework makes the buffer anew at the new place (`ensurePhysical` of `PGSharedBufferResource`). The texture that was made of the old buffer stays, and reads the old place, which belongs to something else by then: noise or nothing in place of texts. In the full 27.3.1, after opening Finder and Siri twice, 13 of 14 starts had it, with one processor or eight, with and without our other changes. Not only reading: if the card draws into such a texture, it writes over memory of others. We haven't seen that happen.
+
+**Shown** by a log of all shared buffers and the textures made of them. In one start 6 of 64 buffers that were let go came back at another place. The textures in five of them had the sizes of just the menu bar items that were noise in that start's picture (64 x 56 the magnifier, 145 x 60 the first menu, 28 x 28 the switches).
+
+**What we do** (`gfx/gfx.m`, in our own process): we remember which textures were made of which buffer. If a buffer comes back at another place, its textures are made anew there, with the same format, offset and row length, and take the old ones' place. The place is told by `mach_vm_region_recurse`, as above.
+
+**Off** with `UVM_GFX_MOVED=1`.
+
+**Not covered:** a second view of such a texture (`newTextureViewWithPixelFormat`). None was seen.
+
