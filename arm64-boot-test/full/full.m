@@ -109,7 +109,7 @@ static bool vm_start(NSString *image, NSDictionary *settings, int wait_ms) {
     char out[64];
     for (time_t end = time(NULL) + wait_ms / 1000; !ready && time(NULL) < end && vm.running;) {
         ready = !ask_run(vsock, 3, 7070, "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"here\"]}", out, sizeof out, 1000);
-        if (!ready) usleep(100000);
+        if (!ready) usleep(10000);
     }
     close(listener);
     return ready;
@@ -367,6 +367,7 @@ static int agent(void) {
 static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *more) {
     NSMutableArray *trust = [NSMutableArray array];
     for (NSString *n in @[@"os.trust", @"app.trust", @"ours.trust"]) if (there(n)) [trust addObject:at(n)];
+    if (getenv("UVM_TESTS_TRUST")) [trust addObject:@(getenv("UVM_TESTS_TRUST"))];
     NSMutableDictionary *all = [@{@"UVM_FULL": [NSString stringWithFormat:@"%@ %s %@", volume(@"preboot"), GROUP, volume(@"system")], @"UVM_MATCH": @"1", @"UVM_BOOT_GROUP": @"1", @"UVM_SNAPSHOT": @SNAPSHOT, @"UVM_JUMP": @"",
         @"UVM_BLOB": at(@"root.boot"), @"UVM_TRUST": [trust componentsJoinedByString:@":"], @"DISKS": helper, @"WRITES": writes, @"MEM": @"8G", @"CPUS": sysconf(_SC_NPROCESSORS_ONLN) < 8 ? @"4" : @"8", @"NET": @"1", @"DRIVER_LIST": @"apple",
         @"WINDOWS": @"/usr/bin/false", @"BOOT_ARGS": @"serial=0 wdt=-1 keepsyms=1 +no-restore"} mutableCopy];
@@ -474,10 +475,12 @@ int full_open(NSString *version, NSString *first, NSString *app) {
     if (!copies_of(alone ? ALONE : @"user.img", writes, helper)) return wrong(@"the disks can't be copied"), 1;
     step(@"the VM starts");
     CFAbsoluteTime from = CFAbsoluteTimeGetCurrent();
-    bool up = vm_start(at(@"base.img"), settings(writes, helper, @{@"WINDOWS": @"/Library/uvm/hands", @"UVM_WHOLE": @"always", @"SECONDS": @(getenv("UVM_SECONDS") ?: "1200"), @"PICTURE": at(@"screen.png")}), 90000);
+    bool tests = getenv("UVM_TESTS") != NULL;
+    bool up = vm_start(at(@"base.img"), settings(writes, helper, @{@"WINDOWS": tests ? @"/usr/bin/false" : @"/Library/uvm/hands", tests ? @"UVM_TESTS" : @"UVM_WHOLE": @"always", @"SECONDS": @(getenv("UVM_SECONDS") ?: "1200"), @"PICTURE": at(@"screen.png")}), 90000);
     if (!up) wrong(@"the full system didn't answer");
     else {
         printf("the full system answers after %.2f s\n", CFAbsoluteTimeGetCurrent() - from);
+        if (tests) printf("tests: vm %.0f %s\n", (CFAbsoluteTimeGetCurrent() - from) * 1000, vm_dir), fflush(stdout);
         if (alone) {
             int no = say([NSString stringWithFormat:@"exec /Library/uvm/open-app 501 '%@'", app], nil, nil);
             if (no) wrong([NSString stringWithFormat:@"the app isn't in front yet: %d", no]);
@@ -488,6 +491,7 @@ int full_open(NSString *version, NSString *first, NSString *app) {
             bool desktop = [said containsString:@"there"];
             if (desktop) printf("first window: its desktop after %.2f s\n", CFAbsoluteTimeGetCurrent() - from);
             else wrong(@"no desktop came within a minute");
+            if (tests) printf("tests: screen %.0f\n", desktop ? (CFAbsoluteTimeGetCurrent() - from) * 1000 : 0);
             if (desktop && app) say([NSString stringWithFormat:@"for i in 1 2; do launchctl asuser 501 sudo -u tester open '%@'; sleep 2; done", app], nil, nil); /* Finder comes to the front once more at the end of the login */
         }
         fflush(stdout);

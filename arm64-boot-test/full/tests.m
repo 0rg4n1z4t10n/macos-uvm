@@ -1,0 +1,471 @@
+#import "tests.h"
+#import "../src/base.h"
+#include "../src/ask.h"
+#include <pwd.h>
+#include <signal.h>
+#include <sys/mount.h>
+#include <sys/socket.h>
+#include <sys/sysctl.h>
+#include <unistd.h>
+
+typedef NSMutableDictionary<NSString *, id> Line;
+static NSString *const jobs = @
+#include "bundled.inc"
+;
+static NSString *folder;
+static volatile sig_atomic_t stopped;
+static volatile pid_t child;
+static void stop(int s) { (void)s, stopped = 1; if (child > 0) kill(child, SIGTERM); }
+
+static double now(void) { return CFAbsoluteTimeGetCurrent(); }
+static NSString *at(NSString *name) { return [folder stringByAppendingPathComponent:name]; }
+static NSString *text(id o) { return [o isKindOfClass:[NSString class]] ? o : @""; }
+static void say(NSString *s) { printf("%s\n", s.UTF8String), fflush(stdout); }
+static double load(void) { double l[1] = {0}; getloadavg(l, 1); return l[0]; }
+static double free_gb(void) { struct statfs s; return statfs(folder.fileSystemRepresentation, &s) ? 0 : (double)s.f_bavail * s.f_bsize / 1e9; }
+static double setting(const char *name, double usual) { const char *v = getenv(name); return v && *v ? atof(v) : usual; }
+
+static NSArray<NSDictionary *> *lines_of(NSString *file) {
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSString *l in [[NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"]) {
+        id d = l.length ? [NSJSONSerialization JSONObjectWithData:[l dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
+        if ([d isKindOfClass:[NSDictionary class]]) [all addObject:d];
+    }
+    return all;
+}
+
+/* What names this Mac or its user stays out of every file. */
+static NSString *clean(NSString *s) {
+    static NSArray<NSArray<NSString *> *> *pairs;
+    if (!pairs) {
+        NSMutableArray *p = [NSMutableArray array];
+        char host[256] = "";
+        struct passwd *me = getpwuid(getuid());
+        gethostname(host, sizeof host - 1);
+        for (NSArray *a in @[@[@(getenv("HOME") ?: ""), @"~"], @[@(host), @"this-mac"], @[[@(host) componentsSeparatedByString:@"."].firstObject, @"this-mac"], @[@(me && me->pw_gecos ? me->pw_gecos : ""), @"user"], @[@(me ? me->pw_name : ""), @"user"]])
+            if ([a[0] length] > 3 && ![a[0] isEqual:@"localhost"] && ![a[0] isEqual:@"root"]) [p addObject:a];
+        pairs = p;
+    }
+    for (NSArray<NSString *> *a in pairs) s = [s stringByReplacingOccurrencesOfString:a[0] withString:a[1]];
+    static NSRegularExpression *own;
+    if (!own) own = [NSRegularExpression regularExpressionWithPattern:@"/var/folders/[^/ ]+/[^/ ]+|\\b([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\\b" options:0 error:nil];
+    return [own stringByReplacingMatchesInString:s options:0 range:NSMakeRange(0, s.length) withTemplate:@"..."];
+}
+
+static void keep(NSDictionary *d) {
+    Line *l = [d mutableCopy];
+    l[@"load"] = @(round(load() * 10) / 10), l[@"at"] = @((long)time(NULL));
+    NSString *s = [clean([[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:l options:2 /* its keys in order */ error:nil] encoding:NSUTF8StringEncoding]) stringByAppendingString:@"\n"];
+    FILE *f = fopen(at(@"steps.jsonl").fileSystemRepresentation, "a");
+    if (f) fputs(s.UTF8String, f), fclose(f);
+}
+
+/* One of this program's own commands, with its output in a file that grows. */
+@interface Run : NSObject
+@property NSTask *task;
+@property NSString *log;
+@property double from;
+@end
+@implementation Run
+@end
+
+static Run *start(NSArray<NSString *> *args, NSDictionary *more, NSString *log) {
+    Run *r = [Run new];
+    NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
+    [env addEntriesFromDictionary:more];
+    r.task = [NSTask new], r.log = log, r.from = now();
+    r.task.executableURL = [NSURL fileURLWithPath:beside(@"uvm-boot-test")];
+    r.task.arguments = args, r.task.environment = env;
+    [NSFileManager.defaultManager createFileAtPath:log contents:nil attributes:nil];
+    r.task.standardOutput = r.task.standardError = [NSFileHandle fileHandleForWritingAtPath:log];
+    if (stopped || ![r.task launchAndReturnError:nil]) return nil;
+    child = r.task.processIdentifier;
+    return r;
+}
+static NSString *said(Run *r) { return [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:r.log] ?: [NSData data] encoding:NSISOLatin1StringEncoding] ?: @""; }
+static NSString *line_with(Run *r, NSString *what) {
+    for (NSString *l in [said(r) componentsSeparatedByString:@"\n"]) if ([l containsString:what]) return l;
+    return nil;
+}
+/* The program asks its VM to end when it is asked itself. */
+static void end(Run *r) {
+    if (!r) return;
+    for (int s = 0; s < 3 && r.task.running; s++) {
+        kill(r.task.processIdentifier, s < 2 ? SIGTERM : SIGKILL);
+        for (int i = 0; i < 200 && r.task.running; i++) usleep(100000);
+    }
+    [r.task waitUntilExit];
+    child = 0;
+}
+static bool wait_for(Run *r, double seconds) {
+    double until = now() + seconds;
+    while (r.task.running && now() < until && !stopped) usleep(100000);
+    if (r.task.running) return false;
+    child = 0;
+    return true;
+}
+
+enum { LOST = -1, LATE = -2 };
+/* A line of shell in the VM, with a limit for all of it. */
+static int inside(NSString *vm, NSString *line, NSData *input, double seconds, NSMutableData *out) {
+    static char piece[1 << 16];
+    NSData *ask = [NSJSONSerialization dataWithJSONObject:@{@"op": @"exec", @"argv": @[@"/bin/sh", @"-c", line]} options:0 error:nil];
+    char kind = 0, dir[200];
+    snprintf(dir, sizeof dir, "%s/vsock", vm.fileSystemRepresentation);
+    int fd = ask_open(dir, 3, 7070, [[NSString alloc] initWithData:ask encoding:NSUTF8StringEncoding].UTF8String), status = LOST;
+    if (fd < 0) return LOST;
+    double until = now() + seconds;
+    struct timeval t = {.tv_sec = 1};
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &(struct timeval){.tv_sec = 20}, sizeof t);
+    for (NSUInteger o = 0; o < input.length; o += 32768) if (ask_send(fd, (const char *)input.bytes + o, (unsigned)MIN(32768, input.length - o))) return close(fd), LOST;
+    if (input) ask_send(fd, piece, 0);
+    while (!stopped) {
+        fd_set ready;
+        FD_ZERO(&ready), FD_SET(fd, &ready);
+        t = (struct timeval){.tv_sec = 0, .tv_usec = 200000};
+        int is = select(fd + 1, &ready, NULL, NULL, &t);
+        if (now() > until) { status = LATE; break; }
+        if (is <= 0) continue;
+        int n = ask_next(fd, &kind, piece, sizeof piece);
+        if (n < 0) break;
+        const char *s = kind == ASK_EXIT ? strstr(piece, "\"status\":") : NULL;
+        if (s) status = atoi(s + 9);
+        if (kind == ASK_EXIT) break;
+        [out appendBytes:piece length:(NSUInteger)n];
+    }
+    close(fd);
+    return status;
+}
+static bool put(NSString *vm, NSData *d, NSString *path, NSString *mode) {
+    return d && !inside(vm, [NSString stringWithFormat:@"head -c %lu > %@ && chmod %@ %@", (unsigned long)d.length, path, mode, path], d, 60, nil);
+}
+
+/* A VM at work for one part. */
+typedef struct { __unsafe_unretained NSString *kind, *version; } part;
+static Run *vm_run;
+static NSString *vm_dir;
+static int vm_count;
+static NSString *name_of(part p) { return [p.kind isEqual:@"full"] ? [@"full-" stringByAppendingString:p.version] : p.version; }
+
+static void vm_stop(void) { end(vm_run), vm_run = nil, vm_dir = nil; }
+
+/* nil, or what went wrong. ANSWER and SCREEN are the milliseconds to the first command and to the window server or the desktop. */
+static NSString *vm_begin(part p, int *answer, int *screen) {
+    bool full = [p.kind isEqual:@"full"];
+    NSString *log = at([NSString stringWithFormat:@"logs/%@-%d.txt", name_of(p), ++vm_count]), *seconds = @"14400";
+    NSMutableDictionary *env = [@{@"UVM_TESTS": @"1", @"UVM_SECONDS": seconds, @"UVM_TRUST": at(@"apps.trust"), @"UVM_TESTS_TRUST": at(@"apps.trust"), @"UVM_WINDOWS": @"/usr/bin/false", @"UVM_START": @"true"} mutableCopy];
+    vm_run = start(full ? @[@"full", @"open", p.version] : @[@"open", @"terminal", p.version], env, log);
+    if (!vm_run) return @"our program didn't start";
+    NSString *l = nil, *up = nil;
+    double until = now() + 180;
+    while (now() < until && vm_run.task.running && !stopped && !(l = line_with(vm_run, @"tests: vm "))) usleep(20000);
+    if (l) {
+        NSArray<NSString *> *w = [[l substringFromIndex:[l rangeOfString:@"tests: vm "].location + 10] componentsSeparatedByString:@" "];
+        *answer = w[0].intValue, vm_dir = [[w subarrayWithRange:NSMakeRange(1, w.count - 1)] componentsJoinedByString:@" "];
+        until = now() + 120;
+        while (now() < until && vm_run.task.running && !stopped && !(up = line_with(vm_run, @"tests: screen "))) usleep(20000);
+    }
+    if (up && [up componentsSeparatedByString:@"screen "].lastObject.intValue > 0) return *screen = [up componentsSeparatedByString:@"screen "].lastObject.intValue, nil;
+    bool ran = vm_run.task.running;
+    vm_stop();
+    return stopped ? @"stopped" : !l ? ran ? @"no answer within 3 minutes" : @"the VM ended before its first answer" : full ? @"no desktop came" : @"the window server didn't come";
+}
+
+/* The last lines that say why, for the table. */
+static NSString *last_words(NSString *log) {
+    NSString *all = [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:log] ?: [NSData data] encoding:NSISOLatin1StringEncoding], *found = nil;
+    for (NSString *l in [all componentsSeparatedByString:@"\n"])
+        for (NSString *w in @[@"panic(", @"error: ", @"needs ", @"has failed", @"exited"]) if ([l containsString:w] && ![l containsString:@"debugger"]) { if (!found || ![found containsString:@"panic("]) found = l; break; }
+    return found.length > 260 ? [found substringToIndex:260] : found ?: @"";
+}
+
+static NSString *work(part p) { return [p.kind isEqual:@"full"] ? @"/Users/Shared/uvm-tests" : @"/private/tmp/uvm-tests"; }
+static NSString *apps_line(part p, NSString *args) {
+    if ([p.kind isEqual:@"full"]) return [NSString stringWithFormat:@"cd /Users/Shared; exec launchctl asuser 501 sudo -H -u tester /private/tmp/uvm-apps %@ 2>&1", args];
+    return [NSString stringWithFormat:@"cd /private/tmp; HOME=/var/root; export HOME; exec ./uvm-apps %@ 2>&1", args];
+}
+static bool bring(part p) {
+    return put(vm_dir, [NSData dataWithContentsOfFile:beside(@"uvm-apps")], @"/private/tmp/uvm-apps", @"755") && put(vm_dir, [jobs dataUsingEncoding:NSUTF8StringEncoding], @"/private/tmp/bundled.txt", @"644");
+}
+
+static NSString *quoted(NSString *s) { return [NSString stringWithFormat:@"'%@'", [s stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"]]; }
+
+/* passed, failed, or needs (what a test VM lacks). */
+static NSString *judged(NSString *verdict) {
+    if ([@[@"not testable", @"no network", @"left out", @"not checked"] containsObject:verdict]) return @"needs";
+    return [verdict hasPrefix:@"runs"] || [@[@"does its job", @"fine", @"works"] containsObject:verdict] ? @"passed" : @"failed";
+}
+
+/* One try of one app: its line from uvm-apps, or one of ours when that didn't come. */
+static Line *one_try(part p, NSDictionary *app, bool job, bool again) {
+    NSString *file = [work(p) stringByAppendingPathComponent:job ? @"tasks.jsonl" : @"results.jsonl"], *name = text(app[@"name"]);
+    NSString *args = [NSString stringWithFormat:@"%@ %@%@%@%@ %@", job ? @"do" : @"test", work(p), job ? @" /private/tmp/bundled.txt" : @"", again ? @" --again" : @"", [p.kind isEqual:@"full"] ? @"" : @" --direct", quoted(name)];
+    NSMutableData *out = [NSMutableData data];
+    double from = now();
+    int is = inside(vm_dir, apps_line(p, args), nil, job ? 150 : 80, nil);
+    Line *l = [Line dictionary];
+    if (is >= 0 && !inside(vm_dir, [@"tail -n 1 " stringByAppendingString:file], nil, 10, out)) {
+        id d = [NSJSONSerialization JSONObjectWithData:out options:0 error:nil];
+        if ([d isKindOfClass:[NSDictionary class]] && [text(d[@"path"]) isEqual:text(app[@"path"])]) [l addEntriesFromDictionary:d];
+    }
+    if (!l.count || [text(l[@"verdict"]) hasPrefix:@"the test didn't"]) {
+        usleep(500000);
+        bool there = vm_run.task.running && !inside(vm_dir, @"echo here", nil, 6, nil);
+        l[@"verdict"] = stopped ? @"stopped" : !there ? @"the VM ended or hangs" : is == LATE ? @"the test didn't come back" : @"the test itself failed";
+        if (there) inside(vm_dir, [NSString stringWithFormat:@"pkill -9 uvm-apps; pkill -9 -f %@", quoted(text(app[@"program"]))], nil, 6, nil);
+        else {
+            NSString *log = vm_run.log;
+            vm_stop();
+            l[@"note"] = last_words(log), l[@"log"] = log.lastPathComponent;
+        }
+    }
+    l[@"took"] = @((int)(now() - from));
+    return l;
+}
+
+static void take_picture(part p, NSDictionary *app, bool job, NSString *to) {
+    NSMutableData *d = [NSMutableData data];
+    NSString *of = [NSString stringWithFormat:@"%@/pictures/%@%@.jpg", work(p), text(app[@"name"]), job ? @"-task" : @""];
+    if (vm_dir && !inside(vm_dir, [@"cat " stringByAppendingString:quoted(of)], nil, 20, d) && d.length > 100) [d writeToFile:to atomically:YES];
+}
+
+static NSString *seen_in(NSDictionary *l) {
+    NSMutableArray *s = [NSMutableArray array];
+    for (NSString *k in @[@"note", @"file", @"title"]) if (text(l[k]).length) [s addObject:text(l[k])];
+    if (l[@"status"]) {
+        int is = [(NSNumber *)l[@"status"] intValue];
+        [s addObject:is & 127 ? [NSString stringWithFormat:@"ended by signal %d", is & 127] : [NSString stringWithFormat:@"exit status %d", is >> 8 & 255]];
+    }
+    if (text(l[@"said"]).length) {
+        NSString *last = [text(l[@"said"]) stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        [s addObject:[@"said: " stringByAppendingString:last.length > 200 ? [last substringFromIndex:last.length - 200] : last]];
+    }
+    if ([l[@"reports"] isKindOfClass:[NSArray class]]) [s addObject:[l[@"reports"] componentsJoinedByString:@"; "]];
+    if ([l[@"words"] isKindOfClass:[NSArray class]] && [l[@"words"] count]) [s addObject:[@"words: " stringByAppendingString:[[l[@"words"] subarrayWithRange:NSMakeRange(0, MIN(6u, [l[@"words"] count]))] componentsJoinedByString:@" / "]]];
+    NSString *all = [[s componentsJoinedByString:@". "] stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
+    return all.length > 300 ? [all substringToIndex:300] : all;
+}
+
+/* Starts the VM again if it went. False when that no longer helps. */
+static int restarts;
+static bool have_vm(part p) {
+    int a = 0, s = 0;
+    while (!vm_dir && restarts < 12 && !stopped) {
+        restarts++;
+        NSString *bad = vm_begin(p, &a, &s);
+        if (!bad && !bring(p)) vm_stop();
+    }
+    return vm_dir && !stopped;
+}
+
+static bool one_app(part p, NSDictionary *app, bool job) {
+    NSMutableArray *tries = [NSMutableArray array];
+    Line *l = nil;
+    NSString *is = nil, *picture = [NSString stringWithFormat:@"pictures/%@-%@%@.jpg", name_of(p), [text(app[@"name"]) stringByReplacingOccurrencesOfString:@"/" withString:@"-"], job ? @"-job" : @""];
+    for (int i = 0; i < 2; i++) {
+        if (!have_vm(p)) return false;
+        l = one_try(p, app, job, i > 0);
+        if (stopped) return false;
+        [tries addObject:text(l[@"verdict"])];
+        is = judged(tries.lastObject);
+        if (![is isEqual:@"passed"] || i) take_picture(p, app, job, at(picture));
+        if (![is isEqual:@"failed"]) break;
+    }
+    if (tries.count == 2 && [is isEqual:@"passed"]) is = @"unsteady";
+    if ([is isEqual:@"passed"] || [is isEqual:@"needs"]) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
+    Line *k = [@{@"part": name_of(p), @"what": job ? @"job" : @"app", @"app": text(app[@"name"]), @"path": text(app[@"path"]), @"result": is, @"verdicts": tries, @"seen": seen_in(l), @"took": l[@"took"]} mutableCopy];
+    for (NSString *n in @[@"ms to window", @"ms to picture", @"log", @"colors", @"size"]) if (l[n]) k[n] = l[n];
+    if (!access(at(picture).fileSystemRepresentation, R_OK)) k[@"picture"] = picture.lastPathComponent;
+    keep(k);
+    say([NSString stringWithFormat:@"tests: %@, %@%@: %@%@", name_of(p), app[@"name"], job ? @", its small job" : @"", is, [is isEqual:@"passed"] ? @"" : [NSString stringWithFormat:@" (%@)", [tries componentsJoinedByString:@", then: "]]]);
+    return true;
+}
+
+static bool is_done(NSArray<NSDictionary *> *all, NSString *part, NSString *what, NSString *path) {
+    for (NSDictionary *d in all) if ([d[@"part"] isEqual:part] && [d[@"what"] isEqual:what] && (!path || [d[@"path"] isEqual:path])) return true;
+    return false;
+}
+
+static bool here(part p) {
+    NSString *first = getenv("UVM_CACHE") ? @(getenv("UVM_CACHE")) : [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+    NSString *d = [p.kind isEqual:@"full"] ? [NSString stringWithFormat:@"%@/full-macos/%@/user.img", first, p.version] : [p.version isEqual:@"27.3.1"] ? [first stringByAppendingPathComponent:@"complete.txt"] : [NSString stringWithFormat:@"%@/other-macos/%@/complete.txt", first, p.version];
+    return !access(d.fileSystemRepresentation, F_OK);
+}
+
+/* The part's apps, from the system itself. */
+static NSArray<NSDictionary *> *apps_in(part p) {
+    NSString *file = at([NSString stringWithFormat:@"apps/%@.jsonl", name_of(p)]);
+    if (access(file.fileSystemRepresentation, R_OK)) {
+        NSMutableData *out = [NSMutableData data];
+        if (!have_vm(p) || inside(vm_dir, apps_line(p, @"list"), nil, 60, out)) return nil;
+        [out writeToFile:file atomically:YES];
+    }
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSDictionary *a in lines_of(file)) if ([a[@"kind"] isEqual:@"app"]) [all addObject:a];
+    return all;
+}
+
+/* False when the run has to stop. */
+static bool one_part(part p) {
+    NSString *name = name_of(p);
+    bool full = [p.kind isEqual:@"full"];
+    NSArray<NSDictionary *> *all = lines_of(at(@"steps.jsonl"));
+    if (is_done(all, name, @"end", nil)) return true;
+    double from = now();
+    say([NSString stringWithFormat:@"tests: part %@", name]);
+    if (!is_done(all, name, @"mine", nil) && !here(p)) keep(@{@"part": name, @"what": @"mine"});
+    double needs = full ? 50 : 8, stays = setting("UVM_TESTS_KEEP_GB", 35);
+    if (!here(p) && free_gb() - needs < stays) {
+        keep(@{@"part": name, @"what": @"end", @"result": @"no room", @"seen": [NSString stringWithFormat:@"%.0f GB are free, it needs %.0f for a while and %.0f stay free", free_gb(), needs, stays]});
+        return true;
+    }
+    if (getenv("UVM_TESTS_AS_IT_IS") && here(p) && !is_done(all, name, @"get", nil)) keep(@{@"part": name, @"what": @"get", @"result": @"passed"}), all = lines_of(at(@"steps.jsonl"));
+    if (!is_done(all, name, @"get", nil)) {
+        double before = free_gb();
+        for (int i = 0; i < 2; i++) {
+            Run *r = start(full ? @[@"full", @"get", p.version] : @[@"get", p.version], @{}, at([NSString stringWithFormat:@"logs/%@-get.txt", name]));
+            bool ended = r && wait_for(r, full ? 3 * 3600 : 3600);
+            if (!ended) end(r);
+            if (stopped) return false;
+            if (ended && !r.task.terminationStatus) { keep(@{@"part": name, @"what": @"get", @"result": @"passed", @"took": @((int)(now() - from)), @"gb": @(round((before - free_gb()) * 10) / 10)}); break; }
+            if (!i) continue;
+            keep(@{@"part": name, @"what": @"get", @"result": @"failed", @"seen": ended ? last_words(r.log) : @"not ready in time", @"log": r.log.lastPathComponent ?: @""});
+            keep(@{@"part": name, @"what": @"end", @"result": @"failed", @"seen": @"its files couldn't be made"});
+            return true;
+        }
+    }
+    restarts = 0;
+    if (!is_done(all, name, @"start", nil)) {
+        NSMutableArray *tries = [NSMutableArray array];
+        for (int i = 0; i < 2; i++) {
+            int answer = 0, screen = 0;
+            NSString *bad = vm_begin(p, &answer, &screen);
+            if (stopped) return false;
+            if (!bad && !bring(p)) bad = @"our test program couldn't be brought in", vm_stop();
+            NSString *log = at([NSString stringWithFormat:@"logs/%@-%d.txt", name, vm_count]);
+            if (bad) [tries addObject:[NSString stringWithFormat:@"%@. %@", bad, last_words(log)]];
+            if (bad && !i) continue;
+            keep(@{@"part": name, @"what": @"start", @"result": bad ? @"failed" : i ? @"unsteady" : @"passed", @"ms": @(answer), @"screen": @(screen), @"seen": [tries componentsJoinedByString:@" | "], @"log": bad ? log.lastPathComponent : @""});
+            say([NSString stringWithFormat:@"tests: %@ starts: %@, first command after %d ms, %@ after %d ms", name, bad ?: @"passed", answer, full ? @"desktop" : @"window server", screen]);
+            if (bad) return keep(@{@"part": name, @"what": @"end", @"result": @"failed", @"seen": @"it doesn't start"}), true;
+            break;
+        }
+    }
+    NSArray<NSDictionary *> *apps = apps_in(p);
+    if (stopped) return false;
+    if (!apps.count) keep(@{@"part": name, @"what": @"list", @"result": @"failed", @"seen": @"our test program told of no apps"});
+    for (NSDictionary *a in apps) @autoreleasepool {
+        NSString *path = text(a[@"path"]);
+        all = lines_of(at(@"steps.jsonl"));
+        if (!is_done(all, name, @"app", path) && !one_app(p, a, false)) break;
+        all = lines_of(at(@"steps.jsonl"));
+        bool opened = false;
+        for (NSDictionary *d in all) if ([d[@"part"] isEqual:name] && [d[@"what"] isEqual:@"app"] && [d[@"path"] isEqual:path]) opened = ![d[@"result"] isEqual:@"failed"] && ![d[@"result"] isEqual:@"needs"];
+        if (opened && [jobs containsString:[NSString stringWithFormat:@"\napp %@\n", a[@"name"]]] && !is_done(all, name, @"job", path) && !one_app(p, a, true)) break;
+        tests_report(folder);
+    }
+    if (stopped) return false;
+    bool gone = !vm_dir && apps.count;
+    vm_stop();
+    keep(@{@"part": name, @"what": @"end", @"result": gone ? @"failed" : @"passed", @"seen": gone ? @"the VM ended too often, so its other apps weren't tried" : @"", @"took": @((int)(now() - from))});
+    return true;
+}
+
+/* What the run brought itself goes again. 27.3.1's recovery makes the full disks, so it goes last. */
+static void tidy(part p) {
+    NSString *name = name_of(p);
+    NSArray *all = lines_of(at(@"steps.jsonl"));
+    if (!is_done(all, name, @"mine", nil) || is_done(all, name, @"deleted", nil)) return;
+    Run *r = start([p.kind isEqual:@"full"] ? @[@"full", @"delete", p.version] : @[@"delete", p.version], @{}, at([NSString stringWithFormat:@"logs/%@-delete.txt", name]));
+    if (r && wait_for(r, 300) && !r.task.terminationStatus) keep(@{@"part": name, @"what": @"deleted"});
+}
+
+int tests_run(NSString *to, NSArray<NSString *> *parts) {
+    folder = to;
+    signal(SIGTERM, stop), signal(SIGINT, stop), signal(SIGPIPE, SIG_IGN);
+    for (NSString *d in @[@"", @"logs", @"pictures", @"apps"]) [NSFileManager.defaultManager createDirectoryAtPath:at(d) withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *trust = at(@"apps");
+    trust_all(@[beside(@"uvm-apps")], trust);
+    vm_count = (int)[NSFileManager.defaultManager contentsOfDirectoryAtPath:at(@"logs") error:nil].count;
+    for (int last = 0; last < 2 && !stopped; last++)
+        for (NSString *t in parts) @autoreleasepool {
+            NSArray<NSString *> *w = [t componentsSeparatedByString:@":"];
+            if (w.count != 2 || stopped) continue;
+            part p = {w[0], w[1]};
+            bool tools = [t isEqual:@"recovery:27.3.1"];
+            if (!last) one_part(p), vm_stop(), tests_report(folder);
+            if (!stopped && last == tools) tidy(p);
+        }
+    if (stopped) vm_stop();
+    tests_report(folder);
+    say(stopped ? @"tests: stopped. The next start goes on from here" : @"tests: through");
+    return stopped ? 3 : 0;
+}
+
+static NSString *seconds_of(id ms) { return [ms intValue] > 0 ? [NSString stringWithFormat:@"%.2f s", [ms doubleValue] / 1000] : @"-"; }
+
+int tests_report(NSString *to) {
+    folder = to;
+    NSArray<NSDictionary *> *all = lines_of(at(@"steps.jsonl"));
+    NSMutableArray<NSString *> *names = [NSMutableArray array];
+    NSMutableDictionary<NSString *, NSString *> *before = [NSMutableDictionary dictionary], *is = [NSMutableDictionary dictionary];
+    for (NSDictionary *d in all) if (![names containsObject:text(d[@"part"])]) [names addObject:text(d[@"part"])];
+    for (NSDictionary *d in lines_of(at(@"last.jsonl"))) if (text(d[@"result"]).length) before[[NSString stringWithFormat:@"%@, %@ %@", d[@"part"], text(d[@"app"]), d[@"what"]]] = d[@"result"];
+    char chip[128] = "", os[64] = "";
+    size_t n = sizeof chip, m = sizeof os;
+    sysctlbyname("machdep.cpu.brand_string", chip, &n, NULL, 0), sysctlbyname("kern.osproductversion", os, &m, NULL, 0);
+    double least = 1e9, most = 0;
+    for (NSDictionary *d in all) least = MIN(least, [d[@"load"] doubleValue]), most = MAX(most, [d[@"load"] doubleValue]);
+    NSMutableString *r = [NSMutableString stringWithFormat:@"# macOS Boot Test " VERSION ": the tests that ran by themselves\n\n%s, macOS %s. The Mac's load was %.1f to %.1f. Times count from the VM's start.\n\n"
+                          "| macOS | first command | screen | load | apps passed | failed | unsteady | needs what a VM lacks | small jobs passed | failed | unsteady | end |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n", chip, os, least > 1e8 ? 0 : least, most];
+    NSMutableString *faults = [NSMutableString string], *table = [NSMutableString stringWithString:@"macos\twhat\tapp\tresult\tms_to_window\tms_to_picture\tload\tverdicts\tseen\n"];
+    for (NSString *p in names) {
+        NSCountedSet *c = [NSCountedSet set];
+        NSDictionary *begun = nil, *ended = nil;
+        for (NSDictionary *d in all) {
+            if (![d[@"part"] isEqual:p]) continue;
+            NSString *what = text(d[@"what"]), *result = text(d[@"result"]), *key = [NSString stringWithFormat:@"%@, %@ %@", p, text(d[@"app"]), what];
+            if (result.length) is[key] = result;
+            [c addObject:[NSString stringWithFormat:@"%@ %@", what, result]];
+            if ([what isEqual:@"start"]) begun = d;
+            if ([what isEqual:@"end"]) ended = d;
+            if (!result.length) continue;
+            NSString *verdicts = [d[@"verdicts"] isKindOfClass:[NSArray class]] ? [d[@"verdicts"] componentsJoinedByString:@", then: "] : @"";
+            [table appendFormat:@"%@\t%@\t%@\t%@\t%@\t%@\t%@\t%@\t%@\n", p, what, text(d[@"app"]), result, d[@"ms to window"] ?: @"", d[@"ms to picture"] ?: @"", d[@"load"], verdicts, [text(d[@"seen"]) stringByReplacingOccurrencesOfString:@"\t" withString:@" "]];
+            if ([result isEqual:@"failed"] || [result isEqual:@"unsteady"] || [result isEqual:@"no room"])
+                [faults appendFormat:@"- **%@, %@%@**: %@%@%@%@%@\n", p, text(d[@"app"]).length ? text(d[@"app"]) : what, [what isEqual:@"job"] ? @", small job" : @"", result, verdicts.length ? [NSString stringWithFormat:@" (%@)", verdicts] : @"",
+                                      text(d[@"seen"]).length ? [@". " stringByAppendingString:text(d[@"seen"])] : @"", d[@"picture"] ? [NSString stringWithFormat:@". Picture %@", d[@"picture"]] : @"", text(d[@"log"]).length ? [NSString stringWithFormat:@". Log %@", d[@"log"]] : @""];
+        }
+        #define N(k) (unsigned long)[c countForObject:k]
+        [r appendFormat:@"| %@ | %@ | %@ | %@ | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %@ |\n", p, seconds_of(begun[@"ms"]), seconds_of(begun[@"screen"]), begun[@"load"] ?: @"-", N(@"app passed"), N(@"app failed"), N(@"app unsteady"), N(@"app needs") + N(@"job needs"),
+                        N(@"job passed"), N(@"job failed"), N(@"job unsteady"), !ended ? @"under way" : [ended[@"result"] isEqual:@"passed"] ? @"through" : text(ended[@"seen"]).length ? ended[@"seen"] : ended[@"result"]];
+    }
+    if (before.count) {
+        NSMutableArray *fresh = [NSMutableArray array], *cured = [NSMutableArray array];
+        for (NSString *k in [is.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
+            bool was = [before[k] isEqual:@"failed"], now_bad = [is[k] isEqual:@"failed"];
+            if (before[k] && now_bad && !was) [fresh addObject:k];
+            if (before[k] && was && !now_bad) [cured addObject:k];
+        }
+        [r appendFormat:@"\n## Against the run before\n\nNew faults: %@.\n\nCured: %@.\n", fresh.count ? [fresh componentsJoinedByString:@"; "] : @"none", cured.count ? [cured componentsJoinedByString:@"; "] : @"none"];
+    }
+    [r appendFormat:@"\n## What didn't pass\n\n%@", faults.length ? faults : @"Nothing.\n"];
+    [clean(r) writeToFile:at(@"report.md") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [clean(table) writeToFile:at(@"results.tsv") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    /* One file to hand on: the tables, and logs and pictures of what failed. */
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSString *box = at(@"macos-boot-test-results"), *zip = at(@"macos-boot-test-results.zip"), *fresh = at(@"results.new.zip");
+    [files removeItemAtPath:box error:nil], [files removeItemAtPath:fresh error:nil];
+    [files createDirectoryAtPath:box withIntermediateDirectories:YES attributes:nil error:nil];
+    for (NSString *f in @[@"report.md", @"results.tsv"]) [files copyItemAtPath:at(f) toPath:[box stringByAppendingPathComponent:f] error:nil];
+    for (NSDictionary *d in all) {
+        if (d[@"picture"]) [files copyItemAtPath:at([@"pictures" stringByAppendingPathComponent:d[@"picture"]]) toPath:[box stringByAppendingPathComponent:d[@"picture"]] error:nil];
+        if (!text(d[@"log"]).length || [d[@"result"] isEqual:@"passed"]) continue;
+        NSString *log = [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:at([@"logs" stringByAppendingPathComponent:d[@"log"]])] ?: [NSData data] encoding:NSISOLatin1StringEncoding];
+        if (log.length > 60000) log = [log substringFromIndex:log.length - 60000];
+        [clean(log) writeToFile:[box stringByAppendingPathComponent:d[@"log"]] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
+    if (!run_tool(@[@"/usr/bin/ditto", @"-c", @"-k", @"--norsrc", @"--noextattr", @"--noqtn", @"--keepParent", box, fresh], NULL)) rename(fresh.fileSystemRepresentation, zip.fileSystemRepresentation);
+    [files removeItemAtPath:box error:nil];
+    return 0;
+}

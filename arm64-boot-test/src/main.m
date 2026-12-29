@@ -7,6 +7,7 @@
 #import "image.h"
 #import "start.h"
 #import "../full/full.h"
+#import "../full/tests.h"
 #include "ask.h"
 #include "devices.h"
 #ifndef PREVIEW
@@ -66,7 +67,7 @@ void save_guest_clock_rate(uint64_t hz) {
 #define CARD_APART "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps|delete MACOS VERSION | full get|open|delete MACOS VERSION [APP] | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps|delete MACOS VERSION | full get|open|delete MACOS VERSION [APP] | tests FOLDER recovery:MACOS VERSION|full:MACOS VERSION... | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
                     "       uvm-boot-test tunnel-set-up NAME | tunnel-remove | remote \"PUBLIC KEY\"\n"
@@ -1030,14 +1031,15 @@ static int start_app(const char *name, const char *title, const char *start, boo
     signal(SIGINT, end_with_child);
     signal(SIGPIPE, SIG_IGN);
     if (!hold_files()) return 1;
-    NSString *waits = whole || access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK) ? nil : first_app(@(title));
+    bool tests = getenv("UVM_TESTS") != NULL;
+    NSString *waits = whole || tests || access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK) ? nil : first_app(@(title));
     done_with("a program for the app's windows");
     bool stopped = make_all(true);
     if (full && !stopped) stopped = safari_prepare(beside(@"")), done_with("the disks with the full system's libraries");
     if (screens && !stopped) stopped = screens_prepare(beside(@"")), done_with("the disk with recovery's own screens");
     use_made(making);
     if (stopped) return printf("stopped: the disks couldn't be made\n"), 1;
-    if (!waits && !whole) waits = first_app(@(title)), done_with("a program for the app's windows, after the download");
+    if (!waits && !whole && !tests) waits = first_app(@(title)), done_with("a program for the app's windows, after the download");
     if (!new_folder(dir)) return 1;
     snprintf(app_socket, sizeof app_socket, "%s/vsock", dir);
     mkdir(app_socket, 0700);
@@ -1076,6 +1078,7 @@ static int start_app(const char *name, const char *title, const char *start, boo
         if (vm.running) kill(child, SIGQUIT);
     } else {
         done_with("the VM's start up to our agent's first answer");
+        if (tests) printf("tests: vm %.0f %s\n", now_ms() - t, dir);
         int starts_before = settled(name) ? 2 : !access(settings_of(name, 1).fileSystemRepresentation, F_OK);
         if (keeps_settings() && starts_before)
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ give_kept(settings_of(name, starts_before), "mkdir -p " OWN_FOLDER " && cd " OWN_FOLDER " && head -c %lu | tar -xpf -"); });
@@ -1104,7 +1107,8 @@ static int start_app(const char *name, const char *title, const char *start, boo
         while ((before = in_guest(start, out, sizeof out, 40000)) == 75 && vm.running && now_ms() - t < 30000) usleep(1000);
         if (before) printf("the app couldn't be started: %d %s\n", before, out);
         done_with("launchd and the window server, up to the app's start");
-        dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        if (tests) printf("tests: screen %.0f\n", before ? 0 : now_ms() - t);
+        if (!tests) dispatch_async(dispatch_get_global_queue(0, 0), ^{
             char first[4096];
             int none = in_guest(SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
             if (!none) {
@@ -1127,7 +1131,7 @@ static int start_app(const char *name, const char *title, const char *start, boo
             } else if (none > 0 && whole) printf("no window opened yet. The whole screen stays until you press Stop\n");
             else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
         });
-        dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        if (!tests) dispatch_async(dispatch_get_global_queue(0, 0), ^{
             static char said[1 << 17];
             const int at[] = {10, 35};
             for (int i = 0; i < COUNT(at); i++) {
@@ -1138,10 +1142,10 @@ static int start_app(const char *name, const char *title, const char *start, boo
                 if (!in_guest(SERVER_NEWS, said, sizeof said, 5000) && strlen(said) > 2) printf("== what it said up to then\n%s\n", said);
             }
         });
-        while (whole && vm.running) sleep(1);
+        while ((whole || tests) && vm.running) sleep(1);
         while (vm.running && in_guest(SHELL("tail -1 /private/tmp/s | grep -q '^ended with' && exit 7"), out, sizeof out, 5000) != 7) sleep(1);
         if (vm.running) end_app("the app ended", !atomic_load(&window_seen));
-        status = !atomic_load(&window_seen);
+        status = !tests && !atomic_load(&window_seen);
     }
     [vm waitUntilExit];
     child = 0;
@@ -1563,6 +1567,12 @@ int main(int argc, char **argv) {
             if (!other_macos(argv[2])) return usage();
             return [cmd isEqual:@"get"] ? get_version() : [cmd isEqual:@"delete"] ? delete_version() : say_apps();
         }
+        if ([cmd isEqual:@"tests"] && argc > 3) {
+            NSMutableArray *parts = [NSMutableArray array];
+            for (int i = 3; i < argc; i++) [parts addObject:@(argv[i])];
+            return tests_run(@(argv[2]), parts);
+        }
+        if ([cmd isEqual:@"tests-report"] && argc == 3) return tests_report(@(argv[2]));
         if ([cmd isEqual:@"guest"] && argc > 3) return guest_line(argv[2], argv[3]);
         if ([cmd isEqual:@"compare"] && argc > 2) return compare(argv[2]);
         if ([cmd isEqual:@"plan"]) return plan();

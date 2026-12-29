@@ -338,6 +338,7 @@ enum { NSActivityUserInitiatedAllowingIdleSystemSleep = 0x00EFFFFF };
 @interface NSRegularExpression : NSObject
 + (NSRegularExpression *)regularExpressionWithPattern:(NSString *)p options:(NSUInteger)o error:(NSError **)e;
 - (id)firstMatchInString:(NSString *)s options:(NSUInteger)o range:(NSRange)r;
+- (NSString *)stringByReplacingMatchesInString:(NSString *)string options:(NSUInteger)options range:(NSRange)range withTemplate:(NSString *)with;
 @end
 @interface NSPropertyListSerialization : NSObject
 + (id)propertyListWithData:(NSData *)d options:(NSUInteger)o format:(NSUInteger *)f error:(NSError **)e;
