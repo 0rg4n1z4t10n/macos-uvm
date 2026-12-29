@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 85
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 86
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -22,13 +22,29 @@ jobs:
       - run: |
           gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
           export PATH=$PATH:$(ls -d /usr/lib/llvm-*/bin | tail -1); set +e +o pipefail
-          for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.11.6 10.10.5 10.9.5; do
+          for v in 10.15.7 10.11.6 10.9.5; do
             rm -rf base.dmg out root; intel-guests/recovery/fetch.sh $v base.dmg > /dev/null 2>&1 && ./recovery base.dmg out > /dev/null; echo "== $v"
-            7z x -y -oroot out/disk.img -r genatsdb genatsdb.sb fontd libFontRegistryServer.dylib libATSServer.dylib 2>&1 | grep -iE "error|cannot" | head -5
-            find root -name genatsdb.sb -exec cat {} + | grep -v '^;' | cut -c1-140 | head -60
-            find root -type f -name genatsdb | head -1 | while read -r f; do ls -l "$f" | cut -c1-60; strings -a "$f" | grep -v "^[._]*_\|^@" | cut -c1-150 | head -90
-              llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$f" 2> /dev/null | grep -E 'callq|"' | sed 's/^[0-9a-f: \t]*//; s/.*## //' | cut -c1-110 | head -110; done
-            find root -type f -size +8k | xargs -d '\n' grep -l ReadOnlyDB | sed 's/.*ATS.framework//'
-            [ $v = 10.15.7 ] || continue
-            llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$(find root -type f -name fontd | head -1)" 2> /dev/null | grep -A34 '10002a0aa:'
+            7z x -y -oroot out/disk.img -r genatsdb libFontRegistryServer.dylib libATSServer.dylib com.apple.fontd.useragent.plist com.apple.fontd.plist 2>&1 | grep -iE "error|cannot" | head -5
+            find root -name "com.apple.fontd*" | while read -r f; do echo "$f" | sed 's/.*Library//'; plutil=$(plistutil -i "$f" -f xml 2> /dev/null || cat "$f"); sed -n '5,60p' <<< "$plutil" | tr -d '\n\t' | cut -c1-1600; echo; done
+            find root -type f -size +8k | xargs -d '\n' grep -lE "ReadOnlyDB|sysFonts|OSINSTALL_ENV" | while read -r f; do echo "$f" | sed 's/.*ATS.framework//'
+              llvm-objdump --macho --no-show-raw-insn --arch=x86_64 -d "$f" > dis 2> /dev/null
+              python3 -I - <<'P'
+          import re
+          name = 'start'; body = {name: []}; order = [name]; calls = {}
+          for l in open('dis', errors='replace'):
+              m = re.match(r'\s*([0-9a-f]+):?\s+(.*)', l)
+              if not m:
+                  if l.rstrip().endswith(':'): name = l.strip().rstrip(':'); order.append(name); body.setdefault(name, [])
+                  continue
+              t = m[2].replace('\t', ' ')
+              if t.startswith('pushq %rbp'): name = m[1].lstrip('0'); order.append(name); body.setdefault(name, [])
+              body[name].append((m[1], t)); c = re.match(r'callq (?:0x)?([0-9a-zA-Z_]+)', t)
+              if c: calls.setdefault(c[1], set()).add(name)
+          key = re.compile(r'XType_X|ReadOnlyDB|OSINSTALL|-sysFonts|ATSServerGenerateDB|safeboot|SafeLogin|read-only')
+          want = [n for n in dict.fromkeys(order) if n == '_ATSServerGenerateDB' or any(key.search(l) for _, l in body[n])]
+          for n in want:
+              print('--', n[:100], len(body[n]), 'called by', sorted(calls.get(n, []))[:6])
+              for a, l in [x for x in body[n] if re.search(r'callq|"|^j|test|cmp|movb|set|orl|andl', x[1])][:80]: print('   ', a[-5:], re.sub(r'.*## (literal pool for|symbol stub for|Objc cfstring ref|Objc message)', '', l)[:110])
+          P
+            done
           done
