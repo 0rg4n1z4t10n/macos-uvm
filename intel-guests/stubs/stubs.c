@@ -2,6 +2,7 @@
  * uvm-stubs TO FOLDER...: for each library that a library under FOLDER names, may do without and doesn't find, an empty one under TO. Apple's
  * update_dyld_shared_cache leaves a library out of its cache if one that it names is missing, also if it may be. A recovery system leaves many out.
  * empty.h is the empty library, made with room for a long name.
+ * uvm-stubs -still LIBRARY COPY: a copy whose list of pointers to move is empty. The same tool gives up at a library whose pointers are scrambled on purpose.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -16,7 +17,7 @@
 
 #include "empty.h"
 
-enum { MAGIC = 0xfeedfacf, FAT = 0xcafebabe, X86_64 = 0x01000007, DYLIB = 6, LOAD_WEAK = 0x80000018, ID = 13, HASWELL = 8 };
+enum { MAGIC = 0xfeedfacf, FAT = 0xcafebabe, X86_64 = 0x01000007, DYLIB = 6, LOAD_WEAK = 0x80000018, ID = 13, DYLD_INFO = 0x22, REQUIRED = 0x80000000, HASWELL = 8 };
 
 static const char *to;
 static unsigned made, seen;
@@ -112,9 +113,60 @@ each(const char *path, const struct stat *st, int kind, struct FTW *where)
 	return (0);
 }
 
+static void
+still(unsigned char *d, uint64_t size)
+{
+	if (size < 32 || le(d) != MAGIC || 32ull + le(d + 20) > size)
+		return;
+	for (uint32_t i = 0, at = 32, stop = 32 + le(d + 20); i < le(d + 16) && at + 16 <= stop; i++) {
+		uint32_t n = le(d + at + 4);
+		if (n < 8 || n > stop - at)
+			return;
+		if ((le(d + at) & ~(uint32_t)REQUIRED) == DYLD_INFO && n >= 16)
+			memset(d + at + 8, 0, 8), made++;
+		at += n;
+	}
+}
+
+static int
+still_copy(const char *library, const char *copy)
+{
+	int in = open(library, O_RDONLY), out;
+	struct stat st;
+
+	if (in < 0 || fstat(in, &st) != 0 || st.st_size < 4096)
+		end(library);
+	unsigned char *d = mmap(NULL, (size_t)st.st_size, PROT_READ | PROT_WRITE, MAP_PRIVATE, in, 0);
+	uint64_t size = (uint64_t)st.st_size;
+	if (d == MAP_FAILED)
+		end(library);
+	if (be(d) == FAT) {
+		for (uint32_t i = 0, count = be(d + 4); i < count && i < 8; i++) {
+			const unsigned char *a = d + 8 + 20 * i;
+			if (be(a) == X86_64 && (uint64_t)be(a + 8) + be(a + 12) <= size)
+				still(d + be(a + 8), be(a + 12));
+		}
+	} else
+		still(d, size);
+	if ((out = open(copy, O_WRONLY | O_CREAT | O_EXCL, 0755)) < 0)
+		end(copy);
+	for (uint64_t done = 0; done < size;) {
+		ssize_t n = write(out, d + done, size - done);
+		if (n <= 0)
+			end(copy);
+		done += (uint64_t)n;
+	}
+	if (close(out) != 0)
+		end(copy);
+	printf("uvm-stubs: a still copy of %s, %u lists\n", library, made);
+	return (made == 0);
+}
+
 int
 main(int argc, char **argv)
 {
+	if (argc == 4 && strcmp(argv[1], "-still") == 0)
+		return (still_copy(argv[2], argv[3]));
 	if (argc < 3)
 		return (fprintf(stderr, "uvm-stubs TO FOLDER...\n"), 2);
 	to = argv[1];
