@@ -189,7 +189,7 @@ agent() { # NAME PROCESSORS MB SECONDS STEPS DISK OPTIONS..., with more for the 
   ./gvproxy -config guest/net.yaml -listen-vfkit "unixgram://$net" > "results/$name-net.txt" 2>&1 & switch=$!
   for ((n = 0; n < 50; n++)); do [ -S "$net" ] && { card=(-s "6,virtio-tap,unixgram=$net"); break; }; sleep 0.1; done
   [ ${#card[@]} -gt 0 ] || echo "$name: no network, results/$name-net.txt says why"
-  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall UVM_VMM_ENGINE_KEPT=results/${KERNEL:-agent}.kept \
+  UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall UVM_VMM_ENGINE_KEPT=results/$version-${SYSTEM:+full-}${KERNEL:-agent}.kept \
     vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,ahci-hd,$disk" -s 5,ahci-hd,results/line/line.img ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
     -f "kcboot,${SYSTEM:-apple/$version}/${KERNEL:-boot}.kc,$(cat "${SYSTEM:-apple/$version}/boot-uuid"),serial=3 debug=0x8 keepsyms=1 uvm.line=disk${ARGUMENTS:+ $ARGUMENTS}" > /dev/null & start=$!
   ./agent run results/line "$seconds" "guest/$steps" > "results/$name-steps.txt" 2>&1
@@ -308,7 +308,7 @@ for step in $steps; do
     agent)
       base || continue
       export UVM_VMM_CPU_MODEL=906ea
-      rm -f results/agent.kept
+      rm -f results/$version-agent.kept
       agent_base || { echo "agent: no base, $(tail -1 results/agent-base.txt)"; continue; }
       copy "apple/$version/agent.img" results/agent.img
       n=0; for cpus in 1 1 4 4; do n=$((n + 1)); agent "agent-$n" $cpus 2048 55 steps results/agent.img; done
@@ -382,16 +382,18 @@ for step in $steps; do
       SYSTEM=apple/$version/full
       copy "$SYSTEM/disk.img" results/window.img
       kernels_disk
-      # The first start makes the user, and a kernel file with the drivers that are loaded by then, for starts 2 and 3. Start 4 has Apple's again.
-      for n in 1 2 3 4; do
-        name=full-$version-$n KERNEL= disks=() steps_file=full
-        case $n in 1) steps_file=full-first disks=(-s 8,ahci-hd,results/kernels.img) ;; [23]) [ ! -s "$SYSTEM/linked.kc" ] || KERNEL=linked ;; esac
+      # The first start makes the user, and a kernel file with the drivers that are loaded by then, for starts 2 to 4. Start 2 keeps its translations for
+      # 3 and 4, and 4 has eight processors. Start 5 has Apple's kernel file again.
+      for n in 1 2 3 4 5; do
+        name=full-$version-$n KERNEL= disks=() steps_file=full cpus=4
+        case $n in 1) steps_file=full-first disks=(-s 8,ahci-hd,results/kernels.img) ;; [234]) [ ! -s "$SYSTEM/linked.kc" ] || KERNEL=linked ;; esac
+        [ $n != 4 ] || cpus=8
         with_screen "results/$name"
         export UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
-        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent "$name" 4 4096 "${WINDOW:-400}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
+        ARGUMENTS=$screen_arguments UVM_VMM_ENGINE_TALLY=results/$name-tally.txt agent "$name" $cpus 4096 "${WINDOW:-400}" $steps_file results/window.img "${screen_options[@]}" ${disks[@]+"${disks[@]}"}
         [ $n != 1 ] || kernels_out
         what_came "results/$name.txt"
-        echo "$name: kernel ${KERNEL:-of Apple}"
+        echo "$name: kernel ${KERNEL:-of Apple}, $(grep -a -o 'engine: [0-9]* blocks.*' "results/$name.txt" | tail -1)"
         grep -v '\$' "results/$name-steps.txt" | head -60
         pictures "results/$name"
       done
@@ -424,7 +426,7 @@ for step in $steps; do
         pictures results/$name
       done
       unset KERNEL
-      rm -f results/window.img results/linked.kept ;;
+      rm -f results/window.img results/$version-linked.kept ;;
     *) echo "no such step: $step" ;;
   esac
 done

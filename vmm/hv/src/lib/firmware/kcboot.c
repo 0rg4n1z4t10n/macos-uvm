@@ -474,7 +474,7 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
 
 /*
  * UVM_VMM_FIXED_ADDRESSES=1: every program and its loader come to the same addresses at each start, and so do the shared libraries up to 10.15, whose loader
- * reads -disable_aslr itself. The kernel draws an offset below what these two functions return, in pages; with 1 it's always 0. An emulator can use its
+ * reads -disable_aslr itself if SIP's flags have 0x10, Apple's own installations. The kernel draws an offset below what these two functions return, in pages; with 1 it's always 0. An emulator can use its
  * translations of a program again then. It weakens a protection inside the VM.
  */
 static void
@@ -1816,7 +1816,8 @@ prepared:
 	ba->pciConfigSpaceEndBusNumber = 255;
 	/* UVM_VMM_CSR: System Integrity Protection's flags; 0xfef turns it off, so that a changed system volume and our process 1 run. SECURE's 0x2
 	 * leaves all of it on but the protection of system files, without which AMFI refuses our process 1, signed ad hoc (session 110). */
-	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 : 0xfef;
+	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 :
+	    weakens("UVM_VMM_FIXED_ADDRESSES") ? 0xfff : 0xfef;
 	ba->Video.v_display = 2;
 	uint64_t screen;
 	uint32_t width, height;

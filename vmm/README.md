@@ -299,7 +299,8 @@ default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; 
 `prev-lang:kbd=en-US:0`, the language that recovery then doesn't ask for (that it doesn't is still to be seen).
 
 `UVM_VMM_FIXED_ADDRESSES=1` takes the random part out of programs' addresses, by six bytes in the loaded copy of the kernel, and adds `-disable_aslr`, which the loader of
-macOS up to 10.15 reads for the shared libraries. It's for Intel guests on ARM processors, whose translations then serve the next start too. It weakens a
+macOS up to 10.15 reads for the shared libraries, once System Integrity Protection's flags say that this is one of Apple's own installations (0x10, which the option
+sets too). It's for Intel guests on ARM processors, whose translations then serve the next start too. It weakens a
 protection inside the VM, so it's off by default and `UVM_VMM_SECURE=1` keeps it off.
 
 `UVM_VMM_ACPI_PLUGIN=1` gives the first processor's ACPI object the property `plugin-type` = 1. Then `X86PlatformPlugin` should take the

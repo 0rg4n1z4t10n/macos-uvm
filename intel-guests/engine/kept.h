@@ -145,7 +145,7 @@ static bool kept_load(void) {
     if (fd < 0)
         return false;
     bool good = kept_io(fd, false, &h, sizeof h, &offset) && h.magic == KEPT_MAGIC && h.settings == kept_settings() && h.block_size == sizeof(HostBlock) &&
-                h.blocks <= BLOCKS_MAX / 2 && h.code_words * 4 <= cc_limit[0] / 2 && h.maps <= PCMAP_ENTRIES / 2 && h.copies <= READ_COPY_BYTES / 4 &&
+                h.blocks <= BLOCKS_MAX / 4 * 3 && h.code_words * 4 <= cc_limit[0] / 4 * 3 && h.maps <= PCMAP_ENTRIES / 4 * 3 && h.copies <= READ_COPY_BYTES / 2 &&
                 h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.reason_bytes <= 1 << 20 &&
                 !hblock_count[0] && !fstat(fd, &st) && !cfg.no_reuse;
     char *reasons = good ? malloc(h.reason_bytes + 1) : NULL;
