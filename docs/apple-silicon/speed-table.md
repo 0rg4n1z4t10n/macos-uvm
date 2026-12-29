@@ -63,7 +63,23 @@ Our own processor engine runs them, 4 processors, HFS+ disk, 29 December 2026. F
 
 ### Recovery
 
-Terminal alone, from the VM's start: being measured for 10.7.5 to 10.15.7.
+Terminal alone, from the VM's start, 4 processors, with a cache of the system's libraries made once in the VM. Three starts each: the first, then the later two, which reuse translations. The shell answers before the window is seen. The window's time is the first change of the picture that can be it, since pictures at 5 and 10 s were looked at and changes in between are only counted.
+
+| macOS | Terminal's shell, first start | later | Its window is seen, later starts |
+|---|---|---|---|
+| 10.15.7 | 7.8 | **4.9** | 5.7 to 6.2 |
+| 10.14.6 | 6.7 | **5.9** | 6.4 to 7.2 |
+| 10.13.6 | 13.0 | **12.2** | 12.8 to 13.6 |
+| 10.12.6 | – | 40, before the library cache | – |
+| 10.11.6 | 8.8 | **9.3 and 9.4** | 9.5 to 9.8 |
+| 10.10.5 | 5.3 | **5.1 and 5.2** | 5.4 |
+| 10.9.5 | 3.1 | **2.6 and 2.7** | 5.7 |
+| 10.8.5 | 2.5 | **2.1** | 4.4 to 4.6 |
+| 10.7.5 | 3.5 | **3.2** | 5.4 |
+
+- Load 3.5 to 5. For 10.13.6 to 10.15.7 the time is when Terminal's window exists, for the older ones when its shell answers.
+- 10.12.6 has no library cache yet: Apple's own tool stops at one library whose code is scrambled on purpose, and others need it.
+- In 10.7.5 to 10.9.5 the window comes 2 to 3 s after the shell. That looks like a wait, cause not known yet.
 
 ## What's missing, and what it costs
 
