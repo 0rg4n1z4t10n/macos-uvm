@@ -351,7 +351,7 @@ for step in $steps; do
         for n in $(seq "${QUICK:-3}"); do
           name=old-terminal-$version-$n
           with_screen results/$name
-          export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-0} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
+          export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=${SCREEN_PLUGIN-$((n % 2))} UVM_VMM_FIXED_ADDRESSES=${FIXED-1}
           UVM_VMM_ENGINE_KEPT=results/terminal-$version.kept UVM_VMM_ENGINE_TALLY=results/$name-tally.txt UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 vm "$name" "${SCREEN:-90}" 'UVM-SHELL in Terminal' 4 4096 \
             -s 3,ahci-hd,results/window.img "${screen_options[@]}" -s 31,lpc -l com1,stdio -f "kcboot,apple/$version/boot.kc,$(cat "apple/$version/boot-uuid"),serial=3 debug=0x8 $screen_arguments"
           what_came results/$name.txt

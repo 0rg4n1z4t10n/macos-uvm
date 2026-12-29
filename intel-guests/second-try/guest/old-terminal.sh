@@ -4,9 +4,13 @@
 trap 'echo UVM-BASE failed; /sbin/reboot -q' EXIT
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 set -ex
+# Reading the libraries ahead, for a DVD's sake; and 10.12's progress bar, which lies over all until the language window ends it.
+[ ! -e /System/Installation/CDIS/preheat.sh ] || chmod -x /System/Installation/CDIS/preheat.sh
+for f in /System/Library/LaunchDaemons/com.apple.InstallerProgress.plist /System/Library/LaunchAgents/com.apple.InstallerProgress.la.plist; do [ ! -e $f ] || mv $f /var/root/; done
 cat > /etc/rc.cdrom.postWS << 'END'
 #!/bin/sh
 echo UVM-WINDOWS can come > /dev/console
+(for t in 2 2 4 5 6; do sleep $t; echo UVM-BUSY; ioreg -w 0 | grep -E 'busy [1-9]' | cut -c1-150 | head -12; done) > /dev/console 2>&1 &
 export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
 exec /Applications/Utilities/Terminal.app/Contents/MacOS/Terminal > /dev/console 2>&1
 END
