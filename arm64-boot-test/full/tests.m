@@ -286,6 +286,8 @@ static bool one_app(part p, NSDictionary *app, bool job) {
     Line *l = nil;
     NSString *is = nil, *picture = [NSString stringWithFormat:@"pictures/%@-%@%@.jpg", name_of(p), [text(app[@"name"]) stringByReplacingOccurrencesOfString:@"/" withString:@"-"], job ? @"-job" : @""];
     for (int i = 0; i < 2; i++) {
+        /* The second try is in a VM where no other app was before. */
+        if (i && vm_dir && taken > 1 && ![tries.lastObject isEqual:@"no window"]) vm_stop(), restarts--, taken = 1;
         if (!have_vm(p)) return false;
         l = one_try(p, app, job, i > 0);
         if (stopped) return false;

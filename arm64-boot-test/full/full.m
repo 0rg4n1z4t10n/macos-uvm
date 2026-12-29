@@ -412,7 +412,7 @@ static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *
     if (getenv("UVM_TESTS_TRUST")) [trust addObject:@(getenv("UVM_TESTS_TRUST"))];
     NSMutableDictionary *all = [@{@"UVM_FULL": [NSString stringWithFormat:@"%@ %s %@", volume(@"preboot"), GROUP, volume(@"system")], @"UVM_MATCH": @"1", @"UVM_BOOT_GROUP": @"1", @"UVM_SNAPSHOT": @SNAPSHOT, @"UVM_JUMP": @"",
         @"UVM_BLOB": at(@"root.boot"), @"UVM_TRUST": [trust componentsJoinedByString:@":"], @"DISKS": helper, @"WRITES": writes, @"MEM": @"8G", @"CPUS": sysconf(_SC_NPROCESSORS_ONLN) < 8 ? @"4" : @"8", @"NET": @"1", @"DRIVER_LIST": @"apple",
-        @"WINDOWS": @"/usr/bin/false", @"BOOT_ARGS": @"serial=0 wdt=-1 keepsyms=1 +no-restore"} mutableCopy];
+        @"WINDOWS": @"/usr/bin/false", @"BOOT_ARGS": @(getenv("UVM_FULL_ARGS") ?: "serial=0 wdt=-1 keepsyms=1 +no-restore")} mutableCopy];
     if (now->words) all[@"UVM_WORDS"] = now->words;
     if (now->ticket_hash) all[@"UVM_SPIH"] = at(@"ticket-hash");
     if (strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) {
@@ -430,7 +430,7 @@ static int test_user(void) {
         bool good = vm_start(at(@"base.img"), settings(at(@"user.new"), at(@"helper.img"), @{@"SECONDS": @"240", @"PICTURE": at([what stringByAppendingString:@".png"])}), 90000);
         if (good) sleep([what isEqual:@"user"] ? 12 : [what isEqual:@"settle"] ? 25 : 40);
         good = good && do_inside(what, nil, nil);
-        vm_end(60);
+        vm_end(good ? 60 : 0);
         if (!good) return wrong([what isEqual:@"look"] ? @"the desktop didn't come" : @"the full system didn't get its test user");
     }
     return rename(at(@"user.new").fileSystemRepresentation, at(@"user.img").fileSystemRepresentation);
