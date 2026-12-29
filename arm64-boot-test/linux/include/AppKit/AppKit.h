@@ -350,6 +350,7 @@ extern NSString *const NSWindowDidDeminiaturizeNotification, *const NSApplicatio
 @property (readonly) pid_t processIdentifier;
 @property (readonly, getter=isActive) BOOL active;
 - (BOOL)activateWithOptions:(NSUInteger)o;
+- (BOOL)terminate;
 @property (readonly, getter=isFinishedLaunching) BOOL finishedLaunching;
 @property (readonly) NSApplicationActivationPolicy activationPolicy;
 @end

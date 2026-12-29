@@ -207,6 +207,7 @@ Pictures are taken every quarter to half second, so the second column can be tha
 | 71 system services switched off in the same way: Wi-Fi, cameras, Find My, analytics, updates, backup, Siri's models | They start beside the login window, before the user's session | 0.2 to 0.3 s |
 | Our helper asks for the app as soon as the session exists | launchd holds back everything that isn't asked for ("on-demand-only mode"), 5.4 s in the start we read | without it the app starts after the Dock |
 | `Installer Progress` is ended at that moment | It draws the login's progress bar, and the login window waits until the bar has run to its end, 0.9 s | the picture about 0.5 s earlier |
+| `AccessibilityUIServer` and six more of the 8 jobs in `/System/Library/LaunchAngels` are off since 29 December. The one that shows permission questions stays | That helper starts about 2 s after the app and becomes the active program without a window of its own. The menu bar stays the app's, but its window is drawn as not in use: grey buttons, no text cursor. A real accessibility window (Zoom, captions) wouldn't come up in this form | right buttons and cursor, looked at in Terminal, TextEdit, Calculator, Safari, Dictionary and System Settings |
 | The app is opened with Apple's `open`, and once more until it's in front | A program started bare gets no "open" event: Terminal then makes no window. While the login lasts no other app may come to the front | the keyboard works at once |
 | The list of apps to reopen is removed when the disk is prepared | A Terminal from the last login started too | – |
 
@@ -236,7 +237,6 @@ Five to ten starts each in turns, 27.3.1, eight processors, load 2 to 5, 29 Dece
 
 ### Open
 
-- The window's three buttons stay grey, as if the window weren't in use, though the keyboard reaches it.
 - What an app does later may ask for something that is off: location, calls, sharing, media keys, Siri. The app tests have to run in this form too.
 - Only 27.3.1 is tried. The lists fit its names.
 - What's left before the user's session: the window server's own start 0.28 s, the login window's preparation 0.33 s, the keychain with its helpers 0.29 s.
