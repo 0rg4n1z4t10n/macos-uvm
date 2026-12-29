@@ -404,11 +404,32 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - One first start on a new disk took 36 s and not 10; not explained.
 - The step `linked`'s kernel file holds the drivers of a 10.15.7 start with our devices only.
 - 10.9.5 and older need 5 s more to a single-user shell: Apple's own wait there, see above. A usual start doesn't have it.
-- Windows are tried in 10.15.7 and, with Terminal alone, in the recoveries of 10.8.5 to 10.12.6.
+- Windows are tried in 10.15.7 and, with Terminal alone, in the recoveries of 10.8.5 to 10.14.6.
 - 10.15.7's recovery still runs from a disk that can be written, by which programs may take it for a full macOS. None did so far.
 - The installed 10.7.5 and 10.8.5 have three drivers' lists of what they fit renamed on their disk (`install-old.sh`), so no Bluetooth there.
 - In the full 10.15.7 only Terminal, Finder and the Dock have been looked at. No other program was opened.
 - The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM. They also set the flag that Apple's own test systems have (0x10); what else follows it isn't known.
+
+## What separates the guest from the Mac
+
+Pedro, 29 December 2026: everything has to be able to run in a real VM, for a stronger separation. That is how it is today, with every option below.
+
+| What | Where it runs |
+|---|---|
+| The guest's code, kernel and programs | Only as translated code, in a VM of Apple's Hypervisor, with a user program's rights inside that VM |
+| The engine's monitor: page tables, exceptions, system calls | In the same VM, with a kernel's rights there and none on the Mac |
+| The translator | **In our program on the Mac.** It reads the guest's bytes and writes the translation into the VM's memory. It never runs what it wrote |
+| Single instructions that the engine hands back, such as those for devices | Worked out by our program on the Mac, one by one, as data |
+| Disk, network, screen, keyboard, clock, keys | Our program on the Mac, as with any VM. The disk is a file, the network a program beside it, and the guest sees nothing else of the Mac |
+
+So a guest that wants to get out has to find a fault in our program: in a device, as in every VM, or in the translator, which a VM on an Intel Mac doesn't have. Our program has the rights of the user who starts it; a sandbox of its own is not built yet and would be the next wall.
+
+| Option | What gets weaker |
+|---|---|
+| Fixed addresses (`uvm.aslr=0`, `UVM_VMM_FIXED_ADDRESSES`) | Inside the VM only: a fault in a guest's program is easier to use |
+| One translation for all processes (default) | Inside the VM only: processes share the translated bytes of pages that they share anyway. A process can't write to them, and an entry gets into its table only by its own page tables |
+| Translations kept between starts (a file on the Mac) | The guest's bytes are compared before each use, so a wrong file can't pass for a right one as long as only our program writes it. Whoever may write to that file could run code in the VM, not on the Mac |
+| Long stretches of guest code under Rosetta, in a process on the Mac | **Would leave the VM.** Doesn't exist; if a trial shows that it pays, it will be off unless asked for |
 
 ## Shared with the Apple silicon monitor
 
