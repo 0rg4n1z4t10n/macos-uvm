@@ -8,6 +8,7 @@
  *   UVM_VMM_ENGINE_TALLY=FILE  the engine's own statistics
  *   UVM_VMM_ENGINE_TRACE=1     each instruction that the engine hands back
  *   UVM_VMM_ENGINE_WHERE=1     where each processor was when the VM ended, with its callers
+ *   UVM_VMM_ENGINE_CENSUS=1    at the end: whose code was translated or came back in each second
  *   UVM_VMM_ENGINE_PROFILE=FILE  500 times a second for each processor: ms, processor, cr3, where it is and its callers
  *   UVM_VMM_ENGINE_SHARE=0     each process gets translations of its own, as if no other ran the same program
  *   UVM_VMM_ENGINE_KEPT=FILE   translations of an earlier start; made at this one's end if it isn't there
@@ -574,6 +575,8 @@ at_exit(void)
 
 	unsigned long long file = t.kept_asked + t.kept_neighbours;
 
+	if (getenv("UVM_VMM_ENGINE_CENSUS") != NULL)
+		tr_census();
 	keep |= kept != NULL && file == 0; /* the file was of another system, or not to be used */
 	fprintf(stderr, "engine: %llu blocks translated, %llu came back at %llu places, %llu within this start%s, %llu from shared pages\n", (unsigned long long)t.blocks,
 	    file, (unsigned long long)t.kept_asked, (unsigned long long)t.reused - file,

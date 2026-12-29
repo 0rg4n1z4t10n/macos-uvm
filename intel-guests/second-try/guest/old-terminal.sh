@@ -49,7 +49,17 @@ if [ -s $paths ]; then
   dd if=/s bs=1048576 skip=3 count=1 of=/uvm-stubs 2> /dev/null
   [ -z "$(head -c 4 /uvm-stubs | tr -d '\000')" ] || { chmod +x /uvm-stubs; /uvm-stubs / /usr/lib /System/Library; }
   rm -f /uvm-stubs
-  update_dyld_shared_cache -force -arch x86_64 > /var/root/cache.txt 2>&1 || echo "update_dyld_shared_cache: $?"
+  # The tool gives up at a library whose code is scrambled on purpose, as 10.11's and 10.12's CoreADI: such a one stays outside the cache.
+  aside=
+  for try in 1 2 3 4 5; do
+    ! update_dyld_shared_cache -force -arch x86_64 > /var/root/cache.txt 2>&1 || break
+    refused=$(sed -n 's|.* in \(/[^ ]*\)$|\1|p' /var/root/cache.txt | tail -1)
+    echo "update_dyld_shared_cache: stops at $refused"
+    [ -n "$refused" ] && [ -f "$refused" ] || break
+    mv "$refused" "$refused.uvm"
+    aside="$aside $refused"
+  done
+  for f in $aside; do mv "$f.uvm" "$f"; done
   grep -v "can't use root" /var/root/cache.txt | cut -c1-200 | tail -40 || true
   [ -s /private/var/db/dyld/dyld_shared_cache_x86_64 ]
   grep -c '^/' /private/var/db/dyld/dyld_shared_cache_x86_64.map || true

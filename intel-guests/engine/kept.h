@@ -145,7 +145,7 @@ static bool kept_load(void) {
     if (fd < 0)
         return false;
     bool good = kept_io(fd, false, &h, sizeof h, &offset) && h.magic == KEPT_MAGIC && h.settings == kept_settings() && h.block_size == sizeof(HostBlock) &&
-                h.blocks <= BLOCKS_MAX / 4 * 3 && h.code_words * 4 <= cc_limit[0] / 4 * 3 && h.maps <= PCMAP_ENTRIES / 4 * 3 && h.copies <= READ_COPY_BYTES / 2 &&
+                h.blocks <= BLOCKS_MAX / 2 && h.code_words * 4 <= cc_limit[0] / 2 && h.maps <= PCMAP_ENTRIES / 2 && h.copies <= READ_COPY_BYTES / 4 &&
                 h.islands[0] * 4 <= STUBS_BYTES - 4096 && h.islands[1] * 4 <= STUBS_BYTES - 4096 && h.reasons <= 4096 && h.reason_bytes <= 1 << 20 &&
                 !hblock_count[0] && !fstat(fd, &st) && !cfg.no_reuse;
     char *reasons = good ? malloc(h.reason_bytes + 1) : NULL;
@@ -239,9 +239,11 @@ static bool kept_reuse(u32 key, int cpl, u64 rip, TrResult *res) {
         if (reuse_dead_block(key, cpl, hb->rip, &other)) {
             shared_hash_insert(key, hb->rip, other.arm);
             stats.kept_neighbours++;
+            census(1, hb);
         }
     }
     stats.kept_asked++;
+    census(1, asked);
     last_tr_block = asked;
     return true;
 }
@@ -294,4 +296,24 @@ bool tr_kept_save(const char *path) {
         unlink(made);
     free(reasons);
     return good;
+}
+
+static u32 census_of[2][60][4]; // came back, second, whose
+static u64 census_from;
+
+static void census(int back, const HostBlock *hb) {
+    u64 now = mach_absolute_time();
+    if (!census_from)
+        census_from = now;
+    u64 second = (now - census_from) / 24000000;
+    census_of[back][second < 60 ? second : 59][hb->rip >> 47 ? 0 : KEY_IS_PAGE(hb->view) ? 2 : (u32)hb->view & KEY_DOMAIN ? 1 : 3]++;
+}
+
+void tr_census(void) {
+    for (int s = 0; s < 60; s++) {
+        const u32 *m = census_of[0][s], *b = census_of[1][s];
+        if (m[0] | m[1] | m[2] | m[3] | b[0] | b[1])
+            fprintf(stderr, "engine: second %d: translated %u of the kernel, %u of the shared libraries, %u of pages that programs share, %u of one program; back %u, %u\n", s, m[0], m[1], m[2],
+                    m[3], b[0], b[1]);
+    }
 }
