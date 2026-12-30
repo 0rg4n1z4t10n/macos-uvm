@@ -111,7 +111,7 @@ shared_files() { # FOLDER with all.pkg and shared
     part results/orders-system.img "$n" < "$file"; n=$((n + (size + 1048575) / 1048576))
   done
   part results/orders-system.img 3 < results/shared
-  dd if=/dev/zero of=results/orders-system.img bs=1 count=1 seek=$((n * 1048576 - 1)) conv=notrunc 2> /dev/null
+  dd if=/dev/zero of=results/orders-system.img bs=1 count=1 seek=$(((n + 1) * 1048576 - 1)) conv=notrunc 2> /dev/null
   grep -q '^InstallInfo.plist ' results/shared && grep -q '^InstallESD.dmg [0-9]* [0-9]*$' results/shared
 }
 
