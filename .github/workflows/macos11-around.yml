@@ -1,0 +1,34 @@
+name: Where a kernel of macOS 11 was
+
+# Changing rig/around-run runs it: rig/around.py with the arguments in that file (VERSION KERNEL PLACE...), on Linux with Apple's own kernel, read from Apple's server. Runs nothing of Apple's and keeps nothing of it: names, texts and offsets go to the log and to the branch vmm-logs/RUN-around.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/around-run]
+
+permissions:
+  contents: write
+
+jobs:
+  around:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: d6ad56da1e4f369149fd5f424f7d21be066bfe55, path: versions}
+      - run: python3 -m pip install -q --break-system-packages pyliblzfse capstone
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse > /dev/null
+      - run: |
+          mkdir out && cd arm64-boot-test
+          echo 'int aes_crypt(void) { return 0; }' > /tmp/unused.c
+          clang -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -o /tmp/card.so old/card.c old/lift.c old/corners.c old/fetch/udif.c old/fetch/lzvn.c src/pieces.c /tmp/unused.c -lcrypto
+          while read -r version rest; do python3 -u rig/around.py $version /tmp/card.so ../versions/compat ../out $rest; done < rig/around-run 2>&1 | tee ../out/log.txt
+      - run: |
+          cd versions && sed -i 's/print(path, "{"/print(path, {k: len(v) for k, v in props.items()}, "{"/' compat/arm64/tree11.py
+          python3 compat/arm64/tree11.py 21A559 vma2macosap 'arm-io/(gfx|iosurface-mapper|aes|gic)$' 2>&1 | tee ../out/tree.txt
+      - if: always()
+        run: |
+          cd out && git init -q && git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "Where a kernel of macOS 11 was"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-around"

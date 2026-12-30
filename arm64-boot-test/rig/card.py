@@ -231,10 +231,11 @@ def from_update(to):
     return sums
 
 
-began, folder = time.time(), "/tmp/card"
-os.makedirs(folder)
-sums = (from_image if ADDRESS[version].endswith(".ipsw") else from_update)(folder)
-with open(os.path.join(out, version + ".files"), "w") as f:
-    for p, s in zip(FILES, sums):
-        print(version, p[1:], s, file=f)
-print(open(os.path.join(out, version + ".files")).read(), "in %.0f s" % (time.time() - began))
+if __name__ == "__main__":
+    began, folder = time.time(), "/tmp/card"
+    os.makedirs(folder)
+    sums = (from_image if ADDRESS[version].endswith(".ipsw") else from_update)(folder)
+    with open(os.path.join(out, version + ".files"), "w") as f:
+        for p, s in zip(FILES, sums):
+            print(version, p[1:], s, file=f)
+    print(open(os.path.join(out, version + ".files")).read(), "in %.0f s" % (time.time() - began))
