@@ -49,7 +49,17 @@ As above, pictures looked at. 11.0.1 to 11.6 draw with the processor. 11.3's tim
 | 11.0.1 | Disk Utility | 4 | 1 | 2270 |
 | 11.7.11 | Safari | 4 | 15, some with other work in the VM | 3940 to 5090, most about 4000 |
 
-11.7.11's Terminal has no figure here: with the graphics card its window is missing in every second picture.
+11.7.11's Terminal has no figure here. With the graphics card its window was missing in every second picture then; on 30 December it was there in 10 of 10 starts, about 1.3 s after the click, but at half its size (broken.md).
+
+One and two pixels for each point, plain screen, from the click, starts in turns, load 6 to 8, 30 December 2026:
+
+| macOS | Starts | One pixel, middle (range), ms | Two pixels |
+|---|---|---|---|
+| 11.0.1 | 4 each | 1104 (1087 to 1972) | 1116 (1099 to 1155) |
+| 11.3 | 4 and 4 of 6 | 1142 (1087 to 1729) | 1105 (1098 to 1341) |
+| 11.7.11 | 7 each | 1116 (1104 to 1176) | 1130 (1119 to 1178) |
+
+Typing twenty letters and four seconds of scrolling in 11.7.11: pictures come as often (25 or 26 a second), each takes 6 ms longer, and the window server needs 1.3 s of a processor for the scrolling instead of 0.3. The start disk on a disk instead of in memory costs macOS 11 about 0.05 s (5 pairs).
 
 With the A12Z's registers answered inside the VM, 28 December 2026, 4 processors, each version in turns with a build without that change, the first start of each left out:
 

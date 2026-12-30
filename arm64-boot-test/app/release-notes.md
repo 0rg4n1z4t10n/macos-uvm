@@ -3,6 +3,12 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.62:**
+  - macOS 11's Recovery draws with two pixels for each point on a fine screen, in every release from 11.0.1 to 11.7.11. Its windows were coarse before. No further download, and the first window comes as fast as before.
+  - Disk Utility of macOS 11 lists its disks. The list stayed empty.
+  - The automatic tests no longer count these as faults: Safari under two paths, menus of apps that have only their own two, an error window with few colours, and Language Chooser of macOS 11, which waits for the installer.
+  - The list of apps names those of a version before its download, taken from another release of the same macOS where that one isn't known.
+  - Intel macOS: the newest programs of the Intel tests, 10.7.2 in the list, and full systems that come only out of updates shown apart.
 - **New since 0.0.45:** a session of experiments may fill its folder with up to 256 GB instead of 128. From 90 % on the app ends what runs in the session, but keeps the session open, so that files can be deleted before the hard limit ends it. As before, 16 GB of the disk stay free, and from 90 % on nothing new is downloaded. The count is fair now: what copies share on the disk counts once. A session may now also ask Apple's signing service (gs.apple.com) for the ticket that a full macOS 26 needs in a VM. Such a request names the macOS version, the VM's kind of board and chip and a made-up number, nothing of your Mac. For the oldest releases it may ask Apple's recovery servers (osrecovery.apple.com, oscdn.apple.com).
 - **New since 0.0.44:**
   - **macOS 11 is in the list:** Open in the VM > In Another macOS has 11.7.11, 11.3 and 11.0.1 now, with Terminal, Disk Utility and Safari from recovery. They draw with the processor, on a screen of 1920 by 1080 points, because macOS 11 has no complete driver for the VM's graphics card. Each needs about 1 to 1.6 GB from Apple's servers, once, and its kernel is put together on your Mac from Apple's own parts of the same version.

@@ -291,21 +291,32 @@ static NSString *tested(NSString *v, NSString *name) {
     return [all containsObject:name] || ([v isEqual:FIRST] && [first containsObject:name]) ? @"opens" : none;
 }
 
+/* The version in the catalogue that stands for this one: itself, or one of the same major release, whose recovery has the same apps but for a few. */
+static NSString *known_as(NSString *v) {
+    NSString *near = nil;
+    for (size_t i = 0; i < COUNT(known_apps); i++) {
+        if ([known_apps[i][0] isEqual:v]) return v;
+        if (known_apps[i][0].intValue == v.intValue) near = known_apps[i][0];
+    }
+    return near;
+}
+
 /* The apps of a version: from its own files if they are here, else from the catalogue of Apple's images, else the three that every recovery has. REST says that there are more. */
 static NSArray<Choice *> *choices_for(NSString *v, BOOL *rest) {
     NSMutableArray<Choice *> *all = [NSMutableArray array];
     NSString *own = [NSString stringWithContentsOfFile:[folder_of(v) stringByAppendingPathComponent:@"apps-1.txt"] encoding:NSUTF8StringEncoding error:nil];
     NSArray<NSArray<NSString *> *> *kinds = @[@[@"app", @"app"], @[@"part", @"part of the system"], @[@"own screen", @"recovery starts it itself"]];
     BOOL browser = NO, first = [v isEqual:FIRST];
+    NSString *as = known_as(v), *like = !as || [as isEqual:v] ? @"" : [@", as in " stringByAppendingString:as];
     for (NSArray<NSString *> *kind in kinds) {
         for (NSString *l in [own componentsSeparatedByString:@"\n"]) {
             NSArray<NSString *> *w = [l componentsSeparatedByString:@"\t"];
             if (w.count == 4 && [w[0] isEqual:kind[0]]) [all addObject:choice([@"app:" stringByAppendingString:w[2]], w[1], kind[1], tested(v, w[1]))];
         }
         for (size_t i = 0; i < COUNT(known_apps) && !own.length; i++)
-            if ([known_apps[i][0] isEqual:v] && [known_apps[i][1] isEqual:kind[0]]) [all addObject:choice([@"app:" stringByAppendingString:known_apps[i][3]], known_apps[i][2], kind[1], tested(v, known_apps[i][2]))];
+            if ([known_apps[i][0] isEqual:as] && [known_apps[i][1] isEqual:kind[0]]) [all addObject:choice([@"app:" stringByAppendingString:known_apps[i][3]], known_apps[i][2], [kind[1] stringByAppendingString:like], tested(v, known_apps[i][2]))];
     }
-    *rest = !all.count;
+    *rest = !all.count || like.length;
     if (!all.count) {
         [all addObject:choice(@"terminal", @"Terminal", @"app", tested(v, @"Terminal"))];
         [all addObject:choice(@"disk-utility", @"Disk Utility", @"app", tested(v, @"Disk Utility"))];

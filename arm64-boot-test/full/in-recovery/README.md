@@ -21,6 +21,7 @@ Recovery's kernel, our process 1 and the few jobs of Recovery that we keep, but 
 | `kept.tar`, if it's there | caches that macOS makes at a first start, for any app: which app opens what (Launch Services), compiled shaders, icons, fonts. Without them each start makes them anew: Terminal's picture after 6.8 s, with them 3.8. No file means none is used |
 | no `ReportCrash` | with it half of the VM's six processors wrote reports for the first seconds, about helpers that can't run in a VM. Calculator's window took 1.6 s with it and 0.9 to 1.1 s without. Take its two lines out of `services-off.txt` to have the reports again |
 | no `kernelmanagerd` | it was asked for the icon of a disk and never answered. The icons' service waited for it, and every app whose icon wasn't kept yet waited for that, a dozen of them |
+| no `loginwindow`, `logind`, `Dock`, `SystemUIServer`, `talagent`, `WindowManager`, `logd`, `diagnosticd`, `analyticsd` | not even on request: any program that asks for the login window started it, and it covers the whole screen, black. The next ones are the desktop's, and nobody reads the logs |
 | no `AppSSODaemon`, `bluetoothd`, `FileProvider`, `findmylocateagent` | they ended with an error at every start, and launchd tried again every 10 s |
 | `services-off.txt` | the first 69 services that one app out of the full system does without, and what's for the login window or shows windows of its own. With a second `MenuBarAgent` beside ours no menu opens. With Notification Center 40 widgets start |
 
