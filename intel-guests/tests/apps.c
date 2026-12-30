@@ -623,6 +623,29 @@ begin(const struct app *a, const char *with)
 	return (p);
 }
 
+/* What a program without a window waits for, as macOS's own tool sees it. */
+static void
+say_sample(pid_t p)
+{
+	char order[200], l[400];
+	FILE *f;
+	int n = 0;
+
+	snprintf(order, sizeof(order), "/usr/bin/sample %d 1 -mayDie -file /dev/stdout 2> /dev/null", (int)p);
+	if (access("/usr/bin/sample", X_OK) != 0 || (f = popen(order, "r")) == NULL)
+		return;
+	while (n < 90 && fgets(l, sizeof(l), f) != NULL)
+		if (strncmp(l, "    ", 4) == 0) {
+			l[230] = '\0';
+			printf("UVM-SAMPLE %s%s", l, strchr(l, '\n') != NULL ? "" : "\n");
+			n++;
+		}
+	while (fgets(l, sizeof(l), f) != NULL)
+		;
+	pclose(f);
+	fflush(stdout);
+}
+
 static void
 one(const struct app *a)
 {
@@ -720,29 +743,6 @@ one(const struct app *a)
 	if (!quits)
 		stop(p);
 	free(job);
-}
-
-/* What a program without a window waits for, as macOS's own tool sees it. */
-static void
-say_sample(pid_t p)
-{
-	char order[200], l[400];
-	FILE *f;
-	int n = 0;
-
-	snprintf(order, sizeof(order), "/usr/bin/sample %d 1 -mayDie -file /dev/stdout 2> /dev/null", (int)p);
-	if (access("/usr/bin/sample", X_OK) != 0 || (f = popen(order, "r")) == NULL)
-		return;
-	while (n < 90 && fgets(l, sizeof(l), f) != NULL)
-		if (strncmp(l, "    ", 4) == 0) {
-			l[230] = '\0';
-			printf("UVM-SAMPLE %s%s", l, strchr(l, '\n') != NULL ? "" : "\n");
-			n++;
-		}
-	while (fgets(l, sizeof(l), f) != NULL)
-		;
-	pclose(f);
-	fflush(stdout);
 }
 
 /* Apps need the window server, which may still start. */
