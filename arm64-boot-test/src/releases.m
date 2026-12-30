@@ -139,3 +139,22 @@ NSArray<NSDictionary *> *releases_in_turn(NSArray<NSDictionary *> *picked) {
     }
     return [ends arrayByAddingObjectsFromArray:others];
 }
+
+bool part_skipped(NSDictionary *line) {
+    if (![line[@"what"] isEqual:@"end"]) return false;
+    NSString *seen = [line[@"seen"] isKindOfClass:[NSString class]] ? line[@"seen"] : @"";
+    return [line[@"result"] isEqual:@"no room"] || ([line[@"result"] isEqual:@"left out"] && ([seen hasSuffix:@" GB are free"] || [seen hasSuffix:@" isn't here"]));
+}
+
+int parts_skipped(NSString *folder) {
+    NSMutableSet *skipped = [NSMutableSet set];
+    NSString *all = [NSString stringWithContentsOfFile:[folder stringByAppendingPathComponent:@"steps.jsonl"] encoding:NSUTF8StringEncoding error:nil];
+    for (NSString *l in [all componentsSeparatedByString:@"\n"]) {
+        NSDictionary *d = l.length ? [NSJSONSerialization JSONObjectWithData:[l dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
+        if (![d isKindOfClass:[NSDictionary class]] || ![d[@"part"] isKindOfClass:[NSString class]] || ![d[@"what"] isEqual:@"end"]) continue;
+        part_skipped(d) ? [skipped addObject:d[@"part"]] : [skipped removeObject:d[@"part"]];
+    }
+    int n = 0;
+    for (NSString *one in skipped) n += ![one hasPrefix:@"turns-"];
+    return n;
+}

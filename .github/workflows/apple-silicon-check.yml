@@ -109,6 +109,17 @@ jobs:
           tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; if "$h/uvm-boot-test" delete $v; then exit 1; fi; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true
           "$h/uvm-boot-test" delete $v; test ! -e "$c/other-macos/$v"
           mkdir -p "$c/lab"; touch "$c/lab/keep"; "$h/uvm-boot-test" delete 27.3.1; test -e "$c/lab/keep"; test ! -e "$c/base.img"; ls -A "$c"
+      - name: The automatic tests go on with what had no room, delete what a stopped run left, and name a program that ends by a fault
+        if: ${{ !cancelled() }}
+        run: |
+          h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; c=~/Library/Caches/macos-uvm-boot-test; t=/tmp/tests v=14.0
+          UVM_TESTS_KEEP_GB=100000 "$h/uvm-boot-test" tests $t --new recovery:$v; grep "for want of room: 1 version" $t/report.md; grep -x 1 $t/through.txt
+          UVM_TESTS_KEEP_GB=1 "$h/uvm-boot-test" tests $t --go-on > /tmp/check/tests-on.txt 2>&1 & p=$!
+          for _ in $(seq 900); do [ ! -e "$c/other-macos/$v/complete.txt" ] || break; kill -0 $p || break; sleep 1; done
+          sleep 2; kill $p; wait $p || true; tail -5 /tmp/check/tests-on.txt; ls "$c/other-macos/$v"; test ! -e $t/through.txt; if grep "for want of room" $t/report.md; then exit 1; fi
+          UVM_TESTS_KEEP_GB=100000 "$h/uvm-boot-test" tests $t --new recovery:13.0; cat $t/steps.jsonl; test ! -e "$c/other-macos/$v"; grep '"what":"deleted"' $t/steps.jsonl; sed -n '/^## Disk/,$p' $t/report.md
+          (sleep 2; exec bash -c 'sleep 1; kill -SEGV $$') & "$h/uvm-apps" test /tmp/apps --direct Calculator; wait || true
+          tail -1 /tmp/apps/results.jsonl | cut -c1-1500; tail -1 /tmp/apps/results.jsonl | grep 'bash by signal 11 after'
       - name: Releases of macOS 11 and two that Apple only has as whole updates can be made, and the automatic tests know the list
         if: ${{ !cancelled() }}
         run: |

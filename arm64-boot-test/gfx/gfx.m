@@ -97,6 +97,29 @@ static void on_crash(int sig) {
     raise(sig);
 }
 
+static void write_picture(const uint8_t *pixels, size_t w, size_t h, NSString *to) {
+    NSBitmapImageRep *r = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:8 samplesPerPixel:4
+        hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:(NSInteger)w * 4 bitsPerPixel:32];
+    const uint8_t *from = pixels;
+    for (uint8_t *p = r.bitmapData, *end = p + w * h * 4; p < end; p += 4, from += 4) p[0] = from[2], p[1] = from[1], p[2] = from[0], p[3] = 255;
+    [[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:to atomically:YES];
+}
+
+/* What the VM's screen shows at this moment, for a test that sees an empty window inside: it puts a file at UVM_SCREEN_ASK and finds the picture beside it. */
+static void show_if_asked(void) {
+    static const char *ask;
+    static bool looked;
+    if (!looked) looked = true, ask = getenv("UVM_SCREEN_ASK");
+    if (!ask || !target || access(ask, F_OK)) return;
+    unlink(ask);
+    const size_t w = target.width, h = target.height;
+    uint8_t *p = malloc(w * h * 4);
+    if (!p) return;
+    [target getBytes:p bytesPerRow:w * 4 fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
+    write_picture(p, w, h, [@(ask) stringByAppendingString:@".png"]);
+    free(p);
+}
+
 void gfx_finish(void) {
     finished = true;
     if (!C.picture || !display) return;
@@ -105,11 +128,7 @@ void gfx_finish(void) {
         size_t w = fullest.w, h = fullest.h;
         printf("picture: %zu of %zu pixels aren't black in the fullest frame, number %lu of %lu\n", fullest.lit, w * h, fullest.frame, measured);
         if (!fullest.pixels) return;
-        NSBitmapImageRep *r = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:8 samplesPerPixel:4
-            hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:(NSInteger)w * 4 bitsPerPixel:32];
-        const uint8_t *from = fullest.pixels;
-        for (uint8_t *p = r.bitmapData, *end = p + w * h * 4; p < end; p += 4, from += 4) p[0] = from[2], p[1] = from[1], p[2] = from[0], p[3] = 255;
-        [[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:@(C.picture) atomically:YES];
+        write_picture(fullest.pixels, w, h, @(C.picture));
     });
 }
 
@@ -144,7 +163,7 @@ static void new_frame(void) {
 static void look_again(void) {
     static unsigned long presents;
     unsigned long now = display.guestPresentCount;
-    ticks++;
+    if (!(ticks++ % 12)) show_if_asked();
     if (way > 1) C.interrupt(C.ctx, C.card.irq), C.interrupt(C.ctx, C.mapper.irq);
     if (!waiting && now == presents && ticks % 15) return;
     presents = now;

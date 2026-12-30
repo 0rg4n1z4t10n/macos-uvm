@@ -4,6 +4,7 @@
 #include "hidden.h"
 #include "own.h"
 #include "rules.h"
+#include "use.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <mach-o/dyld.h>
@@ -532,6 +533,14 @@ static int fit_prepare(NSString *helpers) {
     close_image(base);
     if (bad) return fprintf(stderr, "error: the disks with fonts and frameworks couldn't be made\n"), -1;
     return [@(version) writeToFile:recipe atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
+}
+
+/* Rosetta's disk takes 11 GB and only a session uses it, so it goes when none does. The next one makes it anew. */
+void rosetta_clean(void) {
+    const char *disk = in_cache(@"rosetta.img").fileSystemRepresentation;
+    if (access(disk, F_OK) || use_open(&disk, 1)) return;
+    unlink(in_cache(@"rosetta-recipe.txt").fileSystemRepresentation);
+    unlink(disk);
 }
 
 /* For a session: Rosetta, if this Mac has it, on a disk of its own. Its own files, the part for Intel of dyld and of a few small tools, and the library cache for Intel programs. */

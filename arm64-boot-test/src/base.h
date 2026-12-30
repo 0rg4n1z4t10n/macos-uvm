@@ -8,6 +8,7 @@ int base_prepare(NSString *helpers);
 #define SAFARI_DISKS @[@"libraries.img", @"system.img", @"safari.img", @"fonts.img", @"frameworks.img", @"privateframeworks.img"]
 int safari_prepare(NSString *helpers);
 int rosetta_parts(NSString *helpers);
+void rosetta_clean(void);
 /* Writes DISK.trust with all programs in a folder. Returns their number. */
 int trust_all(NSArray<NSString *> *places, NSString *disk);
 int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers);

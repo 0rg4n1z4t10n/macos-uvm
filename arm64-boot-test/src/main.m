@@ -1460,6 +1460,7 @@ static int remote_session(NSString *key, bool night) {
     if (time(NULL) >= end) printf("the session's time is up\n");
     remote_close();
     if (awake > 0) kill(awake, SIGTERM);
+    rosetta_clean();
     base_clean();
     return 0;
 }

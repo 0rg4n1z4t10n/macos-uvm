@@ -1,10 +1,13 @@
 #import "tests.h"
+#import "../src/base.h"
 #import "../src/releases.h"
 #import "drive.h"
+#include <fts.h>
 #include <pwd.h>
 #include <signal.h>
 #include <sys/mount.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/sysctl.h>
 #include <unistd.h>
 
@@ -86,7 +89,7 @@ static void vm_stop(void) { end(vm_run), vm_run = nil, vm_dir = nil; }
 static NSString *vm_begin(part p, int *answer, int *screen) {
     bool full = [p.kind isEqual:@"full"];
     NSString *log = at([NSString stringWithFormat:@"logs/%@-%d.txt", name_of(p), ++vm_count]), *seconds = @"14400";
-    NSMutableDictionary *env = [@{@"UVM_TESTS": @"1", @"UVM_SECONDS": seconds, @"UVM_TRUST": at(@"apps.trust"), @"UVM_TESTS_TRUST": at(@"apps.trust"), @"UVM_WINDOWS": @"/usr/bin/false", @"UVM_START": @"true"} mutableCopy];
+    NSMutableDictionary *env = [@{@"UVM_TESTS": @"1", @"UVM_SECONDS": seconds, @"UVM_TRUST": at(@"apps.trust"), @"UVM_TESTS_TRUST": at(@"apps.trust"), @"UVM_WINDOWS": @"/usr/bin/false", @"UVM_START": @"true", @"UVM_SCREEN_ASK": at(@"screen")} mutableCopy];
     vm_run = start(full ? @[@"full", @"open", p.version] : @[@"open", @"terminal", p.version], env, log);
     if (!vm_run) return @"our program didn't start";
     NSString *l = nil, *up = nil;
@@ -138,11 +141,13 @@ static NSString *wrong_screen(part p) {
     return card == should ? nil : card ? @"drawn on the graphics card" : @"not drawn on the graphics card";
 }
 
-/* Services of Recovery that ended with a fault, by launchd's own log: a shader compiler that crashes shows only as an app without a picture. */
-static NSString *faults(part p) {
-    NSMutableData *d = [NSMutableData data];
-    if ([p.kind isEqual:@"full"] || !vm_dir || inside(vm_dir, @"grep -hE 'due to (SIG|signal)' /private/var/log/com.apple.xpc.launchd/launchd.log | grep -vE 'SIGKILL|SIGTERM' | sed 's/^[^(]*(//' | cut -c1-120 | sort | uniq -c | tail -5", nil, 10, d)) return @"";
-    return [[[[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] ?: @"" stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] stringByReplacingOccurrencesOfString:@"\n" withString:@"; "];
+/* The VM's screen while an app is open, as its graphics card shows it: when the app's window looks empty from inside, this tells whether it was. Two seconds and a half
+ * after the start the window is there and the app isn't asked to quit yet. */
+static NSString *asks_screen(void) { return at(@"screen"); }
+static void screen_soon(void) {
+    NSString *ask = asks_screen();
+    unlink([ask stringByAppendingString:@".png"].fileSystemRepresentation);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2500000000), dispatch_get_global_queue(0, 0), ^{ [NSData.data writeToFile:ask atomically:YES]; });
 }
 
 /* One try of one app: its line from uvm-apps, or one of ours when that didn't come. */
@@ -151,6 +156,7 @@ static Line *one_try(part p, NSDictionary *app, bool job, bool again) {
     NSString *args = [NSString stringWithFormat:@"%@ %@%@%@%@ %@", job ? @"do" : @"test", work(p), job ? @" /private/tmp/bundled.txt" : @"", again ? @" --again" : @"", [p.kind isEqual:@"full"] ? @"" : @" --direct", quoted(name)];
     NSMutableData *out = [NSMutableData data];
     double from = now();
+    if (![p.kind isEqual:@"full"]) screen_soon();
     int is = inside(vm_dir, apps_line(p, args), nil, job ? 150 : 80, nil);
     Line *l = [Line dictionary];
     if (is >= 0 && !inside(vm_dir, [@"tail -n 1 " stringByAppendingString:file], nil, 10, out)) {
@@ -243,7 +249,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
     if (vm_dir && taken >= APPS_IN_ONE_VM) vm_stop(), restarts--;
     if (!vm_dir) taken = 0;
     taken++;
-    NSMutableArray *tries = [NSMutableArray array];
+    NSMutableArray *tries = [NSMutableArray array], *screens = [NSMutableArray array], *seen = [NSMutableArray array];
     Line *l = nil;
     NSString *is = nil, *picture = [NSString stringWithFormat:@"pictures/%@-%@%@.jpg", name_of(p), [text(app[@"name"]) stringByReplacingOccurrencesOfString:@"/" withString:@"-"], job ? @"-job" : @""];
     for (int i = 0; i < 2; i++) {
@@ -253,22 +259,30 @@ static bool one_app(part p, NSDictionary *app, bool job) {
         l = one_try(p, app, job, i > 0);
         if (stopped) return false;
         [tries addObject:text(l[@"verdict"])];
+        NSString *fell = [l[@"fallen"] isKindOfClass:[NSArray class]] ? [l[@"fallen"] componentsJoinedByString:@", "] : @"", *looks = text(l[@"looks"]);
+        if (fell.length) [seen addObject:[NSString stringWithFormat:@"programs that ended by a fault in try %d: %@", i + 1, fell]];
+        if (looks.length) [seen addObject:[NSString stringWithFormat:@"try %d, as app number %d of its VM: %@", i + 1, taken, looks]];
         is = judged(tries.lastObject);
         /* A part of the system that lies among the apps and only does something when it's called. */
         if ([tries.lastObject isEqual:@"ended by itself"] && ![(NSNumber *)l[@"status"] intValue] && [[text(app[@"path"]) stringByDeletingLastPathComponent] isEqual:@"/System/Library/CoreServices"]) is = @"needs", l[@"note"] = @"a part of the system that waits to be called";
         if (![is isEqual:@"passed"] || i || compares(p)) take_picture(p, app, job, at(picture));
+        NSString *screen = [asks_screen() stringByAppendingString:@".png"];
+        if ([tries.lastObject isEqual:@"draws nothing"] && !access(screen.fileSystemRepresentation, R_OK)) {
+            NSString *to = [NSString stringWithFormat:@"%@-screen-%d.jpg", [picture stringByDeletingPathExtension], i + 1];
+            if (!run_tool(@[@"/usr/bin/sips", @"-Z", @"1300", @"-s", @"format", @"jpeg", screen, @"--out", at(to)], NULL)) [screens addObject:to.lastPathComponent];
+        }
+        unlink(screen.fileSystemRepresentation);
         if (![is isEqual:@"failed"]) break;
     }
     if (tries.count == 2 && [is isEqual:@"passed"]) is = @"unsteady";
-    NSString *fell = compares(p) || [is isEqual:@"failed"] ? faults(p) : @"";
-    if (fell.length) l[@"note"] = [[text(l[@"note"]) stringByAppendingString:text(l[@"note"]).length ? @". " : @""] stringByAppendingFormat:@"services that ended with a fault: %@", fell];
     /* Preview and QuickTime Player only show what they are given. Their small job gives them something. */
     NSString *lacks = cant(p, app);
     if (!job && lacks && [is isEqual:@"failed"] && [@[@"no window", @"draws nothing", @"ended by itself"] containsObject:tries.lastObject]) is = @"needs", l[@"note"] = [NSString stringWithFormat:@"%@: %@", tries.lastObject, lacks];
     else if (!job && [tries.lastObject isEqual:@"no window"] && has_job(p, app)) is = @"passed", l[@"note"] = @"no window of its own as long as it has no file, so its small job counts";
     if ([is isEqual:@"failed"] && [tries.lastObject isEqual:@"ended by itself"] && ([text(l[@"said"]) containsString:@"not in dyld cache"] || [text(l[@"said"]) containsString:@"missing weak symbol"])) is = @"needs", l[@"note"] = @"a library that isn't in this system";
     if (([is isEqual:@"passed"] || [is isEqual:@"needs"]) && !compares(p)) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
-    Line *k = [@{@"part": name_of(p), @"what": job ? @"job" : @"app", @"app": text(app[@"name"]), @"path": text(app[@"path"]), @"result": is, @"verdicts": tries, @"seen": seen_in(l), @"took": l[@"took"]} mutableCopy];
+    Line *k = [@{@"part": name_of(p), @"what": job ? @"job" : @"app", @"app": text(app[@"name"]), @"path": text(app[@"path"]), @"result": is, @"verdicts": tries, @"seen": [[seen arrayByAddingObject:seen_in(l)] componentsJoinedByString:@". "], @"took": l[@"took"]} mutableCopy];
+    if (screens.count) k[@"screens"] = screens;
     for (NSString *n in @[@"ms to window", @"ms to picture", @"log", @"colors", @"size"]) if (l[n]) k[n] = l[n];
     if (!access(at(picture).fileSystemRepresentation, R_OK)) k[@"picture"] = picture.lastPathComponent;
     keep(k);
@@ -277,8 +291,15 @@ static bool one_app(part p, NSDictionary *app, bool job) {
 }
 
 static bool is_done(NSArray<NSDictionary *> *all, NSString *part, NSString *what, NSString *path) {
-    for (NSDictionary *d in all) if ([d[@"part"] isEqual:part] && [d[@"what"] isEqual:what] && (!path || [d[@"path"] isEqual:path])) return true;
+    for (NSDictionary *d in all) if ([d[@"part"] isEqual:part] && [d[@"what"] isEqual:what] && (!path || [d[@"path"] isEqual:path]) && !part_skipped(d)) return true;
     return false;
+}
+
+/* Whether the run itself brought a part's files and hasn't deleted them since. */
+static bool is_mine(NSString *part) {
+    bool mine = false;
+    for (NSDictionary *d in lines_of(at(@"steps.jsonl"))) if ([d[@"part"] isEqual:part]) mine = [d[@"what"] isEqual:@"mine"] || (mine && ![d[@"what"] isEqual:@"deleted"]);
+    return mine;
 }
 
 static NSString *cache(void) {
@@ -306,6 +327,61 @@ static NSArray<NSDictionary *> *apps_in(part p) {
     return all;
 }
 
+/* macOS gives the room of deleted files back bit by bit, so after a deletion a disk can look too full for some minutes. */
+#define ROOM_COMES 300
+static double deleted;
+static bool has_room(NSString *name, double needs, double stays) {
+    const double from = now(), before = free_gb();
+    if (before - needs >= stays) return true;
+    if (now() - deleted < ROOM_COMES) say([NSString stringWithFormat:@"tests: %@ waits until macOS gives the room of the deleted files back, %.0f GB are free and %.0f needed", name, before, needs + stays]);
+    while (!stopped && now() - deleted < ROOM_COMES) {
+        sleep(1);
+        if (free_gb() - needs >= stays) return keep(@{@"part": name, @"what": @"waited for room", @"took": @((int)(now() - from)), @"gb": @(round(before)), @"free": @(round(free_gb()))}), true;
+    }
+    return false;
+}
+
+/* What the app's own folder holds in GB, or one folder in it. */
+static double holds(NSString *folder) {
+    char *paths[] = {(char *)folder.fileSystemRepresentation, NULL};
+    double all = 0;
+    FTS *t = fts_open(paths, FTS_PHYSICAL | FTS_XDEV | FTS_NOCHDIR, NULL);
+    for (FTSENT *e; t && (e = fts_read(t));) if (e->fts_info == FTS_F) all += (double)e->fts_statp->st_blocks * 512 / 1e9;
+    if (t) fts_close(t);
+    return all;
+}
+
+/* Brings a part's files unless they are here. A part whose files don't come ends with a line of its own, if it ENDS there. */
+enum { GOT, FAILED, STOPPED };
+static int fetched(part p, NSArray<NSDictionary *> *all, bool ends) {
+    NSString *name = name_of(p);
+    const bool full = [p.kind isEqual:@"full"];
+    const double from = now(), needs = release_disk(release_named(p.version), full), stays = setting("UVM_TESTS_KEEP_GB", 35);
+    part tools = {@"recovery", @"27.3.1"};
+    if (here(p)) {
+        if (getenv("UVM_TESTS_AS_IT_IS") && !is_done(all, name, @"get", nil)) keep(@{@"part": name, @"what": @"get", @"result": @"passed"});
+        if (is_done(lines_of(at(@"steps.jsonl")), name, @"get", nil)) return GOT;
+    } else if (!has_room(name, needs, stays)) {
+        if (stopped) return STOPPED;
+        if (ends) keep(@{@"part": name, @"what": @"end", @"result": @"no room", @"seen": [NSString stringWithFormat:@"%.0f GB are free, it needs %.0f for a while and %.0f stay free", free_gb(), needs, stays]});
+        return FAILED;
+    }
+    if (full && !is_mine(@"27.3.1") && !here(tools)) keep(@{@"part": @"27.3.1", @"what": @"mine"});
+    if (!is_mine(name) && !here(p)) keep(@{@"part": name, @"what": @"mine"});
+    const double before = free_gb();
+    for (int i = 0; i < 2; i++) {
+        Run *r = start(full ? @[@"full", @"get", p.version] : @[@"get", p.version], @{@"UVM_KEEP_GB": [NSString stringWithFormat:@"%.0f", stays]}, at([NSString stringWithFormat:@"logs/%@-get.txt", name]));
+        const bool ended = r && wait_for(r, full ? 3 * 3600 : 3600);
+        if (!ended) end(r);
+        if (stopped) return STOPPED;
+        if (ended && !r.task.terminationStatus) return keep(@{@"part": name, @"what": @"get", @"result": @"passed", @"took": @((int)(now() - from)), @"gb": @(round((before - free_gb()) * 10) / 10)}), GOT;
+        if (!i) continue;
+        keep(@{@"part": name, @"what": @"get", @"result": @"failed", @"seen": ended ? last_words(r.log) : @"not ready in time", @"log": r.log.lastPathComponent ?: @""});
+        if (ends) keep(@{@"part": name, @"what": @"end", @"result": @"failed", @"seen": @"its files couldn't be made"});
+    }
+    return FAILED;
+}
+
 /* Intel versions have a VMM and tests of their own (intel-guests/TESTS.md), which leave a line for each thing tested in results.jsonl. They delete what they made themselves. */
 static bool intel_part(part p, NSDictionary *release) {
     NSString *name = name_of(p), *to = at([@"intel/" stringByAppendingString:name]), *log = at([NSString stringWithFormat:@"logs/%@.txt", name]);
@@ -314,6 +390,8 @@ static bool intel_part(part p, NSDictionary *release) {
     say([NSString stringWithFormat:@"tests: part %@, Intel", name]);
     [files removeItemAtPath:to error:nil];
     [files createDirectoryAtPath:to withIntermediateDirectories:YES attributes:nil error:nil];
+    has_room(name, release_disk(release, [p.kind isEqual:@"full"]), setting("UVM_TESTS_KEEP_GB", 35));
+    if (stopped) return false;
     NSDictionary *more = @{@"UVM_TESTS_CACHE": [cache() stringByAppendingPathComponent:@"intel"], @"UVM_TESTS_KEEP_GB": [NSString stringWithFormat:@"%.0f", setting("UVM_TESTS_KEEP_GB", 35)], @"KEYS": intel_keys() ?: @""};
     Run *r = start_with(@"/bin/bash", @[[intel_tools() stringByAppendingPathComponent:@"tests.sh"], [NSString stringWithFormat:@"%@-%@", release[@"version"], release[@"build"]], p.kind, to], more, log);
     bool ended = r && wait_for(r, [p.kind isEqual:@"full"] ? 5 * 3600 : 2 * 3600);
@@ -341,6 +419,7 @@ static bool intel_part(part p, NSDictionary *release) {
     }
     [files removeItemAtPath:to error:nil];
     const bool began = told && is != 2;
+    if (began) deleted = now();
     keep(@{@"part": name, @"what": @"end", @"result": began && ended ? @"passed" : is == 2 ? @"left out" : @"failed", @"seen": began && ended ? @"" : is == 2 ? why.length ? why : @"it couldn't begin, its log says why" : ended ? @"it ended without a result, its log says why" : @"it wasn't through in time", @"log": began && ended ? @"" : log.lastPathComponent, @"took": @((int)(now() - from))});
     say([NSString stringWithFormat:@"tests: %@: %d lines, status %d", name, told, is]);
     return true;
@@ -371,6 +450,7 @@ static bool in_turns(part p) {
             take_drivers(one);
             NSString *name = name_of(one), *round = [NSString stringWithFormat:@"%d", i];
             if (is_done(lines_of(at(@"steps.jsonl")), name, @"turn", round)) continue;
+            if (!here(one) && fetched(one, lines_of(at(@"steps.jsonl")), false) == STOPPED) return false;
             if (!here(one)) return keep(@{@"part": whole, @"what": @"end", @"result": @"left out", @"seen": [name stringByAppendingString:@" isn't here"]}), true;
             int answer = 0, screen = 0;
             NSString *bad = vm_begin(one, &answer, &screen);
@@ -434,29 +514,9 @@ static bool one_part(part p) {
     double from = now();
     others = [NSCountedSet set];
     say([NSString stringWithFormat:@"tests: part %@", name]);
-    part tools = {@"recovery", @"27.3.1"};
-    if (full && !is_done(all, @"27.3.1", @"mine", nil) && !here(tools)) keep(@{@"part": @"27.3.1", @"what": @"mine"});
-    if (!is_done(all, name, @"mine", nil) && !here(p)) keep(@{@"part": name, @"what": @"mine"});
-    double needs = release_disk(release, full), stays = setting("UVM_TESTS_KEEP_GB", 35);
-    if (!here(p) && free_gb() - needs < stays) {
-        keep(@{@"part": name, @"what": @"end", @"result": @"no room", @"seen": [NSString stringWithFormat:@"%.0f GB are free, it needs %.0f for a while and %.0f stay free", free_gb(), needs, stays]});
-        return true;
-    }
-    if (getenv("UVM_TESTS_AS_IT_IS") && here(p) && !is_done(all, name, @"get", nil)) keep(@{@"part": name, @"what": @"get", @"result": @"passed"}), all = lines_of(at(@"steps.jsonl"));
-    if (!is_done(all, name, @"get", nil)) {
-        double before = free_gb();
-        for (int i = 0; i < 2; i++) {
-            Run *r = start(full ? @[@"full", @"get", p.version] : @[@"get", p.version], @{@"UVM_KEEP_GB": [NSString stringWithFormat:@"%.0f", stays]}, at([NSString stringWithFormat:@"logs/%@-get.txt", name]));
-            bool ended = r && wait_for(r, full ? 3 * 3600 : 3600);
-            if (!ended) end(r);
-            if (stopped) return false;
-            if (ended && !r.task.terminationStatus) { keep(@{@"part": name, @"what": @"get", @"result": @"passed", @"took": @((int)(now() - from)), @"gb": @(round((before - free_gb()) * 10) / 10)}); break; }
-            if (!i) continue;
-            keep(@{@"part": name, @"what": @"get", @"result": @"failed", @"seen": ended ? last_words(r.log) : @"not ready in time", @"log": r.log.lastPathComponent ?: @""});
-            keep(@{@"part": name, @"what": @"end", @"result": @"failed", @"seen": @"its files couldn't be made"});
-            return true;
-        }
-    }
+    const int got = fetched(p, all, true);
+    if (got != GOT) return got != STOPPED;
+    all = lines_of(at(@"steps.jsonl"));
     restarts = 0;
     if (!is_done(all, name, @"start", nil)) {
         NSMutableArray *tries = [NSMutableArray array];
@@ -498,11 +558,18 @@ static bool one_part(part p) {
 static void tidy(part p) {
     if ([p.kind isEqual:@"turns"]) return tidy((part){@"graphics", p.version}), tidy((part){@"plain", p.version});
     take_drivers(p);
-    NSString *name = name_of(p);
-    NSArray *all = lines_of(at(@"steps.jsonl"));
-    if (!is_done(all, name, @"mine", nil) || is_done(all, name, @"deleted", nil) || getenv("UVM_TESTS_KEEP")) return;
-    Run *r = start([p.kind isEqual:@"full"] ? @[@"full", @"delete", p.version] : @[@"delete", p.version], @{}, at([NSString stringWithFormat:@"logs/%@-delete.txt", name]));
-    if (r && wait_for(r, 300) && !r.task.terminationStatus) keep(@{@"part": name, @"what": @"deleted"});
+    NSString *name = name_of(p), *log = at([NSString stringWithFormat:@"logs/%@-delete.txt", name]);
+    if (!is_mine(name) || getenv("UVM_TESTS_KEEP")) return;
+    const double before = free_gb();
+    for (int i = 0; i < 3; i++) {
+        if (i) sleep(3);
+        Run *r = start([p.kind isEqual:@"full"] ? @[@"full", @"delete", p.version] : @[@"delete", p.version], @{}, log);
+        const bool ended = r && wait_for(r, 300);
+        if (!ended) end(r);
+        deleted = now();
+        if (ended && !r.task.terminationStatus && !here(p)) return keep(@{@"part": name, @"what": @"deleted", @"before": @(round(before * 10) / 10), @"free": @(round(free_gb() * 10) / 10)});
+    }
+    keep(@{@"part": name, @"what": @"delete", @"result": @"failed", @"seen": [@"its files are still on the disk: " stringByAppendingString:last_words(log)]});
 }
 
 NSArray<NSString *> *tests_parts(NSArray<NSString *> *words) {
@@ -553,8 +620,24 @@ static void anew(void) {
     for (NSString *n in @[@"logs", @"pictures", @"apps", @"parts.txt", @"through.txt", @"report.md", @"report.html", @"results.tsv", @"macos-boot-test-results.zip"]) [files removeItemAtPath:at(n) error:nil];
 }
 
+/* A run that was stopped can have files of its own on the disk. The next one deletes them, even when it begins anew. */
+static NSArray<NSString *> *left_over(void) {
+    NSMutableArray *left = [NSMutableArray array];
+    NSString *before = [NSString stringWithContentsOfFile:at(@"parts.txt") encoding:NSUTF8StringEncoding error:nil] ?: @"";
+    for (NSString *t in [before componentsSeparatedByString:@"\n"]) {
+        NSArray<NSString *> *w = [t componentsSeparatedByString:@":"];
+        if (w.count != 2 || [w[0] isEqual:@"turns"]) continue;
+        part p = {w[0], w[1]};
+        take_drivers(p);
+        if (is_mine(name_of(p))) [left addObject:t];
+    }
+    if (is_mine(@"27.3.1") && ![left containsObject:@"recovery:27.3.1"]) [left addObject:@"recovery:27.3.1"];
+    return left;
+}
+
 int tests_run(NSString *to, NSArray<NSString *> *parts, bool fresh) {
     folder = to;
+    NSArray<NSString *> *left = fresh ? left_over() : @[];
     if (fresh) anew();
     if (!parts.count) parts = [[NSString stringWithContentsOfFile:at(@"parts.txt") encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"];
     if (!parts.count) return printf("error: there is no run to go on with\n"), 2;
@@ -568,18 +651,31 @@ int tests_run(NSString *to, NSArray<NSString *> *parts, bool fresh) {
     NSString *trust = at(@"apps");
     trust_all(@[beside(@"uvm-apps")], trust);
     vm_count = (int)[NSFileManager.defaultManager contentsOfDirectoryAtPath:at(@"logs") error:nil].count;
-    for (int last = 0; last < 2 && !stopped; last++)
+    unlink(at(@"through.txt").fileSystemRepresentation);
+    rosetta_clean();
+    for (NSString *t in left) {
+        NSArray<NSString *> *w = [t componentsSeparatedByString:@":"];
+        part p = {w[0], w[1]};
+        take_drivers(p);
+        keep(@{@"part": name_of(p), @"what": @"mine"});
+        if (![parts containsObject:t] && ![t isEqual:@"recovery:27.3.1"]) tidy(p);
+    }
+    /* First every part, then once more those that had no room, then what is still there. */
+    for (int round = 0; round < 3 && !stopped; round++)
         for (NSString *t in parts) @autoreleasepool {
             NSArray<NSString *> *w = [t componentsSeparatedByString:@":"];
             if (w.count != 2 || stopped) continue;
             part p = {w[0], w[1]};
-            bool tools = [t isEqual:@"recovery:27.3.1"];
-            if (!last) one_part(p), vm_stop(), tests_report(folder);
-            const bool compared = ([p.kind isEqual:@"graphics"] || [p.kind isEqual:@"plain"]) && [parts containsObject:[@"turns:" stringByAppendingString:p.version]];
-            if (!stopped && last == tools && !compared) tidy(p);
+            const bool tools = [t isEqual:@"recovery:27.3.1"], compared = ([p.kind isEqual:@"graphics"] || [p.kind isEqual:@"plain"]) && [parts containsObject:[@"turns:" stringByAppendingString:p.version]];
+            if (round < 2 && (!round || parts_skipped(folder))) one_part(p), vm_stop(), tests_report(folder);
+            if (!stopped && (round == 2 || (!tools && !compared))) tidy(p);
         }
     if (stopped) vm_stop();
-    else tidy((part){@"recovery", @"27.3.1"}), [@"" writeToFile:at(@"through.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    else {
+        tidy((part){@"recovery", @"27.3.1"});
+        const int skipped = parts_skipped(folder);
+        [skipped ? [NSString stringWithFormat:@"%d", skipped] : @"" writeToFile:at(@"through.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
     tests_report(folder);
     say(stopped ? @"tests: stopped. The next start goes on from here" : @"tests: through");
     return stopped ? 3 : 0;
@@ -613,9 +709,53 @@ static NSString *page(NSString *report, NSString *table) {
     return h;
 }
 
+/* Without the lines that a later one of the same part has settled: a version that had room in the end, or files that went after all. */
+static NSArray<NSDictionary *> *settled(NSArray<NSDictionary *> *all) {
+    NSMutableArray *kept = [NSMutableArray array];
+    NSMutableSet *later = [NSMutableSet set], *gone = [NSMutableSet set];
+    for (NSDictionary *d in all.reverseObjectEnumerator) {
+        NSString *p = text(d[@"part"]), *what = text(d[@"what"]);
+        const bool old = part_skipped(d) ? [later containsObject:p] : [what isEqual:@"delete"] && [gone containsObject:p];
+        if ([what isEqual:@"deleted"]) [gone addObject:p];
+        if ([what isEqual:@"end"]) [later addObject:p];
+        if (!old) [kept insertObject:d atIndex:0];
+    }
+    return kept;
+}
+
+/* How much of the disk was free, and what is still there. */
+static NSString *disk_words(NSArray<NSDictionary *> *all) {
+    NSMutableString *r = [NSMutableString string];
+    NSMutableArray *skipped = [NSMutableArray array];
+    double first = 0, least = 1e9, last = 0, waits = 0;
+    int n = 0, waited = 0;
+    for (NSDictionary *d in all) {
+        if (part_skipped(d) && ![text(d[@"part"]) hasPrefix:@"turns-"]) [skipped addObject:d[@"part"]];
+        if ([d[@"what"] isEqual:@"waited for room"]) waited++, waits += [d[@"took"] doubleValue];
+        if (![d[@"what"] isEqual:@"deleted"] || !d[@"before"]) continue;
+        const double before = [d[@"before"] doubleValue], after = [d[@"free"] doubleValue];
+        if (!n++) first = before;
+        least = MIN(least, before), last = after;
+    }
+    if (n) [r appendFormat:@"%d versions' files were deleted after their turn. Free before the first of these: %.0f GB, at the lowest %.0f GB, right after the last %.0f GB. ", n, first, least, last];
+    if (waited) [r appendFormat:@"%d times the test waited until macOS gave deleted files' room back, %.0f s in all. ", waited, waits];
+    [r appendFormat:@"%.0f GB are free now.\n\n", free_gb()];
+    NSMutableArray *stay = [NSMutableArray array];
+    for (NSString *d in @[@"other-macos", @"full-macos"]) {
+        NSString *in = [cache() stringByAppendingPathComponent:d];
+        for (NSString *v in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:in error:nil] sortedArrayUsingSelector:@selector(compare:)]) {
+            const double gb = holds([in stringByAppendingPathComponent:v]);
+            if (gb >= 0.1) [stay addObject:[NSString stringWithFormat:@"%@%@ %.1f GB", v, [d hasPrefix:@"full"] ? @" full" : @"", gb]];
+        }
+    }
+    if (stay.count) [r appendFormat:@"Versions that stay on the disk because they were there before or are in use now: %@.\n\n", [stay componentsJoinedByString:@", "]];
+    if (skipped.count) [r appendFormat:@"**Not tested, for want of room: %lu version%s.** Go On tests what is left out as soon as more of the disk is free: %@.\n\n", (unsigned long)skipped.count, skipped.count == 1 ? "" : "s", [skipped componentsJoinedByString:@", "]];
+    return r;
+}
+
 int tests_report(NSString *to) {
     folder = to;
-    NSArray<NSDictionary *> *all = lines_of(at(@"steps.jsonl"));
+    NSArray<NSDictionary *> *all = settled(lines_of(at(@"steps.jsonl")));
     NSMutableArray<NSString *> *names = [NSMutableArray array];
     NSMutableDictionary<NSString *, NSString *> *before = [NSMutableDictionary dictionary], *is = [NSMutableDictionary dictionary];
     for (NSDictionary *d in all) if (![names containsObject:text(d[@"part"])]) [names addObject:text(d[@"part"])];
@@ -642,7 +782,7 @@ int tests_report(NSString *to) {
             if (!result.length) continue;
             NSString *verdicts = [d[@"verdicts"] isKindOfClass:[NSArray class]] ? [d[@"verdicts"] componentsJoinedByString:@", then: "] : @"";
             [table appendFormat:@"%@\t%@\t%@\t%@\t%@\t%@\t%@\t%@\t%@\n", p, what, text(d[@"app"]), result, d[@"ms to window"] ?: @"", d[@"ms to picture"] ?: @"", d[@"load"], verdicts, [text(d[@"seen"]) stringByReplacingOccurrencesOfString:@"\t" withString:@" "]];
-            if ([result isEqual:@"failed"] || [result isEqual:@"unsteady"] || [result isEqual:@"no room"] || ([result isEqual:@"left out"] && [d[@"log"] length]))
+            if ([result isEqual:@"failed"] || [result isEqual:@"unsteady"] || ([result isEqual:@"left out"] && [d[@"log"] length]))
                 [faults appendFormat:@"- **%@, %@%@**: %@%@%@%@%@\n", p, text(d[@"app"]).length ? text(d[@"app"]) : what, [what isEqual:@"job"] ? @", small job" : @"", result, verdicts.length ? [NSString stringWithFormat:@" (%@)", verdicts] : @"",
                                       text(d[@"seen"]).length ? [@". " stringByAppendingString:text(d[@"seen"])] : @"", d[@"picture"] ? [NSString stringWithFormat:@". Picture %@", d[@"picture"]] : @"", text(d[@"log"]).length ? [NSString stringWithFormat:@". Log %@", d[@"log"]] : @""];
         }
@@ -662,6 +802,7 @@ int tests_report(NSString *to) {
         }
         [r appendFormat:@"\n## Against the run before\n\nNew faults: %@.\n\nCured: %@.\n", fresh.count ? [fresh componentsJoinedByString:@"; "] : @"none", cured.count ? [cured componentsJoinedByString:@"; "] : @"none"];
     }
+    [r appendFormat:@"\n## Disk\n\n%@", disk_words(all)];
     [r appendFormat:@"\n## What didn't pass\n\n%@", faults.length ? faults : @"Nothing.\n"];
     [clean(r) writeToFile:at(@"report.md") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     [page(clean(r), clean(table)) writeToFile:at(@"report.html") atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -673,6 +814,7 @@ int tests_report(NSString *to) {
     [files createDirectoryAtPath:box withIntermediateDirectories:YES attributes:nil error:nil];
     for (NSString *f in @[@"report.md", @"report.html", @"results.tsv"]) [files copyItemAtPath:at(f) toPath:[box stringByAppendingPathComponent:f] error:nil];
     for (NSDictionary *d in all) {
+        for (NSString *n in [d[@"screens"] isKindOfClass:[NSArray class]] ? d[@"screens"] : @[]) [files copyItemAtPath:at([@"pictures" stringByAppendingPathComponent:n]) toPath:[box stringByAppendingPathComponent:n] error:nil];
         if (d[@"picture"]) [files copyItemAtPath:at([@"pictures" stringByAppendingPathComponent:d[@"picture"]]) toPath:[box stringByAppendingPathComponent:d[@"picture"]] error:nil];
         if (!text(d[@"log"]).length || [d[@"result"] isEqual:@"passed"]) continue;
         NSString *log = [[NSString alloc] initWithData:[NSData dataWithContentsOfFile:at([@"logs" stringByAppendingPathComponent:d[@"log"]])] ?: [NSData data] encoding:NSISOLatin1StringEncoding];

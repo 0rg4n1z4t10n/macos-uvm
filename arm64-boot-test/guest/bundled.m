@@ -18,6 +18,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
+#include <sys/event.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -107,6 +109,59 @@ static pid_t running(NSString *end) {
 /* Not by its path, which the kernel can fail to tell for a program that runs. */
 static int how_it_ended;
 static bool alive(pid_t p) { return p > 0 && waitpid(p, &how_it_ended, WNOHANG) != p && (!kill(p, 0) || errno == EPERM); }
+
+/* Programs that end by a fault while an app is tested, whoever started them: in recovery nothing writes crash reports, and launchd keeps no log in macOS 11's. A shader
+ * compiler that crashes shows there only as an app without a picture. A program that begins and ends between two looks is missed. */
+static NSMutableArray<NSString *> *fallen;
+static double fallen_since;
+
+static void *watch_programs(void *unused) {
+    (void)unused;
+    static pid_t all[8192];
+    int queue = kqueue();
+    NSMutableDictionary<NSNumber *, NSString *> *names = [NSMutableDictionary dictionary];
+    while (queue >= 0) @autoreleasepool {
+        int n = proc_listallpids(all, sizeof all);
+        for (int i = 0; i < n && i < 8192; i++) {
+            char path[PROC_PIDPATHINFO_MAXSIZE] = "";
+            if (all[i] <= 0 || all[i] == getpid() || (names[@(all[i])] && ![names[@(all[i])] isEqual:@"xpcproxy"])) continue;
+            const bool fresh = !names[@(all[i])];
+            proc_pidpath(all[i], path, sizeof path);
+            names[@(all[i])] = *path ? @(path).lastPathComponent ?: @"?" : @"?";
+            struct kevent one;
+            EV_SET(&one, (uintptr_t)all[i], EVFILT_PROC, EV_ADD | EV_CLEAR, NOTE_EXIT | NOTE_EXITSTATUS | NOTE_EXEC, 0, NULL);
+            if (fresh) kevent(queue, &one, 1, NULL, 0, NULL);
+        }
+        struct kevent told[32];
+        int got = kevent(queue, NULL, 0, told, 32, &(struct timespec){0, 50000000});
+        for (int i = 0; i < got; i++) {
+            NSNumber *who = @((pid_t)told[i].ident);
+            const int status = (int)told[i].data;
+            if (told[i].fflags & NOTE_EXIT) {
+                if ((told[i].fflags & NOTE_EXITSTATUS) && WIFSIGNALED(status) && WTERMSIG(status) != SIGKILL && WTERMSIG(status) != SIGTERM && WTERMSIG(status) != SIGPIPE)
+                    @synchronized (fallen) {
+                        [fallen addObject:[NSString stringWithFormat:@"%@ by signal %d after %.1f s", names[who] ?: @"?", WTERMSIG(status), now() - fallen_since]];
+                    }
+                [names removeObjectForKey:who];
+            } else if (told[i].fflags & NOTE_EXEC) names[who] = @"xpcproxy"; /* its name is asked for anew */
+        }
+    }
+    return NULL;
+}
+
+static void watch_from_now(void) {
+    static bool watches;
+    if (!watches) {
+        pthread_t t;
+        fallen = [NSMutableArray array];
+        watches = !pthread_create(&t, NULL, watch_programs, NULL);
+    }
+    @synchronized (fallen) { [fallen removeObjectsInRange:NSMakeRange(0, fallen.count)], fallen_since = now(); }
+}
+
+static void tell_fallen(Line *a) {
+    @synchronized (fallen) { if (fallen.count) a[@"fallen"] = [fallen subarrayWithRange:NSMakeRange(0, MIN(6u, fallen.count))]; }
+}
 
 static NSArray<NSDictionary *> *on_screen(void) { return CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID)) ?: @[]; }
 
@@ -350,7 +405,8 @@ static void test(Line *a, NSString *out, bool direct) {
         NSDictionary *w = nil;
         double limit = [a[@"kind"] isEqual:@"app"] ? 12 : 4;
         while (now() - start < limit && alive(p) && !(w = largest(windows_of(p, -20, 24)))) rest(0.02);
-        int n = 0, black = 0, clear = 0;
+        int n = 0, black = 0, clear = 0, looks = 0, last = 0;
+        double taken = 0;
         of_screen = false;
         if (w) {
             a[@"ms to window"] = ms(start);
@@ -360,18 +416,21 @@ static void test(Line *a, NSString *out, bool direct) {
             while (now() - seen < 10 && alive(p)) {
                 w = largest(windows_of(p, -20, 24)) ?: w;
                 CGImageRef i = picture(w);
-                if (i) n = colors(i, &black, &clear), CGImageRelease(i);
+                if (i) n = colors(i, &black, &clear), looks++, taken += (double)CGImageGetWidth(i) * (double)CGImageGetHeight(i) * 4 / 1e6, CGImageRelease(i);
+                if (n >= 16) last = looks;
                 /* A program started by hand isn't in front, and some draw only then. */
                 if (clear > 99 && !a[@"brought to front"] && now() - seen > 1) a[@"brought to front"] = @([[NSRunningApplication runningApplicationWithProcessIdentifier:p] activateWithOptions:3]);
                 if (clear > 99 && !of_screen && now() - seen > 5) of_screen = true, a[@"picture"] = @"of the screen";
                 if (n >= 16 && !drawn) drawn = true, a[@"ms to picture"] = ms(start);
                 if (drawn && now() - seen > 2.5) break;
-                rest(0.05);
+                rest(drawn ? 0.25 : 0.05);
             }
             w = largest(windows_of(p, -20, 24)) ?: w;
             CGImageRef i = picture(w);
             if (i) n = colors(i, &black, &clear), CGImageRelease(i);
             keep_picture(w, [out stringByAppendingPathComponent:[NSString stringWithFormat:@"pictures/%@.jpg", name]]);
+            /* Whether it drew first and its picture was empty later. */
+            if (n < 16) a[@"looks"] = [NSString stringWithFormat:@"%d pictures of %.0f MB in all, the last one with something in it was number %d", looks, taken, last];
             a[@"size"] = [NSString stringWithFormat:@"%dx%d", (int)place(w).size.width, (int)place(w).size.height];
             a[@"colors"] = @(n), a[@"black"] = @(black), a[@"clear"] = @(clear), a[@"windows"] = @(windows_of(p, -20, 24).count);
         }
@@ -459,7 +518,7 @@ static void test(Line *a, NSString *out, bool direct) {
     }
     if (lacking(name) && [@[@"no window", @"hangs"] containsObject:a[@"verdict"]]) a[@"verdict"] = @"not testable", a[@"note"] = lacking(name);
     rest(0.7);
-    tell_reports(a, before);
+    tell_reports(a, before), tell_fallen(a);
     a[@"seconds"] = @((int)(now() - start));
 }
 
@@ -745,7 +804,7 @@ static void job(Line *a, NSArray<NSString *> *steps, NSString *out, bool direct)
         if (alive(p) && !was) quit_app(a, p, 3);
     }
     rest(0.7);
-    tell_reports(a, before);
+    tell_reports(a, before), tell_fallen(a);
     for (NSString *x in (NSArray *)a[@"reports"]) if ([x hasPrefix:[a[@"name"] stringByAppendingString:@":"]]) a[@"verdict"] = @"crashes";
     a[@"seconds"] = @((int)(now() - start));
 }
@@ -802,6 +861,7 @@ int main(int argc, char **argv) {
                 printf("%s ... ", text(a[@"name"]).UTF8String), fflush(stdout);
                 /* The line says first that the test began: if it takes the system down, the next run goes on after it. */
                 a[@"verdict"] = @"the test didn't come back", write_line(to, a);
+                watch_from_now();
                 if (work) job(a, steps, out, direct);
                 else test(a, out, direct);
                 printf("%s\n", text(a[@"verdict"]).UTF8String), fflush(stdout);

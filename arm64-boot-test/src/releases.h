@@ -30,3 +30,8 @@ NSArray<NSDictionary *> *releases_in_turn(NSArray<NSDictionary *> *picked);
 double release_download(NSDictionary *release, bool full);
 double release_disk(NSDictionary *release, bool full);
 double release_minutes(NSDictionary *release, bool full); /* about, without the download */
+
+/* A line of steps.jsonl (full/tests.m) that ends a version untested for a passing reason, such as a disk that was too full: Go On tries it again. */
+bool part_skipped(NSDictionary *line);
+/* How many versions a folder's last run left untested that way. */
+int parts_skipped(NSString *folder);

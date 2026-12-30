@@ -3,6 +3,14 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.68: the automatic tests no longer skip versions because of deleted files.** In the first long run 187 parts were left out for want of room.
+  - macOS gives the room of deleted files back bit by bit. The test looked once, right after it had deleted a version, and then left out all the others within a minute. It waits up to five minutes now.
+  - **Go On** tests the versions that the disk had no room for, also those of a run made with 0.0.68. Before, it took them for done.
+  - A run that was stopped can leave one version's files. The next run deletes them, even when it starts anew. A deletion that fails is tried again and shows in the results.
+  - The results have a part "Disk": how much was free, which versions stay and how large they are.
+  - Rosetta's disk of a remote session, 11 GB, is deleted when the session ends or the next test run begins.
+  - In Recovery the results name every program that ends by a fault while an app is open. Until now that came from a log that macOS 11's Recovery doesn't have.
+  - When an app looks empty from inside the VM, the results hold a picture of the VM's real screen at that moment. With macOS 11's graphics drivers Terminal and Safari draw as the first app of a VM and look empty as a later one, and nobody knows yet whether the drawing fails or only our picture of it.
 - **New since 0.0.67: macOS 11's drivers for the graphics card are off again until they've passed**, after the first results from a real Mac. The tick "On the graphics card" turns them on for all of macOS 11, `OLD_GRAPHICS=on` for a command.
   - 11.0.1 stopped with Disk Utility and Safari. Its kernel doesn't know a fault that newer chips report for a single program, and ended the whole virtual machine. Now only that program ends, and the results name it. The program's own fault isn't cured yet.
   - 11.3 and 11.3.1 didn't use the graphics card at all, though 0.0.67 said so: their list of devices had the card's interrupts wrong. **0.0.67's results for 11.3 and 11.3.1 "with graphics" are results of the plain screen.**

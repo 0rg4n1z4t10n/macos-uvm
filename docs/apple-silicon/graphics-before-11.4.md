@@ -40,7 +40,7 @@ Off means the plain screen, drawn by the VM's processors, and no file of another
 
 ### Where it's on
 
-A release gets it by default only after all of its Recovery's apps have passed the automatic tests on a real Mac, with a proof that macOS drew on the graphics card. **None has so far.** 0.0.67 had it on for 11.0.1, 11.2.3, 11.3 and 11.7.11, where the window server and Terminal had drawn on 28 and 30 December; its first test round took that back. Since 0.0.68 the tick in the app or `OLD_GRAPHICS=on` turns it on for all of macOS 11.
+A release gets it by default only after all of its Recovery's apps have passed the automatic tests on a real Mac, with a proof that macOS drew on the graphics card. **None has so far** (0.0.68's round is below). 0.0.67 had it on for 11.0.1, 11.2.3, 11.3 and 11.7.11, where the window server and Terminal had drawn on 28 and 30 December; its first test round took that back. Since 0.0.68 the tick in the app or `OLD_GRAPHICS=on` turns it on for all of macOS 11.
 
 11.0 (20A2411) came only on the first Macs with an M1, and Apple offers no download of it.
 
@@ -50,7 +50,17 @@ The app's Automatic Tests do every release from 11.0.1 to 11.3.1 with and withou
 |---|---|---|
 | 11.0.1 | Terminal and Startup Disk pass, sharp and in the right size. **Disk Utility and Safari end the VM**, twice each. DiagsLoader's picture is all white | all pass (DiagsLoader's few words on black were counted as nothing drawn, the test's fault) |
 | 11.3.1 | **not on the card**: the results are those of the plain screen, with pictures equal to the last pixel | all pass. Terminal's picture 1.08 s after the VM's start (1.06 to 1.09, 7 starts), scrolling 0.19 s |
-| 11.1, 11.2, 11.2.1, 11.2.2, 11.2.3, 11.3 | not run yet | not run yet |
+| 11.1, 11.2, 11.2.1, 11.2.2, 11.2.3 | **Disk Utility and Safari end the VM or let it hang**, as in 11.0.1; Terminal and Startup Disk pass; DiagsLoader draws nothing at first, then runs (11.1: not at all) | all pass (DiagsLoader of 11.1 as in 11.0.1) |
+| 11.3 | not on the card, as 11.3.1 | all pass |
+
+The second round, the same Mac and day, Boot Test 0.0.68, with a proof that the card drew. Only 11.0.1 and 11.7.11 had their turn (the disk, see journey note 96):
+
+| | Drivers on | Off |
+|---|---|---|
+| 11.0.1 | **no app ends the VM any more**, Disk Utility passes with its small job. Terminal and Safari draw nothing in the first try and pass in the second, DiagsLoader draws nothing twice. Terminal's picture after its start 0.92 s, 8 of 8 starts | all pass, 0.91 s, 8 of 8 |
+| 11.7.11 with its own drivers | the same | all pass, 0.78 s (0.74 to 0.81), 8 of 8; with drivers 0.91 s |
+
+**The empty windows [read in the results, not explained].** The first try is in a VM where other apps were open before, the second in a fresh one, and in the sixteen starts Terminal was the first app and always drew. So something runs out. Our test takes a picture of the window twenty times a second, and DiagsLoader's window, as large as the screen, had a picture at first and none 2.5 s later, as the first app of its VM. **[guess]** The pictures that the window server makes for the test use something up, and it isn't known whether what the person sees goes empty too. Since 0.0.69 the test takes fewer pictures, counts them, and keeps a picture of the VM's screen as the card shows it.
 
 **11.3.1's cause, cured in 0.0.68:** our device tree gave the card and its mapper an interrupt of one number, where this interrupt controller takes two (`#interrupt-cells`). macOS reads that as no interrupt at all, the driver doesn't start, and the window server makes up a screen of its own. Apple's tree for 12.0.1 has 8 bytes there, of which our reader had shown only the first number, since the second is 0. The test then looked at the windows, which are there either way. Now it wants the line "macOS shows pictures on the graphics card", which our program writes when the VM's driver has shown its first picture.
 

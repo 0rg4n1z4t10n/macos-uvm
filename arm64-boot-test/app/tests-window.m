@@ -85,15 +85,16 @@ static BOOL there(NSString *file) { return !access(file.fileSystemRepresentation
         [NSString stringWithFormat:@"%d %@ and %d full. Downloads %@ from Apple in all, one version after the other. Takes up to %@ of the disk at one time, and %d GB stay free: %@ now. Runs about %@, more on a slow connection.",
                                    recoveries, recoveries == 1 ? @"Recovery" : @"Recoveries", fulls, gb(download), gb(most), STAYS_FREE, [gb(room) stringByAppendingString:@" are free"], time];
     const BOOL tight = (recoveries || fulls) && room < most + STAYS_FREE;
-    if (tight) sum.stringValue = [sum.stringValue stringByAppendingFormat:@" That is too little for the largest of them: %@ more would do. Those are left out then, and the others run.", gb(most + STAYS_FREE - room)];
+    if (tight) sum.stringValue = [sum.stringValue stringByAppendingFormat:@" That is too little for the largest of them: %@ more would do. The run leaves those out, and Go On tests them when there is more room.", gb(most + STAYS_FREE - room)];
     sum.textColor = tight ? NSColor.systemOrangeColor : NSColor.labelColor;
     const BOOL begun = there([folder stringByAppendingPathComponent:@"parts.txt"]), through = there([folder stringByAppendingPathComponent:@"through.txt"]);
+    const int skipped = through && !doing ? parts_skipped(folder) : 0;
     run.title = doing ? @"Stop" : begun ? @"Start Anew" : @"Start";
     run.enabled = doing || recoveries || fulls;
-    go_on.hidden = doing || !begun || through;
+    go_on.hidden = doing || !begun || (through && !skipped);
     results.enabled = there([folder stringByAppendingPathComponent:@"report.md"]);
     keep.enabled = there([folder stringByAppendingPathComponent:@"macos-boot-test-results.zip"]);
-    state.stringValue = doing ? [@"Now: " stringByAppendingString:doing] : through ? @"The last run is through." : begun ? @"The last run was stopped. Go On takes it up where it was." : @"";
+    state.stringValue = doing ? [@"Now: " stringByAppendingString:doing] : skipped ? [NSString stringWithFormat:@"The last run is through but for %d %@ the disk had no room for. Go On tests %@.", skipped, skipped == 1 ? @"version that" : @"versions that", skipped == 1 ? @"it" : @"them"] : through ? @"The last run is through." : begun ? @"The last run was stopped. Go On takes it up where it was." : @"";
     kind.enabled = list.enabled = both.enabled = !doing;
 }
 
@@ -246,7 +247,7 @@ static NSStackView *row(NSArray<NSView *> *left, NSArray<NSView *> *right) {
     keep = [self button:@"Save Results…" action:@selector(keep:) tag:0];
     NSArray<NSView *> *all = @[
         words(@"Starts each version that you pick, opens each of its apps, lets some do a small job, and writes down what works. It needs nobody and shows no windows. The Mac stays awake meanwhile. "
-               "Each version's files are deleted after its turn, unless they were here before. A run that is stopped goes on later where it was."),
+               "Each version's files are deleted after its turn, unless they were here before. Go On takes up a run that was stopped, and tests what the disk had no room for."),
         row(@[kind], @[[self button:@"Newest of Each Major Release" action:@selector(quick:) tag:1], [self button:@"All" action:@selector(quick:) tag:2], [self button:@"None" action:@selector(quick:) tag:0]]), row(@[both], @[[self button:@"11.0.1 to 11.3.1" action:@selector(pickBorrowers:) tag:0]]), scroll, sum, state,
         row(@[results, keep], @[go_on, run])];
     NSStackView *whole = [NSStackView stackViewWithViews:all];
