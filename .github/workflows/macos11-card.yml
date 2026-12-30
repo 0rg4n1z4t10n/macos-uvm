@@ -5,7 +5,7 @@ name: macOS 11's files for the graphics card
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/card.py, arm64-boot-test/old/card.c, arm64-boot-test/old/lift.c, arm64-boot-test/old/corners.c]
+    paths: [.github/workflows/macos11-card.yml, arm64-boot-test/rig/card.py, arm64-boot-test/old/card.c, arm64-boot-test/old/lift.c, arm64-boot-test/old/corners.c]
 
 permissions:
   contents: write
@@ -37,7 +37,8 @@ jobs:
       - run: python3 -m pip install -q --break-system-packages pyliblzfse
       - run: |
           mkdir out && cd arm64-boot-test
-          clang -O2 -Wall -Wextra -fPIC -shared -o /tmp/card.so old/card.c old/lift.c old/corners.c old/fetch/udif.c old/fetch/lzvn.c src/pieces.c src/aes.c -lcrypto
+          echo 'int aes_crypt(void) { return 0; }' > /tmp/unused.c
+          clang -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -o /tmp/card.so old/card.c old/lift.c old/corners.c old/fetch/udif.c old/fetch/lzvn.c src/pieces.c /tmp/unused.c -lcrypto
           python3 -u rig/card.py ${{ matrix.version }} /tmp/card.so ../versions/compat ../out 2>&1 | tee ../out/log.txt; exit ${PIPESTATUS[0]}
       - if: always()
         run: |
