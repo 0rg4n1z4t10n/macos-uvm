@@ -13,3 +13,5 @@ Now our start makes it for the older ones too, by the command that Apple uses la
 10.13.6 went on asking, for a third reason: there our lines stood in `/etc/rc.cdrom` behind the `launchctl` that loads the services, and the script never gets past that. The test had shown it all along, by waiting five seconds for a mark that never came. The step is a small service of its own there now.
 
 What it teaches: a question on the screen is a finding about our start, not about the test. An error's number is worth looking up before the next try. And a step that says nothing when it does not run looks just like one that does not help.
+
+*Added later: the engine in Boot Test 0.0.62 to 0.0.65 could put a few bytes in the wrong place ([note 15](other-processor-15-a-few-bytes-in-the-wrong-place.md)), so a failure of an Intel version from those builds that comes and goes counts only once 0.0.66 shows it too.*

@@ -9,3 +9,5 @@ One line in the log had the answer the whole time: `unknown instruction at 0x108
 The cure is one step in the decoder: the third byte counts as read before the verdict. The check was worth more than the cure: two million random instructions, each decoded whole and then cut at every byte, have to end in a page fault at the cut. That found the same slip in two more places nobody had met yet, one of them in 32-bit code.
 
 What it teaches: when a test passes for one person and fails for another, ask what differs that nobody chose, such as what is in memory. And a fault next to the last change isn't always from it.
+
+*Added later: the engine in Boot Test 0.0.62 to 0.0.65 could put a few bytes in the wrong place ([note 15](other-processor-15-a-few-bytes-in-the-wrong-place.md)), so a failure of an Intel version from those builds that comes and goes counts only once 0.0.66 shows it too.*
