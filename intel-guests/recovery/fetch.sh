@@ -1,6 +1,7 @@
 #!/bin/bash
-# fetch.sh VERSION FILE [full]: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers, or with
+# fetch.sh VERSION FILE [full | rest]: Apple's recovery system (BaseSystem.dmg, about 0.5 GB) of an Intel release of macOS, from Apple's own servers, or with
 # "full" all of 10.7.5, 10.8.5, 10.10.5 to 10.12.6, 10.13.6, 10.14.6 or 10.15.7 (a package of 4.4 to 7.7 GB), checked by the signature on that package.
+# "rest" makes FILE a folder with what else an installer of 10.13 or later has beside its big package, as Apple's own app holds it.
 # "VERSION-BUILD" is one of the releases in UVM_ADDRESSES, a file as ../releases-intel.json; UVM_DOWNLOADS is a folder that keeps what came, for the next time.
 # 10.13.6, 10.14.6 and 10.15.7 come with Apple's installers, on swscan.apple.com and swcdn.apple.com only; "VERSION-service" and older ones come from its recovery service.
 set -euo pipefail
@@ -31,8 +32,10 @@ pieces() { # FILE is what FILE.pieces, a list with Apple's signature, says that 
   rm -f "$file.pieces"
 }
 
+signed() { { pkgutil --check-signature "$file" 2> /dev/null | grep -q 'Status: signed Apple Software'; } || bash "$(dirname "$0")/xarsig.sh" "$file"; }
+
 package() { # FILE is a package signed by Apple, and the disk image in it is the one that was signed. Apple's list of pieces fits neither of the two.
-  { pkgutil --check-signature "$file" 2> /dev/null | grep -q 'Status: signed Apple Software'; } || bash "$(dirname "$0")/xarsig.sh" "$file" || { echo "fetch.sh: the package is not signed by Apple" >&2; rm -f "$file"; return 1; }
+  signed || { echo "fetch.sh: the package is not signed by Apple" >&2; rm -f "$file"; return 1; }
   perl -MDigest::SHA -MCompress::Zlib -e 'open my $f, "<:raw", $ARGV[0] or die; read $f, my $head, 28;
     my ($magic, $long, undef, $packed) = unpack "a4 n n Q>", $head; $magic eq "xar!" or die "not a package\n";
     seek $f, $long, 0; read $f, my $names, $packed; $names = uncompress($names) // die "a package that is not whole\n";
@@ -54,6 +57,24 @@ service() { # BOARD END_OF_THE_SERIAL
   pieces
 }
 
+rest() { # ADDRESS of the installer's BaseSystem.dmg or InstallESDDmg.pkg
+  local to=$file name
+  rm -rf "${to:?}"; mkdir -p "$to"
+  for name in BaseSystem AppleDiagnostics; do
+    file=$to/$name.dmg
+    command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file" "${1%/*}/$name.dmg"
+    curl -o "$to/$name.chunklist" "${1%/*}/$name.chunklist"; cp "$to/$name.chunklist" "$file.pieces"
+    pieces
+  done
+  curl -o "$to/OSInstall.mpkg" "${1%/*}/OSInstall.mpkg"
+  file=$to/OSInstall.mpkg
+  signed || { echo "fetch.sh: OSInstall.mpkg is not signed by Apple" >&2; return 1; }
+  # In Apple's app the big package is unpacked, and the list of what is there says so.
+  curl "${1%/*}/InstallInfo.plist" | perl -0777 -pe 's{<key>chunklistURL</key>\s*<string>InstallESDDmg\.chunklist</string>\s*}{}; s{<key>chunklistid</key>\s*<string>com\.apple\.chunklist\.InstallESDDmg</string>\s*}{};
+    s/InstallESDDmg\.pkg/InstallESD.dmg/; s/com\.apple\.pkg\.InstallESDDmg/com.apple.dmg.InstallESD/' > "$to/InstallInfo.plist"
+  grep -q '<string>InstallESD.dmg<' "$to/InstallInfo.plist"
+}
+
 installer() { # NAME_OF_THE_RELEASE
   local product
   curl --compressed -o "$file.catalog" "$catalog"
@@ -66,6 +87,7 @@ installer() { # NAME_OF_THE_RELEASE
   product=$(cat "$file.where")
   rm -f "$file.catalog" "$file.about" "$file.where"
   [ -n "$product" ] || { echo "fetch.sh: Apple's list has no $1" >&2; return 1; }
+  [ "$full" != rest ] || { rest "$product"; return; }
   [ -n "$full" ] || { curl -o "$file" "$product"; return; }
   command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$file" "${product/BaseSystem.dmg/InstallESDDmg.pkg}"
   package
@@ -87,13 +109,14 @@ update() { # NAME
 }
 
 kept=${UVM_DOWNLOADS:+$UVM_DOWNLOADS/$version${full:+-full}}
+[ "$full" != rest ] || kept=
 keep() { [ -z "$kept" ] || { cp -c "$file" "$kept.part" 2> /dev/null || cp "$file" "$kept.part"; mv "$kept.part" "$kept"; }; }
 [ -z "$kept" ] || [ ! -s "$kept" ] || { cp -c "$kept" "$file" 2> /dev/null || cp "$kept" "$file"; touch "$kept"; exit 0; }
 
 # FROM|ADDRESS|SHA256|BYTES|AT|LENGTH|MEMBER for a release and its build in the list of releases. The addresses are Apple's; the sums were made of files that Apple's own list of pieces fits.
 listed() {
   perl -MJSON::PP -e 'my ($file, $version, $build, $kind) = @ARGV; local $/; open my $f, "<", $file or die; for my $r (@{decode_json(<$f>)->{releases}}) {
-    next unless $r->{version} eq $version && $r->{build} eq $build; my $h = $r->{$kind}; print join("|", map { $_ // "" } @$h{qw(from address hash bytes at length member)}), "\n"; last }' "${UVM_ADDRESSES:?}" "${version%%-*}" "${version#*-}" "${full:-recovery}"
+    next unless $r->{version} eq $version && $r->{build} eq $build; my $h = $r->{$kind}; print join("|", map { $_ // "" } @$h{qw(from address hash bytes at length member)}), "\n"; last }' "${UVM_ADDRESSES:?}" "${version%%-*}" "${version#*-}" "$([ -n "$full" ] && echo full || echo recovery)"
 }
 get() { command curl -fsS --connect-timeout 20 --retry 10 --retry-all-errors -C - -o "$1" "$2"; }
 same() { [ "$(shasum -a 256 "$file" | cut -d' ' -f1)" = "$1" ] || { echo "fetch.sh: not the file that Apple had" >&2; rm -f "$file"; return 1; }; }
@@ -132,7 +155,8 @@ case $version in *-[0-9]*)
     service) version=${version%%-*} ;;
     *)
       [[ $address == https://swcdn.apple.com/* || $address == https://updates.cdn-apple.com/* ]] || { echo "fetch.sh: no address of Apple's for $version" >&2; exit 2; }
-      if [[ $address == *.dmg && -n $full ]]; then address=${address#https://updates.cdn-apple.com/}; image "${address%.dmg}"
+      if [ "$full" = rest ]; then [[ $address == https://swcdn.apple.com/* ]]; rest "$address"
+      elif [[ $address == *.dmg && -n $full ]]; then address=${address#https://updates.cdn-apple.com/}; image "${address%.dmg}"
       elif [ -n "$full" ]; then get "$file" "$address"; package
       elif [ "$from" = update ]; then
         if [[ $address == *.pkg ]]; then from_update "$address" "$member"; else from_update "$address" "$bytes" "${at:?}" "${length:?}"; fi
@@ -158,7 +182,7 @@ case $version$full in
   10.11.6) service Mac-FFE5EF870D7BA81A 00000000000GQRX00 ;;
   10.12.6) service Mac-77F17D7DA9285301 00000000000J0DX00 ;;
   10.15.7-service) service Mac-00BE6ED71E35EB86 00000000000000000 ;;
-  10.13.6 | 10.14.6 | 10.15.7 | 10.13.6full | 10.14.6full | 10.15.7full) installer "$version" ;;
+  10.13.6 | 10.14.6 | 10.15.7 | 10.13.6full | 10.14.6full | 10.15.7full | 10.14.6rest | 10.15.7rest) installer "$version" ;;
   *) echo "fetch.sh: no address for macOS $version" >&2; exit 2 ;;
 esac
 keep

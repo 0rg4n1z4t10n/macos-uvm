@@ -683,8 +683,19 @@ main(int argc, char **argv)
 			printf("%llu %llu\n", (unsigned long long)part.first, (unsigned long long)part.last - 1);
 		return 0;
 	}
+	if (argc == 3 && strcmp(argv[1], "image") == 0) {
+		if ((in = open(argv[2], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
+			end("%s: %s", argv[2], strerror(errno));
+		const u8 *file = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, in, 0), *image = file;
+		size_t length = (size_t)st.st_size;
+		if (file == MAP_FAILED || memcmp(file, "xar!", 4) != 0)
+			end("%s: not a package", argv[2]);
+		open_package(&image, &length);
+		printf("%llu %zu\n", (unsigned long long)(image - file), length);
+		return 0;
+	}
 	if (argc != 3 && !only && !whole && !there)
-		end("recovery DMG FOLDER, recovery kernel, plain or disk FILE OUT, recovery cut FILE FROM SIZE OUT, recovery where FILE FROM SIZE, recovery system DISK FOLDER, recovery file DISK PATH OUT, or recovery programs DISK");
+		end("recovery DMG FOLDER, recovery kernel, plain or disk FILE OUT, recovery cut FILE FROM SIZE OUT, recovery where FILE FROM SIZE, recovery system DISK FOLDER, recovery file DISK PATH OUT, recovery image PACKAGE, or recovery programs DISK");
 	argv += only || programs || whole || there;
 	if ((in = open(argv[1], O_RDONLY)) < 0 || fstat(in, &st) != 0 || st.st_size < SECTOR)
 		end("%s: %s", argv[1], strerror(errno));

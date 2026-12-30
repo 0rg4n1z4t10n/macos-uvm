@@ -99,16 +99,34 @@ system_files() { # DISK FOLDER: boot.kc, kernel and boot-uuid of the system on D
   ./recovery kernel results/packed "$2/boot.kc" && ./recovery plain results/packed "$2/kernel" && rm results/packed && printf %s "$id" > "$2/boot-uuid"
 }
 
+# What Apple's app holds beside the big package goes behind the script on its disk, a list of names, places and sizes in the fourth MB. The package is a disk as it is, and
+# the list says where the big image in it begins.
+shared_files() { # FOLDER with all.pkg and shared
+  local file n=4 size
+  size=$(wc -c < "$1/all.pkg"); perl -e 'truncate $ARGV[0], ($ARGV[1] + 511) & ~511 or die' "$1/all.pkg" "$size"
+  echo "InstallESD.dmg $(./recovery image "$1/all.pkg")" > results/shared
+  for file in "$1"/shared/*; do
+    size=$(($(wc -c < "$file")))
+    echo "${file##*/} $n $size" >> results/shared
+    part results/orders-system.img "$n" < "$file"; n=$((n + (size + 1048575) / 1048576))
+  done
+  part results/orders-system.img 3 < results/shared
+  dd if=/dev/zero of=results/orders-system.img bs=1 count=1 seek=$((n * 1048576 - 1)) conv=notrunc 2> /dev/null
+  grep -q '^InstallInfo.plist ' results/shared && grep -q '^InstallESD.dmg [0-9]* [0-9]*$' results/shared
+}
+
 # All of 10.14 or 10.15 on APFS: Apple's own installer does it all, in the recovery of that release.
 apple_disk() {
   local to=apple/$version/full made= from=
   [ -s "$to/boot-uuid" ] && [ -e "$to/apfs" ] && return
   recovery_ready || return
   rm -rf "${to:?}"; mkdir -p "$to"
-  ./fetch.sh "$version" "$to/all.pkg" full && ./recovery disk "$to/all.pkg" "$to/esd.img" && rm "$to/all.pkg" && perl "$here/newdisk.pl" "$to/new.img" 134217728 || return
-  copy "$made" results/window.img; system_disk install.sh
-  WATCH_QUIET=1500 begin install 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img -s 9,ahci-hd,"$to/esd.img" -s 10,ahci-hd,results/out.img -s 7,ahci-hd,"$to/new.img"
-  grep -q 'UVM-INSTALL made' results/install.txt && touch "$to/apfs" && system_files "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/esd.img"
+  ./fetch.sh "$version" "$to/all.pkg" full && ./fetch.sh "$version" "$to/shared" rest || return
+  perl "$here/newdisk.pl" "$to/new.img" 134217728 && perl -e 'open my $f, "+>:raw", $ARGV[0] or die; print $f "UVM-SPARE"; truncate $f, 12 << 30 or die' "$to/spare.img" || return
+  copy "$made" results/window.img; system_disk install.sh; shared_files "$to" || return
+  WATCH_QUIET=1500 begin install 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img -s 9,ahci-hd,"$to/all.pkg" -s 10,ahci-hd,results/out.img -s 6,ahci-hd,"$to/spare.img" -s 7,ahci-hd,"$to/new.img"
+  rm -rf "$to/spare.img" "$to/shared"
+  grep -q 'UVM-INSTALL made' results/install.txt && touch "$to/apfs" && system_files "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/all.pkg"
 }
 
 # A release of which Apple has no installer, but an update: the system it belongs on, a copy of it, and the update put on that by Apple's installer in the recovery below it.
