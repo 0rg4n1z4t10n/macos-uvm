@@ -36,11 +36,11 @@ def unpacker(way):
 keep = [unpacker(liblzfse.decompress), unpacker(lambda b: zlib.decompress(b, -15))]
 ctypes.c_void_p.in_dll(c, "piece_lzfse").value = ctypes.cast(keep[0], ctypes.c_void_p).value
 ctypes.c_void_p.in_dll(c, "piece_zlib").value = ctypes.cast(keep[1], ctypes.c_void_p).value
-releases = {r["version"]: r for r in json.load(open(os.path.join(here, "..", "releases.json"))) if r["arch"] == "arm64"}
+ADDRESS = {r["version"]: "https://updates.cdn-apple.com/" + r["recovery"]["address"] for r in json.load(open(os.path.join(here, "..", "releases.json"))) if r["arch"] == "arm64"}
 
 
 def volume(v):
-    im = Image(releases[v]["recovery"]["address"])
+    im = Image(ADDRESS[v])
     m = __import__("plistlib").loads(im.file("BuildManifest.plist"))
     one = next(i for i in m["BuildIdentities"] if i["Info"]["DeviceClass"] == "j274ap" and i["Info"]["RestoreBehavior"] == "Erase")
     _, _, size, at = im.files[im.under + one["Manifest"]["OS"]["Info"]["Path"]]
@@ -87,11 +87,9 @@ def from_update(to):
     sys.argv[1:] = []
     from update11 import whole, zipfile
     import pieces11
-    address = releases[version]["recovery"]["address"]
-    whole.address = lambda v: address
+    address = ADDRESS[version]
     update11 = os.path.join(compat, "arm64", "update11.py")
-    code = "import sys; sys.path.insert(0, %r); sys.argv = ['update11.py', %r, '/tmp/drivers']; import update11; update11.whole.address = lambda v: %r; exec(open(%r).read().split('__main__\":')[1].replace('\\n    ', '\\n'), vars(update11))"
-    subprocess.run([sys.executable, "-c", code % (os.path.dirname(update11), version, address, update11)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, update11, address, "/tmp/drivers"], check=True, stdout=subprocess.DEVNULL)
     parts = json.load(open("/tmp/drivers.parts"))
     remote = whole.cache.Remote(address)
     z = zipfile.ZipFile(remote)
@@ -197,7 +195,7 @@ def from_update(to):
 
 began, folder = time.time(), "/tmp/card"
 os.makedirs(folder)
-sums = (from_update if releases[version]["recovery"]["from"] == "update" else from_image)(folder)
+sums = (from_image if ADDRESS[version].endswith(".ipsw") else from_update)(folder)
 with open(os.path.join(out, version + ".files"), "w") as f:
     for p, s in zip(FILES, sums):
         print(version, p[1:], s, file=f)
