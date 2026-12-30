@@ -1,6 +1,6 @@
 name: Parts of macOS 11
 
-# Raising the number in arm64-boot-test/test/old-check runs it: one Mac fetches what the app needs for macOS 11 from Apple, joins the kernels and makes the disks. Nothing of Apple's leaves that Mac.
+# Raising the number in arm64-boot-test/test/old-check runs it: one Mac fetches, with the app that Linux builds from this commit, what the app needs for macOS 11 from Apple, joins the kernels and makes the disks. Nothing of Apple's leaves that Mac.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
@@ -10,13 +10,32 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(cat arm64-boot-test/app/release)" >> "$GITHUB_OUTPUT"
+
+  app:
+    needs: version
+    uses: ./.github/workflows/apple-silicon-app.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
   parts:
     name: Fetch, join and make the disks
+    needs: [version, app]
     runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/download-artifact@v4
         with:
-          go-version-file: arm64-boot-test/guest/remote/go.mod
-      - run: arm64-boot-test/test/old.sh "$RUNNER_TEMP/out" 11.3 11.0.1 11.7.11 11.2.3 11.3.1 11.4 11.1 11.2.2 11.6.8 11.2 11.2.1
+          name: macos-boot-test-${{ needs.version.outputs.version }}
+      - run: |
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
+          cp -R "/tmp/dmg/macOS Boot Test.app" /tmp/app.app && hdiutil detach -quiet /tmp/dmg
+      - run: arm64-boot-test/test/old.sh /tmp/app.app "$RUNNER_TEMP/out" 11.3 11.0.1 11.7.11 11.2.3 11.3.1 11.4 11.1 11.2.2 11.6.8 11.2 11.2.1

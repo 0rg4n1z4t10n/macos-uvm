@@ -1,9 +1,7 @@
 #!/bin/bash
-# old.sh OUT VERSION...: on a Mac, with graphics drivers in every release, whether the app fetches macOS 11's parts by itself, joins the kernel, places it and makes the system disk. Apple's files stay in a folder that is deleted at the end; OUT gets names, sizes and hashes.
+# old.sh APP OUT VERSION...: on a Mac, with graphics drivers in every release, whether the app fetches macOS 11's parts by itself, joins the kernel, places it and makes the system disk. Apple's files stay in a folder that is deleted at the end; OUT gets names, sizes and hashes.
 set -uo pipefail
-export OLD_GRAPHICS=on; out=$1; shift; mkdir -p "$out"; here=$(cd "$(dirname "$0")/.." && pwd); bad=0
-(cd "$here" && ./build.sh > "$out/build.txt" 2>&1) || { tail -5 "$out/build.txt"; exit 1; }
-helpers=$(ls -d "$here"/build/dmg/*.app/Contents/Helpers); tool=$helpers/uvm-boot-test
+export OLD_GRAPHICS=on; helpers=$1/Contents/Helpers out=$2; shift 2; mkdir -p "$out"; bad=0; tool=$helpers/uvm-boot-test
 for v; do
   to=$(mktemp -d); export UVM_CACHE=$to UVM_MACOS=$v; began=$SECONDS
   step() { local n=$1; shift; "$@" > "$to/$n.log" 2>&1; local r=$?; echo "$v $n: $r after $((SECONDS - began)) s"; grep -v "^progress\|^a task\|^app " "$to/$n.log" | tail -"${last:-6}" | cut -c1-300; [ $r = 0 ] || bad=1; return $r; }
