@@ -2420,3 +2420,38 @@ diff -ruN a/Sources/Engine/Tally.swift b/Sources/Engine/Tally.swift
          o += timeline.joined(separator: "\n") + "\n"
          lock.unlock()
          try? Data(o.utf8).write(to: URL(fileURLWithPath: path), options: .atomic)
+diff --git a/Sources/CEngine/x86_decode.c b/Sources/CEngine/x86_decode.c
+--- a/Sources/CEngine/x86_decode.c
++++ b/Sources/CEngine/x86_decode.c
+@@ -257,6 +257,7 @@
+         } else if (tr_compat && (opc == 0x62 || opc == 0xCE)) {
+             set_bad(in, "bound or into");
+         } else if (tr_compat && (opc == 0xC4 || opc == 0xC5) && (*p >> 6) != 3) {
++            p++;
+             set_bad(in, "les or lds");
+         } else if (opc < 0x40 && (opc & 7) < 6) {
+             int form = opc & 7;
+@@ -1014,8 +1015,10 @@
+                 in->has_imm = true;
+                 in->imm = *p++;
+                 in->writes = F_ARITH;
+-            } else
++            } else {
++                p++; // the third byte says so: with that on a page that isn't there yet, this is a page fault
+                 BADUD("SSE4 opcode map: TCG has it");
++            }
+         } else if (opc >= 0x40 && opc <= 0x4F) {
+             MODRM();
+             in->op = OP_CMOV;
+@@ -1103,8 +1106,10 @@
+                     in->memop = false;
+                 } else
+                     set_bad(in, "xsave family");
+-            } else
++            } else {
++                p++;
+                 set_bad(in, "0F AE with a mandatory prefix");
++            }
+         } else if (opc == 0xAF) {
+             MODRM();
+             in->op = OP_IMUL;
