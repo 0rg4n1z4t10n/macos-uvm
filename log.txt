@@ -1,0 +1,8 @@
+the cache lies in payload.002 with 2357755904 bytes
+the same as in the cache: libAppleParavirtCompilerPluginIOGPUFamily.dylib {'names': 32, 'other words changed in __objc_imageinfo': 1, 'own': 7, 'pages kept': 70, 'plain sections': 3, 'unwinding': 2, 'code pages signed': 21, 'exports': 14}
+the same as in the cache: MetalSerializer {'names': 225, 'own': 441, 'texts': 2825, 'other words changed in __objc_imageinfo': 1, 'protocols': 30, 'other words changed in __objc_const': 20, 'pages kept': 1364, 'pages to a selector': 1717, 'selector loads': 1730, 'methods': 634, 'lists': 16, 'unwinding': 8, 'plain sections': 3, 'code pages signed': 73, 'exports': 20}
+11.6.4 again out of 53 pieces alone, with 78 MB read
+11.6.4 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/MacOS/AppleParavirtGPUMetalIOGPUFamily 34546283f78733f80f5891249bd6a87ec841107f36bccbba977a2d9a15926832
+11.6.4 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/Resources/libAppleParavirtCompilerPluginIOGPUFamily.dylib 6efa0fbe29252581d0a8145cfa309b3309d611c86dc2b73e91b7d49ffc9f3295
+11.6.4 System/Library/PrivateFrameworks/MetalSerializer.framework/Versions/A/MetalSerializer 3ce8b83222cdce04b0e06f3665b63cfe2a71afae214af4cca781b7e7a2a05242
+ in 252 s
