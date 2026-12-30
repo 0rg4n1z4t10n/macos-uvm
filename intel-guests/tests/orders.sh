@@ -18,6 +18,7 @@ if [ -d /Users/tester ]; then
   $as /usr/bin/perl -e "$drop" $t/uvm-apps test -open $o
 else
   export __OSINSTALL_ENVIRONMENT=1 CI_DEFAULT_OPENCL_USAGE=0 HOME=/var/root
+  case $(sw_vers -productVersion) in 10.14*) touch /private/var/tmp/uvm-keychain ;; esac
   i=0; until [ -e /private/var/tmp/uvm-keychain ] || [ $i = 50 ]; do i=$((i + 1)); sleep 0.1; done
   [ $i -lt 50 ] || { echo UVM-ORDERS no keychain yet; ps -axo pid,ppid,etime,command | sed 's/^/UVM-PS /'; }
   [ ! -x /usr/local/uvm/uvm-show ] || /usr/local/uvm/uvm-show &

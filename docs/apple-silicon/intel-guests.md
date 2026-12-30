@@ -467,6 +467,7 @@ Read in the same hour, never seen: two versions of one page of a program, as aft
 Pedro's word of 28 December: move fast here, then fix everything before a merge.
 
 - 10.14.6's Recovery doesn't end by `shutdown`: the kernel waits for good while it takes the system's disk out. A list of its threads (`UVM_VMM_THREADS=1`) shows where: in `vnode_drain`, for the disk's top folder, whose count of running uses is one too many [M]. Nobody is at work on it by then, no disk command is open, and it is the same with the disk made writable, without a window server and without the memory disks, so some use of it never gave its count back. Who that was is open, and so is whether Apple's own start has it. Parked on 30 December after five tries. The test ends the VM with `reboot -q`.
+- 10.14.6's Safari stops with signal 4 once there is a keychain for the system, which Apple's own start makes there ("attempt to register for all distributed notifications thwarted by sandboxing"). Without one it does its job, so ours makes none in 10.14. Why Apple's gets by with one isn't known.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
 - 10.11.6's Recovery: one start of five on 29 December never got as far as Terminal. Its window server did not come up, and all processors were idle. Cause not known.
