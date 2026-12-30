@@ -80,7 +80,7 @@ jobs:
           UVM_RULES=0 "$h/uvm-start" --make-base /tmp/base | tail -1
           hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/root /tmp/base/base.img
           test ! -e /tmp/root/usr/lib/uvm-rules.dylib; test ! -e /tmp/base/base-changed.raw
-          ! grep -l /usr/lib/uvm-rules.dylib /tmp/root/System/Library/dyld/dyld_shared_cache_arm64e*
+          if grep -l /usr/lib/uvm-rules.dylib /tmp/root/System/Library/dyld/dyld_shared_cache_arm64e*; then exit 1; fi
       - name: The disks of two other versions can be made, one from a compressed image and one from an encrypted one
         if: ${{ !cancelled() }}
         run: |
@@ -105,15 +105,15 @@ jobs:
           for n in 2 3; do grep "^app	" /tmp/get-$n.txt | tee /tmp/check/apps-$n.txt; grep -q "Utilities/Terminal.app/Contents/MacOS/Terminal" /tmp/check/apps-$n.txt; grep -q "CDIS/.*Springboard" /tmp/check/apps-$n.txt; done
           hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/screens "$c/other-macos/$v/recovery-screens.img"; ls /tmp/screens; codesign -dv "/tmp/screens/Recovery Springboard.app" 2>&1 | grep Identifier=com.apple.Recovery-Springboard; hdiutil detach -quiet /tmp/screens
           python3 -c 'import fcntl, sys, time; f = open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_SH); time.sleep(6)' "$c/other-macos/$v/.in-use" & sleep 1
-          ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; wait
-          tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; ! "$h/uvm-boot-test" delete $v; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true
+          if "$h/uvm-boot-test" delete $v; then exit 1; fi; test -s "$c/other-macos/$v/base.img"; wait
+          tail -f "$c/other-macos/$v/base.img" > /dev/null & t=$!; sleep 1; if "$h/uvm-boot-test" delete $v; then exit 1; fi; test -s "$c/other-macos/$v/base.img"; kill $t; wait || true
           "$h/uvm-boot-test" delete $v; test ! -e "$c/other-macos/$v"
           mkdir -p "$c/lab"; touch "$c/lab/keep"; "$h/uvm-boot-test" delete 27.3.1; test -e "$c/lab/keep"; test ! -e "$c/base.img"; ls -A "$c"
       - name: Releases of macOS 11 and two that Apple only has as whole updates can be made, and the automatic tests know the list
         if: ${{ !cancelled() }}
         run: |
           h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; c=~/Library/Caches/macos-uvm-boot-test
-          "$h/uvm-boot-test" tests plan both newest | tee /tmp/check/plan.txt | tail -3; ! "$h/uvm-boot-test" tests plan recovery 15.99
+          "$h/uvm-boot-test" tests plan both newest | tee /tmp/check/plan.txt | tail -3; if "$h/uvm-boot-test" tests plan recovery 15.99; then exit 1; fi
           for v in 11.2 11.5.2 11.6.1 11.7.10 12.7.6 26.7.5; do
             "$h/uvm-boot-test" get $v > /tmp/check/update-$v.txt 2>&1 || { tail -40 /tmp/check/update-$v.txt; exit 1; }
             if grep "a wrong signature" /tmp/check/update-$v.txt; then exit 1; fi
@@ -127,7 +127,7 @@ jobs:
           h="/tmp/dmg/macOS Boot Test.app/Contents/Helpers"; [ -x "$h/uvm-ticket" ] || exit 0
           for v in 27.3.1 15.6.1; do
             UVM_FIRST_FOLDER=/tmp/first "$h/uvm-boot-test" full parts $v > /tmp/check/full-$v.txt 2>&1 || { tail -20 /tmp/check/full-$v.txt; exit 1; }
-            f=/tmp/first/full-macos/$v; grep "not sent" /tmp/check/full-$v.txt; ls -l $f | awk '{ print $5, $9 }'; ! ls $f/ticket | grep im4m; grep -c "type=file" $f/list/mtree.txt
+            f=/tmp/first/full-macos/$v; grep "not sent" /tmp/check/full-$v.txt; ls -l $f | awk '{ print $5, $9 }'; if ls $f/ticket | grep im4m; then exit 1; fi; grep -c "type=file" $f/list/mtree.txt
             hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/app-$v $f/app.raw; find /tmp/app-$v -maxdepth 3 -name Safari.app | grep Safari
             cmp $f/root_hash.bin <(tail -c 208 $f/root_hash.bin); hdiutil detach -quiet /tmp/app-$v; rm -rf $f
           done
