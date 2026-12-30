@@ -1113,7 +1113,9 @@ static int start_app(const char *name, const char *title, const char *start, boo
         if (tests) printf("tests: screen %.0f\n", before ? 0 : now_ms() - t);
         if (!tests) dispatch_async(dispatch_get_global_queue(0, 0), ^{
             char first[4096];
-            int none = in_guest(SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
+            /* With a user's session of its own the window server tells its windows only to a program in it. */
+            const char *wait = getenv("UVM_SESSION_WAIT");
+            int none = in_guest(wait ? shell_line(wait).UTF8String : SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
             if (!none) {
                 atomic_store(&window_seen, true);
                 done_with("the app opens its first window in the VM");

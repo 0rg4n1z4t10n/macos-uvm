@@ -7,7 +7,7 @@
 #include <sys/sysctl.h>
 
 /* The number goes up with what the disks hold. */
-#define MADE "1"
+#define MADE "2"
 #define VERSION_OF @"27.3.1"
 #define TOOLS "/usr/local/uvm"
 #define SYSTEM TOOLS "/system"
@@ -93,7 +93,9 @@ static bool jobs(NSData *whole, NSData *kept, NSString *agents) {
     NSMutableDictionary *all = [[NSPropertyListSerialization propertyListWithData:whole options:0 format:NULL error:nil] mutableCopy];
     NSDictionary *own = [NSPropertyListSerialization propertyListWithData:kept options:0 format:NULL error:nil];
     NSMutableDictionary *list = [own[@"LaunchDaemons"] mutableCopy];
-    NSMutableSet *have = [NSMutableSet set];
+    /* Not even on request: a program that asks for the login window would get it, and it covers the screen. The next four are the desktop's. The system's own opendirectoryd is there already, and nobody reads the logs. */
+    NSMutableSet *have = [NSMutableSet setWithArray:@[@"com.apple.loginwindow", @"com.apple.logind", @"com.apple.Dock.agent", @"com.apple.SystemUIServer.agent", @"com.apple.talagent", @"com.apple.WindowManager.agent",
+                                                      @"com.apple.opendirectoryd", @"com.apple.logd", @"com.apple.diagnosticd", @"com.apple.analyticsd"]];
     if (!all[@"LaunchDaemons"] || !list.count) return false;
     for (NSDictionary *j in list.allValues) if (j[@"Label"]) [have addObject:j[@"Label"]];
     NSMutableDictionary *more = [NSMutableDictionary dictionary];
@@ -208,6 +210,7 @@ int quick_ready(NSString *first, NSString *app) {
     if (!copy(at(@"tools.writes"), writes) || !copy(at(@"places.img"), disk)) return quick_over(), wrong(@"the disks can't be copied");
     NSDictionary *env = environment(writes, @[disk], true);
     for (NSString *k in env) setenv(k.UTF8String, ((NSString *)env[k]).UTF8String, 1);
+    setenv("UVM_SESSION_WAIT", TOOLS "/uvm-session in 501 tester /Volumes/layer-1/bin/uvm-window --wait 60", 1);
     setenv("UVM_START", [NSString stringWithFormat:@"export HOME=/Users/tester USER=tester LOGNAME=tester; cd /; (" TOOLS "/uvm-session in 501 tester '%@' > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) > /dev/null 2>&1 &", app].UTF8String, 1);
     return 0;
 }
