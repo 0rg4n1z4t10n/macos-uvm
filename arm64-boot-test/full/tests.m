@@ -748,7 +748,7 @@ static NSArray<NSDictionary *> *settled(NSArray<NSDictionary *> *all) {
         NSString *p = text(d[@"part"]), *what = text(d[@"what"]);
         const bool old = part_skipped(d) ? [later containsObject:p] : [what isEqual:@"delete"] && [gone containsObject:p];
         if ([what isEqual:@"deleted"]) [gone addObject:p];
-        if ([what isEqual:@"end"]) [later addObject:p];
+        [later addObject:p];
         if (!old) [kept insertObject:d atIndex:0];
     }
     return kept;
