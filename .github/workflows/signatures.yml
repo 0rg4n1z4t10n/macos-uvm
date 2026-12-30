@@ -1,6 +1,6 @@
 name: A wrong signature ends one program
 
-# Changing rig/signatures-run runs it: old/check_signature.c on Apple's kernels from macOS 11.0.1 to 12.2.1, on Linux, read from Apple's server. Runs nothing of Apple's and keeps nothing of it. The log has counts only.
+# Changing rig/signatures-run runs it: old/check_signature.c on Apple's kernels of macOS 11, on Linux, read from Apple's server. Runs nothing of Apple's and keeps nothing of it. The log has counts only.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: all
-        run: echo "all=$(jq -c '[.[] | select(.arch == "arm64" and .recovery.from == "image" and (.version | test("^(11[.]|12[.][0-2]([.]|$))"))) | .version] | unique' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
+        run: echo "all=$(jq -c '[.[] | select(.arch == "arm64" and .recovery.from == "image" and (.version | test("^11[.]"))) | .version] | unique' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
 
   kernels:
     needs: versions

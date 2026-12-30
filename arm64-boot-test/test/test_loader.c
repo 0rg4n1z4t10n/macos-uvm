@@ -170,6 +170,9 @@ int main(void) {
     assert(rd(dt_get(dt_path(t, "vram"), "reg")->data) == m.ram_base + m.ram_size - 0x1000000 - l.vram_size && rd(dt_get(dt_path(t, "vram"), "reg")->data + 8) == l.vram_size);
     blob apples = in.devicetree;
     dt_node *own = own_tree(2);
+    static const char *const lines[] = {"arm-io/gfx", "arm-io/iosurface-mapper", "arm-io/aes"};
+    uint32_t each = r32(dt_get(dt_path(own, "arm-io/gic"), "#interrupt-cells")->data) * 4;
+    for (int i = 0; i < 3; i++) assert(dt_get(dt_path(own, lines[i]), "interrupts")->len == each);
     in.devicetree = (blob){calloc(1, dt_size(own)), dt_size(own)}, in.fine = true;
     dt_write(own, in.devicetree.data);
     memcpy(in.kernel.data + 0x5301 + 22, "20.3", 4);

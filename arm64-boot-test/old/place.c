@@ -467,7 +467,7 @@ static bool strstr_within(const char *all, size_t n, const char *what) {
     return false;
 }
 
-/* Newer processors raise an exception when a pointer's signature is wrong (FEAT_FPAC). The kernels before macOS 12.3 don't know its class and stop the whole system, for a fault in one program.
+/* Newer processors raise an exception when a pointer's signature is wrong (FEAT_FPAC). Apple's public sources handle its class from macOS 12.3 on; those of macOS 11 stop the whole system, for a fault in one program.
  * Here the class goes where the one for unknown instructions goes: a program is ended with a report, and the kernel still stops for a fault of its own. The entry for the class, in the table of
  * branches before the text that such a kernel ends with, gets the other one's number. 0 if there's no such table, or a kernel that knows the class. */
 int wrong_signature_ends_program(uint8_t *k, size_t klen) {

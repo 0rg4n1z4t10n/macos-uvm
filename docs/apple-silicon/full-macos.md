@@ -82,7 +82,7 @@ The first two lines are enough for B. The debug kits beside them are Pedro's and
 - **26 to 15:** the libraries for Intel programs are in the same image, so 4 GB more. The images are encrypted; Apple's public key service gives the key, as for 27 today [M].
 - **From 15 on** the system insists that the Data volume is encrypted, unless it's told that there's no secure element [O]. B has to follow that.
 - **14 and 13:** plain images. Up to 14.0 all programs share their pointer keys. **12:** the libraries lie on the system volume, no cryptexes.
-- **11:** with the kernel that we join ourselves. Drawing with the graphics chip on 11.0.1 to 11.3.1 uses 11.4's drivers, on by default and with a switch, by Pedro's decision of 30 December (graphics-before-11.4.md).
+- **11:** with the kernel that we join ourselves. Drawing with the graphics chip on 11.0.1 to 11.3.1 uses 11.4's drivers, with a switch; by Pedro's decision of 30 December on by default, once a release has passed its tests with them (graphics-before-11.4.md).
 
 Order: 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6, 12.6.1, 11.7.11, then the first build of each.
 

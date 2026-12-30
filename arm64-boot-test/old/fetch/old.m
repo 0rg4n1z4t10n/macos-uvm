@@ -284,12 +284,21 @@ static bool drivers_of(NSDictionary *pick, const old_release *r, NSString *disk,
     return ok;
 }
 
+/* Our own device tree for 11.3's kernel. A newer program puts its own in the place of an older one's. */
+static bool keep_tree(void) {
+    dt_node *tree = own_tree(16);
+    NSMutableData *t = [NSMutableData dataWithLength:dt_size(tree)];
+    dt_write(tree, t.mutableBytes);
+    NSString *file = in_cache(@"devicetree.raw");
+    return [[NSData dataWithContentsOfFile:file] isEqual:t] || [t writeToFile:file atomically:YES];
+}
+
 int old_fetch(NSString *version) {
     const old_release *r = release_of(version);
     NSString *mark = in_cache(@"complete.txt"), *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil], *from = release_drivers(release_named(version));
     NSString *lender = [from isEqual:version] ? nil : from, *lent = lender ? in_cache(@"lent") : nil, *with = lender ? [@" with the graphics drivers of " stringByAppendingString:lender] : @"";
     if (have && [have containsString:@" with the graphics drivers of "] != (lender != nil)) return fprintf(stderr, "error: the files in this folder are for a start with OLD_GRAPHICS=%s\n", lender ? "off" : "on"), -1;
-    if (have) return printf("%s", have.UTF8String), 0;
+    if (have) return printf("%s", have.UTF8String), keep_tree() ? 0 : -1;
     NSDictionary *about, *pick = r ? manifest_of(r, &about) : nil;
     if (!pick) return -1;
     NSString *disk = in_cache(@"apple"), *list = r->drivers;
@@ -307,11 +316,8 @@ int old_fetch(NSString *version) {
         if (!parts || !drivers_of(parts, from, lent, LENT)) return fprintf(stderr, "no drivers from macOS %s\n", lender.UTF8String), -1;
     }
     NSData *kernel = joined(disk, list, r->kernel, lent);
-    dt_node *tree = own_tree(16);
-    NSMutableData *t = [NSMutableData dataWithLength:dt_size(tree)];
-    dt_write(tree, t.mutableBytes);
     NSString *note = [NSString stringWithFormat:@"image version %@ build %@%@, %llu MB downloaded\n", about[@"ProductVersion"], about[@"ProductBuildVersion"], with, fetched_bytes() >> 20];
-    if (![kernel writeToFile:in_cache(@"kernel.raw") atomically:YES] || ![t writeToFile:in_cache(@"devicetree.raw") atomically:YES]) return fprintf(stderr, "error: the kernel couldn't be joined\n"), -1;
+    if (![kernel writeToFile:in_cache(@"kernel.raw") atomically:YES] || !keep_tree()) return fprintf(stderr, "error: the kernel couldn't be joined\n"), -1;
     [NSFileManager.defaultManager removeItemAtPath:disk error:nil];
     if (lent) [NSFileManager.defaultManager removeItemAtPath:lent error:nil];
     printf("%s", note.UTF8String);

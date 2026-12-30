@@ -40,19 +40,27 @@ Off means the plain screen, drawn by the VM's processors, and no file of another
 
 ### Where it's on
 
-A release gets it by default only after its window server and Terminal have drawn with it on a real Mac: **11.0.1, 11.2.3, 11.3 and 11.7.11** so far. The others start as before, and `OLD_GRAPHICS=on` tries it. 11.0 (20A2411) came only on the first Macs with an M1, and Apple offers no download of it.
+A release gets it by default only after all of its Recovery's apps have passed the automatic tests on a real Mac, with a proof that macOS drew on the graphics card. **None has so far.** 0.0.67 had it on for 11.0.1, 11.2.3, 11.3 and 11.7.11, where the window server and Terminal had drawn on 28 and 30 December; its first test round took that back. Since 0.0.68 the tick in the app or `OLD_GRAPHICS=on` turns it on for all of macOS 11.
 
-The app's Automatic Tests can do every release from 11.0.1 to 11.3.1 with and without the drivers, and eight starts of each in turns ("11.0.1 to 11.3.1" in that window). Its table comes here:
+11.0 (20A2411) came only on the first Macs with an M1, and Apple offers no download of it.
+
+The app's Automatic Tests do every release from 11.0.1 to 11.3.1 with and without the drivers, and eight starts of each in turns ("11.0.1 to 11.3.1" in that window). The first round, Pedro's M5 Max, 30 December 2026, Boot Test 0.0.67:
 
 | | Drivers on | Off |
 |---|---|---|
-| 11.0.1, 11.1, 11.2, 11.2.1, 11.2.2, 11.2.3, 11.3, 11.3.1 | not run yet with this build | not run yet with this build |
+| 11.0.1 | Terminal and Startup Disk pass, sharp and in the right size. **Disk Utility and Safari end the VM**, twice each. DiagsLoader's picture is all white | all pass (DiagsLoader's few words on black were counted as nothing drawn, the test's fault) |
+| 11.3.1 | **not on the card**: the results are those of the plain screen, with pictures equal to the last pixel | all pass. Terminal's picture 1.08 s after the VM's start (1.06 to 1.09, 7 starts), scrolling 0.19 s |
+| 11.1, 11.2, 11.2.1, 11.2.2, 11.2.3, 11.3 | not run yet | not run yet |
 
-What was proven, and with what: on 28 December 11.3 (5 starts) and 11.0.1 (4) with the two libraries as files, 11.2.3 (11) with the full library cache in their place, and the corners on 11.3 and 11.0.1. On 30 December 11.7.11 with its own full system's Metal file and the full library cache.
+**11.3.1's cause, cured in 0.0.68:** our device tree gave the card and its mapper an interrupt of one number, where this interrupt controller takes two (`#interrupt-cells`). macOS reads that as no interrupt at all, the driver doesn't start, and the window server makes up a screen of its own. Apple's tree for 12.0.1 has 8 bytes there, of which our reader had shown only the first number, since the second is 0. The test then looked at the windows, which are there either way. Now it wants the line "macOS shows pictures on the graphics card", which our program writes when the VM's driver has shown its first picture.
+
+**11.0.1's cause, half known:** the kernel ends with `Unsupported synchronous exception` [read: the places in the log, compared with the kernel's file on Linux]. A program made a processor exception of a class that the kernel doesn't know. **[guess]** It's class 0x1c, which processors with FEAT_FPAC raise for a pointer whose signature is wrong; an M1's processor lets the program run into a wrong address instead. In Apple's public sources macOS 12.3 is the first to handle it, with a remark that a VM can meet it on a newer Mac than its kernel knows. Since 0.0.68 the class goes where an unknown instruction goes, two bytes in the kernel's table of branches (`wrong_signature_ends_program`), checked on Linux in the kernels of all 13 releases of macOS 11 that Apple offers as images. So only the program ends, launchd writes down which, and the results show it. `UVM_SIGNATURES=stop` leaves the kernel as it is, and then its last words are in the VM's log. **Which program makes the wrong signature, and why, isn't known yet.**
+
+What was seen before that: on 28 December 11.3 (5 starts) and 11.0.1 (4) with the two libraries as files, 11.2.3 (11) with the full library cache in their place, and the corners on 11.3 and 11.0.1. On 30 December 11.7.11 with its own full system's Metal file and the full library cache. All of these were Terminal, and with the lab's device tree.
 
 ### How fine the screen is
 
-macOS 11's driver asks the device tree for `dot-pitch` in the card's node (`arm-io/gfx`, pixels per inch). Without it the window server takes a fine screen for a coarse one, and everything is half its size. The app sets 254 when the Mac's screen has two pixels for each point. **[tested]** on 11.7.11 on 30 December: 1512 x 982 points on 3024 x 1964 pixels, sharp and in the right size, picture looked at. Whether 11.4's driver asks for it too under 11.0.1 to 11.3.1 isn't known; the tests show it.
+macOS 11's driver asks the device tree for `dot-pitch` in the card's node (`arm-io/gfx`, pixels per inch). Without it the window server takes a fine screen for a coarse one, and everything is half its size. The app sets 254 when the Mac's screen has two pixels for each point. **[tested]** on 11.7.11 on 30 December: 1512 x 982 points on 3024 x 1964 pixels, sharp and in the right size, picture looked at. 11.4's driver asks for it under 11.0.1 too: Terminal is sharp and in the right size there, picture looked at.
 
 What it costs on 11.7.11, M5 Max, starts in turns: Terminal after 1176 ms with the card against 1113 with the plain screen. Four seconds of scrolling take 0.10 s of the window server's processor time instead of 0.40 to 0.44. (measured.md)
 

@@ -3,12 +3,15 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
-- **New since 0.0.66: macOS 11 draws on the Mac's graphics card**, sharp on a fine screen, in Recovery of 11.0.1, 11.2.3, 11.3 and 11.7.11. It has no complete driver for a VM of its own.
-  - **11.0.1 to 11.3 use macOS 11.4's graphics drivers**, so they aren't that macOS alone. 11.7.11 takes three files from its own full system. The app says so at each start and in the test results.
-  - **To turn it off:** pick a macOS 11 and take the tick off "On the graphics card", or set `OLD_GRAPHICS=off`. Then the VM's processors draw as before, and nothing of another system is used.
-  - The first start of these versions downloads up to about 80 MB more and makes a new disk of about 2 GB. The files of starts without the drivers stay beside them until you delete the version.
-  - The other releases of macOS 11 stay as they were until they've been tried on a Mac. **Automatic Tests** has a button for that, "11.0.1 to 11.3.1": all eight releases with and without the drivers, every app, and both in turns against the clock.
-  - This build as a whole hasn't run on a Mac with windows yet.
+- **New since 0.0.67: macOS 11's drivers for the graphics card are off again until they've passed**, after the first results from a real Mac. The tick "On the graphics card" turns them on for all of macOS 11, `OLD_GRAPHICS=on` for a command.
+  - 11.0.1 stopped with Disk Utility and Safari. Its kernel doesn't know a fault that newer chips report for a single program, and ended the whole virtual machine. Now only that program ends, and the results name it. The program's own fault isn't cured yet.
+  - 11.3 and 11.3.1 didn't use the graphics card at all, though 0.0.67 said so: their list of devices had the card's interrupts wrong. **0.0.67's results for 11.3 and 11.3.1 "with graphics" are results of the plain screen.**
+  - The automatic tests now ask for a proof that macOS draws on the graphics card, and an app without it fails.
+  - When a virtual machine ends by itself, its log holds the kernel's own last words.
+- **New since 0.0.66: macOS 11 can draw on the Mac's graphics card**, sharp on a fine screen. Its Recovery has no complete driver for a VM of its own.
+  - **11.0.1 to 11.3.1 use macOS 11.4's graphics drivers for it**, so they aren't that macOS alone. 11.4 to 11.7.11 take three files from their own full system. The app says so at each start and in the test results.
+  - The first start with these drivers downloads up to about 80 MB more and makes a new disk of about 2 GB. The files of starts without them stay beside it until you delete the version.
+  - **Automatic Tests** has a button for the first eight, "11.0.1 to 11.3.1": with and without the drivers, every app, and both in turns against the clock.
 - **New since 0.0.65:** only the Intel part. In an Intel VM with several processors a write across two pages of memory could land in the wrong place and damage what was there. Results of Intel versions from 0.0.62 to 0.0.65 may have failures from that. The Recovery of 10.14 has a keychain again.
 - **New since 0.0.62:**
   - An app of the full macOS 27.3.1 can open on Recovery's start: pick Full, 27.3.1 and an app, and tick "Fast, on Recovery's start". The app then runs with its own files from the full system, but without the desktop and with few of macOS's services. In experiments on a real Mac Calculator, Notes and Terminal showed 2.3 to 2.7 s after the click, and TextEdit, Dictionary, Clock, Font Book, Stickies, Calendar, System Settings, Activity Monitor, Disk Utility, Automator and Weather drew their windows, Weather without data. Safari, Preview and Chess don't show a window yet. It needs the full 27.3.1 on the Mac, downloads nothing more, and takes about 0.1 GB.

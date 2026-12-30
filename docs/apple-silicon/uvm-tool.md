@@ -81,7 +81,7 @@ programs again after a base was made; the next `--make-base` would make it anew.
 
 The app keeps three things between starts of the same base, and the tool should too, each in a folder that belongs to one base on one Mac:
 
-- **macOS 11 and the graphics card** (from boot test 0.0.67): `--make-base` puts graphics drivers into the base of 11.0.1, 11.2.3 and 11.3 (macOS 11.4's) and of 11.7.11 (its own full system's), and says so. `OLD_GRAPHICS=off` leaves them out, and such a base needs `SCREEN=plain` at its starts. A base of 11.0.1 to 11.3.1 with them isn't that macOS alone, so a tool should show it: graphics-before-11.4.md
+- **macOS 11 and the graphics card** (from boot test 0.0.67): with `OLD_GRAPHICS=on` `--make-base` puts graphics drivers into the base, macOS 11.4's up to 11.3.1 and the full system's own from 11.4 on, and says so. Since 0.0.68 it doesn't by itself, until a release has passed its tests. A base without them needs `SCREEN=plain` at its starts. A base of 11.0.1 to 11.3.1 with them isn't that macOS alone, so a tool should show it: graphics-before-11.4.md
 - `UVM_SHADERS=FOLDER` for `uvm-start`: the shaders that this Mac's Metal compiles for the VM's window server and the framework, about 0.45 MB for each release of macOS. Without it every start with the graphics card pays for them again, 0.44 s on macOS 11.3 on an M5 Max.
 - The list of files that a start reads from the system disk (`kept/ahead-*`, 0.17 MB for each app), 0.03 s.
 - What the guest compiled for itself (`kept/warm-*`), which only the app writes and gives back today (`src/main.m`).

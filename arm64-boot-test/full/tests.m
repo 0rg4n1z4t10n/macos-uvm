@@ -138,6 +138,13 @@ static NSString *wrong_screen(part p) {
     return card == should ? nil : card ? @"drawn on the graphics card" : @"not drawn on the graphics card";
 }
 
+/* Services of Recovery that ended with a fault, by launchd's own log: a shader compiler that crashes shows only as an app without a picture. */
+static NSString *faults(part p) {
+    NSMutableData *d = [NSMutableData data];
+    if ([p.kind isEqual:@"full"] || !vm_dir || inside(vm_dir, @"grep -hE 'due to (SIG|signal)' /private/var/log/com.apple.xpc.launchd/launchd.log | grep -vE 'SIGKILL|SIGTERM' | sed 's/^[^(]*(//' | cut -c1-120 | sort | uniq -c | tail -5", nil, 10, d)) return @"";
+    return [[[[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] ?: @"" stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] stringByReplacingOccurrencesOfString:@"\n" withString:@"; "];
+}
+
 /* One try of one app: its line from uvm-apps, or one of ours when that didn't come. */
 static Line *one_try(part p, NSDictionary *app, bool job, bool again) {
     NSString *file = [work(p) stringByAppendingPathComponent:job ? @"tasks.jsonl" : @"results.jsonl"], *name = text(app[@"path"]); /* two apps can have one name */
@@ -253,6 +260,8 @@ static bool one_app(part p, NSDictionary *app, bool job) {
         if (![is isEqual:@"failed"]) break;
     }
     if (tries.count == 2 && [is isEqual:@"passed"]) is = @"unsteady";
+    NSString *fell = compares(p) || [is isEqual:@"failed"] ? faults(p) : @"";
+    if (fell.length) l[@"note"] = [[text(l[@"note"]) stringByAppendingString:text(l[@"note"]).length ? @". " : @""] stringByAppendingFormat:@"services that ended with a fault: %@", fell];
     /* Preview and QuickTime Player only show what they are given. Their small job gives them something. */
     NSString *lacks = cant(p, app);
     if (!job && lacks && [is isEqual:@"failed"] && [@[@"no window", @"draws nothing", @"ended by itself"] containsObject:tries.lastObject]) is = @"needs", l[@"note"] = [NSString stringWithFormat:@"%@: %@", tries.lastObject, lacks];
