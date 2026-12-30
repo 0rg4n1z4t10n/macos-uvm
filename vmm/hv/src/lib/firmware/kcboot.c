@@ -38,6 +38,7 @@
 #else
 #define NANOSECONDS(st, which) ((st)->st_##which##tim.tv_nsec)
 #endif
+#include <xhyve/uvm_threads.h>
 #include <xhyve/fbuf.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
@@ -1623,6 +1624,8 @@ kcboot(void)
 		exit(1);
 	}
 	bool fileset = mh[3] == MH_FILESET;
+	if (kernel_header(kc) != NULL)
+		uvm_threads_kernel(kernel_header(kc), kc, (size_t)st.st_size);
 	const uint8_t *lc = kc + 32, *kext_list = NULL, *prelink = NULL;
 	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");

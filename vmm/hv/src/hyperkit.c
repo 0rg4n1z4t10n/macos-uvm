@@ -82,6 +82,7 @@
 #include <xhyve/uvm_kboot.h>
 #include <xhyve/ahead.h>
 #include <xhyve/uvm_prof.h>
+#include <xhyve/uvm_threads.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -1313,6 +1314,9 @@ main(int argc, char *argv[])
 	dispatch_source_set_event_handler(sigquit_source, ^{
 			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");
 			vi_report();
+			uint64_t cr3 = 0;
+			if (getenv("UVM_VMM_THREADS") != NULL && xh_vm_get_register(0, VM_REG_GUEST_CR3, &cr3) == 0)
+				uvm_threads_say(cr3);
 			uvm_power_off();
 		});
 	signal(SIGQUIT, SIG_IGN);
