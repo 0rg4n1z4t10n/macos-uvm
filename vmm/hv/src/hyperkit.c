@@ -1315,7 +1315,7 @@ main(int argc, char *argv[])
 			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");
 			vi_report();
 			uint64_t cr3 = 0;
-			if (getenv("UVM_VMM_THREADS") != NULL && xh_vm_get_register(0, VM_REG_GUEST_CR3, &cr3) == 0)
+			if (getenv("UVM_VMM_THREADS") != NULL && uvm_vmx_getreg(0, VM_REG_GUEST_CR3, &cr3) == 0)
 				uvm_threads_say(cr3);
 			uvm_power_off();
 		});
