@@ -14,6 +14,6 @@ printf '#!/bin/sh\n[ -e "$6" ] || { echo "no file"; exit 1; }\necho org.example.
 printf '#!/bin/sh\n[ "$1" = front ] && echo ASN:0x0-0x7: && exit\necho "\\"LSDisplayName\\"=\\"Some App\\"\n\\"CFBundleIdentifier\\"=\\"org.example.some\\""\n' > "$t/bin/lsappinfo"
 chmod +x "$t"/bin/*; export PATH="$t/bin:$PATH"
 bash "$t/open.sh" 501 "$t/Some App.app"; bash "$t/open.sh" 501 "Some App"
-! bash "$t/open.sh" 501 "Some"
+if bash "$t/open.sh" 501 "Some"; then exit 1; fi
 grep -q "<string>Some</string>" "$t/dev.uvm.app.plist"
 echo "one app's files are whole, and it is found in front by name and by folder"
