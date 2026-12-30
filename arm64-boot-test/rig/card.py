@@ -86,7 +86,7 @@ class Held:
 
 def compare(to, read):
     """Each lifted library against the cache, word by word, without old/lift.c's own reading."""
-    sys.modules["look"] = types.SimpleNamespace(volume=None)
+    sys.modules["look"], sys.modules["apfs"] = types.SimpleNamespace(volume=None), types.SimpleNamespace(File=None)
     import lifted
     cache = lifted.Cache(Held(read))
     old = "/System/Library/Extensions/AppleParavirtGPUMetal.bundle/Contents/Resources/libAppleParavirtCompilerPlugin.dylib"

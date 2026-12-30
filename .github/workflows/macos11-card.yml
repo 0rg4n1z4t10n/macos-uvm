@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: all
-        run: echo "all=$(jq -c --arg from "$(cat arm64-boot-test/rig/card-run)" '[.[] | select(.arch == "arm64" and (.version | startswith("11.")) and ($from == "all" or .recovery.from == $from)) | .version]' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
+        run: echo "all=$(jq -c --arg from "$(cut -d' ' -f1 arm64-boot-test/rig/card-run)" '[.[] | select(.arch == "arm64" and (.version | startswith("11.")) and ($from == "all" or .recovery.from == $from)) | .version]' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
 
   card:
     needs: versions
