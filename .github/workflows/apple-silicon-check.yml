@@ -116,6 +116,7 @@ jobs:
           "$h/uvm-boot-test" tests plan both newest | tee /tmp/check/plan.txt | tail -3; ! "$h/uvm-boot-test" tests plan recovery 15.99
           for v in 11.2 11.5.2 11.6.1 11.7.10 12.7.6 26.7.5; do
             "$h/uvm-boot-test" get $v > /tmp/check/update-$v.txt 2>&1 || { tail -40 /tmp/check/update-$v.txt; exit 1; }
+            ! grep "a wrong signature" /tmp/check/update-$v.txt
             hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/update "$c/other-macos/$v/base.img"
             plutil -extract ProductVersion raw /tmp/update/System/Library/CoreServices/SystemVersion.plist | grep -x $v; cmp /tmp/update/sbin/launchd "$h/uvm-init"
             hdiutil detach -quiet /tmp/update; "$h/uvm-boot-test" delete $v
