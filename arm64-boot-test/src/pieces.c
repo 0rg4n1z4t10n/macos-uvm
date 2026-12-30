@@ -481,19 +481,68 @@ static bool copy(volume *v, uint64_t id, const char *to, int deep) {
     return ok;
 }
 
-long volume_copy(volume *v, const char *path, const char *to) {
+static uint64_t find(volume *v, const char *path) {
     uint64_t id = 2;
     char part[256];
     for (const char *p = path; *p; p += strcspn(p, "/")) {
         p += strspn(p, "/");
         size_t n = strcspn(p, "/");
         if (!n) break;
-        if (n >= sizeof part) return -1;
+        if (n >= sizeof part) return 0;
         memcpy(part, p, n), part[n] = 0;
         folder f = {.want = part};
-        if (records(v, id, NAME, take_name, &f) < 0 || !f.found) return fprintf(stderr, "%s isn't in this system\n", path), -1;
+        if (records(v, id, NAME, take_name, &f) < 0 || !f.found) return fprintf(stderr, "%s isn't in this system\n", path), 0;
         id = f.found;
     }
+    return id;
+}
+
+long volume_copy(volume *v, const char *path, const char *to) {
+    uint64_t id = find(v, path);
     v->files = 0;
-    return copy(v, id, to, 0) ? v->files : -1;
+    return id && copy(v, id, to, 0) ? v->files : -1;
+}
+
+typedef struct { uint64_t at, size, from; } extent;
+struct volume_file { volume *v; extent *all; size_t count, room; uint64_t size; };
+static bool note_extent(void *to, const entry *e) {
+    volume_file *f = to;
+    if (e->n_key < 16 || e->n_value < 16) return false;
+    if (f->count == f->room) {
+        extent *more = realloc(f->all, (f->room = f->room ? f->room * 2 : 64) * sizeof *more);
+        if (!more) return f->size = 0, true;
+        f->all = more;
+    }
+    f->all[f->count++] = (extent){le(e->key + 8, 8), le(e->value, 8) << 8 >> 8, le(e->value + 8, 8)};
+    return false;
+}
+
+volume_file *volume_file_open(volume *v, const char *path) {
+    inode n = {0};
+    uint64_t id = find(v, path);
+    volume_file *f = calloc(1, sizeof *f);
+    if (!f || !id || records(v, id, INODE, take_inode, &n) < 0 || !n.there || n.mode >> 12 != 8 || n.flags & 0x20) return free(f), NULL;
+    f->v = v, f->size = n.size;
+    int bad = v->extents ? scan(v, v->extents, v->extents_direct, false, n.stream, note_extent, f, 0) : records(v, n.stream, EXTENT, note_extent, f);
+    return bad < 0 || !f->size ? volume_file_close(f), NULL : f;
+}
+
+bool volume_file_read(void *file, uint64_t at, void *to, size_t n) {
+    volume_file *f = file;
+    if (at > f->size || n > f->size - at) return false;
+    for (uint8_t *out = to; n;) {
+        size_t i = 0;
+        while (i < f->count && (at < f->all[i].at || at - f->all[i].at >= f->all[i].size)) i++;
+        if (i == f->count) return false;
+        uint64_t in = at - f->all[i].at, some = f->all[i].size - in < n ? f->all[i].size - in : n;
+        if (!f->all[i].from) memset(out, 0, (size_t)some);
+        else if (!f->v->read(f->v->ctx, f->all[i].from * BLOCK + in, out, (size_t)some)) return false;
+        out += some, at += some, n -= (size_t)some;
+    }
+    return true;
+}
+
+void volume_file_close(volume_file *f) {
+    if (f) free(f->all);
+    free(f);
 }

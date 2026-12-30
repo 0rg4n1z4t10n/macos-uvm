@@ -1,0 +1,46 @@
+name: macOS 11's files for the graphics card
+
+# Changing rig/card.py or old/card.c runs it: for each release of macOS 11, old/card.c on Linux with Apple's own files, read from Apple's server. Runs nothing of Apple's and keeps nothing of it:
+# checksums and places go to the log and to the branch vmm-logs/RUN-card-VERSION.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/card.py, arm64-boot-test/old/card.c, arm64-boot-test/old/lift.c, arm64-boot-test/old/corners.c]
+
+permissions:
+  contents: write
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      all: ${{ steps.all.outputs.all }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: all
+        run: echo "all=$(jq -c '[.[] | select(.arch == "arm64" and (.version | startswith("11."))) | .version]' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
+
+  card:
+    needs: versions
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        version: ${{ fromJSON(needs.versions.outputs.all) }}
+    name: macOS ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: d6ad56da1e4f369149fd5f424f7d21be066bfe55, path: versions}
+      - run: python3 -m pip install -q --break-system-packages pyliblzfse
+      - run: |
+          mkdir out && cd arm64-boot-test
+          clang -O2 -Wall -Wextra -fPIC -shared -o /tmp/card.so old/card.c old/lift.c old/corners.c old/fetch/udif.c old/fetch/lzvn.c src/pieces.c src/aes.c -lcrypto
+          python3 -u rig/card.py ${{ matrix.version }} /tmp/card.so ../versions/compat ../out 2>&1 | tee ../out/log.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        run: |
+          cd out && git init -q && git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "macOS 11's files for the graphics card"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-card-${{ matrix.version }}"

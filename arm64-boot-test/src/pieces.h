@@ -18,6 +18,11 @@ typedef struct volume volume;
 volume *volume_open(piece_reader read, void *ctx);
 /* Copies a file, a link or a folder with all below it to TO, with its mode. Returns the number of files, or -1. */
 long volume_copy(volume *v, const char *path, const char *to);
+/* One file of the volume that isn't compressed, for reading only parts of it. Closed before the volume. */
+typedef struct volume_file volume_file;
+volume_file *volume_file_open(volume *v, const char *path);
+bool volume_file_read(void *file, uint64_t at, void *to, size_t n);
+void volume_file_close(volume_file *f);
 void volume_close(volume *v);
 
 /* From the system or, for tests, from elsewhere. Returns the size. */
