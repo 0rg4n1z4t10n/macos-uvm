@@ -655,7 +655,7 @@ static bool print_panic(FILE *to) {
     for (const char *p = at; p < end; p++) {
         if (memcmp(p, "panic(", 6)) continue;
         int n = 0;
-        while (n < 3000 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
+        while (n < 6000 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
         fprintf(to, "guest's panic text: %.*s\n", n, p);
         return true;
     }
@@ -794,8 +794,9 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     if (profile_us) profile_say();
     if (o->serial) {
         fprintf(stderr, "stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
-        if (stop_how == VM_RESTARTED || panic_ms) print_panic(stderr);
-        return stop_how == VM_RESTARTED && print_panic(stdout) ? VM_CRASHED : stop_how;
+        bool by_itself = stop_how == VM_RESTARTED || stop_how == VM_POWERED_OFF;
+        if (by_itself || panic_ms) print_panic(stderr);
+        return by_itself && print_panic(stdout) ? VM_CRASHED : stop_how;
     }
 
     printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,
@@ -803,7 +804,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     printf("stage kernel_entered %.2f\n", enter_ms - process_start_ms);
     if (first_text_ms) printf("stage first_console_text %.2f\n", first_text_ms - process_start_ms);
     printf("stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
-    if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic(stdout);
+    if (stop_how == VM_RESTARTED || stop_how == VM_POWERED_OFF || panic_ms || !strcmp(stop_reason, "time limit")) print_panic(stdout);
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
     if (o->graphics || o->plain) printf("frames shown=%lu\n", o->plain ? plain_frames() : gfx_frames());

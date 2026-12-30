@@ -130,6 +130,14 @@ static NSString *judged(NSString *verdict) {
     return [verdict hasPrefix:@"runs"] || [@[@"does its job", @"fine", @"works"] containsObject:verdict] ? @"passed" : @"failed";
 }
 
+/* nil, or that the VM's screen isn't drawn in the way that the part is about. */
+static NSString *wrong_screen(part p) {
+    NSDictionary *r = release_named(p.version);
+    if ([p.kind isEqual:@"full"] || ![release_major(r) isEqual:@"11"]) return nil;
+    bool card = line_with(vm_run, @"macOS shows pictures on the graphics card") != nil, should = release_drivers(r) != nil;
+    return card == should ? nil : card ? @"drawn on the graphics card" : @"not drawn on the graphics card";
+}
+
 /* One try of one app: its line from uvm-apps, or one of ours when that didn't come. */
 static Line *one_try(part p, NSDictionary *app, bool job, bool again) {
     NSString *file = [work(p) stringByAppendingPathComponent:job ? @"tasks.jsonl" : @"results.jsonl"], *name = text(app[@"path"]); /* two apps can have one name */
@@ -153,6 +161,8 @@ static Line *one_try(part p, NSDictionary *app, bool job, bool again) {
             l[@"note"] = last_words(log), l[@"log"] = log.lastPathComponent;
         }
     }
+    NSString *wrong = vm_run && [judged(text(l[@"verdict"])) isEqual:@"passed"] ? wrong_screen(p) : nil;
+    if (wrong) l[@"note"] = [@"else it passed: " stringByAppendingString:text(l[@"verdict"])], l[@"verdict"] = wrong;
     l[@"took"] = @((int)(now() - from));
     return l;
 }

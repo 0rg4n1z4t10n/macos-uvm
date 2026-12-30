@@ -78,7 +78,7 @@ dt_node *own_tree(int cpus) {
     for (uint32_t i = 0; i < 2; i++) {
         dt_node *card = dt_ensure(io, cards[i]);
         LIST(card, "compatible", drivers[i]), dt_setstr(card, "role", roles[i]), dt_setrange(card, "reg", i ? 0x20200000 : 0x20210000, 0x10000);
-        dt_set32(card, "interrupt-parent", GIC), dt_set32(card, "interrupts", 0x30 + i), dt_set32(card, "AAPL,phandle", 0x3c + i);
+        dt_set32(card, "interrupt-parent", GIC), SET(card, "interrupts", uint32_t, 0x30 + i, 0), dt_set32(card, "AAPL,phandle", 0x3c + i);
     }
 
     dt_setrange(dt_ensure(root, "arm-io/uart0"), "reg", 0x10010000, 0x10000);

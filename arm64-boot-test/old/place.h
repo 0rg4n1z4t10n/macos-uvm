@@ -17,6 +17,7 @@ extern uint64_t old_vectors;
 int vm_answer_switch(uint8_t *k, size_t klen, uint32_t kept);
 int no_idle_pictures(uint8_t *k, size_t klen);
 int older_swaps(uint8_t *k, size_t klen);
+int wrong_signature_ends_program(uint8_t *k, size_t klen);
 /* As boot_place, for a kernel for the A12Z joined with its drivers. READONLY gets the memory that the kernel locks. */
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]);
 /* The machine with the A12Z's devices, for a kernel of macOS 11 that knows no other, in place of the one that Apple's framework makes. */

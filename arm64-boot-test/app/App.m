@@ -119,8 +119,12 @@ static NSString *folder_of(NSString *v) { return in_caches(release_folder(releas
 static NSString *whole_folder(NSString *v) { return [v isEqual:FIRST] ? in_caches(@"") : [in_caches(@"other-macos") stringByAppendingPathComponent:v]; }
 
 /* Whether macOS 11's Recovery may use graphics drivers from elsewhere. Every program that this app starts goes by it. */
-#define DRIVERS_OFF @"OldGraphicsOff"
-static void take_drivers(void) { [NSUserDefaults.standardUserDefaults boolForKey:DRIVERS_OFF] ? setenv("OLD_GRAPHICS", "off", 1) : unsetenv("OLD_GRAPHICS"); }
+/* What the user chose for the graphics card in macOS 11: "on", "off", or nil for our own list of releases that passed. 0.0.67 knew only off. */
+static NSString *drivers_choice(void) {
+    NSUserDefaults *kept = NSUserDefaults.standardUserDefaults;
+    return [kept stringForKey:@"OldGraphics"] ?: [kept boolForKey:@"OldGraphicsOff"] ? @"off" : nil;
+}
+static void take_drivers(void) { drivers_choice() ? setenv("OLD_GRAPHICS", drivers_choice().UTF8String, 1) : unsetenv("OLD_GRAPHICS"); }
 static BOOL has(NSString *v, NSString *file) { return !access([folder_of(v) stringByAppendingPathComponent:file].fileSystemRepresentation, R_OK); }
 static BOOL is_here(NSString *v) { return has(v, @"base.img") && has(v, @"base-recipe.txt") && has(v, @"complete.txt"); }
 
@@ -236,9 +240,8 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"quick", @"test
     NSDictionary *release = release_named(version);
     NSString *drivers = release_drivers(release);
     graphics.hidden = full || lacks || ![release_major(release) isEqual:@"11"] || release_is_intel(release);
-    graphics.enabled = release_drivers_tried(release);
     graphics.state = drivers ? NSControlStateValueOn : NSControlStateValueOff;
-    graphics.toolTip = graphics.enabled ? @"For all versions of macOS 11. Off: the VM's processors draw, and nothing comes from another system." : @"No Mac has tried it with this version yet, so the VM's processors draw.";
+    graphics.toolTip = [@"For all versions of macOS 11. Off: the VM's processors draw, and nothing comes from another system." stringByAppendingString:release_drivers_tried(release) ? @"" : @" Not all apps of this version's Recovery have passed with it yet, so it's off until you turn it on."];
     if (!graphics.hidden && drivers) says = [says stringByAppendingFormat:[drivers isEqual:version] ? @" It draws on the Mac's graphics card, with three files from the full macOS %@." : @" It draws on the Mac's graphics card with the drivers of macOS %@, since it has none for a VM.", drivers];
     if (self.quick) says = [says stringByAppendingString:@" This app opens on Recovery's kernel with the full system's own files, for a user \"tester\" without a login. The first such start prepares that for about a minute and takes about 0.1 GB, the later ones show the app after 2 to 3 s."];
     else if (full && full_gb(version) && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
@@ -252,7 +255,7 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"quick", @"test
 }
 
 - (void)pickGraphics:(id)sender {
-    [NSUserDefaults.standardUserDefaults setBool:graphics.state == NSControlStateValueOff forKey:DRIVERS_OFF];
+    [NSUserDefaults.standardUserDefaults setObject:graphics.state == NSControlStateValueOff ? @"off" : @"on" forKey:@"OldGraphics"];
     take_drivers();
     [self fillVersions];
     [self fillApps];
@@ -530,7 +533,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", click];
     env[@"UVM_APP_START"] = [NSString stringWithFormat:@"%.3f", launched];
     env[@"UVM_STAMP"] = @"1";
-    env[@"OLD_GRAPHICS"] = [NSUserDefaults.standardUserDefaults boolForKey:DRIVERS_OFF] ? @"off" : nil;
+    env[@"OLD_GRAPHICS"] = drivers_choice();
     env[@"UVM_SCREEN"] = [NSString stringWithFormat:@"%.0fx%.0f@%d", NSScreen.mainScreen.frame.size.width, NSScreen.mainScreen.frame.size.height, NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1];
     if (title) env[@"UVM_SECONDS"] = @"0";
     t.environment = env;

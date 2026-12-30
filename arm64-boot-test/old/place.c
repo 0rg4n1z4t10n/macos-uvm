@@ -443,16 +443,64 @@ static uint8_t *driver_code(uint8_t *k, size_t klen, const char *name, uint64_t 
     return NULL;
 }
 
-/* Does the pair of instructions at P, whose address is VA, make the address of TEXT? */
-static bool points_at(const uint8_t *k, size_t klen, const uint8_t *p, uint64_t va, const char *text) {
+/* What the pair of instructions at P, whose address is VA, makes the address of, with LEN bytes there, or NULL. One instruction alone (adr) can do it too. */
+static uint8_t *made_at(uint8_t *k, size_t klen, const uint8_t *p, uint64_t va, size_t len) {
     uint32_t a = rd32(p), b = rd32(p + 4);
-    if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) return false;
-    uint64_t to = (va & ~0xfffull) + (uint64_t)((int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31) + (b >> 10 & 0xfff), off = 32;
+    bool near = (a & 0x9f000000) == 0x10000000;
+    if (!near && ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31))) return NULL;
+    uint64_t off = 32, to = near ? va + (uint64_t)((int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 43) : (va & ~0xfffull) + (uint64_t)((int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31) + (b >> 10 & 0xfff);
     for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
         uint64_t sva = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
-        if (rd32(k + off) == LC_SEGMENT_64 && to >= sva && to - sva < fs && fo + (to - sva) + 64 <= klen) return !strcmp((const char *)k + fo + (to - sva), text);
+        if (rd32(k + off) == LC_SEGMENT_64 && to >= sva && to - sva < fs && fo + (to - sva) + len <= klen) return k + fo + (to - sva);
     }
+    return NULL;
+}
+
+static bool points_at(uint8_t *k, size_t klen, const uint8_t *p, uint64_t va, const char *text) {
+    const char *at = (const char *)made_at(k, klen, p, va, 64);
+    return at && !strcmp(at, text);
+}
+
+static bool strstr_within(const char *all, size_t n, const char *what) {
+    size_t len = strlen(what);
+    for (size_t i = 0; i + len <= n && all[i]; i++) if (!memcmp(all + i, what, len)) return true;
     return false;
+}
+
+/* Newer processors raise an exception when a pointer's signature is wrong (FEAT_FPAC). The kernels before macOS 12.3 don't know its class and stop the whole system, for a fault in one program.
+ * Here the class goes where the one for unknown instructions goes: a program is ended with a report, and the kernel still stops for a fault of its own. The entry for the class, in the table of
+ * branches before the text that such a kernel ends with, gets the other one's number. 0 if there's no such table, or a kernel that knows the class. */
+int wrong_signature_ends_program(uint8_t *k, size_t klen) {
+    enum { UNKNOWN = 0, CALL = 0x15, REGISTER = 0x18, SIGNATURE = 0x1c, FETCH = 0x20, FETCH_IN_KERNEL = 0x21, DATA = 0x24, ALL = 0x3d };
+    static const uint8_t nobody[] = {0x02, 0x0b, 0x19, 0x1b, 0x1d, 0x23, 0x27, 0x36}, known[] = {CALL, REGISTER, FETCH, FETCH_IN_KERNEL, DATA};
+    uint64_t size = 0, end, va = 0, off = 32;
+    uint8_t *code = all_code(k, klen, &size, &end), *found = NULL;
+    size_t wide = 0;
+    int places = 0;
+    for (uint32_t i = 0; code && i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_SEGMENT_64 && !strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) va = rd64(k + off + 24);
+    for (uint64_t p = 0; code && p + 8 <= size; p += 4) {
+        const char *text = (const char *)made_at(k, klen, code + p, va + p, 64);
+        if (!text || !strstr_within(text, 64, "Unsupported synchronous exception")) continue;
+        for (uint64_t q = p; q > 64 && q + 0x1000 > p; q -= 4) {
+            if ((rd32(code + q) & 0xfffffc1f) != 0xd61f0000) continue; /* br */
+            for (uint64_t l = q - 4; l >= q - 24; l -= 4) {
+                uint32_t w = rd32(code + l) & 0xffe00c00, n = rd32(code + l) >> 5 & 31;
+                size_t each = w == 0xb8a00800 ? 4 : w == 0x78600800 ? 2 : w == 0x38600800 ? 1 : 0; /* ldrsw, ldrh, ldrb [Xn, Xm] */
+                for (uint64_t a = l - 4; each && a >= l - 32; a -= 4) {
+                    uint8_t *t = (rd32(code + a) & 31) == n ? made_at(k, klen, code + a, va + a, ALL * each) : NULL;
+                    if (!t) continue;
+                    bool fits = true;
+                    for (size_t i = 0; i < sizeof nobody; i++) fits = fits && !memcmp(t + nobody[i] * each, t + SIGNATURE * each, each);
+                    for (size_t i = 0; i < sizeof known; i++) fits = fits && memcmp(t + known[i] * each, t + SIGNATURE * each, each) && memcmp(t + known[i] * each, t + UNKNOWN * each, each);
+                    if (fits && memcmp(t + UNKNOWN * each, t + SIGNATURE * each, each) && t != found) found = t, wide = each, places++;
+                }
+            }
+        }
+    }
+    if (places != 1) return 0;
+    memcpy(found + SIGNATURE * wide, found + UNKNOWN * wide, wide);
+    return 1;
 }
 
 /* The chip's own cipher has a secret key that no software sees. This machine hasn't got one, and two drivers wait for it: the checker of Apple's tickets, which stops the kernel after 42 s, and the

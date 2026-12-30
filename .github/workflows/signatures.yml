@@ -1,0 +1,41 @@
+name: A wrong signature ends one program
+
+# Changing rig/signatures-run runs it: old/check_signature.c on Apple's kernels from macOS 11.0.1 to 12.2.1, on Linux, read from Apple's server. Runs nothing of Apple's and keeps nothing of it. The log has counts only.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/signatures-run]
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      all: ${{ steps.all.outputs.all }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: all
+        run: echo "all=$(jq -c '[.[] | select(.arch == "arm64" and .recovery.from == "image" and (.version | test("^(11[.]|12[.][0-2]([.]|$))"))) | .version] | unique' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
+
+  kernels:
+    needs: versions
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.versions.outputs.all) }}
+    name: macOS ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: d6ad56da1e4f369149fd5f424f7d21be066bfe55, path: versions}
+      - run: python3 -m pip install -q --break-system-packages pyliblzfse
+      - run: |
+          cd arm64-boot-test
+          echo 'int aes_crypt(void) { return 0; }' > /tmp/unused.c
+          clang -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -o /tmp/card.so old/card.c old/lift.c old/corners.c old/fetch/udif.c old/fetch/lzvn.c src/pieces.c /tmp/unused.c -lcrypto
+          clang -O2 -Wall -Wno-unused-function -I. -Isrc -o /tmp/check old/check_signature.c src/dt.c old/tree.c old/own_tree.c old/port.c old/chip.c
+          python3 -u rig/signatures.py ${{ matrix.version }} /tmp/card.so ../versions/compat /tmp/check

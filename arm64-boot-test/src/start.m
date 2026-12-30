@@ -14,6 +14,7 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>
+#include <stdatomic.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -200,6 +201,13 @@ static void said(double at, const char *text, bool picture) {
 
 static void ready(void) { close(open("windows-ready", O_WRONLY | O_CREAT, 0600)); }
 
+/* The tests take this line as the proof that the guest's own driver draws, whatever its pictures look like. */
+static void frame(void *surface) {
+    static atomic_flag drawn = ATOMIC_FLAG_INIT;
+    if (gfx_frames() && !atomic_flag_test_and_set(&drawn)) mark("macOS shows pictures on the graphics card");
+    windows_frame(surface);
+}
+
 static void *beside_windows(void *r) {
     int code = until_end(r);
     windows_end();
@@ -307,7 +315,7 @@ int start_vm(int argc, char **argv) {
         r.o.width = (int)screen.width * dots;
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;
-        r.o.frame = windows_frame;
+        r.o.frame = frame;
         if (!plain && !getenv("UVM_FULL")) windows_resize = gfx_resize; /* a full system looks after its display itself */
         r.o.pointer = windows_pointer;
         r.o.picture = setting("PICTURE", NULL);

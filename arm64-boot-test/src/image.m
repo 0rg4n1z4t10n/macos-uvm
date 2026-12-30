@@ -61,7 +61,7 @@ static NSString *list_file(blob kernel) {
 
 static int kernel_make(void);
 int prepare_kernel(void) {
-    NSString *kind = [NSString stringWithFormat:@"places 22 %s%s", getenv("UVM_SPARE") ?: "", getenv("UVM_OWN_REGISTERS") ? " own" : getenv("UVM_ORDER_EACH_TIME") ? " each" : ""];
+    NSString *kind = [NSString stringWithFormat:@"places 23 %s%s%s", getenv("UVM_SPARE") ?: "", getenv("UVM_SIGNATURES") ?: "", getenv("UVM_OWN_REGISTERS") ? " own" : getenv("UVM_ORDER_EACH_TIME") ? " each" : ""];
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
@@ -115,6 +115,8 @@ static int kernel_make(void) {
     if (ram == MAP_FAILED || (old_machine ? old_boot_place : boot_place)(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
     if (old_machine && l.darwin < 2004 && !old_swaps_taken && !strcmp(getenv("SCREEN") ?: "", "metal"))
         return fprintf(stderr, "error: the borrowed graphics driver isn't the one that this kernel's shorter records for pictures were made to fit\n"), 1;
+    if (l.darwin < 2104 && strcmp(getenv("UVM_SIGNATURES") ?: "", "stop") && !wrong_signature_ends_program(ram + (l.kc_pa - m.ram_base), l.kc_size))
+        printf("note a wrong signature of a pointer in one program stops this kernel\n");
     if (!has_ssbs()) without_ssbs(ram, &l);
     if (!getenv("UVM_OWN_REGISTERS")) intel_programs(ram, &l);
 #if __arm64__

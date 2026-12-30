@@ -407,6 +407,7 @@ FRAMEWORK NSString *NSHomeDirectory(void);
 - (instancetype)initWithSuiteName:(NSString *)n;
 - (BOOL)boolForKey:(NSString *)k;
 - (void)setBool:(BOOL)b forKey:(NSString *)k;
+- (NSString *)stringForKey:(NSString *)key;
 - (NSInteger)integerForKey:(NSString *)k;
 - (void)setInteger:(NSInteger)v forKey:(NSString *)k;
 - (void)setObject:(id)v forKey:(NSString *)k;

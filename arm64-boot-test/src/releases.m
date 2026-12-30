@@ -59,8 +59,8 @@ NSString *intel_keys(void) {
 
 static bool is(const char *name, const char *value) { return getenv(name) && !strcmp(getenv(name), value); }
 
-/* Those whose window server and Terminal drew with these drivers on a real Mac. */
-bool release_drivers_tried(NSDictionary *r) { return [@[@"11.0.1", @"11.2.3", @"11.3", @"11.7.11"] containsObject:release_name(r)] && !release_is_intel(r); }
+/* Those where all of Recovery's apps passed the automatic tests on a real Mac, drawn on the graphics card. None so far: in the first round, 0.0.67's, 11.0.1 failed with two apps and 11.3.1 didn't use the card. */
+bool release_drivers_tried(NSDictionary *r) { return [@[] containsObject:release_name(r)] && !release_is_intel(r); }
 
 NSString *release_drivers(NSDictionary *r) {
     if (![release_major(r) isEqual:@"11"] || release_is_intel(r) || !old_ready(r) || is("OLD_GRAPHICS", "off") || is("SCREEN", "plain")) return nil;

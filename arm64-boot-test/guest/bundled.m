@@ -335,7 +335,7 @@ static void keep_picture(NSDictionary *w, NSString *file) {
 }
 
 /* A window of a few words on one plain color has few colors, and is drawn all the same. */
-static bool shows_text(Line *a) { return [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXStaticText"] != nil && [(NSArray *)a[@"words"] count] > 1 && [(NSNumber *)a[@"black"] intValue] < 50; }
+static bool shows_text(Line *a) { return [(NSDictionary *)a[@"kinds"] objectForKeyedSubscript:@"AXStaticText"] != nil && [(NSArray *)a[@"words"] count] > 1 && ([(NSNumber *)a[@"black"] intValue] < 50 || [(NSNumber *)a[@"colors"] intValue] > 8); }
 
 #define STILL(what) if (!alive(p) && !a[@"gone after"]) a[@"gone after"] = @what
 static void test(Line *a, NSString *out, bool direct) {

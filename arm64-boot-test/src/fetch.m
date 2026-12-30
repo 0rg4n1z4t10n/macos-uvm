@@ -73,7 +73,7 @@ void say_drivers(void) {
     NSString *from = release_drivers(r), *v = release_name(r);
     if (from && [from isEqual:v]) printf("graphics: macOS %1$s's Recovery draws with the Mac's graphics card. Three files that it lacks for that come from the full macOS %1$s. OLD_GRAPHICS=off or the switch in the app's window turns this off\n", v.UTF8String);
     else if (from) printf("graphics: macOS %1$s has no graphics driver for a VM and uses that of macOS %2$s, so this isn't macOS %1$s alone. OLD_GRAPHICS=off or the switch in the app's window turns this off\n", v.UTF8String, from.UTF8String);
-    else if (r) printf("graphics: the VM's processors draw, without the Mac's graphics card, and nothing of another system is used%s\n", release_drivers_tried(r) ? "" : ". No Mac has tried the graphics card with this release yet; OLD_GRAPHICS=on does");
+    else if (r) printf("graphics: the VM's processors draw, without the Mac's graphics card, and nothing of another system is used%s\n", release_drivers_tried(r) ? "" : ". With the card not all apps of this release have passed our tests yet; OLD_GRAPHICS=on turns it on");
 }
 
 uint64_t fetched_bytes(void) { return downloaded; }
