@@ -161,9 +161,12 @@ static void take_picture(part p, NSDictionary *app, bool job, NSString *to) {
     NSMutableData *d = [NSMutableData data];
     NSString *of = [NSString stringWithFormat:@"%@/pictures/%@%@.jpg", work(p), text(app[@"name"]), job ? @"-task" : @""];
     int is = vm_dir ? inside(vm_dir, [@"cat " stringByAppendingString:quoted(of)], nil, 20, d) : LOST;
-    if (!is && d.length > 100) [d writeToFile:to atomically:YES];
-    if (!is && compares(p)) run_tool(@[@"/usr/bin/sips", @"-Z", @"1300", to], NULL); /* many of them go into one file */
-    else printf("no picture of %s: %d, %lu bytes\n", text(app[@"name"]).UTF8String, is, (unsigned long)d.length);
+    if (is || d.length <= 100) {
+        printf("no picture of %s: %d, %lu bytes\n", text(app[@"name"]).UTF8String, is, (unsigned long)d.length);
+        return;
+    }
+    [d writeToFile:to atomically:YES];
+    if (compares(p)) run_tool(@[@"/usr/bin/sips", @"-Z", @"1300", to], NULL); /* many of them go into one file */
 }
 
 /* Reports of other programs that crashed while an app was tested say nothing about the app. They're counted for the whole part. */
