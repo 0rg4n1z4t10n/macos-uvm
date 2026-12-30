@@ -11,7 +11,7 @@ $SIG{TERM} = $SIG{INT} = sub { $end = 0 };
 my $pid = open(my $from, '-|') // die "fork: $!\n";
 if (!$pid) { open STDIN, '<', '/dev/null'; open STDERR, '>&', \*STDOUT; { exec @command } print "cannot start: $!\n"; exit 126 }
 my ($line, $found, $why, $select) = ('', undef, undef, IO::Select->new($from));
-my @wanted;
+my @wanted; my $was = '';
 sub load { my ($l) = `sysctl -n vm.loadavg 2> /dev/null` =~ /([\d.]+)/; $l // 0 }
 sub taken { map { $_->[1] } sort { $a->[0] <=> $b->[0] } map { [/fb-(\d+)\.ppm$/, $_] } glob "$pictures/fb-*.ppm" }
 sub show {
@@ -19,10 +19,11 @@ sub show {
 	$found //= $ms if $said =~ /$text/;
 	printf "%7.0f %s\n", $ms, $said;
 	$still = time + $quiet if $said =~ /^UVM-/;
-	printf "%7.0f UVM-LOAD %s\n", $ms, load() if $said =~ /^UVM-APP \{.*"verdict"/;
-	push @wanted, [sprintf('%.0f', $ms), time, time + 5.6] if $pictures && $said =~ /^UVM-APP \{.*"verdict":"(?!runs"|does its job"|not opened")/ || $said =~ /^UVM-LOOK/;
+	my ($app) = $said =~ /UVM-APP (\{.*"verdict".*\})/; my $again = defined $app && $app eq $was; $was = $app // $was;
+	printf "%7.0f UVM-LOAD %s\n", $ms, load() if defined $app && !$again;
+	push @wanted, [sprintf('%.0f', $ms), time, time + 5.6] if $pictures && !$again && ($app // '') =~ /"verdict":"(?!runs"|does its job"|not opened")/ || $said =~ /^UVM-LOOK/;
 	if ($said =~ /panic\(cpu/ && $end > time + 3) { $end = time + 3; $why = 'panic'; push @wanted, [sprintf('%.0f', $ms), 0, $end - 0.5] if $pictures }
-	$end = time + $after if $said =~ /^UVM-APPS end/ && $end > time + $after;
+	$end = time + $after if $said =~ /UVM-APPS end/ && $end > time + $after;
 }
 sub look {
 	return unless $pictures;

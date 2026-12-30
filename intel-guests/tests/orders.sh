@@ -1,6 +1,6 @@
 #UVM-ORDERS what the VM does in a test, the first MB of a disk of its own: uvm-apps is in the second, its jobs in the third, the apps already tested in the fourth, the only ones to test in the fifth, more options in the sixth.
 exec > /dev/console 2>&1 < /dev/null
-echo; echo UVM-ORDERS answers
+echo; echo UVM-ORDERS answers; (sleep 1; echo; echo UVM-ORDERS answers) &
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 sw_vers | sed 's/^/UVM-SYSTEM /'
 d=/dev/disk$1 t=/private/var/tmp/uvm-tests

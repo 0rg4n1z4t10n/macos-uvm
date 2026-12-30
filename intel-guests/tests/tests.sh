@@ -16,7 +16,7 @@ export VERSION=$name TMPDIR=$work/tmp KEYS=${KEYS:-$HOME/smc-keys}
 say() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
 gb_free() { df -k "$cache" | awk 'END { print int($4 / 1048576) }'; }
 collect() { perl "$here/collect" "$to" "$number" "${build:-$(cat "$work/results/build" 2> /dev/null)}" "$system" "$@"; }
-cannot() { collect start needs "$1"; say "$name $system: $1"; exit 2; }
+cannot() { collect start needs "$1" ${2:+"$2"}; say "$name $system: $1"; exit 2; }
 
 place() { # the folder in which functions.sh works: our programs, results/ and apple/
   local f
@@ -39,14 +39,20 @@ orders_disk() { # a new results/orders.img: orders.sh, uvm-apps, jobs, done and 
   dd if=/dev/zero of=results/orders.img bs=1 count=1 seek=$((8 * 1048576 - 1)) conv=notrunc 2> /dev/null
 }
 
+cpu() { # the processor of a Mac of its time: a kernel panics on one that it doesn't know, up to 10.7.4 on an Ivy Bridge
+  case $version in 10.7 | 10.7-* | 10.7.[0-4]*) export UVM_VMM_CPU_MODEL=206a7 ;; *) export UVM_VMM_CPU_MODEL=306a9 ;; esac
+}
+
 # One start that does what orders_disk says, with its lines in results/NAME.txt. 10.13 and later: by our agent, a job of Apple's launchd; before, by a job that looks for the disk itself.
 begin() { # NAME SECONDS FOLDER_OF_THE_KERNEL DISK OPTIONS...
   local start=$1 seconds=$2 from=$3 disk=$4 agent= more= line=() n; shift 4
   mkdir -p results/failed/$start; with_screen results/screen > /dev/null
   export TS=./watch WATCH_PICTURES=results/screen WATCH_FAILED=results/failed/$start UVM_VMM_FIXED_ADDRESSES=1
   case $version in
-    10.[789] | 10.[789][.-]* | 10.1[0-2]*) export UVM_VMM_CPU_MODEL=306a9 UVM_VMM_ACPI_PLUGIN=0 ;;
+    10.[789] | 10.[789][.-]* | 10.1[0-2]*) cpu; export UVM_VMM_ACPI_PLUGIN=0 ;;
     *)
+      # 10.14 waits for good at its end for somebody who holds on to the disk's top folder: the VM says who.
+      case $version in 10.14*) export UVM_VMM_ROOT=1 ;; esac
       case $version in 10.13*) more=,com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
       export UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall$more
       rm -rf results/line; ./agent make results/line; line=(-W -s "5,ahci-hd,results/line/line.img")
@@ -58,13 +64,13 @@ begin() { # NAME SECONDS FOLDER_OF_THE_KERNEL DISK OPTIONS...
     for ((n = 0; n < 20; n++)); do kill -0 $agent 2> /dev/null || break; sleep 0.25; done
     kill $agent 2> /dev/null; wait $agent 2> /dev/null; rm -rf results/line
   fi
-  unset TS WATCH_PICTURES WATCH_FAILED UVM_VMM_ACPI_PLUGIN UVM_VMM_FIXED_ADDRESSES UVM_VMM_SMC_KEYS UVM_VMM_NVRAM
+  unset TS WATCH_PICTURES WATCH_FAILED UVM_VMM_ACPI_PLUGIN UVM_VMM_FIXED_ADDRESSES UVM_VMM_SMC_KEYS UVM_VMM_NVRAM UVM_VMM_ROOT
 }
 
 recovery_ready() {
   case $version in
     10.[789] | 10.[789][.-]* | 10.1[0-2]*)
-      export UVM_VMM_CPU_MODEL=306a9
+      cpu
       : > guest/none
       base && made_base terminal old-terminal.sh var-in-memory none none none uvm-no-sound uvm-show || return
       made=apple/$version/terminal.img ;;
@@ -168,7 +174,7 @@ full_ready() {
 }
 
 main() {
-  local need below why made= from= try=0 n left tail
+  local need below why made= from= try=0 n left tail d
   place
   case $system$number in recovery*) need=6 ;; full10.[789].* | full10.1[0-2].*) need=25 ;; *) need=36 ;; esac
   below=; [ "$system" = recovery ] || below=$(collect updates "$here/releases-intel.json"); below=${below%% *}
@@ -176,6 +182,9 @@ main() {
   [ -z "$below" ] || [ ! -s "apple/$below/full/boot-uuid" ] || need=14
   [ -s "apple/$version/full/boot-uuid" ] || [ -e "apple/$version/full/installed" ] && need=6
   keep=${UVM_TESTS_KEEP_GB:-16}
+  # What an earlier test left that was ended from outside, and then the oldest downloads, make room first.
+  [ -n "${UVM_TESTS_KEEP:-}" ] || for d in apple/*; do case ${d#apple/} in "$version" | "$name" | "${below:-$name}" | "*") ;; *) rm -rf "${d:?}" ;; esac; done
+  room $((need + keep))
   [ "$(gb_free)" -ge $((need + keep)) ] || cannot "needs $need GB on the Mac's disk besides the $keep GB that stay free, $(gb_free) GB are free"
   [ -s "$KEYS" ] || cannot "no file with the two values of an Intel Mac's SMC"
   export ROOM=$need UVM_DOWNLOADS=$cache/downloads UVM_ADDRESSES=$here/releases-intel.json
@@ -184,7 +193,7 @@ main() {
   [ -z "${UVM_TESTS_ONLY:-}" ] || tr '|' '\n' <<< "$UVM_TESTS_ONLY" > results/only
   echo 'for d in 1 2 3 4 5 6 7 8 9 0; do [ "$(dd if=/dev/disk$d bs=512 count=1 2> /dev/null | head -c 12)" = "#UVM-ORDERS " ] || continue; dd if=/dev/disk$d bs=1048576 count=1 2> /dev/null | tr -d "\000" > /private/var/tmp/orders; /bin/sh /private/var/tmp/orders $d; break; done' > guest/orders
   say "$name $system: getting it from Apple and making its disk"
-  ${system}_ready > results/making.txt 2>&1 || { tail=$(collect why results/*.txt); cannot "${tail:-its disk could not be made}"; }
+  ${system}_ready > results/making.txt 2>&1 || { tail=$(collect why results/*.txt); tail -n 400 $(ls -t results/*.txt) > results/failed-making 2>&1; cannot "${tail:-its disk could not be made}" results/failed-making; }
   [ "$system" = full ] || copy "$made" results/window.img
   # A start that ends in the middle is followed by another for the apps that are left, as long as each gets further.
   while [ $try -lt 12 ]; do
@@ -207,12 +216,17 @@ main() {
   return $left
 }
 
+room() { # GB: takes the downloads away that nobody used for the longest time, until so much is free
+  local f
+  while [ "$(gb_free)" -lt "$1" ]; do f=$(ls -tu "$cache/downloads" | tail -1); [ -n "$f" ] && rm -f "$cache/downloads/${f:?}" || break; done
+}
+
 tidy() {
   [ -z "${UVM_TESTS_DEBUG:-}" ] || { mkdir -p "$UVM_TESTS_DEBUG" && cp "$work"/results/*.txt "$UVM_TESTS_DEBUG/"; for p in "$work"/results/failed/*/*.ppm; do [ ! -s "$p" ] || sips -s format jpeg -s formatOptions 55 --resampleWidth 1000 "$p" --out "$UVM_TESTS_DEBUG/$(basename "${p%/*}")-$(basename "$p" .ppm).jpg" > /dev/null 2>&1; done; }
   cd "$here" || return
   [ -n "${UVM_TESTS_KEEP:-}" ] && { rm -rf "$work/results" "$work/tmp"; return; }
   rm -rf "${work:?}"
-  while [ "$(gb_free)" -lt $((${UVM_TESTS_KEEP_GB:-16} + 10)) ]; do f=$(ls -tu "$cache/downloads" | tail -1); [ -n "$f" ] && rm -f "$cache/downloads/$f" || break; done
+  room $((${UVM_TESTS_KEEP_GB:-16} + 10))
 }
 
 lines() { cat "$to/results.jsonl" 2> /dev/null | wc -l; }

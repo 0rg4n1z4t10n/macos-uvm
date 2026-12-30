@@ -4,7 +4,12 @@
  *
  * Nothing about a thread's layout is known here, as it changes with each release. The list "threads" leads through all of them, and near a thread's place in that list stands the address of its
  * stack, which is known by what macOS leaves at the stack's upper end: eight registers, of which the last lies in the kernel and two in the stack itself.
+ *
+ * UVM_VMM_ROOT=SECONDS: who takes hold of the root disk's top folder and never lets go. The kernel counts there who is at work with it (v_iocount), and a shutdown waits until nobody is.
+ * A thread of ours looks at that count all the time. When it has not come back for that long, the lines say what ran on each processor as it rose.
  */
+#include <pthread.h>
+#include <time.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -20,6 +25,8 @@ static struct symbol { uint64_t at; const char *name; } *symbols;
 static size_t count;
 static uint64_t list;
 
+static void *root_watch(void *unused);
+
 static int
 by_address(const void *a, const void *b)
 {
@@ -33,7 +40,7 @@ uvm_threads_kernel(const uint8_t *mh, const uint8_t *file, size_t size)
 	struct nlist { uint32_t strx; uint8_t type, sect; uint16_t desc; uint64_t value; };
 	const uint32_t *lc = (const uint32_t *)(mh + 32), *tab = NULL;
 
-	if (getenv("UVM_VMM_THREADS") == NULL || symbols != NULL)
+	if ((getenv("UVM_VMM_THREADS") == NULL && getenv("UVM_VMM_ROOT") == NULL) || symbols != NULL)
 		return;
 	for (uint32_t i = 0; i < ((const uint32_t *)mh)[4]; i++, lc += lc[1] / 4)
 		if (lc[0] == 2)
@@ -53,31 +60,41 @@ uvm_threads_kernel(const uint8_t *mh, const uint8_t *file, size_t size)
 				list = n[i].value;
 		}
 	qsort(symbols, count, sizeof(*symbols), by_address);
+	pthread_t thread;
+	if (getenv("UVM_VMM_ROOT") != NULL && pthread_create(&thread, NULL, root_watch, NULL) == 0)
+		pthread_detach(thread);
 }
 
-static bool
-get(uint64_t cr3, uint64_t va, void *to, size_t n)
+static const void *
+place(uint64_t cr3, uint64_t va)
 {
 	uint64_t at = cr3 & 0xffffffffff000ull;
 	const uint8_t *page;
 
-	if (((va + n - 1) ^ va) >> 12)
-		return (false);
 	for (int shift = 39; shift >= 12; shift -= 9) {
 		if ((page = xh_vm_map_gpa(at, 4096)) == NULL)
-			return (false);
+			return (NULL);
 		uint64_t entry = ((const uint64_t *)page)[va >> shift & 511];
 		if (!(entry & 1))
-			return (false);
+			return (NULL);
 		at = entry & 0xffffffffff000ull;
 		if (shift < 39 && shift > 12 && entry & 0x80) {
 			at = (at & ~((1ull << shift) - 1)) | (va & ((1ull << shift) - 1) & ~4095ull);
 			break;
 		}
 	}
-	if ((page = xh_vm_map_gpa(at, 4096)) == NULL)
+	page = xh_vm_map_gpa(at, 4096);
+	return (page != NULL ? page + (va & 4095) : NULL);
+}
+
+static bool
+get(uint64_t cr3, uint64_t va, void *to, size_t n)
+{
+	const void *from = ((va + n - 1) ^ va) >> 12 ? NULL : place(cr3, va);
+
+	if (from == NULL)
 		return (false);
-	memcpy(to, page + (va & 4095), n);
+	memcpy(to, from, n);
 	return (true);
 }
 
@@ -175,6 +192,8 @@ uvm_threads_say(uint64_t cr3)
 	uint64_t link = 0, saved[8], frame[2], back = 0, place = 0;
 	int seen = 0, shown = 0;
 
+	if (getenv("UVM_VMM_THREADS") == NULL)
+		return;
 	if (list == 0 || !get(cr3, list, &link, 8)) {
 		fprintf(stderr, "UVM-THREADS: no list at 0x%llx, cr3 0x%llx, %zu symbols\n", (unsigned long long)list, (unsigned long long)cr3, count);
 		return;
@@ -203,4 +222,151 @@ uvm_threads_say(uint64_t cr3)
 			break;
 	}
 	fprintf(stderr, "UVM-THREADS %d, %d with a stack\n", seen, shown);
+}
+
+#define KERNEL 0xffffff8000000000ull
+#define IOCOUNT 0x64
+#define PROCESSORS 8
+#define WORDS (STACK / 8)
+
+static uint64_t
+symbol(const char *name)
+{
+	for (size_t i = 0; i < count; i++)
+		if (strcmp(symbols[i].name, name) == 0)
+			return (symbols[i].at);
+	return (0);
+}
+
+static double
+now(void)
+{
+	struct timespec t;
+
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return ((double)t.tv_sec + (double)t.tv_nsec / 1e9);
+}
+
+/* The program that a thread belongs to: the one of the kernel's list whose task the thread names. */
+static void
+program_of(uint64_t cr3, const uint64_t thread[256], char name[17])
+{
+	static int comm = -1, task;
+	uint64_t p = 0, t;
+	char s[17];
+
+	strcpy(name, "?");
+	if (comm < 0 && get(cr3, symbol("_kernproc"), &p, 8) && p != 0)
+		for (int i = 0x100; i < 0x600 && comm < 0; i += 4)
+			if (get(cr3, p + (uint64_t)i, s, 12) && memcmp(s, "kernel_task", 12) == 0)
+				comm = i;
+	if (comm < 0)
+		return;
+	task = get(cr3, p != 0 ? p + 16 : 0, &t, 8) && !heap(t) ? 24 : task != 0 ? task : 16;
+	if (!get(cr3, symbol("_allproc"), &p, 8))
+		return;
+	for (int n = 0; p != 0 && n < 2000; n++) {
+		if (!get(cr3, p + (uint64_t)task, &t, 8))
+			return;
+		for (int i = 0; heap(t) && i < 256; i++)
+			if (thread[i] == t) {
+				for (int j = 0; j < 16; j++)
+					if (!get(cr3, p + (uint64_t)comm + (uint64_t)j, name + j, 1))
+						name[j] = 0;
+				name[16] = 0;
+				return;
+			}
+		if (!get(cr3, p, &p, 8))
+			return;
+	}
+}
+
+static void *
+root_watch(void *unused)
+{
+	static struct { uint64_t at, thread[256], stack[WORDS]; } ran[PROCESSORS];
+	uint64_t root_at = symbol("_rootvnode"), tables = symbol("_IdlePML4"), processors = symbol("_cpu_data_ptr"), cr3 = 0, root = 0, v, data;
+	const volatile int32_t *held = NULL;
+	double risen = 0, began = now(), patience = atof(getenv("UVM_VMM_ROOT"));
+	int32_t least = 0, floor = 0;
+	bool known = false;
+	int n = 0;
+
+	(void)unused;
+	if (root_at == 0 || tables == 0 || processors == 0) {
+		fprintf(stderr, "UVM-ROOT: this kernel has no names for it\n");
+		return (NULL);
+	}
+	while (held == NULL) {
+		const uint64_t *p = xh_vm_map_gpa(tables - KERNEL, 8);
+		cr3 = p != NULL && *p > KERNEL ? *p - KERNEL : 0;
+		if (cr3 != 0 && get(cr3, root_at, &root, 8) && heap(root))
+			held = place(cr3, root + IOCOUNT);
+		nanosleep(&(struct timespec){ 0, 100000 }, NULL);
+	}
+	fprintf(stderr, "UVM-ROOT: the top folder is at 0x%llx, held %d times\n", (unsigned long long)root, *held);
+	for (;;) {
+		int32_t c = *held;
+		if (c <= floor) {
+			if (known && c < floor) {
+				fprintf(stderr, "UVM-ROOT: let go of, %d are left\n", c);
+				floor = c;
+			}
+			known = false;
+			risen = 0;
+			continue;
+		}
+		if (risen == 0) {
+			risen = now();
+			least = c;
+			for (n = 0; n < PROCESSORS; n++) {
+				ran[n].at = 0;
+				if (!get(cr3, processors + (uint64_t)n * 8, &data, 8) || data == 0 || !get(cr3, data + 8, &v, 8) || v < KERNEL)
+					continue;
+				ran[n].at = v;
+				for (int i = 0; i < 256; i++)
+					if (!get(cr3, v + (uint64_t)i * 8, &ran[n].thread[i], 8))
+						ran[n].thread[i] = 0;
+			}
+			for (n = 0; n < PROCESSORS; n++) {
+				uint64_t saved[8];
+				memset(ran[n].stack, 0, sizeof(ran[n].stack));
+				for (int i = 0; ran[n].at != 0 && i < 256; i++) {
+					uint64_t s = ran[n].thread[i];
+					if (s & 4095 || !heap(s) || !get(cr3, s + STACK - 64, saved, 8))
+						continue;
+					bool on_top = false;
+					for (uint64_t off = STACK - 64; off > STACK - 512 && !on_top; off -= 8)
+						on_top = get(cr3, s + off, saved, 64) && text(saved[7]) && saved[1] > s && saved[1] < s + STACK && saved[2] >= saved[1] && saved[2] < s + STACK;
+					if (!on_top)
+						continue;
+					for (int k = 0; k < (int)WORDS; k += 512)
+						get(cr3, s + (uint64_t)k * 8, &ran[n].stack[k], 4096);
+					break;
+				}
+			}
+			continue;
+		}
+		if (c < least)
+			least = c;
+		if (known || now() - risen < patience)
+			continue;
+		known = true;
+		fprintf(stderr, "UVM-ROOT: held %d times without an end since %.3f s after the VM's start\n", least, risen - began);
+		for (n = 0; n < PROCESSORS; n++) {
+			char name[17];
+			if (ran[n].at == 0)
+				continue;
+			program_of(cr3, ran[n].thread, name);
+			fprintf(stderr, "UVM-ROOT %d %s:", n, name);
+			for (int k = (int)WORDS - 1, said = 0; k > 0 && said < 60; k--)
+				if (text(ran[n].stack[k])) {
+					say(ran[n].stack[k]);
+					said++;
+				}
+			fprintf(stderr, "\n");
+		}
+		floor = least;
+		risen = 0;
+	}
 }

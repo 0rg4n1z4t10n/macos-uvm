@@ -108,7 +108,7 @@ yes(ref dictionary, const char *name)
 	return (CFGetTypeID(v) == CFStringGetTypeID() && CFStringGetIntValue(v) != 0);
 }
 
-/* A line of JSON: "s" a text, "i" a number, "b" yes or no, "" the end. */
+/* Each line twice, as the kernel writes its own into the middle of ours at times. collect takes the first whole one. A line of JSON: "s" a text, "i" a number, "b" yes or no, "" the end. */
 static void
 line(const char *first, ...)
 {
@@ -135,6 +135,9 @@ line(const char *first, ...)
 		}
 	}
 	va_end(a);
+	printf("%s}\n", out);
+	fflush(stdout);
+	rest(0.05);
 	printf("%s}\n", out);
 	fflush(stdout);
 }
@@ -710,11 +713,60 @@ one(const struct app *a)
 	line("s", "name", a->name, "s", "path", a->path, "s", "version", a->version, "s", "verdict", verdict != NULL ? verdict : "runs", "i", "ms", drawn != 0 ? (int)((drawn - began) * 1000) : 0, "i", "window",
 	    there != 0 ? (int)((there - began) * 1000) : 0, "i", "windows", f.windows, "i", "colors", f.colors, "i", "black", (int)(f.black * 100), "i", "x", (int)f.at.at.x, "i", "y", (int)f.at.at.y, "i", "w", (int)f.at.size.x,
 	    "i", "h", (int)f.at.size.y, "b", "quits", quits, "s", "needs", verdict != NULL ? needs : "", "");
+	if (verdict != NULL && !ended(p, how, sizeof(how)))
+		say_sample(p);
 	if (verdict != NULL)
 		rest(6);
 	if (!quits)
 		stop(p);
 	free(job);
+}
+
+/* What a program without a window waits for, as macOS's own tool sees it. */
+static void
+say_sample(pid_t p)
+{
+	char order[200], l[400];
+	FILE *f;
+	int n = 0;
+
+	snprintf(order, sizeof(order), "/usr/bin/sample %d 1 -mayDie -file /dev/stdout 2> /dev/null", (int)p);
+	if (access("/usr/bin/sample", X_OK) != 0 || (f = popen(order, "r")) == NULL)
+		return;
+	while (n < 90 && fgets(l, sizeof(l), f) != NULL)
+		if (strncmp(l, "    ", 4) == 0) {
+			l[230] = '\0';
+			printf("UVM-SAMPLE %s%s", l, strchr(l, '\n') != NULL ? "" : "\n");
+			n++;
+		}
+	while (fgets(l, sizeof(l), f) != NULL)
+		;
+	pclose(f);
+	fflush(stdout);
+}
+
+/* Apps need the window server, which may still start. */
+static void
+wait_for_windows(void)
+{
+	double since = now();
+
+	for (int i = 0; now() - since < 90; i++, rest(0.2)) {
+		int status = 0;
+		pid_t p = fork();
+		if (p == 0) {
+			int (*connection)(void) = (int (*)(void))call("_CGSDefaultConnection");
+			alarm(20);
+			_exit(connection != NULL && connection() != 0 ? 0 : 1);
+		}
+		while (waitpid(p, &status, 0) < 0 && errno == EINTR)
+			;
+		if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+			printf("UVM-APPS windows after %d looks\n", i + 1);
+			return;
+		}
+	}
+	printf("UVM-APPS no window server\n");
 }
 
 static void
@@ -723,7 +775,7 @@ say_log(void)
 	char l[400];
 	FILE *f = fopen("/private/var/tmp/uvm-app.txt", "r");
 
-	for (int i = 0; f != NULL && i < 20 && fgets(l, sizeof(l), f) != NULL; i++)
+	for (int i = 0; f != NULL && i < 40 && fgets(l, sizeof(l), f) != NULL; i++)
 		printf("UVM-LOG %s%s", l, strchr(l, '\n') != NULL ? "" : "\n");
 	if (f != NULL)
 		fclose(f);
@@ -769,11 +821,12 @@ main(int argc, char **argv)
 		printf("UVM-APPS listed %d\n", n);
 		return (0);
 	}
+	wait_for_windows();
 	for (i = 0; i < n; i++) {
 		int status = 0;
 		if (all[i].hidden || risky(all[i].name) || has_line(done, all[i].path) || (only != NULL && !has_line(only, all[i].path) && !has_line(only, all[i].name)))
 			continue;
-		printf("UVM-APPS begins %s\n", all[i].path);
+		printf("UVM-APPS begins %s\nUVM-APPS begins %s\n", all[i].path, all[i].path);
 		pid_t p = fork();
 		if (p == 0) {
 			alarm((unsigned)limit + 90);
@@ -789,6 +842,9 @@ main(int argc, char **argv)
 		}
 		say_log();
 	}
+	printf("UVM-APPS end\n");
+	fflush(stdout);
+	rest(0.2);
 	printf("UVM-APPS end\n");
 	return (0);
 }
