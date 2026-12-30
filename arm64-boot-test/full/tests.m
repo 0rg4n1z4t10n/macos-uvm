@@ -251,7 +251,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
     taken++;
     NSMutableArray *tries = [NSMutableArray array], *screens = [NSMutableArray array], *seen = [NSMutableArray array];
     Line *l = nil;
-    NSString *is = nil, *picture = [NSString stringWithFormat:@"pictures/%@-%@%@.jpg", name_of(p), [text(app[@"name"]) stringByReplacingOccurrencesOfString:@"/" withString:@"-"], job ? @"-job" : @""];
+    NSString *log = nil, *is = nil, *picture = [NSString stringWithFormat:@"pictures/%@-%@%@.jpg", name_of(p), [text(app[@"name"]) stringByReplacingOccurrencesOfString:@"/" withString:@"-"], job ? @"-job" : @""];
     for (int i = 0; i < 2; i++) {
         /* The second try is in a VM where no other app was before. */
         if (i && vm_dir && taken > 1 && ![tries.lastObject isEqual:@"no window"]) vm_stop(), restarts--, taken = 1;
@@ -261,6 +261,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
         [tries addObject:text(l[@"verdict"])];
         NSString *fell = [l[@"fallen"] isKindOfClass:[NSArray class]] ? [l[@"fallen"] componentsJoinedByString:@", "] : @"", *looks = text(l[@"looks"]);
         if (fell.length) [seen addObject:[NSString stringWithFormat:@"programs that ended by a fault in try %d: %@", i + 1, fell]];
+        if (!log && [tries.lastObject isEqual:@"draws nothing"]) log = vm_run.log.lastPathComponent;
         if (looks.length) [seen addObject:[NSString stringWithFormat:@"try %d, as app number %d of its VM: %@", i + 1, taken, looks]];
         is = judged(tries.lastObject);
         /* A part of the system that lies among the apps and only does something when it's called. */
@@ -283,6 +284,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
     if (([is isEqual:@"passed"] || [is isEqual:@"needs"]) && !compares(p)) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
     Line *k = [@{@"part": name_of(p), @"what": job ? @"job" : @"app", @"app": text(app[@"name"]), @"path": text(app[@"path"]), @"result": is, @"verdicts": tries, @"seen": [[seen arrayByAddingObject:seen_in(l)] componentsJoinedByString:@". "], @"took": l[@"took"]} mutableCopy];
     if (screens.count) k[@"screens"] = screens;
+    if (log) k[@"log"] = log;
     for (NSString *n in @[@"ms to window", @"ms to picture", @"log", @"colors", @"size"]) if (l[n]) k[n] = l[n];
     if (!access(at(picture).fileSystemRepresentation, R_OK)) k[@"picture"] = picture.lastPathComponent;
     keep(k);
@@ -441,6 +443,32 @@ static int scrolling(void) {
 
 /* Starts of macOS 11's Recovery with and without the graphics drivers in turns. The first round only warms up. */
 #define ROUNDS 8
+/* From which picture on an app's window looks empty on the graphics card: as the app is, and with each of our two changes to Apple's graphics framework left out (gfx/gfx.m). */
+static bool looks_on(part p) {
+    const char *const ways[] = {NULL, "UVM_GFX_PAGES", "UVM_GFX_MOVED"};
+    for (int i = 0; i < 3; i++) @autoreleasepool {
+        NSString *way = ways[i] ? [NSString stringWithFormat:@"%s=1", ways[i]] : @"as it is";
+        if (is_done(lines_of(at(@"steps.jsonl")), name_of(p), @"looks", way)) continue;
+        int answer = 0, screen = 0;
+        NSMutableArray *told = [NSMutableArray array];
+        if (ways[i]) setenv(ways[i], "1", 1);
+        NSString *bad = vm_begin(p, &answer, &screen);
+        if (ways[i]) unsetenv(ways[i]);
+        if (stopped) return false;
+        if (!bad && !bring(p)) bad = @"our test program couldn't be brought in";
+        for (NSString *app in bad ? @[] : @[@"Terminal", @"DiagsLoader"]) {
+            NSMutableData *out = [NSMutableData data];
+            const int is = inside(vm_dir, apps_line(p, [NSString stringWithFormat:@"looks /private/tmp/looks 300 %@", app]), nil, 70, out);
+            if (stopped) return false;
+            NSString *said = [[[NSString alloc] initWithData:out encoding:NSUTF8StringEncoding] ?: @"" stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+            [told addObject:[NSString stringWithFormat:@"%@: %@", app, is || !said.length ? [NSString stringWithFormat:@"no answer (%d)", is] : [said componentsSeparatedByString:@"\n"].lastObject]];
+        }
+        vm_stop();
+        keep(@{@"part": name_of(p), @"what": @"looks", @"path": way, @"seen": bad ?: [told componentsJoinedByString:@". "]});
+    }
+    return true;
+}
+
 static bool in_turns(part p) {
     NSString *whole = [@"turns-" stringByAppendingString:p.version];
     say([NSString stringWithFormat:@"tests: %@ with and without the graphics card, in turns", p.version]);
@@ -468,6 +496,9 @@ static bool in_turns(part p) {
             if (stopped) return false;
             keep(l);
         }
+    part card = {@"graphics", p.version};
+    take_drivers(card);
+    if (!looks_on(card)) return false;
     keep(@{@"part": whole, @"what": @"end", @"result": @"passed"});
     return true;
 }
@@ -802,6 +833,9 @@ int tests_report(NSString *to) {
         }
         [r appendFormat:@"\n## Against the run before\n\nNew faults: %@.\n\nCured: %@.\n", fresh.count ? [fresh componentsJoinedByString:@"; "] : @"none", cured.count ? [cured componentsJoinedByString:@"; "] : @"none"];
     }
+    NSMutableString *looks = [NSMutableString string];
+    for (NSDictionary *d in all) if ([d[@"what"] isEqual:@"looks"]) [looks appendFormat:@"- %@, %@: %@\n", d[@"part"], d[@"path"], d[@"seen"]];
+    if (looks.length) [r appendFormat:@"\n## Pictures of a window in a row, on the graphics card\n\n%@", looks];
     [r appendFormat:@"\n## Disk\n\n%@", disk_words(all)];
     [r appendFormat:@"\n## What didn't pass\n\n%@", faults.length ? faults : @"Nothing.\n"];
     [clean(r) writeToFile:at(@"report.md") atomically:YES encoding:NSUTF8StringEncoding error:nil];

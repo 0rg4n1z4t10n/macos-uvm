@@ -5,6 +5,7 @@
  * uvm-apps do OUT TASKS [--again] [--direct] [NAME...]
  * Gives each app that TASKS (bundled.txt) names its own small job, with clicks and keys as from a person, and looks at the result: OUT/tasks.jsonl, OUT/pictures/NAME-task.jpg. A job holds only if every "see", "holds" and
  * "title" in it does.
+ * uvm-apps looks OUT N NAME        takes N pictures of one app's window in a row and tells from which one on they were empty
  * --direct starts the program itself, where no `open` is, as in recovery. It changes nothing in an app and presses nothing but a menu. */
 #import <AppKit/AppKit.h>
 #include <dlfcn.h>
@@ -822,6 +823,40 @@ static void begin(void) {
     if (me && set && show) me(), set(1), show();
 }
 
+/* Takes pictures of one app's window as fast as it can, and counts from which one on they are empty: with macOS 11's graphics drivers a window can look empty after some time. */
+static int look_on(NSString *out, int most, NSString *name) {
+    for (Line *a in all_apps(usual())) @autoreleasepool {
+        if (![a[@"name"] isEqual:name] || ![a[@"kind"] isEqual:@"app"]) continue;
+        const double start = now();
+        pid_t p = opened_app(a, out, true, nil, start);
+        NSDictionary *w = nil;
+        while (p && now() - start < 12 && alive(p) && !(w = largest(windows_of(p, -20, 24)))) rest(0.02);
+        if (!w) return printf("no window\n"), 1;
+        rest(1);
+        int first = 0, empty = 0, taken = 0, black = 0, clear = 0, last = 0;
+        double mb = 0, until_empty = 0;
+        for (; taken < most && alive(p) && now() - start < 40; ) @autoreleasepool {
+            CGImageRef i = picture(largest(windows_of(p, -20, 24)) ?: w);
+            if (!i) { rest(0.02); continue; }
+            const int n = colors(i, &black, &clear);
+            taken++, mb += (double)CGImageGetWidth(i) * (double)CGImageGetHeight(i) * 4 / 1e6;
+            CGImageRelease(i);
+            if (n >= 6) last = taken;
+            else if (empty++, !first) first = taken, until_empty = mb;
+            rest(0.01);
+        }
+        rest(3);
+        CGImageRef i = picture(largest(windows_of(p, -20, 24)) ?: w);
+        const int n = i ? colors(i, &black, &clear) : 0;
+        if (i) CGImageRelease(i);
+        if (first) printf("%d of %d pictures empty, the first one was number %d after %.0f MB, the last with something in it number %d, %s 3 s later\n", empty, taken, first, until_empty, last, n < 6 ? "still empty" : "drawn again");
+        else printf("none of %d pictures empty, %.0f MB\n", taken, mb);
+        quit_app(a, p, 3);
+        return 0;
+    }
+    return printf("no such app\n"), 1;
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         NSMutableArray<NSString *> *named = [NSMutableArray array];
@@ -835,6 +870,7 @@ int main(int argc, char **argv) {
             for (Line *a in all_apps(named.count ? named : usual())) write_line(stdout, a);
             return 0;
         }
+        if (argc == 5 && !strcmp(argv[1], "looks")) return mkdir(argv[2], 0755), begin(), look_on([NSString stringWithUTF8String:argv[2]], atoi(argv[3]), [NSString stringWithUTF8String:argv[4]]);
         bool work = argc > 1 && !strcmp(argv[1], "do");
         if (argc < 3 || (!work && strcmp(argv[1], "test")) || named.count < (work ? 2u : 1u)) {
             fprintf(stderr, "uvm-apps list [FOLDER...] | uvm-apps test OUT [--again] [--direct] [--also-risky] [NAME...] | uvm-apps do OUT TASKS [--again] [--direct] [NAME...]\n");
