@@ -36,7 +36,7 @@ def unpacker(way):
 keep = [unpacker(liblzfse.decompress), unpacker(lambda b: zlib.decompress(b, -15))]
 ctypes.c_void_p.in_dll(c, "piece_lzfse").value = ctypes.cast(keep[0], ctypes.c_void_p).value
 ctypes.c_void_p.in_dll(c, "piece_zlib").value = ctypes.cast(keep[1], ctypes.c_void_p).value
-ADDRESS = {r["version"]: "https://updates.cdn-apple.com/" + r["recovery"]["address"] for r in json.load(open(os.path.join(here, "..", "releases.json"))) if r["arch"] == "arm64"}
+ADDRESS = {r["version"]: "https://updates.cdn-apple.com/" + r["recovery"]["address"] for r in json.load(open(os.path.join(here, "..", "releases.json"))) if r["arch"] == "arm64" and "address" in r["recovery"]}
 
 
 def volume(v):
