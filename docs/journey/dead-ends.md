@@ -22,6 +22,12 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | A monitor around Rosetta for Intel guests | Apple's own translator | 16 to 24 µs for each stop; about 5 would have been bearable |
 | Apple's hidden setting for a processor emulator | It looked like a way in | It wants a file that Apple ships nowhere |
 | Installing macOS 27 with Apple's framework on the owner's Mac | The usual way to a full system | It can't run in our sandbox, and wasn't needed: our own disk has Apple's seal |
+| Links over Recovery's folders, so that the full system's apps find their files | It copies nothing | Seven rounds of making paths look right. `pivot_root`, which Apple uses for this, did it at once |
+| Speaking to the window server as the login window does, without a login | Only one app was wanted | Accepted, and no window came. A day later it worked, with a session made by `launchd`'s own calls |
+| m1n1 as a hypervisor inside the VM | To watch the kernel from below | Apple's framework gives that level only in Arm's older form |
+| Two pixels for each point where the processor draws, macOS 11 | Sharp text | 1.3 s of a processor instead of 0.3 for four seconds of scrolling. Out the same night; with the graphics card it costs nothing |
+| Asking Apple's service for an old installer with a made-up Mac | The recoveries came that way | Refused nine times. It wants a sum over a real Mac's numbers, so we stopped |
+| Recovery as a whole, from its own start page | One entry less to explain | It asks Apple whether the Mac is activated. That protects stolen Macs, so it stays |
 
 ## Speed that wasn't
 
@@ -49,6 +55,13 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | Fixed addresses in Apple's Intel kernel | 12.6 ms with and without | The changed functions are never called. A setting for debuggers does it |
 | Kept translations handed on between ended processes | Nothing in a test like a build | Sharing them by page did it: 6.6 → 3.8 s |
 | A library cache for Intel 10.15's recovery | 10.0 s against 7.8 | Nobody used it: the files on the disk go first |
+| Waking the window server early in a full start | Nothing on top | It was woken in time already |
+| 85 services less in all of Intel 10.15.7 | 5.3 to 5.5 s against 6.1 to 7.6 | Quicker, but macOS complains about a missing account, so it isn't the rule |
+| Jumps that remember their first target | Nothing | The owner: no engine that guesses. Out the same day |
+| Services started ahead for a single app | Calculator 2.54 against 2.68 s, Notes nothing | Behind a switch. A second hold-up hid the gain at first |
+| Asking for the user's session earlier | Worse: a no lasts for ever | `launchd` has nothing to give before 0.97 s |
+| A home folder in which each app was open before | 0.15 s in Notes only | Nothing |
+| m1n1 as a quicker way to start | 0.05 s slower | Never meant as one |
 
 ## Guesses that were wrong
 
@@ -98,6 +111,21 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 | The kernel wants a ticket for the system volume | It says "authenticate" | It wants Apple's record of the hash, 208 bytes, as a Mac's firmware hands it over |
 | 12.6.1 can't find a volume | It isn't there | It is hidden from programs until all drivers have settled |
 | The test folder has room left | `du` said so | The app counted 35 GB more. Neither counted what the disk really gave |
+| Full macOS from 13 on needs 2 s to its first command | The system isn't up yet | It was, after 0.6 s. Our agent stood in a queue |
+| The first of two waits gone, nothing quicker | The wait didn't matter | A second one had stood in its shadow |
+| 27.3.1's icon service crashes | Our power cuts had damaged a file | The graphics card wrote back whole pages, over a neighbour's memory |
+| No copy at all is the cure for that | All tests passed | The kernel panicked under real apps ten minutes later |
+| Noise in a side bar | Our newest change to the card's memory | It was there without it. A picture on a buffer that had moved |
+| Rosetta calculates rightly but for one flag | 400,000 additions tested | The test asked the flag whether the flag was right |
+| The single app has grey buttons | A service is missing | One too many, which takes the front |
+| macOS 14.0 stops with 13.6's old message | 13.6's cure is wrong | It needed 13.6's second cure as well |
+| macOS's sealing tool fails over a file | Our disk stores files with holes wrongly | The file was our own, written into the volume by a relative path |
+| An unknown instruction in 10.14.6's Safari | The last change, a keychain | The instruction lay across two pages, and the second wasn't in memory |
+| A page of a program is damaged on the disk | Apple's installer, or our copy | Our engine put a store across two pages in one place. The disk was fine |
+| 10.12.6's Recovery reads the disk too slowly | macOS slows down background programs | The kernel slept half a second for each question about a folder |
+| Library cache of 10.12.6: Security is missing | The tool doesn't find it | 43 stand-ins with one identity, thrown out together |
+| Kept translations are used | The option printed "2 places" | It had changed two places that nobody calls, and the file was refused at each start by a check of ours |
+| Eight processors are busy from 0.6 s on | Hard work | Partly our own idle loop, which had moved |
 
 ## Claims we had to take back
 
@@ -111,6 +139,9 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 - **"0.5 s faster without a graphics card"**: 0.05 s, and slower at work.
 - **"Our graphics can't show video"**, said for some hours, about 15.6.1.
 - **"11.4 is the first macOS with a graphics driver for VMs"** holds for complete ones only: 11.3 lacks a single file, which its first three betas still have.
+- **"All tests passed, it's done"**, about the graphics memory: ten minutes.
+- **"Rosetta calculates rightly in our VM"**: not for NaN, until 29 December, 17:37.
+- **"Apple silicon only: 11.4's drivers stay in test VMs"**: the owner decided otherwise on 30 December.
 
 ## What they have in common
 
@@ -122,3 +153,8 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 6. **A "no" needs a "yes" beside it.** A search that finds nothing, a question that gets refused, a check that finds two things the same: each fooled us once, and each was settled by a case with a known answer.
 7. **How much a program works says little about what it costs.** Only what the person's app waits for counts.
 8. **A single start by a patient script isn't a user.** Kept rules, the black windows and the crash of Safari all passed our tests and failed under the owner's hand.
+9. **A test needs a judge who doesn't sit in the dock**, and somebody else's test asks what one hasn't thought of.
+10. **A count of "impossible" events in every run pays.** Two faults of our engine had stood there, small, for days.
+11. **A fault that "heals by itself" isn't small**, it's only not yet expensive.
+12. **A shortcut has to refuse whatever it wasn't made for.** Two of the engine's three faults came from the same one.
+13. **Ask how Apple does it** before making the seventh workaround.

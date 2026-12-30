@@ -200,3 +200,39 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 17:58, 18:09 | 14.6.1's and 15.6.1's desktops | 6.0 and 5.8 s | `14.6.1-times.txt`, `15.6.1-times.txt`, log |
 | 19:37 | Intel 10.15.7's Terminal | 7.0 s | 93c832cb, report |
 | 19:39 | 13.6's and 12.6.1's desktops | 5.3 and 4.3 s | `13.6-times.txt`, `12.6.1-times.txt`, log |
+| 20:26 | A window that starts any version, its Recovery or one of its apps | nineteen versions | boot test 0.0.48 |
+| 20:49 | **All of Intel macOS 10.15.7 at its desktop on Apple silicon** | put on its disk in 108 s; desktop after 40 s, then within 10 | ec74cc01, report |
+| 22:12 | Full 26.6.2, 14.6.1, 13.6 and 12.6.1 go from download to desktop in the app | | boot test 0.0.52, report |
+| 23:57 | **One app out of all of 27.3.1, without the desktop** | Terminal 3.1 s, Calculator 3.35, Safari 3.85 | 3c961aac, report |
+
+## 29 December: Rosetta, the oldest Intel systems, apps of the full system on Recovery's start
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| 02:05 | **All of macOS 11.7.11 starts**, on the kernel for an iPad's chip | desktop after 3.0 s, five starts | cc694af6, report |
+| 04:55 | Terminal in the Intel recoveries from 10.7.5 to 10.14.6 | | report |
+| 05:51 | **Intel programs run under Rosetta in the VM**, in all of 27.3.1 and in Recovery | a system call 3.5 → 0.14 µs after one more change | 919b6de3, report |
+| 06:58 | **All of OS X 10.8.5**, by its own installer; 10.7.5 soon after | 434 and 220 s | 5c24c2f0, report |
+| 07:07 | The owner's target: each job within 125 ms of Rosetta | | project chat |
+| 07:13 | m1n1, unchanged, starts Apple's kernel in the VM | 8 of 8 starts of Recovery, 1 of all of 27.3.1 with each version | report |
+| 08:09 | All 204 programs of 27.3.1 opened once; the icon crash found and cured | 44 do a small job of their own | 73ed0d1f, report |
+| 10:23 | **A build under our engine takes Rosetta's time**, with macOS's own random addresses | 2.58 s against 2.52 to 2.58; four at once 0.77 against 0.71 | 01675044, report |
+| 10:42 | The full system in the place of Recovery's, by `pivot_root` | first command 0.45 s against 1.0 | 41b30d7a, report |
+| 11:36 | Intel 10.15.7's Recovery shows Terminal | 1.9 s; 125 s to the first window a day before | b67903f7, report |
+| 16:13 | All 45 small jobs pass on that start, in a user's session | Notes 2.67 s from the click | 284290cf, report |
+| 16:43 | Project Malum's tests show that NaN equals every number under Rosetta in our VM | 36 of 65 places | e5d0a973, report |
+| 17:37 | Cured; our own test had asked itself | all four of Malum's programs right | 13281a15, report |
+| 18:48 | Every full macOS from 12 to 26 answers in under a second | 0.63 to 0.94 s, from 2.2 to 2.7 | report |
+| 20:41 | The owner's first priority: unattended tests of every macOS since 10.7 | | project chat |
+| 21:53 | Automatic tests, 10.7 to 27, behind one button | | boot test 0.0.62 |
+| 22:30 to 23:30 | The owner's first run | all 16 Apple silicon Recoveries start; 108 Intel apps opened, 4 failed | M5 Max, report |
+
+## 30 December, until 03:30
+
+| Time | Milestone | Figure | Source |
+|---|---|---|---|
+| About 00:50 | All of 10.15.7 by Apple's own installer, on Apple's newer file system | under 8 minutes | report |
+| 01:09 | Apps of the full 27.3.1 on Recovery's start, from the window | 2.3 to 2.7 s from the click | boot test 0.0.64, report |
+| 01:54 | A fault of our own Intel engine, in every build since 0.0.62, found and cured | 86 of 4,000 stores wrong, then none; Linux only so far | 9d3e4e36, report |
+| 02:38 | 11.4's graphics drivers on by default in 11.0.1, 11.2.3 and 11.3, with a switch, at the owner's word | | boot test 0.0.67; not yet run in this form on the Mac |
+| 02:51 | The two borrowed libraries of all 33 releases of macOS 11 agree with Apple's cache, word by word | | b5f0b6a6, on Linux |

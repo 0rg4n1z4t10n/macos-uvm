@@ -84,10 +84,10 @@ Rounded corners need the color behind the window. macOS asks the card whether a 
 | From written text to the picture | 60 to 68 ms | 42 ms |
 | Processors busy while text scrolls | 0.82 | 0.21 |
 
-Whether 11.4's drivers become an option in the product, turned on by name, is the owner's decision and open.
+On 30 December the owner decided: 11.4's drivers are on by default, documented, and can be turned off ([chapter 22](22-tests-without-anyone.md#borrowed-drivers-on-by-default)).
 
 ## Safari
 
 It opens on 11.7.11 (about 4 s, 1.6 after the registers were moved), 11.3 (1.89 s) and 11.0.1 (3.58 s). For 11.7.11 it needed an answer for one more register of the A12Z, with which a page changes from "write" to "run" for JavaScript. It took three tries, because the first two answers were right and never used. Pages in 11.7.11 showed boxes for letters until the font server was started, which recovery runs under a name that has nothing to do with fonts.
 
-Still wrong: Safari on 12.0.1 opens and shows no page, and on 13.6 the Return key does nothing in its address field.
+Still wrong on 28 December: Safari on 12.0.1 opens and shows no page, and on 13.6 the Return key does nothing in its address field.

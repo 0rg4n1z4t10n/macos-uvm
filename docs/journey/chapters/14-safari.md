@@ -102,7 +102,7 @@ A session for the night had these three on its list. It ended after 12 minutes, 
 
 - **App Store:** doesn't open. It came from the Mac's macOS 26.7, the VM runs 27.3. The owner's rule since then: no mix of releases in one VM.
 - **A small program of ours with iOS's UIKit**, in its form for the Mac, opens a window. A real iPhone app doesn't run yet.
-- **Rosetta:** the first Intel program restarts the whole VM. The cause is open.
+- **Rosetta:** the first Intel program restarts the whole VM. The cause was found on 29 December: [chapter 21](21-faults-that-nobody-sees.md#rosetta-in-the-vm).
 
 ![Our UIKit program in the VM (session)](../pictures/18-uikit-program.png)
 
