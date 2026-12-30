@@ -103,7 +103,7 @@ double release_disk(NSDictionary *r, bool full) {
     return full ? 26 : ([release_major(r) isEqual:@"11"] ? 9 : 5) + release_download(r, false);
 }
 
-double release_minutes(NSDictionary *r, bool full) { return release_is_intel(r) ? full ? 60 : 12 : full ? 55 : 6; }
+double release_minutes(NSDictionary *r, bool full) { return release_is_intel(r) ? full ? 60 : 12 : full ? 55 : [release_major(r) isEqual:@"11"] ? 10 : 6; }
 
 NSArray<NSDictionary *> *releases_picked(NSArray<NSString *> *words, bool full, NSString **bad) {
     NSMutableArray *picked = [NSMutableArray array];
