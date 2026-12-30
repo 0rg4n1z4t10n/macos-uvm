@@ -856,6 +856,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
         l->graphics[i].len = rd64(reg->data + 8);
         l->graphics[i].irq = rd32(irq->data);
     }
+    if (in->graphics && in->fine && l->darwin / 100 == 20) dt_set32(dt_child(io, "gfx"), "dot-pitch", FINE_SCREEN);
     /* Without this device the driver of the system's clock looks for it for two seconds and then does what it does at once with it: it counts by the processor's clock. */
     if (in->clock_now && !dt_child(io, "timesync")) dt_set32(dt_ensure(root, "arm-io/timesync"), "local-clock", 0);
     if (!dt_path(root, "options")) return -1;

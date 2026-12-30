@@ -150,7 +150,7 @@ void also_trust(NSString *disk) {
 /* Off until starts with it were measured on a Mac. */
 #define SHORT_LIST false
 
-typedef struct { bool short_list, own, sleep, base, base_disk, graphics, sip, key_storage, clock_now, check_pages, launchd_tells, plain; uint16_t storage_ms; } words_given;
+typedef struct { bool short_list, own, sleep, base, base_disk, graphics, fine, sip, key_storage, clock_now, check_pages, launchd_tells, plain; uint16_t storage_ms; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -166,6 +166,7 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+base"]) g->base = true;
         else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
         else if ([w isEqual:@"+gfx"]) g->graphics = true;
+        else if ([w isEqual:@"+fine"]) g->fine = true;
         else if ([w isEqual:@"+plain"]) g->plain = true;
         else if ([w isEqual:@"+key-storage"]) g->key_storage = true;
         else if ([w isEqual:@"+clock-now"]) g->clock_now = true;
@@ -213,7 +214,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(g.base || g.base_disk ? @"base-trust.raw" : g.own ? @"own-trustcache.raw" : @"trustcache.raw"),
                       .bootargs = args, .sip_flags = g.sip ? 0 : 0xfff, .slide_blocks = slide, .machine_id = machine_id, .ramdisk_elsewhere = map_disk || g.base,
-                      .graphics = g.graphics, .key_storage = g.key_storage, .clock_now = g.clock_now, .tree_values = tree.UTF8String};
+                      .graphics = g.graphics, .fine = g.fine, .key_storage = g.key_storage, .clock_now = g.clock_now, .tree_values = tree.UTF8String};
     NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
     if ((g.base || g.base_disk) && (!volume || !base_size())) return fprintf(stderr, "error: the base is missing\n"), -1;
     if (g.base_disk) in.root_volume = volume.UTF8String;

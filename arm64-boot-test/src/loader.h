@@ -34,9 +34,13 @@ typedef struct {
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     bool key_storage; /* the tree promises a storage for the key store */
     bool graphics; /* keep the graphics card and its surface mapper in the tree */
+    bool fine; /* the screen has two pixels for each point */
     bool clock_now; /* the tree has the device that macOS's clock driver looks for */
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
+
+/* macOS 11's driver for the graphics card looks in the card's node for how fine the screen is, in pixels per inch, and knows no other way. Without it a fine screen shows everything at half its size. */
+#define FINE_SCREEN 254
 
 #define MAX_SITES 64
 #define HALTED 2 /* the number of the hypervisor call put where the kernel halts; 1 asks for keys */

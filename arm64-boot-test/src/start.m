@@ -279,13 +279,12 @@ int start_vm(int argc, char **argv) {
         if (plain && !fine) screen = NSMakeSize(1920, 1080); /* the display that macOS 11.0 to 11.3 make up for themselves, see mirror.h */
         dots = dots == 2 && (!plain || fine) ? 2 : 1;
     }
+    if (windows && !plain && dots == 2) args = [args stringByAppendingString:@" +fine"];
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
     static running r;
     old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
     if (old_machine) args = [args stringByAppendingFormat:@" uvm.clock=%lld", (long long)(wall_clock() * 1000)]; /* its kernel reads no clock chip that we have */
-    /* macOS 11's driver for the card looks here for how fine the screen is, in pixels per inch, and knows no other way. Without it a fine screen shows everything at half its size. */
-    if (old_machine && windows && !plain && dots == 2) args = [args stringByAppendingString:@" +arm-io/gfx/dot-pitch=254"];
     vm_defaults(&r.m, mb, cpus);
     r.m.minimal_tree = true;
     vm_pci(&r.m);

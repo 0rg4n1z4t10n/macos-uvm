@@ -11,6 +11,19 @@ permissions:
   contents: write
 
 jobs:
+  tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: d6ad56da1e4f369149fd5f424f7d21be066bfe55, path: versions}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lzfse > /dev/null
+      - run: |
+          mkdir out; (cd versions && python3 compat/arm64/tree11.py 21A559 vma2macosap 'arm-io/(gfx|iosurface-mapper|aes)$') > out/tree.txt 2>&1 || true; cat out/tree.txt
+          cd out && git init -q && git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "how macOS 12 describes a VM's graphics card"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-cardtree"
+
   versions:
     runs-on: ubuntu-latest
     outputs:
@@ -22,6 +35,7 @@ jobs:
 
   card:
     needs: versions
+    if: needs.versions.outputs.all != '[]'
     strategy:
       fail-fast: false
       max-parallel: 12

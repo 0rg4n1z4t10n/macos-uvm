@@ -548,6 +548,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
         dt_setrange(map, "DeviceTree", out->dt_pa, out->dt_size);
         dt_setrange(map, "BootArgs", out->bootargs_pa, PAGE);
         if (in->ramdisk.len && !in->root_volume) dt_setrange(map, "RAMDisk", out->ramdisk_pa, in->ramdisk.len);
+        if (in->graphics && in->fine) dt_set32(dt_ensure(root, "arm-io/gfx"), "dot-pitch", FINE_SCREEN);
         set_values(root, in->tree_values);
         out->dt_size = dt_size(root);
         out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);
