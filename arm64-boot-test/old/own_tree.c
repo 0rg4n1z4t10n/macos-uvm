@@ -73,12 +73,12 @@ dt_node *own_tree(int cpus) {
     LIST(aes, "compatible", "aes,s8000"), dt_setstr(aes, "device_type", "aes"), dt_set32(aes, "aes-version", 3), dt_set32(aes, "clock-gates", 0x30);
     dt_set32(aes, "interrupt-parent", GIC), SET(aes, "interrupts", uint32_t, 0x32, 1), SET(aes, "reg", uint64_t, 0x20220000, 0x4000, 0x20230000, 0x4000);
 
-    /* The loader takes them out when there's no card. */
-    static const char *const cards[] = {"gfx", "iosurface-mapper"}, *const drivers[] = {"paravirtualizedgraphics,gpu", "paravirtualizedgraphics,iosurface"};
+    /* As in Apple's tree for macOS 12. The loader takes them out when there's no card. */
+    static const char *const cards[] = {"iosurface-mapper", "gfx"}, *const drivers[] = {"paravirtualizedgraphics,iosurface", "paravirtualizedgraphics,gpu"}, *const roles[] = {"APV_IOSFC", "APV_GFX"};
     for (uint32_t i = 0; i < 2; i++) {
         dt_node *card = dt_ensure(io, cards[i]);
-        LIST(card, "compatible", drivers[i]), dt_setstr(card, "device_type", cards[i]), dt_setrange(card, "reg", 0x20200000 + i * 0x10000, 0x10000);
-        dt_set32(card, "interrupt-parent", GIC), SET(card, "interrupts", uint32_t, 0x31 - i, 1);
+        LIST(card, "compatible", drivers[i]), dt_setstr(card, "role", roles[i]), dt_setrange(card, "reg", i ? 0x20200000 : 0x20210000, 0x10000);
+        dt_set32(card, "interrupt-parent", GIC), dt_set32(card, "interrupts", 0x30 + i), dt_set32(card, "AAPL,phandle", 0x3c + i);
     }
 
     dt_setrange(dt_ensure(root, "arm-io/uart0"), "reg", 0x10010000, 0x10000);
