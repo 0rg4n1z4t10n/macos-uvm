@@ -116,6 +116,6 @@ On the evening of 25 December Web Browser, Safari and Calculator didn't open, ov
 
 GitHub's Apple silicon Macs can't start these VMs. So every start here is the owner's Mac, and nobody has seen it on another one.
 
-What came next: [app starts counted from the click](15-app-start.md), [macOS 11 to 27](16-macos-11-to-27.md), [Intel macOS on this Mac](17-intel-on-apple-silicon.md) and [all of macOS, not only recovery](18-full-macos.md).
+What came next: [app starts counted from the click](15-app-start.md), [macOS 11 to 27](16-macos-11-to-27.md), [Intel macOS on this Mac](17-intel-on-apple-silicon.md) [all of macOS, not only recovery](18-full-macos.md), [one app out of it](20-one-app.md) and [tests without anyone](22-tests-without-anyone.md).
 
 **Still missing:** pushing an image from Apple silicon, runners there, and an answer for Macs other than an M5 Max.

@@ -102,13 +102,14 @@ We had a list of things to make faster in the engine. The log said that the lang
 
 Hardly any of it touched the engine. The first cure that we wrote down was wrong: the program's text names `lca_has_keyboard` and `lca_has_mouse`, and we had read the words and not what is done with them. Both are looked up after the wait.
 
-**The step that made it slower.** These recoveries have no cache of the system's libraries, so each program links hundreds of files itself. Apple's tool for making the cache is on the disk. After a list of files, and empty stand-ins for 96 missing libraries, it made one, 541 libraries. Terminal took 10.0 s with it. A file that is still on the disk goes before the cache, so nobody used it. The first figures had looked like a gain, because they counted from the moment that our test began to wait. That is where it stands.
+**The step that made it slower.** These recoveries have no cache of the system's libraries, so each program links hundreds of files itself. Apple's tool for making the cache is on the disk. After a list of files, and empty stand-ins for 96 missing libraries, it made one, 541 libraries. Terminal took 10.0 s with it. A file that is still on the disk goes before the cache, so nobody used it. The first figures had looked like a gain, because they counted from the moment that our test began to wait. A day later the recoveries did start with such a cache.
+
+## What came next
+
+Windows in 10.7.5 to 10.14.6, whole systems, and builds as quick as Rosetta's: [chapter 19](19-intel-as-fast-as-rosetta.md).
 
 ## Open
 
-- A window in 10.9.5 to 10.12.6: written, not run.
 - Intel macOS 11 and later in this VM. They have no encrypted programs, by the Apple Wiki; whether their driver still asks isn't checked.
-- 10.13 and 10.14.
-- Four processors: a build should gain more from them.
 
 Sources: [intel-guests.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/apple-silicon/intel-guests.md), [rosetta-options.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/apple-silicon/rosetta-options.md), [cpu-emulator.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/apple-silicon/cpu-emulator.md).

@@ -1,10 +1,10 @@
 # The journey of macos-uvm
 
-In six days, 23 to 28 December 2026, from an empty repository to:
+In eight days, 23 to 30 December 2026, from an empty repository to:
 
 - **Intel Macs:** macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Macs**, 2 to 5 s on the others, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator and a real GitHub Actions job.
-- **An M5 Max:** the first command after **0.10 to 0.15 s**, Terminal, Web Browser and Safari of the VM in windows of the Mac within **0.7 to 2 s of the click**, Apple's recovery systems from macOS 11.0.1 to 27.3.1, and all of macOS 12.6.1 to 27.3.1 with its desktop in 4 to 8 s.
-- **Intel macOS on that same Mac:** 10.9.5 to 10.12.6 up to a shell, and 10.15.7 with windows.
+- **An M5 Max:** the first command after **0.10 to 0.15 s**, Terminal, Web Browser and Safari of the VM in windows of the Mac within **0.7 to 2 s of the click**, Apple's recovery systems from macOS 11.0.1 to 27.3.1, and all of macOS 11.7.11 to 27.3.1 with its desktop in 3 to 8 s. One app out of all of 27.3.1, without its desktop, within **2.3 to 3 s of the click**.
+- **Intel macOS on that same Mac:** the recoveries of 10.7.5 to 10.15.8 with their windows, all of 10.7.5, 10.8.5 and 10.15.7 with the desktop, and a build with Apple's compiler **as quick as under Rosetta**.
 
 The history of this project from its first day, kept as the base for a write-up: what was tried, what happened, what was wrong, what fixed it and how that was shown.
 
@@ -29,6 +29,10 @@ The history of this project from its first day, kept as the base for a write-up:
   16. [macOS 11 to 27 on Apple silicon, and a graphics card for 11](chapters/16-macos-11-to-27.md)
   17. [Intel macOS on an Apple silicon Mac](chapters/17-intel-on-apple-silicon.md)
   18. [All of macOS, from 27 down](chapters/18-full-macos.md)
+  19. [Intel macOS, whole and as fast as Rosetta](chapters/19-intel-as-fast-as-rosetta.md)
+  20. [One app out of all of macOS](chapters/20-one-app.md)
+  21. [Faults that nobody sees: Rosetta, the graphics card's memory, m1n1](chapters/21-faults-that-nobody-sees.md)
+  22. [Tests without anyone, and borrowed drivers](chapters/22-tests-without-anyone.md)
 - [data/](data/): every timed VM start on GitHub's Macs and every workflow run, as tables, to 28 December
 - [pictures/](pictures/): the screenshots shown in the chapters
 - [dead-ends.md](dead-ends.md): ways that led nowhere and guesses that were wrong, with what disproved them
@@ -41,9 +45,10 @@ The work goes on while this is written. The chapters cover each branch up to thi
 
 | Branch, `claude/…` | Commit | Time | What it holds |
 |---|---|---|---|
-| `apple-silicon-boot-wmwqgu` | `a874e3bf` | 28 Dec 19:39 | Apple silicon: starts, windows, app speed, all of macOS |
-| `project-thread-0yh58v` | `0b9cced5` | 28 Dec 19:39 | Intel macOS on Apple silicon |
-| `project-thread-yqp5jv` | `7bb5873d` | 28 Dec 05:17 | macOS versions, macOS 11's kernels and drivers |
+| `apple-silicon-boot-wmwqgu` | `100941f1` | 30 Dec 03:26 | Apple silicon: starts, windows, app speed, all of macOS, tests |
+| `project-thread-0yh58v` | `ae09870c` | 30 Dec 02:08 | Intel macOS on Apple silicon |
+| `project-thread-yqp5jv` | `d6ad56da` | 29 Dec 21:42 | macOS versions, macOS 11's kernels and drivers, m1n1, the list of apps |
+| `boot-test-picker-qzg96u` | `220b617e` | 29 Dec 07:42 | The window for every version |
 | `project-thread-2fb9xf` | `6551659b` | 27 Dec 18:45 | VirtualMac1,1 |
 | `master` | `70649662` | 28 Dec 03:49 | `uvm` itself, release 0.0.13 |
 | `uvm-arm64-nnsngh` | `d35663d5` | 27 Dec 16:33 | `uvm` on Apple silicon |
@@ -56,7 +61,7 @@ The work goes on while this is written. The chapters cover each branch up to thi
 | Mark | Meaning |
 |---|---|
 | **log** | read from a log by whoever wrote the chapter; the log is named |
-| **report** | reported by the work stream that ran it, not read again by somebody else. Nearly all figures of 27 and 28 December are of this kind |
+| **report** | reported by the work stream that ran it, not read again by somebody else. Nearly all figures from 27 December on are of this kind |
 | **M5 Max** | measured on the project owner's own Mac, an Apple M5 Max |
 | **estimate** | worked out, not measured |
 

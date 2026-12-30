@@ -1,6 +1,6 @@
 # 18. All of macOS, from 27 down
 
-28 December 2026, 03:28 to 19:39 UTC, on the owner's M5 Max. Everything before this chapter ran Apple's recovery system. The owner's rule for the whole one: start it almost unchanged, and give each change its reason. Speed comes later. Notes: [62 to 70](../notes/apple-silicon-62-apples-seal-without-apples-installer.md).
+28 December 2026, 03:28 to 19:39 UTC, on the owner's M5 Max, and 11.7.11 on the 29th. Everything before this chapter ran Apple's recovery system. The owner's rule for the whole one: start it almost unchanged, and give each change its reason. Speed comes later. Notes: [62 to 70](../notes/apple-silicon-62-apples-seal-without-apples-installer.md).
 
 ## The seal
 
@@ -27,7 +27,7 @@ It is. Our recovery VM, with the tools on Apple's own restore disk, seals 27.3.1
 
 Setup Assistant came back at every login, whatever we wrote into its settings. The login window's log had the answer: it goes by a setting of its own.
 
-**A crash that led us astray.** The program that draws icons crashed at nearly every login, with signs of damaged memory. That looked like our graphics card writing where it shouldn't. We took our changes back one by one, then all together, then all processors but one: it crashed each time. On a freshly made disk it didn't. Our tests cut the power in the middle of its first writes, and every copy of that disk carried the same damaged file (inferred; three cuts on purpose didn't bring it back).
+**A crash that led us astray.** The program that draws icons crashed at nearly every login, with signs of damaged memory. That looked like our graphics card writing where it shouldn't. We took our changes back one by one, then all together, then all processors but one: it crashed each time. On a freshly made disk it didn't, so we blamed our own power cuts, which three cuts on purpose didn't confirm. A day later the crash came back, and [it was the graphics card after all](21-faults-that-nobody-sees.md#the-last-page).
 
 ![Setup Assistant's window, scrambled](../pictures/24-scrambled-window.jpg)
 
@@ -57,7 +57,19 @@ Then the kernel said "successfully validated the payload and the manifest". Logi
 
 *macOS 12.6.1*
 
+## 11.7.11, on a machine from 2020
+
+Apple offers it only as an update, so its system volume was put together from Apple's pieces and sealed with Apple's own tool. **The seal's total isn't Apple's**, though every sum, size, owner and mark of 1.9 million files is. For 11.3 the same way gives Apple's total exactly. The cause isn't found; the kernel checks the volume against its own total.
+
+Then seven things stood between that and a login on 29 December, 02:05. Among them: a helper disk copied from 27.3.1, which an older system can't read; a mark that says "built-in disk"; the start disk's name; the year 1970; and 42 seconds of waiting for the chip's own cipher, which also held up every password. The desktop comes after **3.0 s** (2.9 to 3.7, five starts), the quickest of all full systems.
+
+![All of macOS 11.7.11](../pictures/32-macos-11-desktop.jpg)
+
+*All of macOS 11.7.11*
+
 ## How long they take
+
+As of the evening of 28 December. Since then the first command is far quicker, and 27.3.1's desktop too: [chapter 20](20-one-app.md#the-full-system-sooner).
 
 Seconds from the VM's start, a user who had logged in before, middle of five starts (six for 26.6.2), *log* but for the first row (`full-versions/*-times.txt`, counted again for this page):
 
@@ -79,8 +91,9 @@ Not one file on the system volume differs from Apple's. What does differ in 27.3
 ## Open
 
 - In about a quarter of 27.3.1's starts the Apple logo stays for 14 to 22 s. The login window waits for a job on the graphics card.
-- 11.7.11, then the first build of each version.
+- The first build of each version. 14.0 starts since 29 December; 16 of its app tests fail.
 - A real settings store in the VM, in place of the words for 13.6 and 12.6.1.
-- `uvm` itself can't start such a system yet.
+- `uvm` itself can't start such a system yet. The test app can, from a window, from the download to the desktop: 26.6.2, 14.6.1, 13.6 and 12.6.1 have done all of it.
+- One app of such a system without its desktop: [chapter 20](20-one-app.md).
 
 The final goal, in the owner's words of that afternoon, is every macOS ever released since 10.0.0.
