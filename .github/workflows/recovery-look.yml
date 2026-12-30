@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 116
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 117
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [10.8.5, 10.9.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6, 10.15.7] }
+      matrix: { version: [10.9.5, 10.10.5, 10.12.6, 10.13.6, 10.14.6] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -24,4 +24,10 @@ jobs:
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
           v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-120} | sed "s/^/GOT|$v|/"; }
           bash k/fetch.sh $v base.dmg 2>&1 | tail -1 | g; k/recovery disk base.dmg base.raw > /dev/null; mkdir r; 7z x -y -or base.raw > /dev/null 2>&1; cd r/*/ || ls r | g
-          sed -n '/^# Add and unlock a .*keychain/,/^$/p' private/etc/rc.install > part; sh -n part && echo "whole, $(wc -l < part) lines, $(grep -c security part) with security, $(grep -c 'create-keychain' part) made" | g
+          for f in System/Library/LaunchDaemons/*install*.plist System/Library/LaunchDaemons/com.apple.security*.plist; do echo "== $f"; grep -o '<key>.*\|<string>.*\|<true/>\|<false/>\|<integer>.*' "$f" | tr '\n' ' '; echo; done | g 700
+          grep -lr SessionCreate System/Library/LaunchDaemons System/Library/LaunchAgents | tr '\n' ' ' | g 600
+          for f in System/Installation/CDIS/*Utilities.app/Contents/MacOS/*Utilities System/Library/CoreServices/Language\ Chooser.app/Contents/MacOS/Language\ Chooser; do echo "== $f"; strings -n 5 "$f" | grep -i 'keychain\|_Sec\|safari\|bootstrap\|session\|setenv\|HOME\|launchctl\|NSTask\|posix_spawn\|setuid\|audit' | sort -u | head -50; done | g 200
+          for d in Safari SafariShared SafariCore; do f=System/Library/PrivateFrameworks/$d.framework/Versions/A/$d; [ -f $f ] && echo "== $d $(strings -n 6 $f | grep -i 'SecKeychain\|_SecItem\|keychain' | sort -u | head -30 | tr '\n' ' ')"; done | g 1500
+          strings -n 6 System/Library/Frameworks/Security.framework/Versions/A/Security | grep -i 'switching to system\|system pref\|keychain.*reset\|Reset\|SUIA\|SecurityFixer\|com.apple.security.plist\|DefaultKeychain' | sort -u | head -30 | g
+          grep -rl 'Reset To Defaults\|Keychain Not Found' --include=*.strings --include=*.nib . | head -5 | g; find . -name '*.strings' -path '*English*' -o -name '*.strings' -path '*en.lproj*' | xargs grep -al 'K.e.y.c.h.a.i.n. .N.o.t. .F.o.u.n.d' 2> /dev/null | head | g
+          ls Library/Preferences private/var/root/Library/Preferences usr/libexec | grep -i secur | g
