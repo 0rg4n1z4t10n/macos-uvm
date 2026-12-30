@@ -72,7 +72,7 @@ jobs:
           ./remote-licenses.txt
           ./sign.sh
           L
-          [ -n "$PREVIEW" ] || for f in LICENSES.txt agent collect fetch.sh functions.sh jobs.txt newdisk.pl orders.sh payload recovery releases-intel.json tests.sh ts uvm-vmm-core watch xarsig.sh \
+          [ -n "$PREVIEW" ] || for f in LICENSES.txt agent collect fetch.sh functions.sh install.sh jobs.txt newdisk.pl orders.sh payload recovery releases-intel.json system-out.sh tests.sh ts update.sh uvm-vmm-core watch xarsig.sh \
             guest/{changes-small,desktop.sh,full-first,install-full.sh,install-old.sh,install-window.sh,old-terminal.sh,uvm-apps,uvm-apps-old,uvm-hand,uvm-init,uvm-no-sound,uvm-show,var-in-memory}; do
             echo "./APP/Contents/Resources/intel/$f" >> /tmp/expected.txt
           done
