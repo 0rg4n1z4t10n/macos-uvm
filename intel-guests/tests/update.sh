@@ -5,7 +5,8 @@ export PATH=/usr/bin:/bin:/usr/sbin:/sbin COMMAND_LINE_INSTALL=1
 orders=$1
 say() { echo "UVM-UPDATE $*"; }
 full='/Volumes/Macintosh HD'
-i=0; until [ -d "$full/System/Library/CoreServices/Finder.app" ]; do i=$((i + 1)); [ $i -lt 90 ] || { mount; ls /Volumes; say failed: no system on a disk; exit 1; }; sleep 1; done
+system() { for v in "$full" "$full "[0-9]*; do [ ! -d "$v/System/Library/CoreServices/Finder.app" ] || { full=$v; return 0; }; done; return 1; }
+i=0; until system; do i=$((i + 1)); [ $i -lt 90 ] || { mount; ls /Volumes; say failed: no system on a disk; exit 1; }; sleep 1; done
 sleep 3
 build() { sed -n '/ProductBuildVersion/{n;s/.*<string>\(.*\)<.*/\1/p;}' "$full/System/Library/CoreServices/SystemVersion.plist"; }
 put() { installer -verboseR -allowUntrusted -pkg "$1" -target "$full" 2>&1 | awk '{ line = $0; sub(/[0-9.]+$/, "", line); if (line != last || ++n % 40 == 0) print "UVM-UPDATE " $0; last = line; fflush() }'; }
