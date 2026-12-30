@@ -40,7 +40,7 @@ bool other_macos(const char *name) {
         setenv("UVM_RULES", "0", 1), setenv("ROOT", secure && !strcmp(secure, "1") ? "memory" : "disk", 0), setenv("ROOM", "512", 0);
         if (!strcmp(getenv("ROOT"), "disk")) setenv("WRITES", "/dev/null", 0);
         if (old_plain_screen(@(version))) {
-            setenv("SCREEN", "plain", 0), setenv("DOTS", "made", 0);
+            setenv("SCREEN", "plain", 0);
             /* There the window server draws in up to 8 pieces, and without our change to libdispatch (rules.h) it soon waits for ever for one of them if it has fewer processors. */
             if (!strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) setenv("CPUS", "8", 0);
         }

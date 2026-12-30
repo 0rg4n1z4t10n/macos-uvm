@@ -5,7 +5,6 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
 
 - **New since 0.0.62:**
   - An app of the full macOS 27.3.1 can open on Recovery's start: pick Full, 27.3.1 and an app, and tick "Fast, on Recovery's start". The app then runs with its own files from the full system, but without the desktop and with few of macOS's services. In experiments on a real Mac Calculator, Notes and Terminal showed 2.3 to 2.7 s after the click, and TextEdit, Dictionary, Clock, Font Book, Stickies, Calendar, System Settings, Activity Monitor, Disk Utility, Automator and Weather drew their windows, Weather without data. Safari, Preview and Chess don't show a window yet. It needs the full 27.3.1 on the Mac, downloads nothing more, and takes about 0.1 GB.
-  - macOS 11's Recovery draws with two pixels for each point on a fine screen, in every release from 11.0.1 to 11.7.11. Its windows were coarse before. No further download, and the first window comes as fast as before.
   - Disk Utility of macOS 11 lists its disks. The list stayed empty.
   - The automatic tests no longer count these as faults: Safari under two paths, menus of apps that have only their own two, an error window with few colours, and Language Chooser of macOS 11, which waits for the installer.
   - The list of apps names those of a version before its download, taken from another release of the same macOS where that one isn't known.
