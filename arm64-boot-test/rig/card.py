@@ -2,7 +2,7 @@
 """card.py VERSION LIBRARY COMPAT OUT: what old/card.c makes for a macOS 11 on Apple silicon out of Apple's files, on Linux, as the app does it on a Mac.
 LIBRARY is old/card.c with what it needs, as a shared library. COMPAT is the folder compat of the branch about old versions, whose readers of whole updates are used here.
 Writes the SHA-256 of the three files to OUT/VERSION.files, and for a version that comes only as a whole update the plan of the pieces to read, for old/fetch. Runs nothing of Apple's, and writes only names, places and checksums."""
-import concurrent.futures, ctypes, hashlib, json, lzma, os, re, struct, subprocess, sys, time, zlib
+import concurrent.futures, ctypes, hashlib, json, lzma, os, re, struct, subprocess, sys, time, types, zlib
 
 version, library, compat, out = sys.argv[1:]
 here = os.path.dirname(os.path.abspath(__file__))
@@ -64,6 +64,37 @@ def finish(to, read, ctx):
     return [hashlib.sha256(open(to + f, "rb").read()).hexdigest() for f in FILES]
 
 
+class Held:
+    """The library cache for lifted.py, by READ(place, length)."""
+    def __init__(self, read):
+        self.way, self.got = read, {}
+
+    def read(self, at, n):
+        step, b = 1 << 16, b""
+        for i in range(at // step, (at + n - 1) // step + 1):
+            if i not in self.got:
+                self.got[i] = self.way(i * step, step)
+            b += self.got[i]
+        return b[at % step:at % step + n]
+
+    def text(self, at):
+        b = b""
+        while b"\0" not in b:
+            b += self.read(at + len(b), 256)
+        return b[:b.index(b"\0")].decode("latin1")
+
+
+def compare(to, read):
+    """Each lifted library against the cache, word by word, without old/lift.c's own reading."""
+    sys.modules["look"] = types.SimpleNamespace(volume=None)
+    import lifted
+    cache = lifted.Cache(Held(read))
+    old = "/System/Library/Extensions/AppleParavirtGPUMetal.bundle/Contents/Resources/libAppleParavirtCompilerPlugin.dylib"
+    for f in FILES[1:]:
+        _, n = lifted.check(cache, f if f in cache.images else old, open(to + f, "rb").read())
+        print("the same as in the cache:", os.path.basename(f), n)
+
+
 def from_image(to):
     lender = version if int(version.split(".")[1]) > 3 else "11.4"
     im, vol = volume(lender)
@@ -76,6 +107,12 @@ def from_image(to):
     assert f, "no library cache"
     sums = finish(to, ctypes.cast(c.volume_file_read, ctypes.c_void_p), ctypes.c_void_p(f))
     print(version, "read", im.read >> 20, "MB of its image")
+
+    def read(at, n):
+        b = ctypes.create_string_buffer(n)
+        assert c.volume_file_read(ctypes.c_void_p(f), ctypes.c_uint64(at), b, ctypes.c_size_t(n))
+        return b.raw
+    compare(to, read)
     return sums
 
 
@@ -163,6 +200,7 @@ def from_update(to):
     build(to + "/first", piece)
     f = READ(whole_cache)
     sums = finish(to + "/first", f, None)
+    compare(to + "/first", lambda at, n: raw[begin + at:begin + min(at + n, size)])
     plan.append("cache %d" % size)
     for i in sorted(touched):
         a = max(begin, i * each)
