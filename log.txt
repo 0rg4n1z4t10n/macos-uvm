@@ -1,0 +1,8 @@
+the bundle of 11.4 with 5 MB read
+11.1 read 59 MB of its image
+the same as in the cache: libAppleParavirtCompilerPluginIOGPUFamily.dylib {'names': 32, 'other words changed in __objc_imageinfo': 1, 'own': 7, 'pages kept': 70, 'plain sections': 3, 'unwinding': 2, 'code pages signed': 21, 'exports': 14}
+the same as in the cache: MetalSerializer {'names': 213, 'own': 722, 'texts': 2531, 'other words changed in __objc_imageinfo': 1, 'protocols': 30, 'other words changed in __objc_const': 20, 'pages kept': 1240, 'pages to a selector': 1620, 'selector loads': 1633, 'methods': 634, 'lists': 16, 'unwinding': 8, 'plain sections': 3, 'code pages signed': 69, 'exports': 20}
+11.1 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/MacOS/AppleParavirtGPUMetalIOGPUFamily 9039997a1f52ae9bb01d7e0b048df79fb4b36a4afeccac672c7919cee6f91010
+11.1 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/Resources/libAppleParavirtCompilerPluginIOGPUFamily.dylib 6e14faa24d932fc33837e9f81c7c74937a927465933613b51d4042e2f3280e91
+11.1 System/Library/PrivateFrameworks/MetalSerializer.framework/Versions/A/MetalSerializer d77d0ee303a648364347ad013735eaf9bb64ed38b3b40ac97030b8622b1a14e9
+ in 96 s
