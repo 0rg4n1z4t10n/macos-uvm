@@ -117,16 +117,20 @@ shared_files() { # FOLDER with all.pkg and shared
 
 # All of 10.14 or 10.15 on APFS: Apple's own installer does it all, in the recovery of that release.
 apple_disk() {
-  local to=apple/$version/full made= from=
+  local to=apple/$version/full made= from= disks=()
   [ -s "$to/boot-uuid" ] && [ -e "$to/apfs" ] && return
   recovery_ready || return
-  rm -rf "${to:?}"; mkdir -p "$to"
-  ./fetch.sh "$version" "$to/all.pkg" full && ./fetch.sh "$version" "$to/shared" rest || return
-  perl "$here/newdisk.pl" "$to/new.img" 134217728 && perl -e 'open my $f, "+>:raw", $ARGV[0] or die; print $f "UVM-SPARE"; truncate $f, 12 << 30 or die' "$to/spare.img" || return
-  copy "$made" results/window.img; system_disk install.sh; shared_files "$to" || return
-  WATCH_QUIET=1500 begin install 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img -s 9,ahci-hd,"$to/all.pkg" -s 10,ahci-hd,results/out.img -s 6,ahci-hd,"$to/spare.img" -s 7,ahci-hd,"$to/new.img"
-  rm -rf "$to/spare.img" "$to/shared"
-  grep -q 'UVM-INSTALL made' results/install.txt && touch "$to/apfs" && system_files "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/all.pkg"
+  if [ ! -e "$to/installed" ] || [ ! -s "$to/new.img" ]; then
+    rm -rf "${to:?}"; mkdir -p "$to"
+    ./fetch.sh "$version" "$to/all.pkg" full && ./fetch.sh "$version" "$to/shared" rest || return
+    perl "$here/newdisk.pl" "$to/new.img" 134217728 && perl -e 'open my $f, "+>:raw", $ARGV[0] or die; print $f "UVM-SPARE"; truncate $f, 12 << 30 or die' "$to/spare.img" || return
+    system_disk install.sh; shared_files "$to" || return
+    disks=(-s "9,ahci-hd,$to/all.pkg" -s "6,ahci-hd,$to/spare.img")
+  else system_disk install.sh; fi
+  copy "$made" results/window.img
+  WATCH_QUIET=1500 begin install 7200 "$from" results/window.img -s 8,ahci-hd,results/orders-system.img ${disks[@]+"${disks[@]}"} -s 10,ahci-hd,results/out.img -s 7,ahci-hd,"$to/new.img"
+  if grep -q 'The OS Install was successful' results/install.txt; then touch "$to/installed"; rm -rf "$to/spare.img" "$to/shared" "$to/all.pkg"; fi
+  grep -q 'UVM-INSTALL made' results/install.txt && touch "$to/apfs" && system_files "$to/new.img" "$to" && mv "$to/new.img" "$to/disk.img" && rm "$to/installed"
 }
 
 # A release of which Apple has no installer, but an update: the system it belongs on, a copy of it, and the update put on that by Apple's installer in the recovery below it.
@@ -170,7 +174,7 @@ main() {
   below=; [ "$system" = recovery ] || below=$(collect updates "$here/releases-intel.json"); below=${below%% *}
   [ -z "$below" ] || need=$((need + 4))
   [ -z "$below" ] || [ ! -s "apple/$below/full/boot-uuid" ] || need=14
-  [ -s "apple/$version/full/boot-uuid" ] && need=6
+  [ -s "apple/$version/full/boot-uuid" ] || [ -e "apple/$version/full/installed" ] && need=6
   keep=${UVM_TESTS_KEEP_GB:-16}
   [ "$(gb_free)" -ge $((need + keep)) ] || cannot "needs $need GB on the Mac's disk besides the $keep GB that stay free, $(gb_free) GB are free"
   [ -s "$KEYS" ] || cannot "no file with the two values of an Intel Mac's SMC"
