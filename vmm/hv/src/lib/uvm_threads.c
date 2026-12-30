@@ -119,6 +119,40 @@ stack_of(uint64_t cr3, uint64_t link, uint64_t saved[8])
 	return (false);
 }
 
+/* What a thread that ends a disk's use holds on to: things on its stack that have a name, as a file has, with their first bytes. */
+static void
+names(uint64_t cr3, uint64_t from, uint64_t to)
+{
+	uint64_t seen[64], p, q, thing[30];
+	char name[48];
+	int n = 0;
+
+	for (uint64_t at = from; at < to && n < 64; at += 8) {
+		bool known = false;
+		if (!get(cr3, at, &p, 8) || p & 7 || p < 0xffffff8000000000ull || text(p) || (p >= from && p < to))
+			continue;
+		for (int i = 0; i < n; i++)
+			known |= seen[i] == p;
+		if (known || !get(cr3, p, thing, sizeof(thing)))
+			continue;
+		seen[n++] = p;
+		for (int i = 0; i < 30; i++) {
+			size_t length = 0;
+			q = thing[i];
+			if (q < 0xffffff8000000000ull || text(q) || !get(cr3, q, name, sizeof(name)))
+				continue;
+			while (length < sizeof(name) && name[length] > ' ' && name[length] < 127)
+				length++;
+			if (length < 3 || length == sizeof(name) || name[length] != 0)
+				continue;
+			fprintf(stderr, "UVM-THREAD   0x%llx has at %d the name %s:", (unsigned long long)p, i * 8, name);
+			for (int j = 0; j < 30; j++)
+				fprintf(stderr, " %llx", (unsigned long long)thing[j]);
+			fprintf(stderr, "\n");
+		}
+	}
+}
+
 void
 uvm_threads_say(uint64_t cr3)
 {
@@ -141,9 +175,12 @@ uvm_threads_say(uint64_t cr3)
 			fprintf(stderr, "UVM-THREAD %d:", seen);
 			say(saved[7]);
 			frame[0] = saved[2];
-			for (int i = 0; i < 24 && get(cr3, frame[0], frame, 16) && text(frame[1]); i++)
+			int deep = 0;
+			for (; deep < 24 && get(cr3, frame[0], frame, 16) && text(frame[1]); deep++)
 				say(frame[1]);
 			fprintf(stderr, "\n");
+			if (deep > 12)
+				names(cr3, saved[1], saved[1] + STACK);
 			shown++;
 		}
 		if (!get(cr3, link + place, &link, 8))
