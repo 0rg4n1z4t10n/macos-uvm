@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, '../versions/compat/arm64'); sys.argv = ['update11.py', '11.6.8', '/tmp/drivers']; import update11; update11.whole.address = lambda v: '2022SummerFCS/patches/012-41533/DA0DD5F4-0CF0-4F3C-9841-597E312B3E12/com_apple_MobileAsset_MacSoftwareUpdate/9b6f01b37c1c75ce21729bef22eae20c98e28385.zip'; exec(open('../versions/compat/arm64/update11.py').read().split('__main__":')[1].replace('\n    ', '\n'), vars(update11))
+                                                                                                                                                                                                                                                                                                                                       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 4, in <module>
+  File "/home/runner/work/macos-uvm/macos-uvm/versions/compat/whole/../ci/library-cache.py", line 38, in __init__
+    self.fd = os.open(url, os.O_RDONLY)
+              ~~~~~~~^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '2022SummerFCS/patches/012-41533/DA0DD5F4-0CF0-4F3C-9841-597E312B3E12/com_apple_MobileAsset_MacSoftwareUpdate/9b6f01b37c1c75ce21729bef22eae20c98e28385.zip'
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 200, in <module>
+    sums = (from_update if releases[version]["recovery"]["from"] == "update" else from_image)(folder)
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 94, in from_update
+    subprocess.run([sys.executable, "-c", code % (os.path.dirname(update11), version, address, update11)], check=True, stdout=subprocess.DEVNULL)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-c', 'import sys; sys.path.insert(0, \'../versions/compat/arm64\'); sys.argv = [\'update11.py\', \'11.6.8\', \'/tmp/drivers\']; import update11; update11.whole.address = lambda v: \'2022SummerFCS/patches/012-41533/DA0DD5F4-0CF0-4F3C-9841-597E312B3E12/com_apple_MobileAsset_MacSoftwareUpdate/9b6f01b37c1c75ce21729bef22eae20c98e28385.zip\'; exec(open(\'../versions/compat/arm64/update11.py\').read().split(\'__main__":\')[1].replace(\'\\n    \', \'\\n\'), vars(update11))']' returned non-zero exit status 1.
