@@ -1,11 +1,11 @@
 name: macOS 11's files for the graphics card
 
-# Changing rig/card.py or old/card.c runs it: for each release of macOS 11, old/card.c on Linux with Apple's own files, read from Apple's server. Runs nothing of Apple's and keeps nothing of it:
+# Changing rig/card-run runs it: for each release of macOS 11 ("all"), those with a restore image ("image") or those that come only as a whole update ("update"), old/card.c on Linux with Apple's own files, read from Apple's server. Runs nothing of Apple's and keeps nothing of it:
 # checksums and places go to the log and to the branch vmm-logs/RUN-card-VERSION.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [.github/workflows/macos11-card.yml, arm64-boot-test/rig/card.py, arm64-boot-test/old/card.c, arm64-boot-test/old/lift.c, arm64-boot-test/old/corners.c]
+    paths: [arm64-boot-test/rig/card-run]
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: all
-        run: echo "all=$(jq -c '[.[] | select(.arch == "arm64" and (.version | startswith("11."))) | .version]' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
+        run: echo "all=$(jq -c --arg from "$(cat arm64-boot-test/rig/card-run)" '[.[] | select(.arch == "arm64" and (.version | startswith("11.")) and ($from == "all" or .recovery.from == $from)) | .version]' arm64-boot-test/releases.json)" >> "$GITHUB_OUTPUT"
 
   card:
     needs: versions

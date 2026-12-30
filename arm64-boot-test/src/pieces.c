@@ -504,32 +504,32 @@ long volume_copy(volume *v, const char *path, const char *to) {
 }
 
 typedef struct { uint64_t at, size, from; } extent;
-struct volume_file { volume *v; extent *all; size_t count, room; uint64_t size; };
+enum { UNPACKED = 64, STEP = 65536 };
+/* A compressed file's pieces of 64 KB lie in its resource fork, which RAW is about then. */
+struct volume_file {
+    volume *v;
+    extent *all;
+    size_t count, room;
+    uint64_t raw, size, turn;
+    unsigned kind;
+    uint64_t *place;
+    struct { uint64_t n, used; uint8_t *data; } kept[UNPACKED];
+};
+
 static bool note_extent(void *to, const entry *e) {
     volume_file *f = to;
     if (e->n_key < 16 || e->n_value < 16) return false;
     if (f->count == f->room) {
         extent *more = realloc(f->all, (f->room = f->room ? f->room * 2 : 64) * sizeof *more);
-        if (!more) return f->size = 0, true;
+        if (!more) return f->raw = 0, true;
         f->all = more;
     }
     f->all[f->count++] = (extent){le(e->key + 8, 8), le(e->value, 8) << 8 >> 8, le(e->value + 8, 8)};
     return false;
 }
 
-volume_file *volume_file_open(volume *v, const char *path) {
-    inode n = {0};
-    uint64_t id = find(v, path);
-    volume_file *f = calloc(1, sizeof *f);
-    if (!f || !id || records(v, id, INODE, take_inode, &n) < 0 || !n.there || n.mode >> 12 != 8 || n.flags & 0x20) return free(f), NULL;
-    f->v = v, f->size = n.size;
-    int bad = v->extents ? scan(v, v->extents, v->extents_direct, false, n.stream, note_extent, f, 0) : records(v, n.stream, EXTENT, note_extent, f);
-    return bad < 0 || !f->size ? volume_file_close(f), NULL : f;
-}
-
-bool volume_file_read(void *file, uint64_t at, void *to, size_t n) {
-    volume_file *f = file;
-    if (at > f->size || n > f->size - at) return false;
+static bool raw_read(volume_file *f, uint64_t at, void *to, size_t n) {
+    if (at > f->raw || n > f->raw - at) return false;
     for (uint8_t *out = to; n;) {
         size_t i = 0;
         while (i < f->count && (at < f->all[i].at || at - f->all[i].at >= f->all[i].size)) i++;
@@ -542,7 +542,78 @@ bool volume_file_read(void *file, uint64_t at, void *to, size_t n) {
     return true;
 }
 
+/* Where each piece begins and ends in the resource fork. */
+static bool places_of(volume_file *f) {
+    uint64_t pieces = (f->size + STEP - 1) / STEP, base = 0;
+    size_t each = f->kind == 4 ? 8 : 4, n = (size_t)pieces * each + (f->kind == 4 ? 0 : 4);
+    uint8_t head[4], *table = pieces && pieces < 1 << 20 ? malloc(n) : NULL;
+    f->place = table ? calloc((size_t)pieces, 16) : NULL;
+    bool ok = f->place;
+    if (ok && f->kind == 4) ok = raw_read(f, 0, head, 4), base = ((uint64_t)head[0] << 24 | head[1] << 16 | head[2] << 8 | head[3]) + 4;
+    ok = ok && raw_read(f, f->kind == 4 ? base + 4 : 0, table, n);
+    for (uint64_t i = 0; ok && i < pieces; i++) {
+        uint64_t at = le(table + each * i, 4), next = le(table + each * i + 4, 4);
+        f->place[2 * i] = base + at, f->place[2 * i + 1] = f->kind == 4 ? next : next - at;
+        ok = f->kind == 4 || next > at;
+    }
+    free(table);
+    return ok;
+}
+
 void volume_file_close(volume_file *f) {
-    if (f) free(f->all);
+    for (int i = 0; f && i < UNPACKED; i++) free(f->kept[i].data);
+    if (f) free(f->all), free(f->place);
     free(f);
+}
+
+volume_file *volume_file_open(volume *v, const char *path) {
+    inode n = {0};
+    uint64_t id = find(v, path), at;
+    volume_file *f = calloc(1, sizeof *f);
+    if (!f || !id || records(v, id, INODE, take_inode, &n) < 0 || !n.there || n.mode >> 12 != 8) return free(f), NULL;
+    f->v = v, f->size = f->raw = n.size, at = n.stream;
+    bool ok = true;
+    if (n.flags & 0x20) {
+        attribute about = {.name = "com.apple.decmpfs"}, fork = {.name = "com.apple.ResourceFork"};
+        ok = attribute_of(v, id, &about) && about.size >= 16;
+        if (ok) f->kind = (unsigned)le(about.data + 4, 4), f->size = le(about.data + 8, 8);
+        free(about.data);
+        ok = ok && f->kind && !(f->kind & 1) && records(v, id, XATTR, take_attribute, &fork) >= 0 && fork.there && !fork.data;
+        at = fork.stream, f->raw = fork.size;
+        free(fork.data);
+    }
+    ok = ok && (v->extents ? scan(v, v->extents, v->extents_direct, false, at, note_extent, f, 0) : records(v, at, EXTENT, note_extent, f)) >= 0 && f->raw && f->size && (!f->kind || places_of(f));
+    if (ok) return f;
+    volume_file_close(f);
+    return NULL;
+}
+
+static const uint8_t *piece_of(volume_file *f, uint64_t n) {
+    int old = 0;
+    for (int i = 0; i < UNPACKED; i++) {
+        if (f->kept[i].data && f->kept[i].n == n) return f->kept[i].used = ++f->turn, f->kept[i].data;
+        if (f->kept[i].used < f->kept[old].used) old = i;
+    }
+    uint64_t from = f->place[2 * n], packed = f->place[2 * n + 1], want = f->size - n * STEP < STEP ? f->size - n * STEP : STEP;
+    uint8_t *in = packed && packed <= 2 * STEP ? malloc((size_t)packed) : NULL, *out = in ? malloc(STEP) : NULL;
+    bool ok = out && raw_read(f, from, in, (size_t)packed) && unfold(f->kind, in, (size_t)packed, out, (size_t)want);
+    free(in);
+    if (!ok) return free(out), NULL;
+    free(f->kept[old].data);
+    f->kept[old].data = out, f->kept[old].n = n, f->kept[old].used = ++f->turn;
+    return out;
+}
+
+bool volume_file_read(void *file, uint64_t at, void *to, size_t n) {
+    volume_file *f = file;
+    if (!f->kind) return raw_read(f, at, to, n);
+    if (at > f->size || n > f->size - at) return false;
+    for (uint8_t *out = to; n;) {
+        const uint8_t *data = piece_of(f, at / STEP);
+        size_t in = (size_t)(at % STEP), some = STEP - in < n ? STEP - in : n;
+        if (!data) return false;
+        memcpy(out, data + in, some);
+        out += some, at += some, n -= some;
+    }
+    return true;
 }
