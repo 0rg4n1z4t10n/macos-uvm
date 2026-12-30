@@ -22,11 +22,13 @@ tr_fetch(u64 va, u8 *out, int n)
 }
 
 int
-main(void)
+main(int argc, char **argv)
 {
 	static const u8 first[] = { 0x66, 0xf2, 0xf3, 0x48, 0x0f, 0x0f, 0x0f, 0xc5, 0xc4, 0x67 };
 	unsigned long whole = 0, wrong = 0;
 
+	(void)argv;
+	tr_compat = argc > 1;
 	srandom(1);
 	for (long round = 0; round < 6000000; round++) {
 		int at = 0, map = (int)(random() % 4);

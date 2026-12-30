@@ -24,7 +24,7 @@ static bool pt_quiet(const Walk *w) {
     if (!plain && !swaps && !takes && !counts)
         return false;
     const u32 bytes = plain ? a.bytes : word >> 30 & 1 ? 8 : 4, rs = word >> 16 & 31, rt = word & 31, shift = (u32)(w->gpa & 7) * 8;
-    if (bytes < 4 || w->gpa & (bytes - 1))
+    if (bytes < 4 || w->gpa & (bytes - 1) || (plain && arm_address(word, &a) != c->far)) // the last: it began on the page before, and only its rest is here
         return false;
     const u64 mask = bytes == 8 ? ~0ULL : 0xFFFFFFFFULL, with = (rs == 31 ? 0 : c->x[rs]) & mask, value = (rt == 31 ? 0 : c->x[rt]) & mask;
     u64 *slot = (u64 *)RAM(w->gpa & ~7ULL), whole = __atomic_load_n(slot, __ATOMIC_RELAXED), old;

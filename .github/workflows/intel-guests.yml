@@ -51,6 +51,7 @@ jobs:
             clang -target x86_64-apple-macos10.9 -ffreestanding -O2 -fno-stack-protector -fno-builtin -mno-red-zone -c intel-guests/engine/test/$p.c -o "$RUNNER_TEMP/$p.o"
             "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld -static -platform_version macos 10.9 10.9 -e start "$RUNNER_TEMP/$p.o" -o kernels/$p
           done
+          intel-guests/engine/test/across-pages.sh kernels/across-pages
           intel-guests/engine/test/flags.sh 2500 "$GITHUB_RUN_ID" "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld kernels/flags
           intel-guests/engine/test/apart.sh 90 "$GITHUB_RUN_ID" "$(ls "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld)" kernels/apart
           get() { curl -fsSL --retry 3 -o "$RUNNER_TEMP/x.deb" "http://ports.ubuntu.com/pool/main/$1" && echo "$2 $RUNNER_TEMP/x.deb" | sha256sum -c --quiet && dpkg-deb -x "$RUNNER_TEMP/x.deb" "$RUNNER_TEMP/deb"; }
@@ -68,10 +69,13 @@ jobs:
           mkdir "$RUNNER_TEMP/starts"
           aarch64-linux-gnu-strip -o "$RUNNER_TEMP/starts/uvm-vmm-core" vmm/hv/build/uvm-vmm-core
           cp "$RUNNER_TEMP/tk/testkernel.kc" "$RUNNER_TEMP/starts/test-kernel.kc"
-          cp kernels/{init,pages,wide,moved,across,away,flags,apart,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
+          cp kernels/{init,pages,wide,moved,across,away,flags,apart,across-pages,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
           "$RUNNER_TEMP/engine/cc" -O2 -std=gnu11 -D_GNU_SOURCE -w -static -Iintel-guests/engine/linux/include -I"$RUNNER_TEMP/engine/include" \
             intel-guests/engine/test/covers.c vmm/hv/arm64/{interp,x87}.c "$RUNNER_TEMP"/engine/work/o/{translate,x86_decode,emit_int,emit_sse,emit_x87,recip_tables,api_atomics}.o \
             -fuse-ld=lld -lm -o "$RUNNER_TEMP/covers"
+          c=$RUNNER_TEMP/engine/work/source/Source/HybridHypervisor/Sources/CEngine
+          gcc -O2 -std=gnu11 -w -I"$RUNNER_TEMP/engine/include" -I"$c" intel-guests/engine/test/cut.c "$c/x86_decode.c" -o "$RUNNER_TEMP/cut"
+          "$RUNNER_TEMP/cut" && "$RUNNER_TEMP/cut" 32
       - uses: actions/upload-artifact@v4
         with: {name: covers, path: '${{ runner.temp }}/covers', retention-days: 14}
       - name: Start

@@ -1,6 +1,6 @@
 #!/bin/bash
 # starts.sh FOLDER: our kernels on the engine, on an emulated arm64 machine. FOLDER has uvm-vmm-core (arm64 Linux), test-kernel.kc, init, pages, wide, moved, across, flags,
-# mavericks.kernel and sequoia.kernel. Prints a line for each start; exits 1 if one of them doesn't get to its end.
+# across-pages, mavericks.kernel and sequoia.kernel. Prints a line for each start; exits 1 if one of them doesn't get to its end.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd) folder=$1 uuid=5a6b7c8d-0123-4567-89ab-cdef01234567 bad=0
 mkdir -p "$folder/log"
@@ -57,6 +57,14 @@ own() { # NAME PROGRAM PROCESSORS OPTIONS: a program of ours that counts what is
   if grep -q '^UVM-INIT wrong in all: 0' "$folder/log/$1.txt"; then echo "$1: good"; else echo "$1: failed"; tail -25 "$folder/log/$1.txt"; return 1; fi
 }
 
+pages() { # a kernel of ours that writes from one page into another that is a page table, or was one (across-pages.c)
+  local work; work=$(mktemp -d)
+  ln -s "$(realpath "$folder/uvm-vmm-core")" "$(realpath "$folder/across-pages")" "$work"
+  "$here/machine.sh" -t 100 "$work" "$vmm -c $1 -m 256M -f multiboot,across-pages 2>&1 | cat" > "$folder/log/across-pages-$1.txt" 2>&1
+  rm -rf "$work"
+  if grep -q '^UVM-INIT wrong in all: 0' "$folder/log/across-pages-$1.txt"; then echo "across-pages-$1: good"; else echo "across-pages-$1: failed"; tail -25 "$folder/log/across-pages-$1.txt"; return 1; fi
+}
+
 both() { # two commands side by side
   $1 & local first=$!
   $2 || bad=1
@@ -71,6 +79,7 @@ shared wide 4 wide || bad=1
 both "own flags flags 2" "own flags-exact flags 1 UVM_VMM_ENGINE_DENSE=0"
 both "own away away 4 UVM_VMM_ENGINE_OWN_MB=2" "own apart apart 4"
 moved || bad=1
+both "pages 1" "pages 4"
 # By itself, as some checks count what comes in a second.
 checks devices 1 'single-step|watchpoint|trap-nm|trap-xm|trap-gp-msr|mmio-lapic|pic-.*|handover-.*' 'skip=interrupts-with-msr-faults,handover-fresh-memory' || bad=1
 exit $bad
