@@ -119,37 +119,53 @@ stack_of(uint64_t cr3, uint64_t link, uint64_t saved[8])
 	return (false);
 }
 
-/* What a thread that ends a disk's use holds on to: things on its stack that have a name, as a file has, with their first bytes. */
-static void
-names(uint64_t cr3, uint64_t from, uint64_t to)
+static bool
+heap(uint64_t a)
 {
-	uint64_t seen[64], p, q, thing[30];
-	char name[48];
+	return (!(a & 7) && a >= 0xffffff8000000000ull && a < 0xfffffffffffff000ull && !text(a));
+}
+
+/* The names that a thing of N words holds, and up to DEPTH steps on. */
+static void
+names(uint64_t cr3, uint64_t top, uint64_t at, int n, int depth)
+{
+	uint64_t q;
+	char name[64];
+
+	for (int i = 0; i < n; i++) {
+		size_t length = 0;
+		if (!get(cr3, at + (uint64_t)i * 8, &q, 8) || q < 0xffffff8000000000ull || text(q))
+			continue;
+		while (length < sizeof(name) - 1 && get(cr3, q + length, name + length, 1) && name[length] >= ' ' && name[length] < 127)
+			length++;
+		if (length >= 3 && length < sizeof(name) - 1 && name[length] == 0)
+			fprintf(stderr, "UVM-THREAD   0x%llx: 0x%llx+%d %s\n", (unsigned long long)top, (unsigned long long)at, i * 8, name);
+		else if (depth > 0 && heap(q))
+			names(cr3, top, q, 64, depth - 1);
+	}
+}
+
+/* What a thread that ends a disk's use holds on to: the things that its stack points to. */
+static void
+things(uint64_t cr3, uint64_t from, uint64_t to)
+{
+	uint64_t seen[40], p, word;
 	int n = 0;
 
-	for (uint64_t at = from; at < to && n < 64; at += 8) {
+	for (uint64_t at = from; at < to && n < 40; at += 8) {
 		bool known = false;
-		if (!get(cr3, at, &p, 8) || p & 7 || p < 0xffffff8000000000ull || text(p) || (p >= from && p < to))
+		if (!get(cr3, at, &p, 8) || !heap(p) || (p >= from && p < to))
 			continue;
 		for (int i = 0; i < n; i++)
 			known |= seen[i] == p;
-		if (known || !get(cr3, p, thing, sizeof(thing)))
+		if (known || !get(cr3, p, &word, 8))
 			continue;
 		seen[n++] = p;
-		for (int i = 0; i < 30; i++) {
-			size_t length = 0;
-			q = thing[i];
-			if (q < 0xffffff8000000000ull || text(q) || !get(cr3, q, name, sizeof(name)))
-				continue;
-			while (length < sizeof(name) && name[length] > ' ' && name[length] < 127)
-				length++;
-			if (length < 3 || length == sizeof(name) || name[length] != 0)
-				continue;
-			fprintf(stderr, "UVM-THREAD   0x%llx has at %d the name %s:", (unsigned long long)p, i * 8, name);
-			for (int j = 0; j < 30; j++)
-				fprintf(stderr, " %llx", (unsigned long long)thing[j]);
-			fprintf(stderr, "\n");
-		}
+		fprintf(stderr, "UVM-THREAD   0x%llx at %llu:", (unsigned long long)p, (unsigned long long)(at - from));
+		for (int j = 0; j < 32; j++)
+			fprintf(stderr, " %llx", (unsigned long long)(get(cr3, p + (uint64_t)j * 8, &word, 8) ? word : 0));
+		fprintf(stderr, "\n");
+		names(cr3, p, p, 32, 1);
 	}
 }
 
@@ -180,7 +196,7 @@ uvm_threads_say(uint64_t cr3)
 				say(frame[1]);
 			fprintf(stderr, "\n");
 			if (deep > 12)
-				names(cr3, saved[1], saved[1] + STACK);
+				things(cr3, saved[1], saved[1] + 0x600);
 			shown++;
 		}
 		if (!get(cr3, link + place, &link, 8))
