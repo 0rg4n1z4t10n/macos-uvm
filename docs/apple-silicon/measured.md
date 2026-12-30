@@ -61,6 +61,16 @@ One and two pixels for each point, plain screen, from the click, starts in turns
 
 Typing twenty letters and four seconds of scrolling in 11.7.11: pictures come as often (25 or 26 a second), each takes 6 ms longer, and the window server needs 1.3 s of a processor for the scrolling instead of 0.3. The start disk on a disk instead of in memory costs macOS 11 about 0.05 s (5 pairs).
 
+11.7.11's Terminal with the graphics card, starts in turns with the plain screen (one pixel for each point), 30 December 2026, load 6 to 13, M5 Max:
+
+| Card | Starts | Plain screen, middle (range), ms | Card |
+|---|---|---|---|
+| one pixel for each point, all pixels of the screen | 7 each | 1149 (1124 to 1172) | 1203 (1175 to 1211) |
+| one pixel for each point, a quarter of the pixels | 7 each | the same | 1181 (1161 to 1193) |
+| two pixels for each point (`dot-pitch`) | 7 each | 1113 (1106 to 1556) | 1176 (1139 to 1194) |
+
+Four seconds of scrolling, one run each, the window server's processor time: plain screen 0.44 and 0.40 s, card with one pixel for each point 0.07 and 0.08 s, with two 0.10 s. Our own program beside it: 0.11 and 0.10 s, 0.04 s, 0.05 s.
+
 With the A12Z's registers answered inside the VM, 28 December 2026, 4 processors, each version in turns with a build without that change, the first start of each left out:
 
 | macOS | App | Starts | With, middle (range), ms | Without |
