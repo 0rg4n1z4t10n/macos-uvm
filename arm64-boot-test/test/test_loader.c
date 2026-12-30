@@ -1,3 +1,4 @@
+#include "../old/own_tree.h"
 #include "../src/dt.h"
 #include "../src/loader.h"
 #include <assert.h>
@@ -167,7 +168,18 @@ int main(void) {
     t = dt_parse(P(l.dt_pa), l.dt_size);
     assert(dt_get(dt_path(t, "product"), "device-colors")->len == 4);
     assert(rd(dt_get(dt_path(t, "vram"), "reg")->data) == m.ram_base + m.ram_size - 0x1000000 - l.vram_size && rd(dt_get(dt_path(t, "vram"), "reg")->data + 8) == l.vram_size);
+    blob apples = in.devicetree;
+    dt_node *own = own_tree(2);
+    in.devicetree = (blob){calloc(1, dt_size(own)), dt_size(own)}, in.fine = true;
+    dt_write(own, in.devicetree.data);
+    memcpy(in.kernel.data + 0x5301 + 22, "20.3", 4);
+    if (boot_place(&m, &in, ram, &l)) return fprintf(stderr, "macOS 11's tree: %s\n", l.error), 1;
+    t = dt_parse(P(l.dt_pa), l.dt_size);
+    assert(l.graphics[0].pa != l.graphics[1].pa && l.graphics[0].irq != l.graphics[1].irq && l.graphics[0].len == 0x10000 && r32(dt_get(dt_path(t, "arm-io/gfx"), "dot-pitch")->data) == FINE_SCREEN);
     in.graphics = false;
+    assert(!boot_place(&m, &in, ram, &l) && !dt_path(dt_parse(P(l.dt_pa), l.dt_size), "arm-io/gfx"));
+    in.devicetree = apples;
+    memcpy(in.kernel.data + 0x5301 + 22, "21.3", 4);
     assert(!boot_place(&m, &in, ram, &l));
     t = dt_parse(P(l.dt_pa), l.dt_size);
     const uint8_t *store = dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data;

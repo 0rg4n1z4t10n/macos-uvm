@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           cd arm64-boot-test
-          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_loader test/test_loader.c src/loader.c src/dt.c
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_loader test/test_loader.c src/loader.c src/dt.c old/own_tree.c
           ASAN_OPTIONS=detect_leaks=0 /tmp/test_loader
           clang -g -fsanitize=address,undefined -Wall -Wextra -Wno-unused-parameter -o /tmp/test_compared test/test_compared.c && /tmp/test_compared
           clang -Wall -Wextra -o /tmp/test_place test/test_place.c -lm && /tmp/test_place
