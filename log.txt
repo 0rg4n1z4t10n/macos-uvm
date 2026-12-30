@@ -1,0 +1,6 @@
+the cache lies in payload.002 with 2357854208 bytes
+11.6.7 again out of 53 pieces alone, with 78 MB read
+11.6.7 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/MacOS/AppleParavirtGPUMetalIOGPUFamily 55d4492b0b9726c12b50d5b54baa9ca4ef6878921d67beeb7769ee795a534741
+11.6.7 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/Resources/libAppleParavirtCompilerPluginIOGPUFamily.dylib 6e82d47f81ab4b22634d280c0667a27467569e52df92f9b5b9809d68f917b779
+11.6.7 System/Library/PrivateFrameworks/MetalSerializer.framework/Versions/A/MetalSerializer 5c210c25eeb5c4e14d5a0ff4710280aa78d478c2057bd7e3aa2cf3ef2f223d7f
+ in 329 s
