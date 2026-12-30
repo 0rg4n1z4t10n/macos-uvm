@@ -400,6 +400,7 @@ static int place(const char *dir, int cpus, const char *extra) {
     if (strstr(extra, "+pci")) m.ecam = 0x10000000, m.ecam_size = 0x10000000, m.pci_mem = 0x20000000, m.pci_mem_size = 0x8000000, m.msi_frame = 0x37000000;
     uint8_t *ram;
     boot_layout l;
+    old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
     NSString *args = [NSString stringWithFormat:strncmp(extra, "serial=0", 8) ? @"%s serial=3 -v wdt=-1 keepsyms=1 %s" : @"%s %s", BASE_ARGS, extra];
     bool base = make_room(&m, args.UTF8String);
     if (strstr(extra, "+safari")) also_trust(in_cache(@"system.img"));

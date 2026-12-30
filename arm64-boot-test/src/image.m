@@ -113,6 +113,8 @@ static int kernel_make(void) {
     if (old_machine) old_registers();
 #endif
     if (ram == MAP_FAILED || (old_machine ? old_boot_place : boot_place)(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
+    if (old_machine && l.darwin < 2004 && !old_swaps_taken && !strcmp(getenv("SCREEN") ?: "", "metal"))
+        return fprintf(stderr, "error: the borrowed graphics driver isn't the one that this kernel's shorter records for pictures were made to fit\n"), 1;
     if (!has_ssbs()) without_ssbs(ram, &l);
     if (!getenv("UVM_OWN_REGISTERS")) intel_programs(ram, &l);
 #if __arm64__

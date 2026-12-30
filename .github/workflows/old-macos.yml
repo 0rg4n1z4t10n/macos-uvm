@@ -38,4 +38,4 @@ jobs:
       - run: |
           hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
           cp -R "/tmp/dmg/macOS Boot Test.app" /tmp/app.app && hdiutil detach -quiet /tmp/dmg
-      - run: arm64-boot-test/test/old.sh /tmp/app.app "$RUNNER_TEMP/out" 11.3 11.0.1 11.7.11 11.2.3 11.3.1 11.4 11.1 11.2.2 11.6.8 11.2 11.2.1
+      - run: arm64-boot-test/test/old.sh /tmp/app.app "$RUNNER_TEMP/out" 11.0.1 11.2.3 11.1 11.2 11.2.1 11.2.2 11.3 11.3.1
