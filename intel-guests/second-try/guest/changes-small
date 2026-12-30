@@ -9,9 +9,10 @@ launchctl setenv __OSINSTALL_ENVIRONMENT 1
 launchctl setenv CI_DEFAULT_OPENCL_USAGE 0
 touch /var/run/rc.cdrom.done
 launchctl load -D system
-# As Apple's /etc/rc.install does, which doesn't run here: a keychain for root, from 10.14 on also one for the system.
+# As Apple's /etc/rc.install does, which doesn't run here: a keychain for root, from 10.14 on also one for the system. And as its macOS Utilities does,
+# a log-in to root's.
 export HOME=/var/root
-(sed -n '/^# Add and unlock a .*keychain/,/^$/p' /etc/rc.install | sh) > /dev/null 2>&1 &
+(sed -n '/^# Add and unlock a .*keychain/,/^$/p' /etc/rc.install | sh; /usr/local/uvm/uvm-show keychain; touch /private/var/tmp/uvm-keychain) > /dev/null 2>&1 &
 sleep 9999999
 RC
 part 5 /usr/local/uvm/uvm-show
