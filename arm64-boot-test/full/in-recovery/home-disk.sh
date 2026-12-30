@@ -1,5 +1,5 @@
 #!/bin/bash
-# home-disk.sh DEVICE [KEYCHAIN]: in the VM, makes the disk for /Users on an empty disk such as /dev/disk1, with an empty login keychain that `uvm-session keychain` made. folders.sh finds it by its name. The host gives each VM a clone.
+# home-disk.sh DEVICE [KEYCHAIN]: in the VM, makes the disk for /Users on an empty disk such as /dev/disk1, with an empty login keychain. folders.sh finds it by its name. The host gives each VM a clone.
 set -e
 apfs=/System/Library/Filesystems/apfs.fs/Contents/Resources user="/System/Library/User Template" at=/private/tmp/home-disk
 ls /dev/disk* > /private/tmp/before

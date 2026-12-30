@@ -7,7 +7,7 @@
 #include <sys/sysctl.h>
 
 /* The number goes up with what the disks hold. */
-#define MADE "2"
+#define MADE "3"
 #define VERSION_OF @"27.3.1"
 #define TOOLS "/usr/local/uvm"
 #define SYSTEM TOOLS "/system"
@@ -162,7 +162,9 @@ static bool first_look(void) {
     NSData *kept = good ? from_vm(@"exec cat /private/tmp/kept.tar", 60) : nil;
     good = good && kept.length > 1 << 20 && [kept writeToFile:at(@"kept.tar") atomically:YES] && put(vm, [file(@"home-disk.sh") dataUsingEncoding:NSUTF8StringEncoding], @"/private/tmp/home-disk.sh", @"755") &&
            in_vm(@"for d in 0 1 2 3 4 5 6 7 8 9; do [ -e /dev/rdisk$d ] && [ -z \"$(dd if=/dev/rdisk$d bs=65536 count=16 2>/dev/null | LC_ALL=C tr -d '\\0' | head -c 1)\" ] && break; done; ln -s /System/Volumes/FieldService/usr/local/uvm /usr/local/uvm 2> /dev/null; "
-                 "bash /private/tmp/home-disk.sh /dev/disk$d /Users/tester/Library/Keychains/login.keychain-db && sync", 60);
+                 /* The one that the session's first login makes doesn't open again with the password it was given. */
+                 "mkdir /private/tmp/new && chown 501 /private/tmp/new && HOME=/Users/tester USER=tester " TOOLS "/uvm-session in 501 tester /usr/bin/security create-keychain -p tester /private/tmp/new/login.keychain-db && "
+                 "bash /private/tmp/home-disk.sh /dev/disk$d /private/tmp/new/login.keychain-db && sync", 60);
     end(vm_run);
     return good || (wrong(@"what the first starts leave couldn't be kept"), false);
 }
