@@ -1,0 +1,8 @@
+the bundle of 11.4 with 5 MB read
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 198, in <module>
+    sums = (from_image if ADDRESS[version].endswith(".ipsw") else from_update)(folder)
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 76, in from_image
+    assert f, "no library cache"
+           ^
+AssertionError: no library cache
