@@ -10,6 +10,7 @@
  */
 #include <pthread.h>
 #include <time.h>
+#include <unistd.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -302,7 +303,7 @@ root_watch(void *unused)
 		cr3 = p != NULL && *p > KERNEL ? *p - KERNEL : 0;
 		if (cr3 != 0 && get(cr3, root_at, &root, 8) && heap(root))
 			held = place(cr3, root + IOCOUNT);
-		nanosleep(&(struct timespec){ 0, 100000 }, NULL);
+		usleep(100);
 	}
 	fprintf(stderr, "UVM-ROOT: the top folder is at 0x%llx, held %d times\n", (unsigned long long)root, *held);
 	for (;;) {
