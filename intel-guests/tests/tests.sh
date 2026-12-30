@@ -163,7 +163,7 @@ full_ready() {
   say "$name full: its files are there, now the first log-in"
   case $version in
     10.[789] | 10.[789][.-]* | 10.1[0-2]*) begin first 600 "$from" results/window.img; grep -q 'UVM-USER made' results/first.txt ;;
-    *) sed '/kernel-disk\|kextcache\|UVM-KERNEL/d' guest/full-first > guest/user; STEPS=user begin first 600 "$from" results/window.img; grep -q '^AGENT-END 0 ' results/steps-first.txt ;;
+    *) sed -E '/kernel-disk|kextcache|UVM-KERNEL/d' guest/full-first > guest/user; STEPS=user begin first 600 "$from" results/window.img; grep -q '^AGENT-END 0 ' results/steps-first.txt ;;
   esac
 }
 
