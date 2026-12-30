@@ -3,6 +3,7 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.65:** only the Intel part. In an Intel VM with several processors a write across two pages of memory could land in the wrong place and damage what was there. Results of Intel versions from 0.0.62 to 0.0.65 may have failures from that. The Recovery of 10.14 has a keychain again.
 - **New since 0.0.62:**
   - An app of the full macOS 27.3.1 can open on Recovery's start: pick Full, 27.3.1 and an app, and tick "Fast, on Recovery's start". The app then runs with its own files from the full system, but without the desktop and with few of macOS's services. In experiments on a real Mac Calculator, Notes and Terminal showed 2.3 to 2.7 s after the click, and TextEdit, Dictionary, Clock, Font Book, Stickies, Calendar, System Settings, Activity Monitor, Disk Utility, Automator and Weather drew their windows, Weather without data. Safari, Preview and Chess don't show a window yet. It needs the full 27.3.1 on the Mac, downloads nothing more, and takes about 0.1 GB.
   - Disk Utility of macOS 11 lists its disks. The list stayed empty.
