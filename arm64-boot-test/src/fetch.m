@@ -26,6 +26,7 @@ NSString *image_address(NSString *version) {
 }
 
 /* The release of macOS 11 that this is about. */
+static bool with_drivers;
 static NSString *old_version(void) { return getenv("UVM_MACOS") && old_known(@(getenv("UVM_MACOS"))) ? @(getenv("UVM_MACOS")) : nil; }
 
 bool other_macos(const char *name) {
@@ -39,8 +40,9 @@ bool other_macos(const char *name) {
         const char *secure = getenv("UVM_VMM_SECURE");
         setenv("UVM_RULES", "0", 1), setenv("ROOT", secure && !strcmp(secure, "1") ? "memory" : "disk", 0), setenv("ROOM", "512", 0);
         if (!strcmp(getenv("ROOT"), "disk")) setenv("WRITES", "/dev/null", 0);
-        if (old_plain_screen(@(version))) {
-            setenv("SCREEN", "plain", 0);
+        with_drivers = release_drivers(r);
+        setenv("SCREEN", with_drivers ? "metal" : "plain", 1);
+        if (!with_drivers) {
             /* There the window server draws in up to 8 pieces, and without our change to libdispatch (rules.h) it soon waits for ever for one of them if it has fewer processors. */
             if (!strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) setenv("CPUS", "8", 0);
         }
@@ -56,6 +58,7 @@ NSString *cache_dir(void) {
     NSString *base = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
     NSString *d = [base stringByAppendingPathComponent:@"macos-uvm-boot-test"];
     if (getenv("UVM_MACOS")) d = [[d stringByAppendingPathComponent:@"other-macos"] stringByAppendingPathComponent:@(getenv("UVM_MACOS"))];
+    if (with_drivers) d = [d stringByAppendingPathComponent:@"graphics"];
     [NSFileManager.defaultManager createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:nil];
     return d;
 }
@@ -64,6 +67,14 @@ NSString *in_cache(NSString *name) { return [cache_dir() stringByAppendingPathCo
 
 static NSURL *image;
 static uint64_t image_size, downloaded;
+
+void say_drivers(void) {
+    NSDictionary *r = old_version() ? release_named(old_version()) : nil;
+    NSString *from = release_drivers(r), *v = release_name(r);
+    if (from && [from isEqual:v]) printf("graphics: macOS %1$s's Recovery draws with the Mac's graphics card. Three files that it lacks for that come from the full macOS %1$s. OLD_GRAPHICS=off or the switch in the app's window turns this off\n", v.UTF8String);
+    else if (from) printf("graphics: macOS %1$s has no graphics driver for a VM and uses that of macOS %2$s, so this isn't macOS %1$s alone. OLD_GRAPHICS=off or the switch in the app's window turns this off\n", v.UTF8String, from.UTF8String);
+    else if (r) printf("graphics: the VM's processors draw, without the Mac's graphics card, and nothing of another system is used%s\n", release_drivers_tried(r) ? "" : ". No Mac has tried the graphics card with this release yet; OLD_GRAPHICS=on does");
+}
 
 uint64_t fetched_bytes(void) { return downloaded; }
 

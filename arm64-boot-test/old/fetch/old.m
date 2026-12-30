@@ -5,8 +5,10 @@
 #include <compression.h>
 #include <fcntl.h>
 #include <sys/mman.h>
+#include <sys/clonefile.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "../card.h"
 #include "../own_tree.h"
 #include "join.h"
 #include "old.h"
@@ -32,7 +34,6 @@ static const old_release *release_of(NSString *version) {
     return r;
 }
 bool old_known(NSString *version) { return release_of(version); }
-bool old_plain_screen(NSString *version) { const old_release *r = release_of(version); return r; }
 
 static const struct { const char *name, *text; } LISTS[] = {
 #include "old-lists.inc"
@@ -53,13 +54,17 @@ static NSData *unpack(NSData *in, size_t size, compression_algorithm way) {
 }
 
 /* 11.7.11 comes only as a whole update of 11.5 GB. Its files lie one after another in archives, packed in pieces that can be read alone. PLAN (made on Linux by compat/arm64/pieces11.py) says which pieces to read,
- * and where each file lies in them. Each file is compared with its hash there before it gets its name. Drivers lie in FOLDER without the folders above them, unless FULL is set. */
+ * and where each file lies in them. Each file is compared with its hash there before it gets its name. Drivers lie in FOLDER without the folders above them, unless FULL is set.
+ * Of a library cache the plan has only the pieces that are needed, and the rest of FOLDER/library-cache stays empty. */
 static bool from_update(NSString *plan, NSString *folder, bool full) {
-    NSMutableArray<NSArray<NSString *> *> *pieces = [NSMutableArray array], *files = [NSMutableArray array];
+    NSMutableArray<NSArray<NSString *> *> *pieces = [NSMutableArray array], *files = [NSMutableArray array], *some_parts = [NSMutableArray array];
+    int cache = -1;
     for (NSString *line in list_of(plan)) {
         NSArray<NSString *> *w = [line componentsSeparatedByString:@" "];
         if (w.count == 6 && [w[0] isEqual:@"piece"] && pieces.count == (NSUInteger)w[1].integerValue) [pieces addObject:w];
         if (w.count == 6 && [w[0] isEqual:@"file"]) [files addObject:w];
+        if (w.count == 5 && [w[0] isEqual:@"part"]) [some_parts addObject:w];
+        if (w.count == 2 && [w[0] isEqual:@"cache"] && (cache = open([folder stringByAppendingPathComponent:@"library-cache"].fileSystemRepresentation, O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0) ftruncate(cache, w[1].longLongValue);
     }
     typedef struct { int fd; NSUInteger first, at; uint64_t left; CC_SHA256_CTX hash; } part;
     part *parts = calloc(files.count + 1, sizeof *parts);
@@ -82,6 +87,10 @@ static bool from_update(NSString *plan, NSString *folder, bool full) {
         NSData *d = from ? image_bytes(from + (uint64_t)w[3].longLongValue, (uint64_t)w[4].longLongValue) : nil;
         if (d && d.length != size) d = unpack(d, size, COMPRESSION_LZMA);
         if (!d) return fprintf(stderr, "a piece of %s can't be read\n", w[2].UTF8String), false;
+        for (NSArray<NSString *> *p in some_parts) {
+            const uint64_t at = (uint64_t)p[2].longLongValue, n_part = (uint64_t)p[4].longLongValue;
+            if ((NSUInteger)p[1].integerValue == n && (at > size || n_part > size - at || pwrite(cache, (const uint8_t *)d.bytes + at, n_part, p[3].longLongValue) != (ssize_t)n_part)) return fprintf(stderr, "a part of the library cache can't be written\n"), false;
+        }
         for (NSUInteger i = 0; i < files.count; i++) {
             part *p = &parts[i];
             if (n < p->first || (n > p->first && !p->left) || (n == p->first && p->at > d.length)) continue;
@@ -103,6 +112,7 @@ static bool from_update(NSString *plan, NSString *folder, bool full) {
         }
     }
     free(parts);
+    if (cache >= 0) close(cache);
     printf("%d files out of %lu pieces\n", written, (unsigned long)pieces.count);
     return written && written == (int)files.count;
 }
@@ -151,7 +161,7 @@ static NSData *for_arm64e(NSData *d) {
     return nil;
 }
 
-/* An experiment, on request only: UVM_LEND names a release whose drivers of drivers-lent.txt join another release's kernel, in place of its own of the same name. */
+/* The drivers of drivers-lent.txt, from the folder LENT, join the kernel in place of the release's own of the same name. */
 static NSData *joined(NSString *disk, NSString *list, NSString *kernel_name, NSString *lent) {
     NSMutableArray *kept = [NSMutableArray array];
     NSArray<NSString *> *others = lent ? list_of(LENT) : nil;
@@ -239,14 +249,23 @@ static NSString *beside(NSString *path) {
     return nil;
 }
 
-static bool drivers_of(NSDictionary *pick, const old_release *r, NSString *disk, NSString *list) {
-    NSFileManager *files = NSFileManager.defaultManager;
+/* The full system in the image, of which only what is asked for gets fetched. BASE and U stay with it. */
+static volume *full_system(NSDictionary *pick, uint64_t *base, udif **u) {
     piece_lzfse = by_lzfse, piece_zlib = by_zlib;
     NSString *system = pick[@"OS"][@"Info"][@"Path"];
-    uint64_t base = system ? image_place(system) : 0;
-    udif *u = base ? udif_open(from_disk, &base, image_entries()[system][2].unsignedLongLongValue) : NULL;
-    volume *v = u ? volume_open(udif_read, u) : NULL;
-    if (!v) return fprintf(stderr, "the system in Apple's image can't be read\n"), false;
+    *base = system ? image_place(system) : 0;
+    *u = *base ? udif_open(from_disk, base, image_entries()[system][2].unsignedLongLongValue) : NULL;
+    volume *v = *u ? volume_open(udif_read, *u) : NULL;
+    if (!v) udif_close(*u), fprintf(stderr, "the system in Apple's image can't be read\n");
+    return v;
+}
+
+static bool drivers_of(NSDictionary *pick, const old_release *r, NSString *disk, NSString *list) {
+    NSFileManager *files = NSFileManager.defaultManager;
+    uint64_t base;
+    udif *u;
+    volume *v = full_system(pick, &base, &u);
+    if (!v) return false;
     NSMutableDictionary<NSString *, NSString *> *want = [@{r->kernel: [@"/System/Library/Kernels/" stringByAppendingString:r->kernel]} mutableCopy];
     for (NSString *line in list_of(list)) {
         NSArray<NSString *> *w = [line componentsSeparatedByString:@" "];
@@ -267,7 +286,9 @@ static bool drivers_of(NSDictionary *pick, const old_release *r, NSString *disk,
 
 int old_fetch(NSString *version) {
     const old_release *r = release_of(version);
-    NSString *mark = in_cache(@"complete.txt"), *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil];
+    NSString *mark = in_cache(@"complete.txt"), *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil], *from = release_drivers(release_named(version));
+    NSString *lender = [from isEqual:version] ? nil : from, *lent = lender ? in_cache(@"lent") : nil, *with = lender ? [@" with the graphics drivers of " stringByAppendingString:lender] : @"";
+    if (have && [have containsString:@" with the graphics drivers of "] != (lender != nil)) return fprintf(stderr, "error: the files in this folder are for a start with OLD_GRAPHICS=%s\n", lender ? "off" : "on"), -1;
     if (have) return printf("%s", have.UTF8String), 0;
     NSDictionary *about, *pick = r ? manifest_of(r, &about) : nil;
     if (!pick) return -1;
@@ -279,7 +300,6 @@ int old_fetch(NSString *version) {
         if (!d || ![d writeToFile:in_cache(name) atomically:YES]) return fprintf(stderr, "%s couldn't be fetched\n", name.UTF8String), -1;
     }
     if (r->pieces ? !from_update(r->pieces, disk, false) : !drivers_of(pick, r, disk, list)) return -1;
-    NSString *lender = getenv("UVM_LEND") ? @(getenv("UVM_LEND")) : nil, *lent = lender ? in_cache(@"lent") : nil;
     if (lender) {
         const old_release *from = release_of(lender);
         NSDictionary *other, *parts = from && !from->pieces ? manifest_of(from, &other) : nil;
@@ -290,7 +310,7 @@ int old_fetch(NSString *version) {
     dt_node *tree = own_tree(16);
     NSMutableData *t = [NSMutableData dataWithLength:dt_size(tree)];
     dt_write(tree, t.mutableBytes);
-    NSString *note = [NSString stringWithFormat:@"image version %@ build %@%@, %llu MB downloaded\n", about[@"ProductVersion"], about[@"ProductBuildVersion"], lender ? [@" with graphics drivers of " stringByAppendingString:lender] : @"", fetched_bytes() >> 20];
+    NSString *note = [NSString stringWithFormat:@"image version %@ build %@%@, %llu MB downloaded\n", about[@"ProductVersion"], about[@"ProductBuildVersion"], with, fetched_bytes() >> 20];
     if (![kernel writeToFile:in_cache(@"kernel.raw") atomically:YES] || ![t writeToFile:in_cache(@"devicetree.raw") atomically:YES]) return fprintf(stderr, "error: the kernel couldn't be joined\n"), -1;
     [NSFileManager.defaultManager removeItemAtPath:disk error:nil];
     if (lent) [NSFileManager.defaultManager removeItemAtPath:lent error:nil];
@@ -298,31 +318,89 @@ int old_fetch(NSString *version) {
     return [note writeToFile:mark atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
 }
 
-/* Only with SCREEN=metal, from the full system of the same release: the bundle through which programs draw with the graphics card, and its library cache, since that bundle needs a library that
- * recovery's cache lacks. */
-static bool with_card(const old_release *r) { return r && r->pieces && [r->version isEqual:@"11.7.11"] && !strcmp(getenv("SCREEN") ?: "", "metal"); }
-static NSString *const FULL_LISTS[] = {@"pieces-metal-11.7.11.txt", @"pieces-cache-11.7.11.txt"};
+static bool from_file(void *fd, uint64_t at, void *to, size_t n) { return pread(*(int *)fd, to, n, (off_t)at) == (ssize_t)n; }
+
+/* What the programs need to draw with the graphics card, into FOLDER by its path in the system: the Metal file of the release FROM, and two libraries out of the full system of R itself (../card.h).
+ * Each file has to be the one that rig/card.py made on Linux out of the same files of Apple's. */
+static bool card_parts(const old_release *r, NSString *from, NSString *folder) {
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSString *to = [folder stringByAppendingString:@".new"], *cache = [to stringByAppendingPathComponent:@"library-cache"];
+    NSMutableArray<NSArray<NSString *> *> *sums = [NSMutableArray array];
+    for (NSString *line in list_of(@"card-files.txt")) {
+        NSArray<NSString *> *w = [line componentsSeparatedByString:@" "];
+        if (w.count == 3 && [w[0] isEqual:r->version]) [sums addObject:w];
+    }
+    if (sums.count != 3) return fprintf(stderr, "error: what macOS %s needs for the graphics card isn't known\n", r->version.UTF8String), false;
+    [files removeItemAtPath:to error:nil], [files removeItemAtPath:folder error:nil];
+    [files createDirectoryAtPath:[to stringByAppendingPathComponent:@"System/Library/Extensions"] withIntermediateDirectories:YES attributes:nil error:nil];
+    char why[200] = "Apple's files can't be read";
+    bool ok = false;
+    if (r->pieces) {
+        int fd = from_update([NSString stringWithFormat:@"pieces-card-%@.txt", r->version], to, true) ? open(cache.fileSystemRepresentation, O_RDONLY) : -1;
+        ok = fd >= 0 && card_files(to.fileSystemRepresentation, from_file, &fd, why);
+        if (fd >= 0) close(fd);
+        unlink(cache.fileSystemRepresentation);
+    } else {
+        uint64_t base;
+        udif *u = NULL;
+        NSDictionary *about, *pick = manifest_of(release_of(from), &about);
+        volume *v = pick ? full_system(pick, &base, &u) : NULL;
+        ok = v && volume_copy(v, CARD_BUNDLE, [to stringByAppendingString:@CARD_BUNDLE].fileSystemRepresentation) > 0;
+        if (ok && ![from isEqual:r->version]) {
+            volume_close(v), udif_close(u);
+            pick = manifest_of(r, &about), v = pick ? full_system(pick, &base, &u) : NULL;
+        }
+        volume_file *f = ok && v ? volume_file_open(v, CARD_CACHE) : NULL;
+        ok = f && card_files(to.fileSystemRepresentation, volume_file_read, f, why);
+        if (f) volume_file_close(f);
+        if (v) volume_close(v), udif_close(u);
+    }
+    for (NSArray<NSString *> *w in ok ? sums : @[]) {
+        NSData *d = [NSData dataWithContentsOfFile:[to stringByAppendingPathComponent:w[1]]];
+        uint8_t hash[CC_SHA256_DIGEST_LENGTH];
+        CC_SHA256(d.bytes, (CC_LONG)d.length, hash);
+        NSMutableString *hex = [NSMutableString string];
+        for (size_t k = 0; k < sizeof hash; k++) [hex appendFormat:@"%02x", hash[k]];
+        if (!d || ![hex isEqual:w[2]]) ok = false, snprintf(why, sizeof why, "%s isn't as it should be", w[1].lastPathComponent.UTF8String);
+    }
+    if (!ok) return fprintf(stderr, "error: macOS %s's files for the graphics card: %s\n", r->version.UTF8String, why), false;
+    return [@"" writeToFile:[to stringByAppendingPathComponent:@"complete"] atomically:YES encoding:NSUTF8StringEncoding error:nil] && !rename(to.fileSystemRepresentation, folder.fileSystemRepresentation);
+}
+
+/* The same recovery system may be here for starts without these drivers, or with them. */
+static bool from_beside(void) {
+    NSString *here = cache_dir(), *other = [here.lastPathComponent isEqual:@"graphics"] ? here.stringByDeletingLastPathComponent : [here stringByAppendingPathComponent:@"graphics"];
+    if (getenv("UVM_CACHE")) return false;
+    for (NSString *n in @[@"base-trustcache.raw", @"base.dmg"]) {
+        NSString *to = in_cache(n);
+        unlink(to.fileSystemRepresentation);
+        if (clonefile([other stringByAppendingPathComponent:n].fileSystemRepresentation, to.fileSystemRepresentation, 0)) return false;
+    }
+    return printf("the recovery system is here already\n"), true;
+}
+
 int old_fetch_base(NSString *version) {
     const old_release *r = release_of(version);
     NSFileManager *files = NSFileManager.defaultManager;
-    NSString *full = in_cache(@"full"), *done = [full stringByAppendingPathComponent:@"complete"];
-    bool base = ![files fileExistsAtPath:in_cache(@"base.dmg")], more = with_card(r) && ![files fileExistsAtPath:done];
-    if (!base && !more) return 0;
-    NSDictionary *about, *pick = r ? manifest_of(r, &about) : nil;
-    if (!pick) return -1;
+    NSString *full = in_cache(@"full"), *from = release_drivers(release_named(version));
+    bool base = ![files fileExistsAtPath:in_cache(@"base.dmg")] && !from_beside(), more = from && ![files fileExistsAtPath:[full stringByAppendingPathComponent:@"complete"]];
+    NSDictionary *about, *pick = base && r ? manifest_of(r, &about) : nil;
     if (base) {
+        if (!pick) return -1;
         NSData *list = image_file(beside(pick[@"BaseSystemTrustCache"][@"Info"][@"Path"] ?: pick[@"StaticTrustCache"][@"Info"][@"Path"]));
         NSString *path = beside(pick[@"BaseSystem"][@"Info"][@"Path"]);
         if (!list || ![list writeToFile:in_cache(@"base-trustcache.raw") atomically:YES] || !path || image_save(@"base.dmg", path)) return -1;
     }
-    for (int i = 0; more && i < 2; i++) if (!from_update(FULL_LISTS[i], full, true)) return -1;
-    return !more || [@"" writeToFile:done atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
+    if (more && !card_parts(r, from, full)) return -1;
+    if (more) printf("the graphics drivers' files for programs are here, %llu MB downloaded\n", fetched_bytes() >> 20);
+    return 0;
 }
+
 NSArray<NSString *> *old_full_files(void) {
     NSMutableArray *all = [NSMutableArray array];
     NSString *full = in_cache(@"full");
-    if (!with_card(release_of(@(getenv("UVM_MACOS") ?: "")))) return all;
-    for (NSString *p in [NSFileManager.defaultManager enumeratorAtPath:full]) {
+    if (!release_drivers(release_named(@(getenv("UVM_MACOS") ?: "")))) return all;
+    for (NSString *p in [[NSFileManager.defaultManager subpathsAtPath:full] sortedArrayUsingSelector:@selector(compare:)]) {
         struct stat s;
         if ([p containsString:@"/"] && !stat([full stringByAppendingPathComponent:p].fileSystemRepresentation, &s) && S_ISREG(s.st_mode)) [all addObject:p];
     }

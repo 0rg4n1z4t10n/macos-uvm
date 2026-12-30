@@ -296,6 +296,7 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @property (class, readonly, strong) NSFileManager *defaultManager;
 - (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)p error:(NSError **)e;
 - (NSDirectoryEnumerator<NSString *> *)enumeratorAtPath:(NSString *)p;
+- (NSArray<NSString *> *)subpathsAtPath:(NSString *)p;
 - (BOOL)fileExistsAtPath:(NSString *)p;
 - (BOOL)fileExistsAtPath:(NSString *)p isDirectory:(BOOL *)d;
 - (BOOL)isReadableFileAtPath:(NSString *)p;

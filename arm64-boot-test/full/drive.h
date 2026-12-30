@@ -23,6 +23,7 @@ SHARED Run *start_with(NSString *program, NSArray<NSString *> *args, NSDictionar
     Run *r = [Run new];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
     [env removeObjectForKey:@"BASH_ENV"]; /* a script of ours would run it first */
+    env[@"OLD_GRAPHICS"] = getenv("OLD_GRAPHICS") ? @(getenv("OLD_GRAPHICS")) : nil;
     [env addEntriesFromDictionary:more];
     r.task = [NSTask new], r.log = log, r.from = now();
     r.task.executableURL = [NSURL fileURLWithPath:program];

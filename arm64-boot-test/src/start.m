@@ -31,7 +31,8 @@ static int usage(void) {
             "IMAGE is base.img of such a folder. VMDIR keeps system-id, serial.log, vmm.err, uvm-vmm.pid and vsock/.\n"
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
-            "          SCREEN=plain (with WINDOWS, for macOS 11.0 to 11.3: a screen without a graphics card, which the guest's processors draw),\n"
+            "          SCREEN=plain (with WINDOWS, for a macOS 11 whose base was made without graphics drivers: a screen without a graphics card, which the guest's processors draw),\n"
+            "          OLD_GRAPHICS=off (with --make-base: macOS 11 without the graphics drivers that it otherwise takes from macOS 11.4 or from its own full system; then SCREEN=plain. on: also in releases where no Mac has tried them),\n"
             "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
             "          WRITES (a file, relative to VMDIR, that keeps the guest's changes to IMAGE for its next start; without it IMAGE is read-only. It belongs to one IMAGE, made with ROOM.\n"
             "          /dev/null: the guest can write too, and nothing is kept),\n"
@@ -268,11 +269,23 @@ int start_vm(int argc, char **argv) {
     /* How macOS 11 draws for a fine screen, see two.h in window. */
     bool fine = plain && windows && !strcmp(setting("DOTS", ""), "made") && sscanf(setting("UVM_SCREEN", ""), "%dx%d@%d", &points[0], &points[1], &pixels) == 3 && pixels == 2;
     if (fine) args = [args stringByAppendingFormat:@" uvm.two=%dx%d", points[0], points[1]];
+    NSSize screen = {0, 0};
+    int dots = 1;
+    if (windows) {
+        /* The first question to macOS about its screens takes 25 ms, so the app, which knows the answer, passes it on. */
+        if (sscanf(setting("UVM_SCREEN", ""), "%lfx%lf@%d", &screen.width, &screen.height, &dots) != 3 && windows_possible())
+            screen = NSScreen.mainScreen.frame.size, dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
+        if (screen.width < 800 || screen.height < 600 || screen.width > 16384 || screen.height > 16384) screen = NSMakeSize(1440, 900);
+        if (plain && !fine) screen = NSMakeSize(1920, 1080); /* the display that macOS 11.0 to 11.3 make up for themselves, see mirror.h */
+        dots = dots == 2 && (!plain || fine) ? 2 : 1;
+    }
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
     static running r;
     old_machine = old_kernel(in_cache(@"kernel.raw").fileSystemRepresentation);
     if (old_machine) args = [args stringByAppendingFormat:@" uvm.clock=%lld", (long long)(wall_clock() * 1000)]; /* its kernel reads no clock chip that we have */
+    /* macOS 11's driver for the card looks here for how fine the screen is, in pixels per inch, and knows no other way. Without it a fine screen shows everything at half its size. */
+    if (old_machine && windows && !plain && dots == 2) args = [args stringByAppendingString:@" +arm-io/gfx/dot-pitch=254"];
     vm_defaults(&r.m, mb, cpus);
     r.m.minimal_tree = true;
     vm_pci(&r.m);
@@ -292,14 +305,6 @@ int start_vm(int argc, char **argv) {
     r.o = (vm_options){.quiet = true, .shared_keys = !own_keys, .ahead_mb = atoi(setting("MEMORY_AHEAD", windows && !secure ? "2048" : "0")), .all_key_calls = !strcmp(setting("KEY_CALLS", secure ? "all" : "needed"), "all"), .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add, .graphics = windows && !plain, .plain = windows && plain};
     r.serial = serial, r.dir = dir, r.told = told;
     if (windows) {
-        /* The first question to macOS about its screens takes 25 ms, so the app, which knows the answer, passes it on. */
-        NSSize screen = {0, 0};
-        int dots = 1;
-        if (sscanf(setting("UVM_SCREEN", ""), "%lfx%lf@%d", &screen.width, &screen.height, &dots) != 3 && windows_possible())
-            screen = NSScreen.mainScreen.frame.size, dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
-        if (screen.width < 800 || screen.height < 600 || screen.width > 16384 || screen.height > 16384) screen = NSMakeSize(1440, 900);
-        if (plain && !fine) screen = NSMakeSize(1920, 1080); /* the display that macOS 11.0 to 11.3 make up for themselves, see mirror.h */
-        dots = dots == 2 && (!plain || fine) ? 2 : 1;
         r.o.width = (int)screen.width * dots;
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;

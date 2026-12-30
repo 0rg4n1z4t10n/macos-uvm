@@ -64,7 +64,7 @@ static const struct { NSString *version; double disk; } full_disks[] = {{@"27.3.
     NSStackView *banner_row, *running;
     NSPopUpButton *open, *remote, *logs;
     NSSegmentedControl *kind_of_system;
-    NSButton *quick_start;
+    NSButton *quick_start, *graphics;
     NSSearchField *search;
     NSTableView *version_table, *app_table;
     NSTextView *text;
@@ -114,8 +114,13 @@ static double full_disk(NSString *v) {
     return 18;
 }
 
-/* The folder of a version's files. That of the first one also holds the others and the session's. */
-static NSString *folder_of(NSString *v) { return [v isEqual:FIRST] ? in_caches(@"") : [in_caches(@"other-macos") stringByAppendingPathComponent:v]; }
+/* The folder of a version's files for its next start, and the one with all of its files. That of the first one also holds the others and the session's. */
+static NSString *folder_of(NSString *v) { return in_caches(release_folder(release_named(v))); }
+static NSString *whole_folder(NSString *v) { return [v isEqual:FIRST] ? in_caches(@"") : [in_caches(@"other-macos") stringByAppendingPathComponent:v]; }
+
+/* Whether macOS 11's Recovery may use graphics drivers from elsewhere. Every program that this app starts goes by it. */
+#define DRIVERS_OFF @"OldGraphicsOff"
+static void take_drivers(void) { [NSUserDefaults.standardUserDefaults boolForKey:DRIVERS_OFF] ? setenv("OLD_GRAPHICS", "off", 1) : unsetenv("OLD_GRAPHICS"); }
 static BOOL has(NSString *v, NSString *file) { return !access([folder_of(v) stringByAppendingPathComponent:file].fileSystemRepresentation, R_OK); }
 static BOOL is_here(NSString *v) { return has(v, @"base.img") && has(v, @"base-recipe.txt") && has(v, @"complete.txt"); }
 
@@ -228,6 +233,13 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"quick", @"test
     if (full && full_gb(version) && !full_was_tried(version)) says = [says stringByAppendingString:full_alone(version) ? @" Its desktop and five of its apps have opened with this app, but its download hasn't been tried from start to end." : @" It hasn't been tried with this app yet. 26.6.2, 14.6.1, 13.6 and 12.6.1 have."];
     NSInteger row = app_table.selectedRow;
     quick_start.hidden = !full || ![version isEqual:FIRST] || row < 0 || row >= (NSInteger)choices.count || ![choices[(NSUInteger)row].what hasPrefix:@"/"];
+    NSDictionary *release = release_named(version);
+    NSString *drivers = release_drivers(release);
+    graphics.hidden = full || lacks || ![release_major(release) isEqual:@"11"] || release_is_intel(release);
+    graphics.enabled = release_drivers_tried(release);
+    graphics.state = drivers ? NSControlStateValueOn : NSControlStateValueOff;
+    graphics.toolTip = graphics.enabled ? @"For all versions of macOS 11. Off: the VM's processors draw, and nothing comes from another system." : @"No Mac has tried it with this version yet, so the VM's processors draw.";
+    if (!graphics.hidden && drivers) says = [says stringByAppendingFormat:[drivers isEqual:version] ? @" It draws on the Mac's graphics card, with three files from the full macOS %@." : @" It draws on the Mac's graphics card with the drivers of macOS %@, since it has none for a VM.", drivers];
     if (self.quick) says = [says stringByAppendingString:@" This app opens on Recovery's kernel with the full system's own files, for a user \"tester\" without a login. The first such start prepares that for about a minute and takes about 0.1 GB, the later ones show the app after 2 to 3 s."];
     else if (full && full_gb(version) && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
         says = [says stringByAppendingString:full_alone(version) ? @" This app opens alone, without the desktop, from a second disk that the first one of them makes, about 2 GB. Most of macOS's services are off then, so parts of an app may fail: location, calls, sharing, Siri." : @" This app opens on the full desktop. Without it, apps open in 27.3.1 only so far."];
@@ -237,6 +249,13 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"quick", @"test
     go.enabled = row >= 0 && row < (NSInteger)choices.count && choices[(NSUInteger)row].what.length;
     delete.enabled = !busy && here > 0.05;
     delete.title = [NSString stringWithFormat:@"Delete %@…", self.picked];
+}
+
+- (void)pickGraphics:(id)sender {
+    [NSUserDefaults.standardUserDefaults setBool:graphics.state == NSControlStateValueOff forKey:DRIVERS_OFF];
+    take_drivers();
+    [self fillVersions];
+    [self fillApps];
 }
 
 - (BOOL)quick { return !quick_start.hidden && quick_start.state == NSControlStateValueOn; }
@@ -258,7 +277,7 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"quick", @"test
         NSMutableDictionary *all = [NSMutableDictionary dictionary];
         for (NSDictionary *r in releases_all()) {
             NSString *v = release_name(r);
-            if (!access(folder_of(v).fileSystemRepresentation, F_OK)) all[v] = @(gb_in(folder_of(v), [v isEqual:FIRST]));
+            if (!access(whole_folder(v).fileSystemRepresentation, F_OK)) all[v] = @(gb_in(whole_folder(v), [v isEqual:FIRST]));
             if (!access(full_folder(v).fileSystemRepresentation, F_OK)) all[full_name(v)] = @(gb_in(full_folder(v), NO));
         }
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -511,6 +530,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     env[@"UVM_CLICK"] = [NSString stringWithFormat:@"%.3f", click];
     env[@"UVM_APP_START"] = [NSString stringWithFormat:@"%.3f", launched];
     env[@"UVM_STAMP"] = @"1";
+    env[@"OLD_GRAPHICS"] = [NSUserDefaults.standardUserDefaults boolForKey:DRIVERS_OFF] ? @"off" : nil;
     env[@"UVM_SCREEN"] = [NSString stringWithFormat:@"%.0fx%.0f@%d", NSScreen.mainScreen.frame.size.width, NSScreen.mainScreen.frame.size.height, NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1];
     if (title) env[@"UVM_SECONDS"] = @"0";
     t.environment = env;
@@ -681,7 +701,7 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
                                                    session ? @"\n\nA remote session is open. Files that one of its programs uses right now stay, but its next steps may need the others." : @""];
     [a addButtonWithTitle:@"Delete"];
     [a addButtonWithTitle:@"Cancel"];
-    if ([a runModal] == NSAlertFirstButtonReturn) [self start:full ? @[@"full", @"delete", v] : @[@"delete", v] title:[@"Delete, macOS " stringByAppendingString:name] version:name];
+    if ([a runModal] == NSAlertFirstButtonReturn) [self start:full ? @[@"full", @"delete", v] : @[@"delete", v, @"all"] title:[@"Delete, macOS " stringByAppendingString:name] version:name];
 }
 
 - (void)check:(id)sender { [self start:@[@"check"]]; }
@@ -879,7 +899,9 @@ static NSScrollView *scrolled(NSTableView *t, double high) {
     NSScrollView *left = scrolled(version_table, 220), *right = scrolled(app_table, 190);
     quick_start = [NSButton checkboxWithTitle:@"Fast, on Recovery's start" target:self action:@selector(describe)];
     quick_start.hidden = YES;
-    NSStackView *top = stack(@[kind_of_system, quick_start, search], NO), *column = stack(@[top, right], YES);
+    graphics = [NSButton checkboxWithTitle:@"On the graphics card" target:self action:@selector(pickGraphics:)];
+    graphics.hidden = YES;
+    NSStackView *top = stack(@[kind_of_system, quick_start, graphics, search], NO), *column = stack(@[top, right], YES);
     [left.widthAnchor constraintEqualToConstant:478].active = YES;
     [top.widthAnchor constraintEqualToAnchor:column.widthAnchor constant:0].active = YES;
     [right.widthAnchor constraintEqualToAnchor:column.widthAnchor constant:0].active = YES;
@@ -998,6 +1020,7 @@ static void make_menus(void) {
     jobs = [NSMutableArray array];
     asked = [NSMutableSet set];
     version = FIRST;
+    take_drivers();
     /* What an app that ended by force left behind. */
     [@"no\n" writeToFile:in_caches(@"disk-short") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     make_menus();

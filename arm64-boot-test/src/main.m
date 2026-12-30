@@ -68,10 +68,11 @@ void save_guest_clock_rate(uint64_t hz) {
 #define CARD_APART "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps|delete MACOS VERSION | full get|open|delete MACOS VERSION [APP] | tests FOLDER recovery:MACOS VERSION|full:MACOS VERSION... | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps MACOS VERSION | delete MACOS VERSION [all] | full get|open|delete MACOS VERSION [APP] | tests FOLDER recovery:MACOS VERSION|full:MACOS VERSION... | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
                     "       uvm-boot-test tunnel-set-up NAME | tunnel-remove | remote \"PUBLIC KEY\"\n"
+                    "       OLD_GRAPHICS=off starts macOS 11 without the graphics drivers that it takes from macOS 11.4 or from its own full system, and OLD_GRAPHICS=on with them where no Mac has tried that yet\n"
                     "       uvm-boot-test plan                         what each line of the report starts\n"
                     "       uvm-boot-test place DIR CPUS [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
@@ -392,6 +393,7 @@ static void write_symbols(const boot_layout *l, NSString *path) {
     [out writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
 }
 
+extern int old_swaps_taken;
 static int place(const char *dir, int cpus, const char *extra) {
     machine m = plain_machine(cpus);
     m.minimal_tree = !strstr(extra, "+full");
@@ -402,6 +404,7 @@ static int place(const char *dir, int cpus, const char *extra) {
     bool base = make_room(&m, args.UTF8String);
     if (strstr(extra, "+safari")) also_trust(in_cache(@"system.img"));
     if (load(&m, args.UTF8String, 3, strstr(extra, "+id") ? 0x123456789abcdef : 0, false, false, &ram, &l)) return 1;
+    printf("records for new pictures lengthened: %d\n", old_swaps_taken);
     key_calls_change(ram, &l, true, true);
     uint32_t stub[8] = {0xd2a00609, 0xd5181049, 0xd5033fdf, 0x580000a0, 0x580000de, 0xaa1f03e9, 0xd61f03c0, 0xd503201f};
     uint64_t stub_data[2] = {l.bootargs_pa, l.entry_pa};
@@ -981,6 +984,7 @@ static int open_app(const char *name) {
 
 /* All that a start of this version's recovery needs. */
 static int make_all(bool steps) {
+    say_drivers();
     if (fetch_all(nil)) return -1;
     if (steps) done_with("Apple's parts are here");
     if (prepare_kernel()) return -1;
@@ -1007,13 +1011,13 @@ static int get_version(void) {
     return bad;
 }
 
-/* Deletes one version's files, unless a VM or an experiment uses them. The first version's folder also holds the others and the session's. */
-static int delete_version(void) {
+/* Deletes one version's files, unless a VM or an experiment uses them. The first version's folder also holds the others and the session's, and that of a macOS 11 the one for its starts with graphics drivers. */
+static int delete_folder(NSString *at) {
     NSFileManager *files = NSFileManager.defaultManager;
-    NSString *at = in_cache(@"");
     NSArray *others = @[@"lab", @"other-macos", @"full-macos"], *stay = @[];
     if (!getenv("UVM_MACOS")) stay = [others arrayByAddingObjectsFromArray:@[@"lab-log.txt", @"vm-running", @"disk-short"]];
-    if (access(at.fileSystemRepresentation, F_OK)) return printf("deleted\n"), 0;
+    if (access(at.fileSystemRepresentation, F_OK)) return 0;
+    if ([files fileExistsAtPath:[at stringByAppendingPathComponent:@"graphics"]]) stay = [stay arrayByAddingObject:@"graphics"];
     for (NSString *f in others) if (![stay containsObject:f] && [files fileExistsAtPath:[at stringByAppendingPathComponent:f]]) return printf("error: this folder also holds other versions, so nothing was deleted\n"), 1;
     if (!use_none(at.fileSystemRepresentation)) return printf("error: a VM uses this version's files, so they stay\n"), 1;
     NSArray *all = [files contentsOfDirectoryAtPath:at error:nil];
@@ -1024,8 +1028,14 @@ static int delete_version(void) {
     for (NSString *f in all)
         if (![stay containsObject:f] && ![f hasPrefix:@".in-use"] && ![files removeItemAtPath:[at stringByAppendingPathComponent:f] error:nil]) return printf("error: %s couldn't be deleted\n", f.UTF8String), 1;
     if (!stay.count) [files removeItemAtPath:at error:nil];
-    printf("deleted\n");
     return 0;
+}
+/* With ALL a macOS 11 goes with and without its graphics drivers, else only what this setting starts. */
+static int delete_version(bool all) {
+    NSString *at = cache_dir(), *beside = nil;
+    if (all && !getenv("UVM_CACHE") && getenv("UVM_MACOS")) beside = [at.lastPathComponent isEqual:@"graphics"] ? at.stringByDeletingLastPathComponent : [at stringByAppendingPathComponent:@"graphics"];
+    if ([at.lastPathComponent isEqual:@"graphics"] || !beside ? delete_folder(at) || (beside && delete_folder(beside)) : delete_folder(beside) || delete_folder(at)) return 1;
+    return printf("deleted\n"), 0;
 }
 
 static int start_app(const char *name, const char *title, const char *start, bool full, bool screens, bool whole) {
@@ -1577,9 +1587,10 @@ int main(int argc, char **argv) {
             if (!strcmp(argv[2], "open")) return full_open(@(argv[3]), first, argc > 4 ? @(argv[4]) : nil);
             if (!strcmp(argv[2], "delete")) return full_delete(@(argv[3]), first);
         }
-        if (([cmd isEqual:@"get"] || [cmd isEqual:@"apps"] || [cmd isEqual:@"delete"]) && argc == 3) {
+        const bool all = argc == 4 && [cmd isEqual:@"delete"] && !strcmp(argv[3], "all");
+        if (([cmd isEqual:@"get"] || [cmd isEqual:@"apps"] || [cmd isEqual:@"delete"]) && (argc == 3 || all)) {
             if (!other_macos(argv[2])) return usage();
-            return [cmd isEqual:@"get"] ? get_version() : [cmd isEqual:@"delete"] ? delete_version() : say_apps();
+            return [cmd isEqual:@"get"] ? get_version() : [cmd isEqual:@"delete"] ? delete_version(all) : say_apps();
         }
         if ([cmd isEqual:@"tests"] && argc > 3) {
             NSMutableArray *words = [NSMutableArray array];

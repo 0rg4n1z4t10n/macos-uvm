@@ -20,7 +20,7 @@
     NSOutlineView *list;
     NSSegmentedControl *kind;
     NSTextField *sum, *state;
-    NSButton *run, *go_on, *results, *keep;
+    NSButton *run, *go_on, *results, *keep, *both;
 }
 
 static NSString *gb(double n) { return [NSString stringWithFormat:n < 9.95 ? @"%.1f GB" : @"%.0f GB", n]; }
@@ -58,7 +58,8 @@ static NSUserDefaults *kept(void) { return NSUserDefaults.standardUserDefaults; 
 - (NSArray<NSString *> *)parts {
     NSMutableArray *chosen = [NSMutableArray array], *parts = [NSMutableArray array];
     for (NSDictionary *r in releases_all()) if ([picked containsObject:release_name(r)]) [chosen addObject:r];
-    for (NSDictionary *r in releases_in_turn(chosen)) if (self.recovery && !release_lacks(r, false)) [parts addObject:[@"recovery:" stringByAppendingString:release_name(r)]];
+    for (NSDictionary *r in releases_in_turn(chosen)) if (self.recovery && !release_lacks(r, false))
+        for (NSString *how in both.state == NSControlStateValueOn && [release_major(r) isEqual:@"11"] && !release_is_intel(r) ? @[@"graphics:", @"plain:", @"turns:"] : @[@"recovery:"]) [parts addObject:[how stringByAppendingString:release_name(r)]];
     for (NSDictionary *r in releases_in_turn(chosen)) if (self.full && !release_lacks(r, true)) [parts addObject:[@"full:" stringByAppendingString:release_name(r)]];
     return parts;
 }
@@ -72,8 +73,9 @@ static BOOL there(NSString *file) { return !access(file.fileSystemRepresentation
     for (NSString *p in self.parts) {
         const bool full = [p hasPrefix:@"full:"];
         NSDictionary *r = release_named([p componentsSeparatedByString:@":"][1]);
-        full ? fulls++ : recoveries++, tools = tools || (full && !release_is_intel(r));
-        download += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(r, full);
+        const bool again = [p hasPrefix:@"plain:"] || [p hasPrefix:@"turns:"];
+        full ? fulls++ : again ? 0 : recoveries++, tools = tools || (full && !release_is_intel(r));
+        download += again ? 0 : release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(r, full);
     }
     if (tools) most += 7;
     struct statfs s;
@@ -92,12 +94,13 @@ static BOOL there(NSString *file) { return !access(file.fileSystemRepresentation
     results.enabled = there([folder stringByAppendingPathComponent:@"report.md"]);
     keep.enabled = there([folder stringByAppendingPathComponent:@"macos-boot-test-results.zip"]);
     state.stringValue = doing ? [@"Now: " stringByAppendingString:doing] : through ? @"The last run is through." : begun ? @"The last run was stopped. Go On takes it up where it was." : @"";
-    kind.enabled = list.enabled = !doing;
+    kind.enabled = list.enabled = both.enabled = !doing;
 }
 
 - (void)changed {
     [kept() setObject:picked.allObjects forKey:@"testsVersions"];
     [kept() setInteger:kind.selectedSegment forKey:@"testsKind"];
+    [kept() setBool:both.state == NSControlStateValueOn forKey:@"testsBoth"];
     [list reloadData];
     [self update];
 }
@@ -126,6 +129,16 @@ static BOOL there(NSString *file) { return !access(file.fileSystemRepresentation
             if (b.tag == 1) break;
         }
     [self changed];
+}
+
+/* Those that take their graphics drivers from another release. */
+- (void)pickBorrowers:(id)sender {
+    [picked removeAllObjects];
+    for (NSDictionary *r in releases_all())
+        if ([release_major(r) isEqual:@"11"] && !release_is_intel(r) && [(NSString *)r[@"version"] componentsSeparatedByString:@"."][1].intValue < 4) [picked addObject:release_name(r)];
+    kind.selectedSegment = 0, both.state = NSControlStateValueOn;
+    [self changed];
+    for (Group *g in groups) if ([g.name isEqual:@"11"]) [list expandItem:g];
 }
 
 - (void)start:(id)sender {
@@ -224,6 +237,8 @@ static NSStackView *row(NSArray<NSView *> *left, NSArray<NSView *> *right) {
     [scroll.heightAnchor constraintGreaterThanOrEqualToConstant:220].active = YES;
     kind = [NSSegmentedControl segmentedControlWithLabels:@[@"Recovery", @"Full", @"Both"] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(pickKind:)];
     kind.selectedSegment = MAX(0, MIN(2, [kept() integerForKey:@"testsKind"]));
+    both = [NSButton checkboxWithTitle:@"macOS 11 with and without its graphics drivers, and both in turns" target:self action:@selector(pickKind:)];
+    both.state = [kept() boolForKey:@"testsBoth"] ? NSControlStateValueOn : NSControlStateValueOff;
     sum = words(@""), state = words(@"");
     run = [self button:@"Start" action:@selector(start:) tag:0];
     go_on = [self button:@"Go On" action:@selector(goOn:) tag:0];
@@ -232,7 +247,7 @@ static NSStackView *row(NSArray<NSView *> *left, NSArray<NSView *> *right) {
     NSArray<NSView *> *all = @[
         words(@"Starts each version that you pick, opens each of its apps, lets some do a small job, and writes down what works. It needs nobody and shows no windows. The Mac stays awake meanwhile. "
                "Each version's files are deleted after its turn, unless they were here before. A run that is stopped goes on later where it was."),
-        row(@[kind], @[[self button:@"Newest of Each Major Release" action:@selector(quick:) tag:1], [self button:@"All" action:@selector(quick:) tag:2], [self button:@"None" action:@selector(quick:) tag:0]]), scroll, sum, state,
+        row(@[kind], @[[self button:@"Newest of Each Major Release" action:@selector(quick:) tag:1], [self button:@"All" action:@selector(quick:) tag:2], [self button:@"None" action:@selector(quick:) tag:0]]), row(@[both], @[[self button:@"11.0.1 to 11.3.1" action:@selector(pickBorrowers:) tag:0]]), scroll, sum, state,
         row(@[results, keep], @[go_on, run])];
     NSStackView *whole = [NSStackView stackViewWithViews:all];
     whole.orientation = NSUserInterfaceLayoutOrientationVertical, whole.alignment = NSLayoutAttributeLeading, whole.spacing = 12;

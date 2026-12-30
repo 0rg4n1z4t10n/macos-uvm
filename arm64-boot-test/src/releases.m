@@ -57,6 +57,23 @@ NSString *intel_keys(void) {
     return nil;
 }
 
+static bool is(const char *name, const char *value) { return getenv(name) && !strcmp(getenv(name), value); }
+
+/* Those whose window server and Terminal drew with these drivers on a real Mac. */
+bool release_drivers_tried(NSDictionary *r) { return [@[@"11.0.1", @"11.2.3", @"11.3", @"11.7.11"] containsObject:release_name(r)] && !release_is_intel(r); }
+
+NSString *release_drivers(NSDictionary *r) {
+    if (![release_major(r) isEqual:@"11"] || release_is_intel(r) || !old_ready(r) || is("OLD_GRAPHICS", "off") || is("SCREEN", "plain")) return nil;
+    if (!is("OLD_GRAPHICS", "on") && (!release_drivers_tried(r) || is("UVM_VMM_SECURE", "1"))) return nil;
+    return [(NSString *)r[@"version"] componentsSeparatedByString:@"."][1].intValue < 4 ? @"11.4" : r[@"version"];
+}
+
+NSString *release_folder(NSDictionary *r) {
+    if ([release_name(r) isEqual:@"27.3.1"]) return @"";
+    NSString *own = [@"other-macos" stringByAppendingPathComponent:release_name(r)];
+    return release_drivers(r) ? [own stringByAppendingPathComponent:@"graphics"] : own;
+}
+
 NSString *release_unopened(NSDictionary *r, bool full) {
     NSDictionary *part = r[full ? @"full" : @"recovery"];
     return release_is_intel(r) && ![part[@"from"] isEqual:@"none"] ? @"it's for Intel Macs, and for now only the automatic tests start those" : release_lacks(r, full);
@@ -83,7 +100,7 @@ double release_download(NSDictionary *r, bool full) {
 
 double release_disk(NSDictionary *r, bool full) {
     if (release_is_intel(r)) return !full ? 6 : [release_major(r) componentsSeparatedByString:@"."].lastObject.intValue < 13 ? 25 : 36;
-    return full ? 26 : 5 + release_download(r, false);
+    return full ? 26 : ([release_major(r) isEqual:@"11"] ? 9 : 5) + release_download(r, false);
 }
 
 double release_minutes(NSDictionary *r, bool full) { return release_is_intel(r) ? full ? 60 : 12 : full ? 55 : 6; }

@@ -61,12 +61,24 @@ static void keep(NSDictionary *d) {
     if (f) fputs(s.UTF8String, f), fclose(f);
 }
 
-/* A VM at work for one part. */
+/* A VM at work for one part. Its kind is recovery or full. For macOS 11's Recovery it can also be graphics or plain, with and without the graphics drivers whatever is set, and turns, which compares the two. */
 typedef struct { __unsafe_unretained NSString *kind, *version; } part;
+static bool compares(part p) { return [@[@"graphics", @"plain", @"turns"] containsObject:p.kind]; }
+static void take_drivers(part p) {
+    static NSString *set;
+    if (!set) set = @(getenv("OLD_GRAPHICS") ?: "");
+    if (compares(p)) setenv("OLD_GRAPHICS", [p.kind isEqual:@"plain"] ? "off" : "on", 1);
+    else if (set.length) setenv("OLD_GRAPHICS", set.UTF8String, 1);
+    else unsetenv("OLD_GRAPHICS");
+}
 static Run *vm_run;
 static NSString *vm_dir;
 static int vm_count;
-static NSString *name_of(part p) { return [p.kind isEqual:@"full"] ? [@"full-" stringByAppendingString:p.version] : p.version; }
+/* A Recovery that draws with graphics drivers from elsewhere says so in its name: 11.3+graphics-11.4. */
+static NSString *name_of(part p) {
+    NSString *from = [p.kind isEqual:@"full"] ? nil : release_drivers(release_named(p.version));
+    return [p.kind isEqual:@"full"] ? [@"full-" stringByAppendingString:p.version] : from ? [NSString stringWithFormat:@"%@+graphics-%@", p.version, from] : p.version;
+}
 
 static void vm_stop(void) { end(vm_run), vm_run = nil, vm_dir = nil; }
 
@@ -150,6 +162,7 @@ static void take_picture(part p, NSDictionary *app, bool job, NSString *to) {
     NSString *of = [NSString stringWithFormat:@"%@/pictures/%@%@.jpg", work(p), text(app[@"name"]), job ? @"-task" : @""];
     int is = vm_dir ? inside(vm_dir, [@"cat " stringByAppendingString:quoted(of)], nil, 20, d) : LOST;
     if (!is && d.length > 100) [d writeToFile:to atomically:YES];
+    if (!is && compares(p)) run_tool(@[@"/usr/bin/sips", @"-Z", @"1300", to], NULL); /* many of them go into one file */
     else printf("no picture of %s: %d, %lu bytes\n", text(app[@"name"]).UTF8String, is, (unsigned long)d.length);
 }
 
@@ -223,7 +236,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
         is = judged(tries.lastObject);
         /* A part of the system that lies among the apps and only does something when it's called. */
         if ([tries.lastObject isEqual:@"ended by itself"] && ![(NSNumber *)l[@"status"] intValue] && [[text(app[@"path"]) stringByDeletingLastPathComponent] isEqual:@"/System/Library/CoreServices"]) is = @"needs", l[@"note"] = @"a part of the system that waits to be called";
-        if (![is isEqual:@"passed"] || i) take_picture(p, app, job, at(picture));
+        if (![is isEqual:@"passed"] || i || compares(p)) take_picture(p, app, job, at(picture));
         if (![is isEqual:@"failed"]) break;
     }
     if (tries.count == 2 && [is isEqual:@"passed"]) is = @"unsteady";
@@ -232,7 +245,7 @@ static bool one_app(part p, NSDictionary *app, bool job) {
     if (!job && lacks && [is isEqual:@"failed"] && [@[@"no window", @"draws nothing", @"ended by itself"] containsObject:tries.lastObject]) is = @"needs", l[@"note"] = [NSString stringWithFormat:@"%@: %@", tries.lastObject, lacks];
     else if (!job && [tries.lastObject isEqual:@"no window"] && has_job(p, app)) is = @"passed", l[@"note"] = @"no window of its own as long as it has no file, so its small job counts";
     if ([is isEqual:@"failed"] && [tries.lastObject isEqual:@"ended by itself"] && ([text(l[@"said"]) containsString:@"not in dyld cache"] || [text(l[@"said"]) containsString:@"missing weak symbol"])) is = @"needs", l[@"note"] = @"a library that isn't in this system";
-    if ([is isEqual:@"passed"] || [is isEqual:@"needs"]) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
+    if (([is isEqual:@"passed"] || [is isEqual:@"needs"]) && !compares(p)) [NSFileManager.defaultManager removeItemAtPath:at(picture) error:nil];
     Line *k = [@{@"part": name_of(p), @"what": job ? @"job" : @"app", @"app": text(app[@"name"]), @"path": text(app[@"path"]), @"result": is, @"verdicts": tries, @"seen": seen_in(l), @"took": l[@"took"]} mutableCopy];
     for (NSString *n in @[@"ms to window", @"ms to picture", @"log", @"colors", @"size"]) if (l[n]) k[n] = l[n];
     if (!access(at(picture).fileSystemRepresentation, R_OK)) k[@"picture"] = picture.lastPathComponent;
@@ -252,7 +265,7 @@ static NSString *cache(void) {
 
 static bool here(part p) {
     NSString *first = cache();
-    NSString *d = [p.kind isEqual:@"full"] ? [NSString stringWithFormat:@"%@/full-macos/%@/user.img", first, p.version] : [p.version isEqual:@"27.3.1"] ? [first stringByAppendingPathComponent:@"complete.txt"] : [NSString stringWithFormat:@"%@/other-macos/%@/complete.txt", first, p.version];
+    NSString *d = [p.kind isEqual:@"full"] ? [NSString stringWithFormat:@"%@/full-macos/%@/user.img", first, p.version] : [p.version isEqual:@"27.3.1"] ? [first stringByAppendingPathComponent:@"complete.txt"] : [NSString stringWithFormat:@"%@/%@/complete.txt", first, release_folder(release_named(p.version))];
     return !access(d.fileSystemRepresentation, F_OK);
 }
 
@@ -311,8 +324,83 @@ static bool intel_part(part p, NSDictionary *release) {
     return true;
 }
 
+/* The window server's processor time while Terminal shows 250 lines, one after the other, in hundredths of a second, or -1. */
+static int scrolling(void) {
+    NSMutableData *out = [NSMutableData data];
+    NSString *line = @"export __OSINSTALL_ENVIRONMENT=1 HOME=/var/root UVM_LOOK=1; cd /; b=$(ls /dev/ttys0* 2> /dev/null); A=/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal\n"
+                      "/Volumes/layer-1/bin/uvm-where --run $A > /dev/null 2>&1 &\n"
+                      "n=0; while [ $n -lt 100 ] && [ \"$(ls /dev/ttys0* 2> /dev/null)\" = \"$b\" ]; do n=$((n + 1)); sleep 0.1; done; sleep 2\n"
+                      "T=$(ls -t /dev/ttys0* | head -1); s() { ps -axo time,comm | sed -n 's/^ *\\([0-9]*\\):\\([0-9]*\\)[.]\\([0-9]*\\) .*WindowServer$/\\1 \\2 \\3/p' | head -1; }\n"
+                      "f=$(s); n=0; while [ $n -lt 250 ]; do n=$((n + 1)); echo \"$n the quick brown fox jumps over the lazy dog, and the window server moves every line above it\"; sleep 0.01; done > $T; sleep 0.5; echo \"$f $(s)\"\n";
+    if (inside(vm_dir, line, nil, 60, out)) return -1;
+    int m[2], s[2], h[2];
+    NSString *all = [[NSString alloc] initWithData:out encoding:NSUTF8StringEncoding];
+    return sscanf(all.UTF8String ?: "", "%d %d %d %d %d %d", &m[0], &s[0], &h[0], &m[1], &s[1], &h[1]) == 6 ? (m[1] - m[0]) * 6000 + (s[1] - s[0]) * 100 + h[1] - h[0] : -1;
+}
+
+/* Starts of macOS 11's Recovery with and without the graphics drivers in turns. The first round only warms up. */
+#define ROUNDS 8
+static bool in_turns(part p) {
+    NSString *whole = [@"turns-" stringByAppendingString:p.version];
+    say([NSString stringWithFormat:@"tests: %@ with and without the graphics card, in turns", p.version]);
+    for (int i = 0; i < ROUNDS; i++)
+        for (NSString *kind in @[@"graphics", @"plain"]) @autoreleasepool {
+            part one = {kind, p.version};
+            take_drivers(one);
+            NSString *name = name_of(one), *round = [NSString stringWithFormat:@"%d", i];
+            if (is_done(lines_of(at(@"steps.jsonl")), name, @"turn", round)) continue;
+            if (!here(one)) return keep(@{@"part": whole, @"what": @"end", @"result": @"left out", @"seen": [name stringByAppendingString:@" isn't here"]}), true;
+            int answer = 0, screen = 0;
+            NSString *bad = vm_begin(one, &answer, &screen);
+            if (stopped) return false;
+            Line *l = [@{@"part": name, @"what": @"turn", @"path": round, @"result": bad ? @"failed" : @"passed", @"ms": @(answer), @"screen": @(screen), @"seen": bad ?: @""} mutableCopy];
+            if (!bad && bring(one)) {
+                NSDictionary *app = nil;
+                for (NSDictionary *a in apps_in(one)) if ([a[@"name"] isEqual:@"Terminal"]) app = a;
+                Line *t = app ? one_try(one, app, false, false) : nil;
+                for (NSString *k in @[@"ms to window", @"ms to picture"]) if (t[k]) l[k] = t[k];
+                if (app && ![judged(text(t[@"verdict"])) isEqual:@"passed"]) l[@"result"] = @"failed", l[@"seen"] = [@"Terminal: " stringByAppendingString:text(t[@"verdict"])];
+                if (vm_dir && i == ROUNDS - 1) l[@"scrolling"] = @(scrolling());
+            }
+            vm_stop();
+            if (stopped) return false;
+            keep(l);
+        }
+    keep(@{@"part": whole, @"what": @"end", @"result": @"passed"});
+    return true;
+}
+
+static int by_size(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
+/* The middle one of the rounds that count, with the smallest and the largest. */
+static NSString *middle(NSArray<NSDictionary *> *all, NSString *key, NSString *more) {
+    int v[ROUNDS], n = 0;
+    for (NSDictionary *d in all) if (![d[@"path"] isEqual:@"0"] && [d[key] intValue] > 0 && n < ROUNDS) v[n++] = [d[key] intValue] + (more ? [d[more] intValue] : 0);
+    qsort(v, (size_t)n, sizeof *v, by_size);
+    return n ? [NSString stringWithFormat:@"%.2f s (%.2f to %.2f)", v[n / 2] / 1e3, v[0] / 1e3, v[n - 1] / 1e3] : @"-";
+}
+static NSString *turns_table(NSArray<NSDictionary *> *all, NSArray<NSString *> *names) {
+    NSMutableString *r = [NSMutableString string];
+    for (NSString *p in names) {
+        NSMutableArray *turns = [NSMutableArray array];
+        int good = 0, scrolls = -1;
+        for (NSDictionary *d in all) {
+            if (![d[@"part"] isEqual:p] || ![d[@"what"] isEqual:@"turn"]) continue;
+            [turns addObject:d], good += [d[@"result"] isEqual:@"passed"];
+            if (d[@"scrolling"]) scrolls = [d[@"scrolling"] intValue];
+        }
+        if (!turns.count) continue;
+        if (!r.length) [r appendString:@"\n## macOS 11 with and without the graphics drivers\n\nStarts in turns, the first of each not counted: the middle one, the fastest and the slowest. Scrolling is the window server's processor time for 250 lines in Terminal.\n\n"
+                                         "| macOS | starts that worked | first command | screen | Terminal's picture after its start | screen and picture | scrolling |\n|---|---|---|---|---|---|---|\n"];
+        [r appendFormat:@"| %@ | %d of %lu | %@ | %@ | %@ | %@ | %@ |\n", p, good, (unsigned long)turns.count, middle(turns, @"ms", nil), middle(turns, @"screen", nil), middle(turns, @"ms to picture", nil),
+                        middle(turns, @"ms to picture", @"screen"), scrolls < 0 ? @"-" : [NSString stringWithFormat:@"%.2f s", scrolls / 100.0]];
+    }
+    return r;
+}
+
 /* False when the run has to stop. */
 static bool one_part(part p) {
+    take_drivers(p);
+    if ([p.kind isEqual:@"turns"]) return is_done(lines_of(at(@"steps.jsonl")), [@"turns-" stringByAppendingString:p.version], @"end", nil) || in_turns(p);
     NSString *name = name_of(p);
     bool full = [p.kind isEqual:@"full"];
     NSArray<NSDictionary *> *all = lines_of(at(@"steps.jsonl"));
@@ -386,6 +474,8 @@ static bool one_part(part p) {
 
 /* What the run brought itself goes again. 27.3.1's recovery makes the full disks, so it goes last. */
 static void tidy(part p) {
+    if ([p.kind isEqual:@"turns"]) return tidy((part){@"graphics", p.version}), tidy((part){@"plain", p.version});
+    take_drivers(p);
     NSString *name = name_of(p);
     NSArray *all = lines_of(at(@"steps.jsonl"));
     if (!is_done(all, name, @"mine", nil) || is_done(all, name, @"deleted", nil) || getenv("UVM_TESTS_KEEP")) return;
@@ -400,7 +490,8 @@ NSArray<NSString *> *tests_parts(NSArray<NSString *> *words) {
         for (NSString *w in words) {
             NSArray<NSString *> *two = [w componentsSeparatedByString:@":"];
             NSDictionary *r = two.count == 2 ? release_named(two[1]) : nil;
-            if (!r || (![two[0] isEqual:@"full"] && ![two[0] isEqual:@"recovery"])) return printf("error: \"%s\" is neither recovery:VERSION nor full:VERSION\n", w.UTF8String), nil;
+            const bool old = r && [release_major(r) isEqual:@"11"] && !release_is_intel(r) && [@[@"graphics", @"plain", @"turns"] containsObject:two[0]];
+            if (!r || (![two[0] isEqual:@"full"] && ![two[0] isEqual:@"recovery"] && !old)) return printf("error: \"%s\" is neither recovery:VERSION nor full:VERSION, nor graphics:, plain: or turns: with a macOS 11\n", w.UTF8String), nil;
             [parts addObject:[NSString stringWithFormat:@"%@:%@", two[0], release_name(r)]];
         }
         return parts;
@@ -424,7 +515,8 @@ void tests_plan(NSArray<NSString *> *parts) {
         NSDictionary *r = release_named(w[1]);
         if (release_lacks(r, full)) { not++; continue; }
         runs++, tools = tools || (full && !release_is_intel(r));
-        gb += release_download(r, full), most = MAX(most, release_disk(r, full)), minutes += release_minutes(r, full);
+        if (![w[0] isEqual:@"plain"] && ![w[0] isEqual:@"turns"]) gb += release_download(r, full);
+        most = MAX(most, release_disk(r, full)), minutes += release_minutes(r, full);
     }
     if (tools) most += 7;
     printf("plan\t%d\t%d\t%.1f\t%.0f\t%.0f\n", runs, not, gb, most, minutes);
@@ -461,7 +553,8 @@ int tests_run(NSString *to, NSArray<NSString *> *parts, bool fresh) {
             part p = {w[0], w[1]};
             bool tools = [t isEqual:@"recovery:27.3.1"];
             if (!last) one_part(p), vm_stop(), tests_report(folder);
-            if (!stopped && last == tools) tidy(p);
+            const bool compared = ([p.kind isEqual:@"graphics"] || [p.kind isEqual:@"plain"]) && [parts containsObject:[@"turns:" stringByAppendingString:p.version]];
+            if (!stopped && last == tools && !compared) tidy(p);
         }
     if (stopped) vm_stop();
     else tidy((part){@"recovery", @"27.3.1"}), [@"" writeToFile:at(@"through.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -535,6 +628,9 @@ int tests_report(NSString *to) {
         [r appendFormat:@"| %@ | %@ | %@ | %@ | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %@ |\n", p, seconds_of(begun[@"ms"]), seconds_of(shown[@"ms"] ?: begun[@"screen"]), begun[@"load"] ?: @"-", N(@"app passed"), N(@"app failed"), N(@"app unsteady"), N(@"app needs") + N(@"job needs"),
                         N(@"job passed"), N(@"job failed"), N(@"job unsteady"), !ended ? @"under way" : [ended[@"result"] isEqual:@"passed"] ? @"through" : text(ended[@"seen"]).length ? ended[@"seen"] : ended[@"result"]];
     }
+    if ([[names componentsJoinedByString:@" "] containsString:@"+graphics-"])
+        [r appendString:@"\nNAME+graphics-VERSION: this Recovery drew with the Mac's graphics card, with drivers of that macOS version's full system, which it lacks itself. For 11.0.1 to 11.3.1 that's another release, 11.4, so those aren't that macOS alone.\n"];
+    [r appendString:turns_table(all, names)];
     if (before.count) {
         NSMutableArray *fresh = [NSMutableArray array], *cured = [NSMutableArray array];
         for (NSString *k in [is.allKeys sortedArrayUsingSelector:@selector(compare:)]) {

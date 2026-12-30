@@ -24,6 +24,7 @@ int fetch_large(NSString *part, NSString *name);
 blob map_file(NSString *name);
 bool other_macos(const char *version); /* from here on all is about this version's recovery, in a folder of its own */
 /* Any image on Apple's download server, for macOS 11: its files by name (packed or not, size there, size, place), their bytes, and one of them whole or straight into the cache folder. */
+void say_drivers(void); /* where macOS 11's graphics drivers come from */
 bool image_use(NSString *url);
 NSDictionary<NSString *, NSArray<NSNumber *> *> *image_entries(void);
 uint64_t image_place(NSString *name);
