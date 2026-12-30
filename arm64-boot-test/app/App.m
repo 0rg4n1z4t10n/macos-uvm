@@ -64,6 +64,7 @@ static const struct { NSString *version; double disk; } full_disks[] = {{@"27.3.
     NSStackView *banner_row, *running;
     NSPopUpButton *open, *remote, *logs;
     NSSegmentedControl *kind_of_system;
+    NSButton *quick_start;
     NSSearchField *search;
     NSTableView *version_table, *app_table;
     NSTextView *text;
@@ -169,7 +170,7 @@ static NSTask *tool(NSArray<NSString *> *arguments) {
 
 static BOOL is_session(Job *j) { return [j.arguments[0] isEqual:@"lab"] || [j.arguments[0] hasPrefix:@"remote"]; }
 static BOOL measures(Job *j) { return [@[@"check", @"report", @"compare"] containsObject:j.arguments[0]]; }
-static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"tests"] containsObject:j.arguments[0]] || ([j.arguments[0] isEqual:@"full"] && [j.arguments[1] isEqual:@"open"]); }
+static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"quick", @"tests"] containsObject:j.arguments[0]] || ([j.arguments[0] isEqual:@"full"] && [j.arguments[1] isEqual:@"open"]); }
 
 - (NSArray<Job *> *)working {
     NSMutableArray *all = [NSMutableArray array];
@@ -226,7 +227,9 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"tests"] contai
     else says = [NSString stringWithFormat:@"macOS %@'s recovery downloads %@ from Apple, once, and takes up to %@ then.", version, recovery ? gb(recovery) : @"about 1 to 1.6 GB", gb((recovery ?: 1.6) + DISK)];
     if (full && full_gb(version) && !full_was_tried(version)) says = [says stringByAppendingString:full_alone(version) ? @" Its desktop and five of its apps have opened with this app, but its download hasn't been tried from start to end." : @" It hasn't been tried with this app yet. 26.6.2, 14.6.1, 13.6 and 12.6.1 have."];
     NSInteger row = app_table.selectedRow;
-    if (full && full_gb(version) && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
+    quick_start.hidden = !full || ![version isEqual:FIRST] || row < 0 || row >= (NSInteger)choices.count || ![choices[(NSUInteger)row].what hasPrefix:@"/"];
+    if (self.quick) says = [says stringByAppendingString:@" This app opens on Recovery's kernel with the full system's own files, for a user \"tester\" without a login. The first such start prepares that for about a minute and takes about 0.1 GB, the later ones show the app after 2 to 3 s."];
+    else if (full && full_gb(version) && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])
         says = [says stringByAppendingString:full_alone(version) ? @" This app opens alone, without the desktop, from a second disk that the first one of them makes, about 2 GB. Most of macOS's services are off then, so parts of an app may fail: location, calls, sharing, Siri." : @" This app opens on the full desktop. Without it, apps open in 27.3.1 only so far."];
     says_line.stringValue = [says stringByAppendingFormat:@" The disk has %@ free, and 16 GB of it stay free.", gb(free_gb())];
     if (!full && row == 0 && choices.count && !choices[0].what.length && !search.stringValue.length)
@@ -235,6 +238,8 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"tests"] contai
     delete.enabled = !busy && here > 0.05;
     delete.title = [NSString stringWithFormat:@"Delete %@…", self.picked];
 }
+
+- (BOOL)quick { return !quick_start.hidden && quick_start.state == NSControlStateValueOn; }
 
 - (NSString *)stateOf:(NSString *)v {
     BOOL full = kind_of_system.selectedSegment == 1;
@@ -654,6 +659,10 @@ static NSString *with_times(NSMutableString *waiting, NSString *new, BOOL all) {
     NSInteger how = [self mayFetch:c];
     if (kind_of_system.selectedSegment == 1) {
         NSArray *app = [c.what isEqual:@"desktop"] ? @[] : @[c.what];
+        if (how == 0 && self.quick && full_is_here(v)) {
+            [self start:@[@"quick", c.what] title:[NSString stringWithFormat:@"%@, full macOS %@ on Recovery's start", c.name, v] version:full_name(v)];
+            return;
+        }
         if (how == 0) [self start:[@[@"full", @"open", v] arrayByAddingObjectsFromArray:app] title:[NSString stringWithFormat:app.count ? @"%2$@, full macOS %1$@" : @"Full macOS %@", v, c.name] version:full_name(v)];
         if (how == 1) [self start:@[@"full", @"get", v] title:[NSString stringWithFormat:@"Download, full macOS %@", v] version:full_name(v)];
         return;
@@ -868,7 +877,9 @@ static NSScrollView *scrolled(NSTableView *t, double high) {
     search.target = self;
     search.action = @selector(pickSystem:);
     NSScrollView *left = scrolled(version_table, 220), *right = scrolled(app_table, 190);
-    NSStackView *top = stack(@[kind_of_system, search], NO), *column = stack(@[top, right], YES);
+    quick_start = [NSButton checkboxWithTitle:@"Fast, on Recovery's start" target:self action:@selector(describe)];
+    quick_start.hidden = YES;
+    NSStackView *top = stack(@[kind_of_system, quick_start, search], NO), *column = stack(@[top, right], YES);
     [left.widthAnchor constraintEqualToConstant:478].active = YES;
     [top.widthAnchor constraintEqualToAnchor:column.widthAnchor constant:0].active = YES;
     [right.widthAnchor constraintEqualToAnchor:column.widthAnchor constant:0].active = YES;
