@@ -330,7 +330,7 @@ static NSArray<NSDictionary *> *apps_in(part p) {
 }
 
 /* macOS gives the room of deleted files back bit by bit, so after a deletion a disk can look too full for some minutes. */
-#define ROOM_COMES 300
+#define ROOM_COMES setting("UVM_TESTS_WAIT", 300)
 static double deleted;
 static bool has_room(NSString *name, double needs, double stays) {
     const double from = now(), before = free_gb();
@@ -768,7 +768,7 @@ static NSString *disk_words(NSArray<NSDictionary *> *all) {
         if (!n++) first = before;
         least = MIN(least, before), last = after;
     }
-    if (n) [r appendFormat:@"%d versions' files were deleted after their turn. Free before the first of these: %.0f GB, at the lowest %.0f GB, right after the last %.0f GB. ", n, first, least, last];
+    if (n) [r appendFormat:@"Files of %d version%s were deleted after their turn. Free before the first of these: %.0f GB, at the lowest %.0f GB, right after the last %.0f GB. ", n, n == 1 ? "" : "s", first, least, last];
     if (waited) [r appendFormat:@"%d times the test waited until macOS gave deleted files' room back, %.0f s in all. ", waited, waits];
     [r appendFormat:@"%.0f GB are free now.\n\n", free_gb()];
     NSMutableArray *stay = [NSMutableArray array];

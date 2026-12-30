@@ -64,8 +64,9 @@ jobs:
           UVM_TESTS_KEEP_GB=1 "$h/uvm-boot-test" tests $t --go-on > /tmp/check/tests-on.txt 2>&1 & p=$!
           for _ in $(seq 900); do [ ! -e "$c/other-macos/$v/complete.txt" ] || break; kill -0 $p || break; sleep 1; done
           sleep 2; kill $p; wait $p || true; tail -5 /tmp/check/tests-on.txt; ls "$c/other-macos/$v"; test ! -e $t/through.txt; if grep "for want of room" $t/report.md; then exit 1; fi
-          UVM_TESTS_KEEP_GB=100000 "$h/uvm-boot-test" tests $t --new recovery:13.0; cat $t/steps.jsonl; test ! -e "$c/other-macos/$v"; grep '"what":"deleted"' $t/steps.jsonl; sed -n '/^## Disk/,$p' $t/report.md
-          (sleep 2; exec bash -c 'sleep 1; kill -SEGV $$') & "$h/uvm-apps" test /tmp/apps --direct Calculator; wait || true
+          UVM_TESTS_WAIT=5 UVM_TESTS_KEEP_GB=100000 "$h/uvm-boot-test" tests $t --new recovery:13.0; cat $t/steps.jsonl; test ! -e "$c/other-macos/$v"; grep '"what":"deleted"' $t/steps.jsonl; sed -n '/^## Disk/,$p' $t/report.md
+          cp "$h/uvm-apps" /tmp/uvm-apps; codesign -d --entitlements - /tmp/uvm-apps 2>&1 | grep Key || true; codesign -f -s - /tmp/uvm-apps # its rights are for the VM, this Mac refuses them
+          (sleep 2; exec bash -c 'sleep 1; kill -SEGV $$') & /tmp/uvm-apps test /tmp/apps --direct Calculator || true; wait || true
           tail -1 /tmp/apps/results.jsonl | cut -c1-1500; tail -1 /tmp/apps/results.jsonl | grep 'bash by signal 11 after'
       - name: The base disk holds our programs where launchd starts them
         if: ${{ !cancelled() }}
