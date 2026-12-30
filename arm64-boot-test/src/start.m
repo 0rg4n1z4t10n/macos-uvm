@@ -264,6 +264,10 @@ int start_vm(int argc, char **argv) {
 
     NSString *args = [NSString stringWithFormat:@"%s%s%s%s%s%s%s%s %s %s %s %s %s%s", KERNEL_NEEDS, !strcmp(list, "short") ? " +short-list" : " +apple-list", !windows ? "" : plain ? " +plain uvm.launchd=1" : " +gfx uvm.launchd=1", sip ? " +sip" : "", check_pages ? " +check-pages" : "", nonce_wait ? " +sleep" : "", storage_wait ? "" : " +no-storage", clock_wait ? "" : " +clock-now", memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
                       with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", check ? "uvm.check=1 " : "", setting("MORE_BOOT_ARGS", "")];
+    int points[2], pixels = 0;
+    /* How macOS 11 draws for a fine screen, see two.h in window. */
+    bool fine = plain && windows && !strcmp(setting("DOTS", ""), "made") && sscanf(setting("UVM_SCREEN", ""), "%dx%d@%d", &points[0], &points[1], &pixels) == 3 && pixels == 2;
+    if (fine) args = [args stringByAppendingFormat:@" uvm.two=%dx%d", points[0], points[1]];
     int limit = atoi(setting("SECONDS", "0"));
     if (limit > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, limit * (int64_t)NSEC_PER_SEC), dispatch_get_global_queue(0, 0), ^{ vm_stop(VM_FORCED_OFF, "its time is up"); });
     static running r;
@@ -294,8 +298,8 @@ int start_vm(int argc, char **argv) {
         if (sscanf(setting("UVM_SCREEN", ""), "%lfx%lf@%d", &screen.width, &screen.height, &dots) != 3 && windows_possible())
             screen = NSScreen.mainScreen.frame.size, dots = NSScreen.mainScreen.backingScaleFactor > 1 ? 2 : 1;
         if (screen.width < 800 || screen.height < 600 || screen.width > 16384 || screen.height > 16384) screen = NSMakeSize(1440, 900);
-        if (plain) screen = NSMakeSize(1920, 1080); /* the display that macOS 11.0 to 11.3 make up for themselves, see mirror.h */
-        dots = dots == 2 && !plain ? 2 : 1; /* the guest's processors draw a plain screen, so it gets no more pixels than points */
+        if (plain && !fine) screen = NSMakeSize(1920, 1080); /* the display that macOS 11.0 to 11.3 make up for themselves, see mirror.h */
+        dots = dots == 2 && (!plain || fine) ? 2 : 1;
         r.o.width = (int)screen.width * dots;
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;

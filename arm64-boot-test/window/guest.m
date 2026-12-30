@@ -44,6 +44,7 @@
 #include "place.h"
 #include "clip.h"
 #include "mirror.h"
+#include "two.h"
 
 /* The windows that hang on another one, such as a sheet with a question, each with that one's number. Not in the headers. */
 static NSDictionary *parents(NSArray *numbers) {
@@ -921,6 +922,8 @@ int main(int argc, char **argv) {
         for (int i = 0; !listing() && i < 5000; i++) usleep(2000);
         begin();
     }
+    /* Only the main thread learns of a new display. */
+    @autoreleasepool { two_dots(); }
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ @autoreleasepool { mirror_begin(); } });
     /* The guest's display would go to sleep after some minutes without input, and with it all windows on the Mac. Not on the main thread, since powerd may be late. */
     dispatch_async(dispatch_get_global_queue(0, 0), ^{

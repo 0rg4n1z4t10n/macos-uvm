@@ -14,7 +14,7 @@
 enum { MIRROR_PICTURE = 110, MIRROR_COMPLETE = 0, MIRROR_DIRTY = 2 };
 static uint8_t *mirror_to;
 static size_t mirror_line;
-static int mirror_height;
+static int mirror_height, mirror_dots = 1;
 
 static uint8_t *mirror_memory(size_t need) {
     void *kit = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW);
@@ -64,9 +64,10 @@ static void mirror_copy(CGDirectDisplayID display, CGRect r) {
     /* The screen's memory is a device's: a copy has to begin and end at a multiple of 16 bytes there. */
     long left = MAX(0, (long)floor(r.origin.x)) & ~15l, right = MIN((long)mirror_line / 4, ((long)ceil(r.origin.x + r.size.width) + 15) & ~15l);
     long top = MAX(0, (long)floor(r.origin.y)), bottom = MIN(mirror_height, (long)ceil(r.origin.y + r.size.height));
+    if (mirror_dots == 2) top &= ~1l, bottom = MIN(mirror_height, (bottom + 1) & ~1l);
     if (left >= right || top >= bottom) return;
     uint64_t t0 = mach_absolute_time();
-    CGImageRef i = mirror_take(display, CGRectMake(left, top, right - left, bottom - top));
+    CGImageRef i = mirror_take(display, CGRectMake((double)left / mirror_dots, (double)top / mirror_dots, (double)(right - left) / mirror_dots, (double)(bottom - top) / mirror_dots));
     uint64_t got = mach_absolute_time();
     if (!i) return;
     size_t w = (size_t)(right - left), h = (size_t)(bottom - top), line = CGImageGetBytesPerRow(i);
@@ -96,6 +97,7 @@ static void mirror_copy(CGDirectDisplayID display, CGRect r) {
 static void mirror_begin(void) {
     CGDirectDisplayID display = CGMainDisplayID();
     CGRect whole = CGDisplayBounds(display);
+    whole = CGRectMake(0, 0, whole.size.width * mirror_dots, whole.size.height * mirror_dots);
     size_t w = (size_t)whole.size.width, h = (size_t)whole.size.height;
     if (!(mirror_to = mirror_memory(w * h * 4))) return;
     mirror_line = w * 4, mirror_height = (int)h;
