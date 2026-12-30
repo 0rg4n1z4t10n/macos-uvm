@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 119
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 120
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,17 +15,15 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [10.7.2-11C74, 10.7.5, 10.14.1-18B75, 10.14.6, 10.15.1-19B88, 10.15.2-19C58] }
+      matrix: { version: [10.14.1-18B75, 10.14.6-18G103, 10.13.6, 10.15.2-19C58, 10.15.3-19D76, 10.15.3-19D2064, 10.15.4-19E287, 10.15.4-19E2269, 10.15.5-19F101, 10.15.5-19F2200, 10.15.6-19G2006] }
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq zlib1g-dev libbz2-dev liblzfse-dev libarchive-tools 7zip llvm-18 > /dev/null
           mkdir k bin; gcc -O2 -D_GNU_SOURCE -DUVM_LZFSE intel-guests/recovery/recovery.c -llzfse -lz -lbz2 -lm -o k/recovery; cp intel-guests/recovery/*.sh k/; set +e +o pipefail
           printf '#!/bin/bash\nshift; f=$1; shift; exec bsdtar -xf "$f" "$@"\n' > bin/xar; chmod +x bin/xar; export PATH=$PWD/bin:$PATH UVM_ADDRESSES=$PWD/intel-guests/releases-intel.json
           v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-120} | sed "s/^/GOT|$v|/"; }
           bash k/fetch.sh $v base.dmg 2>&1 | tail -3 | g 300; mkdir o; k/recovery base.dmg o 2>&1 | tail -5 | g 200; ls -l o base.dmg | awk '{print $5, $9}' | g
           k/recovery disk base.dmg base.raw > /dev/null; mkdir r; 7z x -y -or base.raw > /dev/null 2>&1; cd r/*/ || ls r | g
-          grep -rlaF autoSendLogIfEnabled . 2> /dev/null | head | g 200; grep -rlaF IFXLogWindowController . 2> /dev/null | head | g 200
-          ls usr/bin usr/sbin | grep -x 'sample\|spindump\|lldb\|security\|lsmp\|vmmap\|stackshot\|heap\|fs_usage' | tr '\n' ' ' | g
-          for f in "$(find . -name 'Installation Log' -type f | head -1)"; do strings -n 8 "$f" | grep -i 'sendLog\|IFXLog\|LogWindow' | sort -u | g 160; done
-          strings ../../o/kernel 2> /dev/null | grep -m3 'Darwin Kernel Version\|Unsupported CPU' | g
+          grep -rlaF autoSendLogIfEnabled . 2> /dev/null | head | g 200
+          llvm-nm-18 ../../o/kernel 2> /dev/null | grep -w '_rootvnode\|_IdlePML4\|_cpu_data_ptr\|_kernproc\|_allproc\|_threads' | g
