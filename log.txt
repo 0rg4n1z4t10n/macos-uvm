@@ -1,0 +1,6 @@
+the bundle of 11.5.1 with 5 MB read
+11.5.1 read 66 MB of its image
+11.5.1 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/MacOS/AppleParavirtGPUMetalIOGPUFamily 25d96129edb60485a1d39a74d1d377f66b54fb2aa9c9bb9960bb4eed6d28459c
+11.5.1 System/Library/Extensions/AppleParavirtGPUMetalIOGPUFamily.bundle/Contents/Resources/libAppleParavirtCompilerPluginIOGPUFamily.dylib be1c5c6f014d0d63be225492ad0a3b6f2cdb38151d28622e12c96238f2c3be04
+11.5.1 System/Library/PrivateFrameworks/MetalSerializer.framework/Versions/A/MetalSerializer 6c7d8fadd75f2fbbc176b93ac3cbf49374a836dc9f981aa872399d57277f4e89
+ in 37 s
