@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 200, in <module>
+    sums = (from_update if releases[version]["recovery"]["from"] == "update" else from_image)(folder)
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 69, in from_image
+    im, vol = volume(lender)
+              ~~~~~~^^^^^^^^
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 43, in volume
+    im = Image(releases[v]["recovery"]["address"])
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/../versions/compat/arm64/image.py", line 9, in __init__
+    with get(url, "HEAD") as r:
+         ~~~^^^^^^^^^^^^^
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/../versions/compat/arm64/images.py", line 14, in get
+    return urllib.request.urlopen(urllib.request.Request(url, headers=dict(UA, **(headers or {})), method=method), timeout=40)
+                                  ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 290, in __init__
+    self.full_url = url
+    ^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 316, in full_url
+    self._parse()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/urllib/request.py", line 345, in _parse
+    raise ValueError("unknown url type: %r" % self.full_url)
+ValueError: unknown url type: '2021SpringFCS/fullrestores/071-71365/F9BFCEFA-87EB-4B03-A983-6DD23940414B/UniversalMac_11.5_20G71_Restore.ipsw'
