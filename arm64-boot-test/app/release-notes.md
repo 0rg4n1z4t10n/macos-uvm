@@ -3,6 +3,7 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.63:** an app of the full macOS 27.3.1 can open on Recovery's start: pick Full, 27.3.1 and an app, and tick "Fast, on Recovery's start". The app then comes with its own files from the full system, but without the desktop and with few of macOS's services. In experiments on a real Mac Calculator, Notes and Terminal showed 2.3 to 2.7 s after the click. Other apps haven't been tried this way. It needs the full 27.3.1 on the Mac, downloads nothing more, and takes about 0.1 GB.
 - **New since 0.0.62:**
   - macOS 11's Recovery draws with two pixels for each point on a fine screen, in every release from 11.0.1 to 11.7.11. Its windows were coarse before. No further download, and the first window comes as fast as before.
   - Disk Utility of macOS 11 lists its disks. The list stayed empty.
