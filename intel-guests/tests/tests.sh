@@ -123,7 +123,7 @@ apple_disk() {
   if [ ! -e "$to/installed" ] || [ ! -s "$to/new.img" ]; then
     rm -rf "${to:?}"; mkdir -p "$to"
     ./fetch.sh "$version" "$to/all.pkg" full && ./fetch.sh "$version" "$to/shared" rest || return
-    perl "$here/newdisk.pl" "$to/new.img" 134217728 && perl -e 'open my $f, "+>:raw", $ARGV[0] or die; print $f "UVM-SPARE"; truncate $f, 12 << 30 or die' "$to/spare.img" || return
+    perl ./newdisk.pl "$to/new.img" 134217728 && perl -e 'open my $f, "+>:raw", $ARGV[0] or die; print $f "UVM-SPARE"; truncate $f, 12 << 30 or die' "$to/spare.img" || return
     system_disk install.sh; shared_files "$to" || return
     disks=(-s "9,ahci-hd,$to/all.pkg" -s "6,ahci-hd,$to/spare.img")
   else system_disk install.sh; fi
