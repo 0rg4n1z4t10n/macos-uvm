@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 39, in <module>
+    ADDRESS = {r["version"]: "https://updates.cdn-apple.com/" + r["recovery"]["address"] for r in json.load(open(os.path.join(here, "..", "releases.json"))) if r["arch"] == "arm64"}
+                                                                ~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'address'
