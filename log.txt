@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 19, in <module>
+    c = ctypes.CDLL(library)
+  File "/usr/lib/python3.14/ctypes/__init__.py", line 433, in __init__
+    self._handle = self._load_library(name, mode, handle, winmode)
+                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ctypes/__init__.py", line 475, in _load_library
+    return _dlopen(name, mode)
+OSError: /tmp/card.so: undefined symbol: aes_crypt
