@@ -1,0 +1,14 @@
+the cache lies in payload.002 with 2358050816 bytes
+Traceback (most recent call last):
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 236, in <module>
+    sums = (from_image if ADDRESS[version].endswith(".ipsw") else from_update)(folder)
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 203, in from_update
+    compare(to + "/first", lambda at, n: raw[begin + at:begin + min(at + n, size)])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/rig/card.py", line 90, in compare
+    import lifted
+  File "/home/runner/work/macos-uvm/macos-uvm/arm64-boot-test/../versions/compat/arm64/lifted.py", line 8, in <module>
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib11.py")).read().split("\n_, im, v = volume")[0], lib11)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 6, in <module>
+ModuleNotFoundError: No module named 'apfs'
