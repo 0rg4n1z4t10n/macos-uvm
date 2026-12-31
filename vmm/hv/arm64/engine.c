@@ -817,6 +817,15 @@ uvm_dump_vcpus(void)
 			engine_debug_text(v->handle, text, sizeof(text));
 			fputs(text, stderr);
 		}
+		const uint32_t *apic = (const uint32_t *)(const void *)&apic_pages[i];
+		fprintf(stderr, "uvm-vmm: vcpu%d apic: tpr %#x ppr %#x timer %#x count %#x in service", i, apic[0x80 / 4], apic[0xa0 / 4], apic[0x320 / 4], apic[0x380 / 4]);
+		for (int n = 0; n < 512; n++) {
+			if (n == 256)
+				fprintf(stderr, ", waiting");
+			if (apic[(n < 256 ? 0x100 : 0x200) / 4 + n % 256 / 32 * 4] >> n % 32 & 1)
+				fprintf(stderr, " %#x", n % 256);
+		}
+		fprintf(stderr, "\n");
 	}
 	if (vcpus[0].handle != NULL)
 		engine_tally_write(vcpus[0].handle);
