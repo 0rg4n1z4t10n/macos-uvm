@@ -2,7 +2,7 @@
 
 31 December 2026, the evening. All of macOS 10.15.7 went through the automatic tests for the first time, with 55 apps. One of them, Chess, took the whole virtual machine with it: a second after its icon was opened there was no picture, no clock and no word from the kernel.
 
-**It looked like a lost interrupt.** The guest's own threads all waited for the disk or for a timer. In one snapshot the disk had even called, and nobody had come. We spent an hour with the paths that interrupts take, found a small gap in one of them, and it had nothing to do with it.
+**It looked like a lost interrupt.** The guest's own threads all waited for the disk or for a timer. In one snapshot the disk had even called, and nobody had come. We spent an hour with the paths that interrupts take, found a small gap in one of them and closed it, and it had nothing to do with Chess.
 
 **The number that settled it had been in the log all along.** Next to each processor stood what it had last asked of our side. For the first one it was not "wake me when something happens" but "translate this piece of code", and it said so for a minute and a half. We had read the number wrong by counting a list by eye. It was no sleeping machine. It was one that worked as hard as it could, and the three others waited at the door.
 
