@@ -205,6 +205,8 @@ SPDX-FileComment = "msr(), rdmsr() and wrmsr() follow vmm/hv/src/lib/vmm/intel/v
 path = [
   "intel-guests/engine/patches/kept.patch",
   "intel-guests/engine/patches/linux.patch",
+  "intel-guests/engine/patches/posted.patch",
+  "intel-guests/engine/patches/report.patch",
 ]
 SPDX-FileCopyrightText = "2026 nfzerox, 2026 the macos-uvm authors"
 SPDX-License-Identifier = "MIT"
