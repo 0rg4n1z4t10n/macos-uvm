@@ -79,7 +79,7 @@ for my $file (@rest) {
 			push @items, { name => $name, path => $path, verdict => 'the VM ' . (($how // '') eq 'panic' ? 'had a panic' : ($how // '') eq 'quiet' ? 'said nothing for long' : 'ended'), try => $try, at => 0, log => [@log], test => 'app' };
 		}
 		push @items, { test => 'start', name => 'macOS', try => $try, at => 0, verdict => defined $first ? 'answers' : 'no answer', ms => $first // 0, ok => defined $first, log => [@log] };
-		push @items, { test => 'screen', name => 'macOS', try => $try, at => 0, verdict => defined $drawn ? 'draws' : 'no app drew a window', ms => $drawn // 0, ok => defined $drawn, log => [@log] } if defined $first && ($try eq 'test' || defined $drawn);
+		push @items, { test => 'screen', name => 'macOS', try => $try, at => 0, verdict => defined $drawn ? 'draws' : ($how // '') eq 'panic' ? 'the kernel had a panic before a window was drawn' : 'no app drew a window', ms => $drawn // 0, ok => defined $drawn, log => [@log] } if defined $first && ($try eq 'test' || defined $drawn);
 		push @items, { test => 'shutdown', name => 'macOS', try => $try, at => 0, verdict => ($result // '') =~ /^exit [02]$/ && !defined $how ? 'ends' : "didn't end by itself, " . ($result // 'no end'), ok => ($result // '') =~ /^exit [02]$/ && !defined $how, log => [@log] }
 			if defined $end;
 		$ended = defined $end;
