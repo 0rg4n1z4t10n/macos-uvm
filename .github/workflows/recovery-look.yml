@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 121
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 122
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [10.13.6, 10.14.1-18B75, 10.14.6, 10.15.7] }
+      matrix: { version: [10.13.6, 10.14.6, 10.15.7] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -25,29 +25,22 @@ jobs:
           v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-120} | sed "s/^/GOT|$v|/"; }
           bash k/fetch.sh $v base.dmg 2>&1 | tail -3 | g 300; mkdir o; k/recovery base.dmg o 2>&1 | tail -5 | g 200; ls -l o base.dmg | awk '{print $5, $9}' | g
           k/recovery disk base.dmg base.raw > /dev/null; mkdir r; 7z x -y -or base.raw > /dev/null 2>&1; cd r/*/ || ls r | g
-          cat > ../../kexts.py <<'END'
-          import os, struct, sys
-          want = [b"_vfs_rootvnode", b"_vnode_lookup", b"_vnode_open", b"_vnode_getwithvid", b"_vfs_iterate", b"_vnode_iterate"]
-          for top, _, files in os.walk("System/Library/Extensions"):
-              for f in files:
-                  p = os.path.join(top, f)
-                  if "/MacOS" not in top or os.path.islink(p): continue
-                  d = open(p, "rb").read()
-                  if d[:4] == bytes.fromhex("cafebabe"):
-                      for i in range(struct.unpack(">I", d[4:8])[0]):
-                          c, _, o, n, _ = struct.unpack(">5I", d[8 + 20 * i:28 + 20 * i])
-                          if c == 0x01000007: d = d[o:o + n]; break
-                  if d[:4] != bytes.fromhex("cffaedfe"): continue
-                  n, at, syms = struct.unpack("<I", d[16:20])[0], 32, set()
-                  for _ in range(n):
-                      cmd, size = struct.unpack("<II", d[at:at + 8])
-                      if cmd == 2:
-                          so, ns, st, _ = struct.unpack("<4I", d[at + 8:at + 24])
-                          for k in range(ns):
-                              x, ty = struct.unpack("<IB", d[so + 16 * k:so + 16 * k + 5])
-                              if ty & 0x0e == 0: syms.add(d[st + x:d.index(b"\0", st + x)])
-                      at += size
-                  has = [w.decode()[1:] for w in want if w in syms]
-                  if has: print(f, " ".join(has))
+          cd System/Library/Extensions/IOPlatformPluginFamily.kext/Contents/PlugIns/X86PlatformPlugin.kext/Contents/MacOS || exit 0
+          llvm-objdump-18 --macho --arch=x86_64 -d -r X86PlatformPlugin > ../../../../../../../../../../t.txt 2>/dev/null
+          python3 -I - <<'END' | g 220
+          import re
+          f, calls = None, {}
+          for l in open("../../../../../../../../../../t.txt", errors="replace"):
+              m = re.match(r"^(\S+):\s*$", l)
+              if m: f = m.group(1); calls[f] = []; continue
+              if f and re.search(r"\b(call|jmp|ret|j[a-z]+)\w*\b", l) or "X86_64_RELOC_BRANCH" in l:
+                  calls.setdefault(f, []).append(l.split("\t")[-1].strip() if "RELOC" not in l else "R " + l.split()[-1])
+          for f, c in calls.items():
+              if any("vfs_rootvnode" in x for x in c):
+                  print("IN", f, len(c))
+                  for x in c:
+                      if "vnode" in x or "vfs" in x or "ret" in x or x.startswith("R "): print("  ", x[:90])
+          for f, c in calls.items():
+              for g in calls:
+                  pass
           END
-          python3 -I ../../kexts.py | sort | g 200
