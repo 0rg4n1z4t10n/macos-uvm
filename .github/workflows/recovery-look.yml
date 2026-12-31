@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 122
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 123
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -25,22 +25,47 @@ jobs:
           v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-120} | sed "s/^/GOT|$v|/"; }
           bash k/fetch.sh $v base.dmg 2>&1 | tail -3 | g 300; mkdir o; k/recovery base.dmg o 2>&1 | tail -5 | g 200; ls -l o base.dmg | awk '{print $5, $9}' | g
           k/recovery disk base.dmg base.raw > /dev/null; mkdir r; 7z x -y -or base.raw > /dev/null 2>&1; cd r/*/ || ls r | g
-          cd System/Library/Extensions/IOPlatformPluginFamily.kext/Contents/PlugIns/X86PlatformPlugin.kext/Contents/MacOS || exit 0
-          llvm-objdump-18 --macho --arch=x86_64 -d -r X86PlatformPlugin > ../../../../../../../../../../t.txt 2>/dev/null
-          python3 -I - <<'END' | g 220
-          import re
-          f, calls = None, {}
-          for l in open("../../../../../../../../../../t.txt", errors="replace"):
-              m = re.match(r"^(\S+):\s*$", l)
-              if m: f = m.group(1); calls[f] = []; continue
-              if f and re.search(r"\b(call|jmp|ret|j[a-z]+)\w*\b", l) or "X86_64_RELOC_BRANCH" in l:
-                  calls.setdefault(f, []).append(l.split("\t")[-1].strip() if "RELOC" not in l else "R " + l.split()[-1])
-          for f, c in calls.items():
-              if any("vfs_rootvnode" in x for x in c):
-                  print("IN", f, len(c))
-                  for x in c:
-                      if "vnode" in x or "vfs" in x or "ret" in x or x.startswith("R "): print("  ", x[:90])
-          for f, c in calls.items():
-              for g in calls:
-                  pass
+          cat > ../../paths.py <<'END'
+          import re, sys
+          funcs, name = {}, None
+          for l in open(sys.argv[1], errors="replace"):
+              m = re.match(r"^(\S.*):\s*$", l)
+              if m: name = m.group(1); funcs[name] = []; continue
+              if name is None: continue
+              r = re.match(r"^\s*([0-9a-f]+):?\s+X86_64_RELOC_\S*\s+(\S+)", l) or re.match(r"^\s*([0-9a-f]+):?\s*X86_64_RELOC\S*\s+(\S+)", l)
+              if r:
+                  if funcs[name] and funcs[name][-1][1].startswith(("call", "jmp")): funcs[name][-1][2] = r.group(2)
+                  continue
+              m = re.match(r"^\s*([0-9a-f]+):?\t(?:[0-9a-f ]+\t)?\s*(\S+)\s*(.*)$", l)
+              if m: funcs[name].append([int(m.group(1), 16), m.group(2), m.group(3).strip()])
+          print(sys.argv[1][-24:], len(funcs), "functions")
+          take, give = ("_vfs_rootvnode", "_vnode_lookup", "_vnode_open"), ("_vnode_put", "_vnode_close")
+          callers = {}
+          for f, code in funcs.items():
+              for a, o, t in code:
+                  if o.startswith("call") or o == "jmp": callers.setdefault(t.split()[0].split("+")[0] if t else "", set()).add(f)
+          for f, code in funcs.items():
+              at = {c[0]: i for i, c in enumerate(code)}
+              for i, (a, o, t) in enumerate(code):
+                  if not (o.startswith("call") and any(re.search(x + r"\b", t) for x in take)): continue
+                  best, todo, seen = None, [(i + 1, [])], set()
+                  while todo:
+                      j, way = todo.pop(0)
+                      if j in seen or j >= len(code): continue
+                      seen.add(j); b, op, to = code[j]
+                      if op.startswith("call") and any(re.search(x + r"\b", to) for x in give): continue
+                      if op.startswith("ret"): best = way; break
+                      if op.startswith("j"):
+                          m = re.match(r"(0x)?([0-9a-f]+)", to); k = at.get(int(m.group(2), 16)) if m else None
+                          before = code[j - 1][1] + " " + re.sub(r"0x[0-9a-f]+\(", "N(", code[j - 1][2])[:30]
+                          if k is not None: todo.append((k, way + ([before + " " + op + " taken"] if op != "jmp" else [])))
+                          if op == "jmp": continue
+                          todo.append((j + 1, way + [before + " " + op + " not"])); continue
+                      todo.append((j + 1, way + (["CALL " + to[:44]] if op.startswith("call") else [])))
+                  print("*", f[:70], "|", t[-24:], "|", "always let go" if best is None else "CAN KEEP: " + " ; ".join(best[:9]))
+                  if best is not None: print("   called by", ", ".join(sorted(callers.get(f, [])))[:180])
           END
+          for k in IOPlatformPluginFamily.kext/Contents/PlugIns/X86PlatformPlugin Sandbox AppleMobileFileIntegrity; do
+            b=System/Library/Extensions/$k.kext/Contents/MacOS/${k##*/}
+            llvm-objdump-18 --macho --arch=x86_64 -d -r $b > /tmp/$(basename $k).txt 2> /dev/null; python3 -I ../../paths.py /tmp/$(basename $k).txt | g 700
+          done
