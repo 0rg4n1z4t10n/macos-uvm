@@ -49,7 +49,7 @@ jobs:
           CCTOOLS="$RUNNER_TEMP/cctools" "$linux/init/build.sh" "$PWD/kernels/init"
           for p in pages wide moved across away; do
             clang -target x86_64-apple-macos10.9 -ffreestanding -O2 -fno-stack-protector -fno-builtin -mno-red-zone -c intel-guests/engine/test/$p.c -o "$RUNNER_TEMP/$p.o"
-            "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld -static -platform_version macos 10.9 10.9 -e start "$RUNNER_TEMP/$p.o" -o kernels/$p
+            "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld -static -platform_version macos 10.9 10.9 -pagezero_size 0 -image_base 0x100000000 -e start "$RUNNER_TEMP/$p.o" -o kernels/$p
           done
           intel-guests/engine/test/across-pages.sh kernels/across-pages
           intel-guests/engine/test/flags.sh 2500 "$GITHUB_RUN_ID" "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld kernels/flags
