@@ -27,6 +27,7 @@ static size_t count;
 static uint64_t list;
 
 static void *root_watch(void *unused);
+static void program_of(uint64_t cr3, const uint64_t thread[256], char name[17]);
 
 static int
 by_address(const void *a, const void *b)
@@ -208,7 +209,11 @@ uvm_threads_say(uint64_t cr3)
 	}
 	for (; link != list && link != 0 && seen < 4000; seen++) {
 		if (stack_of(cr3, link, saved)) {
-			fprintf(stderr, "UVM-THREAD %d:", seen);
+			uint64_t thread[256];
+			char name[17] = "?";
+			if (get(cr3, link, thread, sizeof(thread)))
+				program_of(cr3, thread, name);
+			fprintf(stderr, "UVM-THREAD %d %s:", seen, name);
 			say(saved[7]);
 			frame[0] = saved[2];
 			int deep = 0;

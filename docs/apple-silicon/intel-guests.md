@@ -473,6 +473,10 @@ Read in the same hour, never seen: two versions of one page of a program, as aft
 
 Pedro's word of 28 December: move fast here, then fix everything before a merge.
 
+- Chess in all of 10.15.7 stops the whole VM a second after it is opened, every time: no line of the kernel, no picture, no timer of a program comes any more [M, four starts].
+- One crash each of Safari (10.13.6, 17G10021) and Terminal (10.13.3), signal 11, in the run of 31 December, not seen again in 18 more starts of Terminal. The tests now write down where a crash is.
+- 10.13.6's Recovery: Safari's second start in the same VM opens no window. It waits for the key of the session that its first start kept, in the keychain (`KeychainEncryptionProvider`) [M]. A test starts each app once.
+- All of 10.15.7 shows "The disk you inserted was not readable by this computer" for the disk that carries a test's orders, and would for our agent's line disk too.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
 - 10.11.6's Recovery: one start of five on 29 December never got as far as Terminal. Its window server did not come up, and all processors were idle. Cause not known.
@@ -487,7 +491,6 @@ Pedro's word of 28 December: move fast here, then fix everything before a merge.
 - Windows are tried in 10.15.7 and, with Terminal alone, in the recoveries of 10.8.5 to 10.14.6.
 - 10.15.7's recovery still runs from a disk that can be written, by which programs may take it for a full macOS. None did so far.
 - The installed 10.7.5 and 10.8.5 have three drivers' lists of what they fit renamed on their disk (`install-old.sh`), so no Bluetooth there.
-- In the full 10.15.7 only Terminal, Finder and the Dock have been looked at. No other program was opened.
 - The full system's test starts run with fixed addresses for programs (`UVM_VMM_FIXED_ADDRESSES`), as all quick starts here do: faster, and less protection inside the VM. They also set the flag that Apple's own test systems have (0x10); what else follows it isn't known.
 
 - The whole systems that `run.sh` makes lie on HFS+, also 10.14 and 10.15, which Apple puts on APFS, from 10.15 on in two volumes; Apple's updates of these two refuse HFS+. `tests/tests.sh` makes them on APFS with Apple's own installer: 10.15.7 in under 8 minutes on 30 December, and it starts from there [M]. The speed figures of all of 10.15.7 are still from HFS+.
