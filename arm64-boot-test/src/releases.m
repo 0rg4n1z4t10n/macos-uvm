@@ -59,15 +59,9 @@ NSString *intel_keys(void) {
 
 static bool is(const char *name, const char *value) { return getenv(name) && !strcmp(getenv(name), value); }
 
-/* From 11.3 to 11.7.10: Boot Test 0.0.69 on a real Mac, 31 December 2026, drawn on the graphics card. Every app of Recovery passed, DiagsLoader only as the first app of a VM.
- * Up to 11.2.3 the service that makes icons crashes with 11.4's drivers, and 11.7.11 hasn't run again since the tests were corrected. */
-bool release_drivers_tried(NSDictionary *r) {
-    return !release_is_intel(r) && [release_major(r) isEqual:@"11"] && [(NSString *)r[@"version"] componentsSeparatedByString:@"."][1].intValue >= 3 && ![r[@"version"] isEqual:@"11.7.11"];
-}
-
 NSString *release_drivers(NSDictionary *r) {
     if (![release_major(r) isEqual:@"11"] || release_is_intel(r) || !old_ready(r) || is("OLD_GRAPHICS", "off") || is("SCREEN", "plain")) return nil;
-    if (!is("OLD_GRAPHICS", "on") && (!release_drivers_tried(r) || is("UVM_VMM_SECURE", "1"))) return nil;
+    if (!is("OLD_GRAPHICS", "on") && is("UVM_VMM_SECURE", "1")) return nil;
     return [(NSString *)r[@"version"] componentsSeparatedByString:@"."][1].intValue < 4 ? @"11.4" : r[@"version"];
 }
 

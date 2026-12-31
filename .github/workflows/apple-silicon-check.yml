@@ -129,7 +129,7 @@ jobs:
           for v in 11.2 11.5.2 11.6.1 11.7.10 12.7.6 26.7.5; do
             "$h/uvm-boot-test" get $v > /tmp/check/update-$v.txt 2>&1 || { tail -40 /tmp/check/update-$v.txt; exit 1; }
             if grep "a wrong signature" /tmp/check/update-$v.txt; then exit 1; fi
-            f="$c/other-macos/$v"; case $v in 11.5.2|11.6.1|11.7.10) f=$f/graphics; grep "draws with the Mac's graphics card" /tmp/check/update-$v.txt;; esac
+            f="$c/other-macos/$v"; case $v in 11.*) f=$f/graphics; grep -E "draws with the Mac's graphics card|uses that of macOS 11.4" /tmp/check/update-$v.txt;; esac
             hdiutil attach -quiet -nobrowse -readonly -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/update "$f/base.img"
             plutil -extract ProductVersion raw /tmp/update/System/Library/CoreServices/SystemVersion.plist | grep -x $v; cmp /tmp/update/sbin/launchd "$h/uvm-init"
             hdiutil detach -quiet /tmp/update; "$h/uvm-boot-test" delete $v

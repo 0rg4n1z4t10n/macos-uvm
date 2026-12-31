@@ -33,7 +33,7 @@ static int usage(void) {
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
             "          SCREEN=plain (with WINDOWS, for a macOS 11 whose base was made without graphics drivers: a screen without a graphics card, which the guest's processors draw),\n"
-            "          OLD_GRAPHICS=off (with --make-base: macOS 11 without the graphics drivers that it otherwise takes from macOS 11.4 or from its own full system; then SCREEN=plain. on: also in releases where no Mac has tried them),\n"
+            "          OLD_GRAPHICS=off (with --make-base: macOS 11 without the graphics drivers that it otherwise takes from macOS 11.4 or from its own full system; then SCREEN=plain. on: also with UVM_VMM_SECURE=1),\n"
             "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
             "          WRITES (a file, relative to VMDIR, that keeps the guest's changes to IMAGE for its next start; without it IMAGE is read-only. It belongs to one IMAGE, made with ROOM.\n"
             "          /dev/null: the guest can write too, and nothing is kept),\n"

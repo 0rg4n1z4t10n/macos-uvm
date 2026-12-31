@@ -3,17 +3,26 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
-- **New since 0.0.69: macOS 11.3, 11.3.1 and 11.4 to 11.7.10 draw on the Mac's graphics card by themselves**, sharp on a fine screen, and scrolling takes a quarter of the processor time.
-  - Their Recovery has no complete driver for that. 11.3 and 11.3.1 use macOS 11.4's, so they aren't that macOS alone; the others take three files from their own full system. The app says so at each start.
+- **New since 0.0.69: all of macOS 11, from 11.0.1 to 11.7.11, draws on the Mac's graphics card by itself**, sharp on a fine screen, and scrolling takes a quarter of the processor time.
+  - Their Recovery has no complete driver for that. 11.0.1 to 11.3.1 use macOS 11.4's, so they aren't that macOS alone; the others take three files from their own full system. The app says so at each start.
   - **To turn it off**, pick a macOS 11 and take away the tick "On the graphics card", or set `OLD_GRAPHICS=off` for a command. If you have set or removed that tick before, your choice stays.
   - The first start with the card downloads up to 80 MB more and takes about 2 GB more of the disk for each version.
-  - Known fault: DiagsLoader can look empty when another app was open in the same virtual machine before. Opened by itself, as this app does it, it passed.
-  - 11.0.1 to 11.2.3 stay off: the service that makes icons crashes there with 11.4's drivers. 11.7.11 stays off until it has run again. The tick turns them on.
-- **Also new: macOS 12.3 and 12.3.1 no longer stop when Language Chooser opens.** Apple's kernel of these two has a fault in the newer format of the Mac's settings store. They get the older format now, as macOS 12.0 to 12.2 do. Found in Apple's source and tested on Linux, not yet on a Mac.
-  - The automatic tests asked for a helper program that Recovery doesn't have 80 times a second. That loaded every virtual machine a little and filled the logs.
+  - **DiagsLoader's empty window is cured.** Apple's graphics driver in macOS 11 counted the memory of each shared picture twice and took it off once. After enough large windows it refused everything, and all windows of that virtual machine stayed empty. The second count is left out now, one instruction in the virtual machine's memory. `CARD_COUNT=apple` brings Apple's way back.
+  - **The service that makes icons no longer crashes in 11.0.1 to 11.2.3.** Apple's drawing library called a part of macOS that Recovery doesn't have.
+  - **macOS 11 no longer stops when the virtual machine's memory runs full.** Its kernel packed memory with an instruction that only a real Mac has.
+- **Also new: macOS 12.3 and 12.3.1 no longer stop when Language Chooser opens.** Apple's kernel of these two has a fault in the newer format of the Mac's settings store. They get the older format now, as macOS 12.0 to 12.2 do.
+- **Intel macOS:**
+  - 10.14: a Mac without a name for its start disk kept it busy, so 10.14 didn't shut down. The disk has its name now. Tried with 10.14.1 and 10.14.6.
+  - 10.13.2 and 10.13.3 drew no window in five builds, since the kernel stopped soon after a driver for power figures began. That driver isn't started in these two any more. Tried with one build of each.
+  - 10.7.2 starts, and all its apps run. Safari opens in 10.14.1.
+  - Installation Log crashes in 10.15.1 to 10.15.3 by a fault of Apple's own.
+  - Logs and pictures have the build in their names. When an app crashes, the log says where.
+- **Automatic Tests:**
+  - The tests asked for a helper program that Recovery doesn't have 80 times a second. That loaded every virtual machine a little and filled the logs.
   - The results say which versions an older Boot Test has tested, when Go On went on with its run, and list faults in versions that the run before hadn't tested.
   - A shell that ends because its Terminal quits no longer counts as a program that ended by a fault.
-  - For an app that looks empty there are two pictures of the virtual machine's real screen now, after 2.5 and after 7 seconds. The 300 pictures in a row are gone, they have given their answer.
+  - For an app that looks empty there are two pictures of the virtual machine's real screen now, after 2.5 and after 7 seconds.
+  - They take pictures more slowly when a window is large, so that a small virtual machine's memory doesn't fill with them.
 - **New since 0.0.68: the automatic tests no longer skip versions because of deleted files.** In the first long run 187 parts were left out for want of room.
   - macOS gives the room of deleted files back bit by bit. The test looked once, right after it had deleted a version, and then left out all the others within a minute. It waits up to five minutes now.
   - **Go On** tests the versions that the disk had no room for, also those of a run made with 0.0.68. Before, it took them for done.

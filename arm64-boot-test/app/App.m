@@ -241,7 +241,7 @@ static BOOL runs_vm(Job *j) { return measures(j) || [@[@"open", @"quick", @"test
     NSString *drivers = release_drivers(release);
     graphics.hidden = full || lacks || ![release_major(release) isEqual:@"11"] || release_is_intel(release);
     graphics.state = drivers ? NSControlStateValueOn : NSControlStateValueOff;
-    graphics.toolTip = [@"For all versions of macOS 11. Off: the VM's processors draw, and nothing comes from another system." stringByAppendingString:release_drivers_tried(release) ? @" On, a version downloads up to 80 MB more and takes about 2 GB more of the disk. DiagsLoader can look empty when another app was open in the same VM before." : @" Not all apps of this version's Recovery have passed with it yet, so it's off until you turn it on."];
+    graphics.toolTip = @"For all versions of macOS 11. On, a version downloads up to 80 MB more and takes about 2 GB more of the disk. Off: the VM's processors draw, and nothing comes from another system.";
     if (!graphics.hidden && drivers) says = [says stringByAppendingFormat:[drivers isEqual:version] ? @" It draws on the Mac's graphics card, with three files from the full macOS %@." : @" It draws on the Mac's graphics card with the drivers of macOS %@, since it has none for a VM.", drivers];
     if (self.quick) says = [says stringByAppendingString:@" This app opens on Recovery's kernel with the full system's own files, for a user \"tester\" without a login. The first such start prepares that for about a minute and takes about 0.1 GB, the later ones show the app after 2 to 3 s."];
     else if (full && full_gb(version) && row >= 0 && row < (NSInteger)choices.count && [choices[(NSUInteger)row].what hasPrefix:@"/"])

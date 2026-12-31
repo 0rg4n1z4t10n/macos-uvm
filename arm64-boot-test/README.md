@@ -68,7 +68,7 @@ builds). `--go-on` takes up a run that was stopped. The list is `releases.json`;
   While the app is in front, its menus are in the Mac's menu bar, and its Dock icon lists its windows. In the whole screen the VM has a menu bar of its own.
 - **Open in the VM > In Another macOS** opens Terminal, Disk Utility or the browser of one of fourteen older versions, 11.0.1 to 27.0. The first time it fetches that version's recovery from Apple's server, 1 to 1.6 GB, and makes its disk, 1.6 to 4 GB more.
   Apple has no kernel for a VM in macOS 11's images, except in 11.3's. For the others the app joins one on this Mac, from that release's own kernel and drivers (`old/`).
-  Macs' graphics cards need drivers that macOS 11's Recovery lacks. With the tick "On the graphics card" or `OLD_GRAPHICS=on` 11.0.1 to 11.3.1 take them from macOS 11.4, and later ones from their own full system. The app says so at each start. It's on by itself from 11.3 to 11.7.10, which have passed the tests with it, and the tick or `OLD_GRAPHICS=off` turns it off
+  Macs' graphics cards need drivers that macOS 11's Recovery lacks. 11.0.1 to 11.3.1 take them from macOS 11.4, and later ones from their own full system. The app says so at each start. It's on by itself, since every release has passed the tests with it, and the tick or `OLD_GRAPHICS=off` turns it off
   ([every file and why](../docs/apple-silicon/graphics-before-11.4.md)).
   Remove Files deletes them too.
 - **Open in the VM > Compare Ways to Start Terminal** starts Terminal 24 times in four ways, in turns, and says how long each took from the click to the picture: as boot test 0.0.30 did it, as it is now, now with the graphics card in

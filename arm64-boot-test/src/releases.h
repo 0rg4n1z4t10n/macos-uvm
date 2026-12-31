@@ -12,7 +12,6 @@ bool release_is_intel(NSDictionary *release);
 /* The release whose graphics drivers a start of macOS 11's Recovery uses: 11.4 for 11.0.1 to 11.3.1, which have none for a VM, and from 11.4 on its own full system's, which its Recovery lacks. nil: none are used,
  * and the guest's processors draw. OLD_GRAPHICS=off or SCREEN=plain turns them off, and OLD_GRAPHICS=on uses them in a release that hasn't passed the tests with them yet. */
 NSString *release_drivers(NSDictionary *release);
-bool release_drivers_tried(NSDictionary *release);
 /* The folder of its files in the app's own, "" for the first version. With graphics drivers it's one of its own in there, so that a start without them has nothing of another system. */
 NSString *release_folder(NSDictionary *release);
 /* Why it can't be tested by itself (full/tests.m), or nil. */

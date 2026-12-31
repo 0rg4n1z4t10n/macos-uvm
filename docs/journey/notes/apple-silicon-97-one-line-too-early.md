@@ -10,4 +10,4 @@ Two of 268 Recoveries ended with a kernel panic in the first complete run of the
 
 **The cure:** 12.3 and 12.3.1 get the old form too. Their kernel has a reader for it, with the names that we use, and that reader has no such line. No byte of the kernel changes.
 
-**How sure:** the address, the program and the versions all fit the source. The loader's test on Linux checks which version gets which form. A Mac hasn't shown it yet.
+**How sure:** the address, the program and the versions all fit the source. The loader's test on Linux checks which version gets which form. **Later that day** the owner's Mac showed it: both versions pass, Language Chooser included.
