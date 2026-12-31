@@ -33,14 +33,16 @@ Nothing on Apple's side is changed: the files are fetched from Apple's own image
 ### How to turn it off
 
 - **In the app:** pick a version of macOS 11 and take the tick off "On the graphics card". It counts for all of macOS 11 and stays.
-- **In a command:** `OLD_GRAPHICS=off uvm-boot-test open terminal 11.3`.
+- **In a command:** `OLD_GRAPHICS=off uvm-boot-test open terminal 11.3`. `OLD_GRAPHICS=on` turns it on where it is off.
 - `UVM_VMM_SECURE=1`, which takes back our other changes, turns it off too, unless `OLD_GRAPHICS=on` is set.
 
 Off means the plain screen, drawn by the VM's processors, and no file of another system. The files for starts with these drivers lie in a folder of their own (`other-macos/VERSION/graphics`), so nothing of them is in the kernel or on the disk of the other start. Both share a copy of the downloaded Recovery, which APFS keeps once.
 
 ### Where it's on
 
-A release gets it by default only after all of its Recovery's apps have passed the automatic tests on a real Mac, with a proof that macOS drew on the graphics card. **None has so far** (0.0.68's round is below). 0.0.67 had it on for 11.0.1, 11.2.3, 11.3 and 11.7.11, where the window server and Terminal had drawn on 28 and 30 December; its first test round took that back. Since 0.0.68 the tick in the app or `OLD_GRAPHICS=on` turns it on for all of macOS 11.
+A release gets it by default only after all of its Recovery's apps have passed the automatic tests on a real Mac, with a proof that macOS drew on the graphics card. **Since 0.0.70 that's 11.3, 11.3.1 and 11.4 to 11.7.10**, with one exception that we let pass: DiagsLoader is empty when another app was open in the same VM before (the third round below). The app opens each picked app in a VM of its own, where it passes. Off stay 11.0.1 to 11.2.3, where `iconservicesagent` crashes, and 11.7.11, whose results are from before the tests were corrected. What it costs: up to 80 MB more to download and about 2 GB more on the disk for each version.
+
+Before that: 0.0.67 had it on for 11.0.1, 11.2.3, 11.3 and 11.7.11, where the window server and Terminal had drawn on 28 and 30 December; its first test round took that back. Since 0.0.68 the tick in the app or `OLD_GRAPHICS=on` turns it on for all of macOS 11.
 
 11.0 (20A2411) came only on the first Macs with an M1, and Apple offers no download of it.
 

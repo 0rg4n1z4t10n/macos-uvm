@@ -3,7 +3,13 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
-- **New since 0.0.69: macOS 12.3 and 12.3.1 no longer stop when Language Chooser opens.** Apple's kernel of these two has a fault in the newer format of the Mac's settings store. They get the older format now, as macOS 12.0 to 12.2 do. Found in Apple's source and tested on Linux, not yet on a Mac.
+- **New since 0.0.69: macOS 11.3, 11.3.1 and 11.4 to 11.7.10 draw on the Mac's graphics card by themselves**, sharp on a fine screen, and scrolling takes a quarter of the processor time.
+  - Their Recovery has no complete driver for that. 11.3 and 11.3.1 use macOS 11.4's, so they aren't that macOS alone; the others take three files from their own full system. The app says so at each start.
+  - **To turn it off**, pick a macOS 11 and take away the tick "On the graphics card", or set `OLD_GRAPHICS=off` for a command. If you have set or removed that tick before, your choice stays.
+  - The first start with the card downloads up to 80 MB more and takes about 2 GB more of the disk for each version.
+  - Known fault: DiagsLoader can look empty when another app was open in the same virtual machine before. Opened by itself, as this app does it, it passed.
+  - 11.0.1 to 11.2.3 stay off: the service that makes icons crashes there with 11.4's drivers. 11.7.11 stays off until it has run again. The tick turns them on.
+- **Also new: macOS 12.3 and 12.3.1 no longer stop when Language Chooser opens.** Apple's kernel of these two has a fault in the newer format of the Mac's settings store. They get the older format now, as macOS 12.0 to 12.2 do. Found in Apple's source and tested on Linux, not yet on a Mac.
   - The automatic tests asked for a helper program that Recovery doesn't have 80 times a second. That loaded every virtual machine a little and filled the logs.
   - The results say which versions an older Boot Test has tested, when Go On went on with its run, and list faults in versions that the run before hadn't tested.
   - A shell that ends because its Terminal quits no longer counts as a program that ended by a fault.

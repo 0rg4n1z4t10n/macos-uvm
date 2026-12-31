@@ -59,8 +59,11 @@ NSString *intel_keys(void) {
 
 static bool is(const char *name, const char *value) { return getenv(name) && !strcmp(getenv(name), value); }
 
-/* Those where all of Recovery's apps passed the automatic tests on a real Mac, drawn on the graphics card. None so far: in the first round, 0.0.67's, 11.0.1 failed with two apps and 11.3.1 didn't use the card. */
-bool release_drivers_tried(NSDictionary *r) { return [@[] containsObject:release_name(r)] && !release_is_intel(r); }
+/* From 11.3 to 11.7.10: Boot Test 0.0.69 on a real Mac, 31 December 2026, drawn on the graphics card. Every app of Recovery passed, DiagsLoader only as the first app of a VM.
+ * Up to 11.2.3 the service that makes icons crashes with 11.4's drivers, and 11.7.11 hasn't run again since the tests were corrected. */
+bool release_drivers_tried(NSDictionary *r) {
+    return !release_is_intel(r) && [release_major(r) isEqual:@"11"] && [(NSString *)r[@"version"] componentsSeparatedByString:@"."][1].intValue >= 3 && ![r[@"version"] isEqual:@"11.7.11"];
+}
 
 NSString *release_drivers(NSDictionary *r) {
     if (![release_major(r) isEqual:@"11"] || release_is_intel(r) || !old_ready(r) || is("OLD_GRAPHICS", "off") || is("SCREEN", "plain")) return nil;
