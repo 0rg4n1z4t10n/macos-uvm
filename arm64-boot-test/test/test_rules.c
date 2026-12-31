@@ -27,6 +27,31 @@ static void sums_right(const uint8_t *c) {
     for (int i = 0; i < PAGES; i++) SHA256(c + i * PAGE, PAGE, h), assert(!memcmp(h, c + SIGN + 20 + HASHES + 32 * i, 32));
 }
 
+/* A cache with one library in it, which calls two functions that nobody has. Its stubs are at CALLS. */
+enum { CALLS = PAGE + 0x400, SLOTS = 3 * PAGE + 0x100, LINK = 4 * PAGE };
+static const uint64_t BASE = 0x180000000;
+static void put(uint8_t *p, uint64_t v, int n) { memcpy(p, &v, (size_t)n); }
+static void library(uint8_t *c) {
+    static const char path[] = "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage", texts[] = "\0_other\0_MPSSupportsMTLDevice";
+    memset(c + 16, 0, SIGN - 16), cache(c, 0), memset(c + 56, 0, SIGN - 56);
+    put(c + 16, 0x100, 4), put(c + 20, 1, 4), put(c + 24, 0x200, 4), put(c + 28, 1, 4);
+    put(c + 0x100, BASE, 8), put(c + 0x108, SIGN, 8), put(c + 0x110, 0, 8);
+    put(c + 0x200, BASE + PAGE, 8), put(c + 0x218, 0x300, 4), memcpy(c + 0x300, path, sizeof path);
+    uint8_t *h = c + PAGE, *l = h + 32;
+    put(h, 0xfeedfacf, 4), put(h + 16, 4, 4);
+    put(l, 0x19, 4), put(l + 4, 152, 4), memcpy(l + 8, "__TEXT", 7), put(l + 64, 1, 4);
+    memcpy(l + 72, "__auth_stubs", 13), put(l + 104, BASE + CALLS, 8), put(l + 112, 32, 8), put(l + 140, 1, 4), put(l + 144, 16, 4), l += 152;
+    put(l, 0x19, 4), put(l + 4, 72, 4), memcpy(l + 8, "__LINKEDIT", 11), put(l + 24, BASE + LINK, 8), put(l + 40, LINK, 8), l += 72;
+    put(l, 2, 4), put(l + 4, 24, 4), put(l + 8, LINK, 4), put(l + 12, 2, 4), put(l + 16, LINK + 64, 4), l += 24;
+    put(l, 11, 4), put(l + 4, 80, 4), put(l + 56, LINK + 128, 4);
+    put(c + LINK, 1, 4), put(c + LINK + 16, 8, 4), memcpy(c + LINK + 64, texts, sizeof texts), put(c + LINK + 132, 0, 4), put(c + LINK + 136, 1, 4);
+    for (uint32_t i = 0; i < 2; i++) {
+        uint32_t pages = SLOTS / PAGE - CALLS / PAGE, stub[] = {0x90000011 | (pages & 3) << 29 | (pages >> 2) << 5, 0x91000231 | (SLOTS % PAGE + 8 * i) << 10, 0xf9400230, 0xd71f0a11};
+        memcpy(c + CALLS + 16 * i, stub, sizeof stub);
+    }
+    for (int i = 0; i < PAGES; i++) SHA256(c + i * PAGE, PAGE, c + SIGN + 20 + HASHES + 32 * i);
+}
+
 int main(void) {
     size_t len = 24 * PAGE, second = 8 * PAGE;
     uint8_t *disk = calloc(1, len), *before = malloc(len), hashes[2][20], want[20], h[32];
@@ -57,6 +82,19 @@ int main(void) {
     cache(disk + second, 500);
     disk[second + SIGN + 20 + 37] = 1;
     assert(caches_change(disk, len, CHANGE_RULES, hashes, 2) == -1);
+
+    library(disk + second);
+    memcpy(before, disk, len);
+    assert(caches_change(disk, len, CHANGE_RULES | CHANGE_ORDER, hashes, 2) == 0 && !memcmp(disk, before, len));
+    assert(caches_change(disk, len, CHANGE_SHADERS, hashes, 2) == 1);
+    static const uint32_t no[] = {0x52800000, 0xd65f03c0};
+    assert(!memcmp(disk + second + CALLS + 16, no, 8) && !memcmp(disk + second + CALLS, before + second + CALLS, 16) && !memcmp(disk + second + CALLS + 24, before + second + CALLS + 24, SIGN - CALLS - 24));
+    sums_right(disk + second);
+    assert(caches_change(disk, len, CHANGE_SHADERS, hashes, 2) == 0);
+    library(disk + second), disk[second + SLOTS + 8] = 1;
+    assert(caches_change(disk, len, CHANGE_SHADERS, hashes, 2) == 0);
+    for (size_t i = 16; i < SIGN; i += i > 0x240 && i < PAGE ? 97 : 1)
+        for (int v = 1; v < 256; v += 127) library(disk + second), disk[second + i] ^= (uint8_t)v, caches_change(disk + second, SIGN + 20 + CODE, CHANGE_SHADERS, hashes, 2);
 
     size_t a, b, c;
     rule *x = rule_make("one\nK=V\n", NULL, 0, "bytes", 5, &a), *y = rule_make("two\n", "name", 5, "other bytes", 11, &b), *z = rule_make("one\nK=W\n", NULL, 0, "third", 5, &c);

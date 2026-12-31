@@ -360,7 +360,10 @@ static int trust_make(NSString *helpers) {
 }
 
 /* What the library caches on the new disk have changed, see rules.h. */
-static int cache_changes(void) { return (base_keeps_rules() ? CHANGE_RULES : 0) | (strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1") ? CHANGE_ORDER : 0); }
+static int cache_changes(void) {
+    if (!strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) return base_keeps_rules() ? CHANGE_RULES : 0;
+    return (base_keeps_rules() ? CHANGE_RULES : 0) | CHANGE_ORDER | (old_full_files().count ? CHANGE_SHADERS : 0);
+}
 
 static int change_caches(NSString *disk) {
     unlink(in_cache(@"base-changed.raw").fileSystemRepresentation);
@@ -451,6 +454,7 @@ static int base_make(NSString *helpers) {
         [recipe appendFormat:@" %llx", sum];
     }
     if (cache_changes() & CHANGE_ORDER) [recipe appendString:@" order"];
+    if (cache_changes() & CHANGE_SHADERS) [recipe appendString:@" shaders"];
     if (old_full_files().count) [recipe appendFormat:@" graphics %@", release_drivers(release_named(@(getenv("UVM_MACOS") ?: "")))];
     if (room()) [recipe appendFormat:@" room %d", room()];
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe] && !access(disk.fileSystemRepresentation, R_OK)) return trust_make(helpers);

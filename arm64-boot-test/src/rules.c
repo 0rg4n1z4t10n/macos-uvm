@@ -43,6 +43,58 @@ static int sum_again(blob f, uint64_t at) {
     return done ? 0 : -1;
 }
 
+/* N bytes of the cache F that a program sees at the address AT. */
+static uint8_t *cache_at(blob f, uint64_t at, uint64_t n) {
+    uint64_t list = rd32(f.data + 16), count = rd32(f.data + 20);
+    for (uint64_t i = 0; i < count && list + 32 * (i + 1) <= f.len; i++) {
+        const uint8_t *m = f.data + list + 32 * i;
+        uint64_t from = rd64(m), size = rd64(m + 8), off = rd64(m + 16);
+        if (at >= from && at - from < size && n <= size - (at - from) && off < f.len && at - from < f.len - off && n <= f.len - off - (at - from)) return f.data + off + (at - from);
+    }
+    return NULL;
+}
+
+/* The stub with which the library at the address IMAGE calls NAME, if nothing stands behind it. */
+static uint8_t *empty_stub(blob f, uint64_t image, const char *name) {
+    const uint8_t *h = cache_at(f, image, 32), *c, *symbols = NULL, *more = NULL, *stubs = NULL;
+    uint64_t at = image + 32, link = 0;
+    if (!h || rd32(h) != 0xfeedfacf) return NULL;
+    for (uint32_t i = 0, n = rd32(h + 16); i < n && (c = cache_at(f, at, 8)); i++) {
+        uint32_t kind = rd32(c), size = rd32(c + 4);
+        if (size < 8 || !(c = cache_at(f, at, size))) return NULL;
+        if (kind == 2 && size >= 24) symbols = c;
+        if (kind == 11 && size >= 80) more = c;
+        if (kind == 0x19 && size >= 72) {
+            if (!strncmp((const char *)c + 8, "__LINKEDIT", 16)) link = rd64(c + 24) - rd64(c + 40);
+            for (uint32_t k = 0; k < rd32(c + 64) && 72 + 80 * ((uint64_t)k + 1) <= size; k++) if (!strncmp((const char *)c + 72 + 80 * k, "__auth_stubs", 16)) stubs = c + 72 + 80 * k;
+        }
+        at += size;
+    }
+    if (!symbols || !more || !stubs || rd32(stubs + 72) != 16) return NULL;
+    for (uint64_t i = 0, n = rd64(stubs + 40) / 16; i < n; i++) {
+        const uint8_t *index = cache_at(f, link + rd32(more + 56) + 4 * (rd32(stubs + 68) + i), 4), *symbol, *text;
+        if (!index || rd32(index) >= rd32(symbols + 12) || !(symbol = cache_at(f, link + rd32(symbols + 8) + 16 * (uint64_t)rd32(index), 16))) continue;
+        if (!(text = cache_at(f, link + rd32(symbols + 16) + rd32(symbol), strlen(name) + 1)) || memcmp(text, name, strlen(name) + 1)) continue;
+        uint64_t from = rd64(stubs + 32) + 16 * i;
+        uint8_t *stub = cache_at(f, from, 16), *slot;
+        /* adrp x17; add x17, x17, #n; ldr x16, [x17]; braa x16, x17 */
+        if (!stub || (rd32(stub) & 0x9f00001f) != 0x90000011 || (rd32(stub + 4) & 0xffc003ff) != 0x91000231 || rd32(stub + 8) != 0xf9400230 || rd32(stub + 12) != 0xd71f0a11) return NULL;
+        int64_t pages = (int64_t)((uint64_t)((rd32(stub) >> 5 & 0x7ffff) << 2 | (rd32(stub) >> 29 & 3)) << 43) >> 31;
+        slot = cache_at(f, (from & ~0xfffull) + (uint64_t)pages + (rd32(stub + 4) >> 10 & 0xfff), 8);
+        return slot && !rd64(slot) ? stub : NULL;
+    }
+    return NULL;
+}
+static uint8_t *shaders_stub(blob f) {
+    static const char name[] = "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage";
+    uint64_t list = rd32(f.data + 24), count = rd32(f.data + 28);
+    for (uint64_t i = 0; i < count && list + 32 * (i + 1) <= f.len; i++) {
+        uint64_t path = rd32(f.data + list + 32 * i + 24);
+        if (path < f.len && f.len - path >= sizeof name && !memcmp(f.data + path, name, sizeof name)) return empty_stub(f, rd64(f.data + list + 32 * i), "_MPSSupportsMTLDevice");
+    }
+    return NULL;
+}
+
 int caches_change(uint8_t *disk, size_t len, int what, uint8_t (*hashes)[20], int room) {
     int files = 0;
     for (size_t h = 0; h + 4096 <= len; h += 4096) {
@@ -62,6 +114,13 @@ int caches_change(uint8_t *disk, size_t len, int what, uint8_t (*hashes)[20], in
             if ((p - f.data) % 4) continue;
             memcpy(p + 4 * WORKER_COUNTS, &ordered, 4);
             if (sum_again(f, (uint64_t)(p + 4 * WORKER_COUNTS - f.data))) return -1;
+            changed = true;
+        }
+        uint8_t *stub = what & CHANGE_SHADERS ? shaders_stub(f) : NULL;
+        if (stub) {
+            static const uint32_t no[] = {0x52800000, 0xd65f03c0}; /* mov w0, #0; ret */
+            memcpy(stub, no, sizeof no);
+            if (sum_again(f, (uint64_t)(stub - f.data))) return -1;
             changed = true;
         }
         if (changed && (files == room || cache_hash(f, hashes[files++]))) return -1;
