@@ -462,11 +462,17 @@ On 29 December, 11:41 UTC, first starts of all of 10.15.7 ended in the monitor, 
 
 Read in the same hour, never seen: two versions of one page of a program, as after a store to it, could each bring back a part of the same kept page. The parts lead to each other without asking, so one version could have run a piece of the other. Now all pieces of a kept page come back for one version, and the other gets new ones.
 
+### Two changes to Apple's Recovery that its own drivers ask for
+
+| Where | Change | Why |
+|---|---|---|
+| 10.13, 10.14 | `mount -ur /` as the first thing that `rc.cdrom` does | The system's disk stays read-only there, so nothing gave it its name: to the kernel it was `root_device`. `X86PlatformPlugin`, the power driver, looks for the start disk by that name when `kextd` hands it its settings, finds none, and returns without handing back its hold on the top folder [reading, 10.14.6]. The kernel then waits for that hold for good when the VM shuts down. The mount changes nothing but the name. All 24 builds of 10.14 stayed on before; with it 10.14.6 ended 2 of 2 and 10.14.1 1 of 1 [M]. 10.15 has a disk that can be written and so its name; in 10.13 the driver above that one is left out |
+| 10.13.2, 10.13.3 | the driver `pmtelemetry` isn't started | The kernel panicked soon after it began, "a freed zone element has been modified", in five of eight builds and at another place each time. The driver collects figures on the processor's power that a VM doesn't have. The file in these two releases is another than in 10.13.6 and 10.14.6, whose starts it doesn't harm. Without it 10.13.2 (17C88) drew its windows 3 of 3, before 0 of 2 [M]. That it writes past a list made for one core per chip is our guess: a VM with its four processors as one chip, which would prove it, doesn't get through the kernel's own count of dies |
+
 ## What is broken, to fix before this goes to master
 
 Pedro's word of 28 December: move fast here, then fix everything before a merge.
 
-- The Recoveries of 10.14.1 and 10.14.6 don't end by `shutdown`: the kernel waits for good while it takes the system's disk out. A list of its threads (`UVM_VMM_THREADS=1`) shows where: in `vnode_drain`, for the disk's top folder, whose count of running uses is one too many [M]. Nobody is at work on it by then, no disk command is open, and it is the same with the disk made writable, without a window server and without the memory disks, so some use of it never gave its count back. Who that was is open, and so is whether Apple's own start has it. Still so with the engine's cure of 30 December [M, Boot Test 0.0.68]. `UVM_VMM_ROOT=1` now watches that count from the VM's start and says, once it stays up for a second, which program ran on each processor as it rose and what its kernel stack held; the tests of 10.14 set it, and the lines are in the log of a failed shutdown. On Linux, with the count raised by hand, it named the moment and the program.
 - `uvm-stubs`: a program that loads one of 96 missing libraries by name finds an empty one.
 - `small` leaves out eleven services; which programs miss them isn't tested.
 - 10.11.6's Recovery: one start of five on 29 December never got as far as Terminal. Its window server did not come up, and all processors were idle. Cause not known.
