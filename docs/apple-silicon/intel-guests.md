@@ -462,6 +462,10 @@ On 29 December, 11:41 UTC, first starts of all of 10.15.7 ended in the monitor, 
 
 Read in the same hour, never seen: two versions of one page of a program, as after a store to it, could each bring back a part of the same kept page. The parts lead to each other without asking, so one version could have run a piece of the other. Now all pieces of a kept page come back for one version, and the other gets new ones.
 
+## A search that never ended
+
+On 31 December Chess stopped a VM of all of 10.15.7 a second after it was opened, every time [M]: no line of the kernel, no picture, no timer. What each of our own threads did at that moment showed it: one processor searched for a program's beginning (`engine/anywhere.h`, `image_header`), the three others waited for the lock that it held. That search goes down from a page of code to the page with the program's header. Chess's engine lies in the first 128 KB of its address space, and nothing below it was taken for a header. After address 0 the search went on at the top of the 64-bit numbers and would have gone through all that the program has mapped 65,536 times. It ends at 0 now. Any program could have stopped its VM this way by putting code there, not the Mac. `engine/test/moved.c` runs a copy of its code there and hung before the cure. Not tried with Chess itself yet.
+
 ### Two changes to Apple's Recovery that its own drivers ask for
 
 | Where | Change | Why |
@@ -473,7 +477,7 @@ Read in the same hour, never seen: two versions of one page of a program, as aft
 
 Pedro's word of 28 December: move fast here, then fix everything before a merge.
 
-- Chess in all of 10.15.7 stops the whole VM a second after it is opened, every time: no line of the kernel, no picture, no timer of a program comes any more [M, four starts].
+- Chess in all of 10.15.7 is to be tried again on the Mac with the cure of "A search that never ended".
 - One crash each of Safari (10.13.6, 17G10021) and Terminal (10.13.3), signal 11, in the run of 31 December, not seen again in 18 more starts of Terminal. The tests now write down where a crash is.
 - 10.13.6's Recovery: Safari's second start in the same VM opens no window. It waits for the key of the session that its first start kept, in the keychain (`KeychainEncryptionProvider`) [M]. A test starts each app once.
 - All of 10.15.7 shows "The disk you inserted was not readable by this computer" for the disk that carries a test's orders, and would for our agent's line disk too.
