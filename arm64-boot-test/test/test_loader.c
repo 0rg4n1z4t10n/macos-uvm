@@ -198,6 +198,10 @@ int main(void) {
     assert(at == 0x10000 && parts == 4);
     for (int i = 20; i < 0x10000; i++) low = (low + store[i]) % 65521, high = (high + low) % 65521;
     assert((uint32_t)rd(store + 16) == (high << 16 | low));
+    memcpy(in.kernel.data + 0x5301 + 22, "21.4", 4);
+    assert(!boot_place(&m, &in, ram, &l) && !strncmp((const char *)dt_get(dt_path(dt_parse(P(l.dt_pa), l.dt_size), "chosen"), "nvram-proxy-data")->data + 4, "2nvram", 12));
+    memcpy(in.kernel.data + 0x5301 + 22, "21.5", 4);
+    assert(!boot_place(&m, &in, ram, &l) && !memcmp(dt_get(dt_path(dt_parse(P(l.dt_pa), l.dt_size), "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
     memcpy(in.kernel.data + 0x5301 + 22, "22.6", 4);
     static char many[700];
     memset(many, 'a', sizeof many - 1);

@@ -139,7 +139,7 @@ static void *watch_programs(void *unused) {
             NSNumber *who = @((pid_t)told[i].ident);
             const int status = (int)told[i].data;
             if (told[i].fflags & NOTE_EXIT) {
-                if ((told[i].fflags & NOTE_EXITSTATUS) && WIFSIGNALED(status) && WTERMSIG(status) != SIGKILL && WTERMSIG(status) != SIGTERM && WTERMSIG(status) != SIGPIPE)
+                if ((told[i].fflags & NOTE_EXITSTATUS) && WIFSIGNALED(status) && WTERMSIG(status) != SIGKILL && WTERMSIG(status) != SIGTERM && WTERMSIG(status) != SIGPIPE && WTERMSIG(status) != SIGHUP && WTERMSIG(status) != SIGINT)
                     @synchronized (fallen) {
                         [fallen addObject:[NSString stringWithFormat:@"%@ by signal %d after %.1f s", names[who] ?: @"?", WTERMSIG(status), now() - fallen_since]];
                     }

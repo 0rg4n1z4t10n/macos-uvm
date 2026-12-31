@@ -84,6 +84,7 @@ again with new values, so the ten waits stay.
 | Trust cache just below the kernel; tree, arguments and RAM disk above | The kernel stops if the trust cache is higher | Measured |
 | `random-seed`, 256 random bytes per boot | The kernel stops without it | Measured |
 | Empty settings store, `nvram-*` | Panic without it. Filled slots save nothing | Measured |
+| The settings store's older format (CHRP) for macOS 12.3 and 12.3.1, not only for 12.0 to 12.2 | With the newer one (V3) their kernel panics when a program sets a variable, a fault in Apple's code that 12.4 no longer has | Read in Apple's source, panic seen on a Mac, the cure not yet |
 | `manifest-properties`: `ECID`, `BNCH` | Panic in the signature checker without it | Measured with both. Which one it needs wasn't separated |
 | Security properties that Apple's firmware sets | Drivers read them | Not tested one by one |
 | `lp-sip0` = 0xfff | System protection is off in the guest, so that our own first program can run later | Not needed for today's test |

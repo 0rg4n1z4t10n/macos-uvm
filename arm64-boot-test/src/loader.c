@@ -574,7 +574,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
     for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
     if (in->sites) {
         out->darwin = in->darwin;
-        out->old_nvram = out->darwin && out->darwin < 2104;
+        out->old_nvram = out->darwin && out->darwin <= 2104;
         out->sleep_ms = in->sleep_ms;
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
@@ -588,7 +588,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         return 0;
     }
     out->darwin = darwin_of(k, klen);
-    out->old_nvram = out->darwin && out->darwin < 2104;
+    out->old_nvram = out->darwin && out->darwin <= 2104;
     find_root_check(k, klen, lo, out);
     find_halt(k, klen, lo, out);
     find_page_check(k, klen, lo, out);
@@ -624,7 +624,8 @@ static void nvram_part(uint8_t *at, uint8_t kind, const char *name, uint32_t len
     at[1] = (uint8_t)sum;
 }
 
-/* The store as CHRP had it, parts with a name each and a checksum over all: what macOS 12.0 to 12.2 read. They panic when the sum is wrong. */
+/* The store as CHRP had it, parts with a name each and a checksum over all: what macOS 12.0 to 12.2 read. They panic when the sum is wrong.
+ * 12.3 and 12.3.1 read the new form too, but panic there as soon as a program sets a variable (IONVRAMV3Handler::setVariable reads an entry before it has one). */
 static void old_nvram(uint8_t *b) {
     memset(b, 0, NVRAM_BANK);
     nvram_part(b, 0x5a, "2nvram", 0x20);
@@ -638,7 +639,7 @@ static void old_nvram(uint8_t *b) {
     memcpy(b + 16, &low, 4);
 }
 
-/* An empty store in the V3 format, known since macOS 12.3; the kernel panics without one. */
+/* An empty store in the V3 format, for macOS 12.4 and newer; the kernel panics without one. */
 static void set_nvram(dt_node *chosen, bool old) {
     uint8_t *b = malloc(NVRAM_BANK);
     memset(b, 0xff, NVRAM_BANK);

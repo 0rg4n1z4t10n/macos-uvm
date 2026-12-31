@@ -59,6 +59,7 @@ static NSString *clean(NSString *s) {
 static void keep(NSDictionary *d) {
     Line *l = [d mutableCopy];
     l[@"load"] = @(round(load() * 10) / 10), l[@"at"] = @((long)time(NULL));
+    if ([l[@"what"] isEqual:@"end"]) l[@"by"] = @VERSION;
     NSString *s = [clean([[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:l options:2 /* its keys in order */ error:nil] encoding:NSUTF8StringEncoding]) stringByAppendingString:@"\n"];
     FILE *f = fopen(at(@"steps.jsonl").fileSystemRepresentation, "a");
     if (f) fputs(s.UTF8String, f), fclose(f);
@@ -86,7 +87,9 @@ static NSString *name_of(part p) {
 static void vm_stop(void) { end(vm_run), vm_run = nil, vm_dir = nil; }
 
 /* nil, or what went wrong. ANSWER and SCREEN are the milliseconds to the first command and to the window server or the desktop. */
+static int taken; /* the apps that this VM has had */
 static NSString *vm_begin(part p, int *answer, int *screen) {
+    taken = 0;
     bool full = [p.kind isEqual:@"full"];
     NSString *log = at([NSString stringWithFormat:@"logs/%@-%d.txt", name_of(p), ++vm_count]), *seconds = @"14400";
     NSMutableDictionary *env = [@{@"UVM_TESTS": @"1", @"UVM_SECONDS": seconds, @"UVM_TRUST": at(@"apps.trust"), @"UVM_TESTS_TRUST": at(@"apps.trust"), @"UVM_WINDOWS": @"/usr/bin/false", @"UVM_START": @"true", @"UVM_SCREEN_ASK": at(@"screen")} mutableCopy];
@@ -142,12 +145,16 @@ static NSString *wrong_screen(part p) {
 }
 
 /* The VM's screen while an app is open, as its graphics card shows it: when the app's window looks empty from inside, this tells whether it was. Two seconds and a half
- * after the start the window is there and the app isn't asked to quit yet. */
+ * after the start the window is there and the app isn't asked to quit yet. An app whose window looks empty is watched for ten seconds, so there is a second picture after seven. */
 static NSString *asks_screen(void) { return at(@"screen"); }
 static void screen_soon(void) {
     NSString *ask = asks_screen();
-    unlink([ask stringByAppendingString:@".png"].fileSystemRepresentation);
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2500000000), dispatch_get_global_queue(0, 0), ^{ [NSData.data writeToFile:ask atomically:YES]; });
+    NSString *first = [ask stringByAppendingString:@".png"], *later = [ask stringByAppendingString:@"-later.png"];
+    static _Atomic int asked;
+    const int mine = ++asked;
+    unlink(first.fileSystemRepresentation), unlink(later.fileSystemRepresentation);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2500000000), dispatch_get_global_queue(0, 0), ^{ if (mine == asked) [NSData.data writeToFile:ask atomically:YES]; });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 7000000000), dispatch_get_global_queue(0, 0), ^{ if (mine == asked) rename(first.fileSystemRepresentation, later.fileSystemRepresentation), [NSData.data writeToFile:ask atomically:YES]; });
 }
 
 /* One try of one app: its line from uvm-apps, or one of ours when that didn't come. */
@@ -243,19 +250,17 @@ static NSString *cant(part p, NSDictionary *app) {
 
 /* A VM that has opened many apps holds much of the Mac's memory, so another one takes over. */
 #define APPS_IN_ONE_VM 40
-static int taken;
 
 static bool one_app(part p, NSDictionary *app, bool job) {
     if (vm_dir && taken >= APPS_IN_ONE_VM) vm_stop(), restarts--;
-    if (!vm_dir) taken = 0;
-    taken++;
     NSMutableArray *tries = [NSMutableArray array], *screens = [NSMutableArray array], *seen = [NSMutableArray array];
     Line *l = nil;
     NSString *log = nil, *is = nil, *picture = [NSString stringWithFormat:@"pictures/%@-%@%@.jpg", name_of(p), [text(app[@"name"]) stringByReplacingOccurrencesOfString:@"/" withString:@"-"], job ? @"-job" : @""];
     for (int i = 0; i < 2; i++) {
         /* The second try is in a VM where no other app was before. */
-        if (i && vm_dir && taken > 1 && ![tries.lastObject isEqual:@"no window"]) vm_stop(), restarts--, taken = 1;
+        if (i && vm_dir && taken > 1 && ![tries.lastObject isEqual:@"no window"]) vm_stop(), restarts--;
         if (!have_vm(p)) return false;
+        taken++;
         l = one_try(p, app, job, i > 0);
         if (stopped) return false;
         [tries addObject:text(l[@"verdict"])];
@@ -267,12 +272,15 @@ static bool one_app(part p, NSDictionary *app, bool job) {
         /* A part of the system that lies among the apps and only does something when it's called. */
         if ([tries.lastObject isEqual:@"ended by itself"] && ![(NSNumber *)l[@"status"] intValue] && [[text(app[@"path"]) stringByDeletingLastPathComponent] isEqual:@"/System/Library/CoreServices"]) is = @"needs", l[@"note"] = @"a part of the system that waits to be called";
         if (![is isEqual:@"passed"] || i || compares(p)) take_picture(p, app, job, at(picture));
-        NSString *screen = [asks_screen() stringByAppendingString:@".png"];
-        if ([tries.lastObject isEqual:@"draws nothing"] && !access(screen.fileSystemRepresentation, R_OK)) {
-            NSString *to = [NSString stringWithFormat:@"%@-screen-%d.jpg", [picture stringByDeletingPathExtension], i + 1];
-            if (!run_tool(@[@"/usr/bin/sips", @"-Z", @"1300", @"-s", @"format", @"jpeg", screen, @"--out", at(to)], NULL)) [screens addObject:to.lastPathComponent];
+        /* The first picture has moved aside if there was time for a second. */
+        for (NSString *end in @[@"-later.png", @".png"]) {
+            NSString *screen = [asks_screen() stringByAppendingString:end];
+            if ([tries.lastObject isEqual:@"draws nothing"] && !access(screen.fileSystemRepresentation, R_OK)) {
+                NSString *to = [NSString stringWithFormat:@"%@-screen-%lu.jpg", [picture stringByDeletingPathExtension], (unsigned long)screens.count + 1];
+                if (!run_tool(@[@"/usr/bin/sips", @"-Z", @"1300", @"-s", @"format", @"jpeg", screen, @"--out", at(to)], NULL)) [screens addObject:to.lastPathComponent];
+            }
+            unlink(screen.fileSystemRepresentation);
         }
-        unlink(screen.fileSystemRepresentation);
         if (![is isEqual:@"failed"]) break;
     }
     if (tries.count == 2 && [is isEqual:@"passed"]) is = @"unsteady";
@@ -443,32 +451,6 @@ static int scrolling(void) {
 
 /* Starts of macOS 11's Recovery with and without the graphics drivers in turns. The first round only warms up. */
 #define ROUNDS 8
-/* From which picture on an app's window looks empty on the graphics card: as the app is, and with each of our two changes to Apple's graphics framework left out (gfx/gfx.m). */
-static bool looks_on(part p) {
-    const char *const ways[] = {NULL, "UVM_GFX_PAGES", "UVM_GFX_MOVED"};
-    for (int i = 0; i < 3; i++) @autoreleasepool {
-        NSString *way = ways[i] ? [NSString stringWithFormat:@"%s=1", ways[i]] : @"as it is";
-        if (is_done(lines_of(at(@"steps.jsonl")), name_of(p), @"looks", way)) continue;
-        int answer = 0, screen = 0;
-        NSMutableArray *told = [NSMutableArray array];
-        if (ways[i]) setenv(ways[i], "1", 1);
-        NSString *bad = vm_begin(p, &answer, &screen);
-        if (ways[i]) unsetenv(ways[i]);
-        if (stopped) return false;
-        if (!bad && !bring(p)) bad = @"our test program couldn't be brought in";
-        for (NSString *app in bad ? @[] : @[@"Terminal", @"DiagsLoader"]) {
-            NSMutableData *out = [NSMutableData data];
-            const int is = inside(vm_dir, apps_line(p, [NSString stringWithFormat:@"looks /private/tmp/looks 300 %@", app]), nil, 70, out);
-            if (stopped) return false;
-            NSString *said = [[[NSString alloc] initWithData:out encoding:NSUTF8StringEncoding] ?: @"" stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-            [told addObject:[NSString stringWithFormat:@"%@: %@", app, is || !said.length ? [NSString stringWithFormat:@"no answer (%d)", is] : [said componentsSeparatedByString:@"\n"].lastObject]];
-        }
-        vm_stop();
-        keep(@{@"part": name_of(p), @"what": @"looks", @"path": way, @"seen": bad ?: [told componentsJoinedByString:@". "]});
-    }
-    return true;
-}
-
 static bool in_turns(part p) {
     NSString *whole = [@"turns-" stringByAppendingString:p.version];
     say([NSString stringWithFormat:@"tests: %@ with and without the graphics card, in turns", p.version]);
@@ -496,9 +478,6 @@ static bool in_turns(part p) {
             if (stopped) return false;
             keep(l);
         }
-    part card = {@"graphics", p.version};
-    take_drivers(card);
-    if (!looks_on(card)) return false;
     keep(@{@"part": whole, @"what": @"end", @"result": @"passed"});
     return true;
 }
@@ -825,17 +804,23 @@ int tests_report(NSString *to) {
         [r appendString:@"\nNAME+graphics-VERSION: this Recovery drew with the Mac's graphics card, with drivers of that macOS version's full system, which it lacks itself. For 11.0.1 to 11.3.1 that's another release, 11.4, so those aren't that macOS alone.\n"];
     [r appendString:turns_table(all, names)];
     if (before.count) {
-        NSMutableArray *fresh = [NSMutableArray array], *cured = [NSMutableArray array];
+        NSMutableArray *first = [NSMutableArray array], *fresh = [NSMutableArray array], *cured = [NSMutableArray array];
         for (NSString *k in [is.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
             bool was = [before[k] isEqual:@"failed"], now_bad = [is[k] isEqual:@"failed"];
+            if (!before[k] && now_bad) [first addObject:k];
             if (before[k] && now_bad && !was) [fresh addObject:k];
             if (before[k] && was && !now_bad) [cured addObject:k];
         }
-        [r appendFormat:@"\n## Against the run before\n\nNew faults: %@.\n\nCured: %@.\n", fresh.count ? [fresh componentsJoinedByString:@"; "] : @"none", cured.count ? [cured componentsJoinedByString:@"; "] : @"none"];
+        [r appendFormat:@"\n## Against the run before\n\nNew faults: %@.\n\nFaults in what that run hadn't tested: %@.\n\nCured: %@.\n", fresh.count ? [fresh componentsJoinedByString:@"; "] : @"none", first.count ? [first componentsJoinedByString:@"; "] : @"none", cured.count ? [cured componentsJoinedByString:@"; "] : @"none"];
     }
-    NSMutableString *looks = [NSMutableString string];
-    for (NSDictionary *d in all) if ([d[@"what"] isEqual:@"looks"]) [looks appendFormat:@"- %@, %@: %@\n", d[@"part"], d[@"path"], d[@"seen"]];
-    if (looks.length) [r appendFormat:@"\n## Pictures of a window in a row, on the graphics card\n\n%@", looks];
+    NSMutableDictionary<NSString *, NSMutableArray *> *older = [NSMutableDictionary dictionary];
+    for (NSDictionary *d in all) {
+        NSString *by = text(d[@"by"]).length ? d[@"by"] : @"0.0.69 or older";
+        if (![d[@"what"] isEqual:@"end"] || part_skipped(d) || [by isEqual:@VERSION]) continue;
+        if (!older[by]) older[by] = [NSMutableArray array];
+        [older[by] addObject:d[@"part"]];
+    }
+    for (NSString *by in [older.allKeys sortedArrayUsingSelector:@selector(compare:)]) [r appendFormat:@"\n**%lu of these were tested by Boot Test %@**, before Go On went on with this one: %@.\n", (unsigned long)older[by].count, by, [older[by] componentsJoinedByString:@", "]];
     [r appendFormat:@"\n## Disk\n\n%@", disk_words(all)];
     [r appendFormat:@"\n## What didn't pass\n\n%@", faults.length ? faults : @"Nothing.\n"];
     [clean(r) writeToFile:at(@"report.md") atomically:YES encoding:NSUTF8StringEncoding error:nil];

@@ -1093,8 +1093,10 @@ static void *talk(void *arg) {
     static char data[1 << 20];
     NSString *json = [NSString stringWithFormat:@"{\"op\":\"exec\",\"argv\":[\"%@\"]}", [[@(a[1]) componentsSeparatedByString:@" "] componentsJoinedByString:@"\",\""]];
     NSMutableString *text = [NSMutableString string];
+    useconds_t rest = 10000;
     for (int n;;) {
         int fd;
+        const CFAbsoluteTime begun = CFAbsoluteTimeGetCurrent();
         while ((fd = ask_open(a[0], 3, 7070, json.UTF8String)) < 0) usleep(10000);
         dispatch_sync(sender, ^{ channel = fd; });
         dispatch_async(dispatch_get_main_queue(), ^{ tell_dock(); });
@@ -1113,7 +1115,9 @@ static void *talk(void *arg) {
         dispatch_sync(sender, ^{ channel = -1; });
         close(fd);
         [text setString:@""];
-        usleep(10000);
+        /* A program that can't start, or ends at once, would otherwise be asked for eighty times a second. */
+        rest = CFAbsoluteTimeGetCurrent() - begun > 2 ? 10000 : MIN(rest * 2, 5000000);
+        usleep(rest);
     }
     return NULL;
 }

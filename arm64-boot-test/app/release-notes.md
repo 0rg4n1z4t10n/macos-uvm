@@ -3,6 +3,11 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.69: macOS 12.3 and 12.3.1 no longer stop when Language Chooser opens.** Apple's kernel of these two has a fault in the newer format of the Mac's settings store. They get the older format now, as macOS 12.0 to 12.2 do. Found in Apple's source and tested on Linux, not yet on a Mac.
+  - The automatic tests asked for a helper program that Recovery doesn't have 80 times a second. That loaded every virtual machine a little and filled the logs.
+  - The results say which versions an older Boot Test has tested, when Go On went on with its run, and list faults in versions that the run before hadn't tested.
+  - A shell that ends because its Terminal quits no longer counts as a program that ended by a fault.
+  - For an app that looks empty there are two pictures of the virtual machine's real screen now, after 2.5 and after 7 seconds. The 300 pictures in a row are gone, they have given their answer.
 - **New since 0.0.68: the automatic tests no longer skip versions because of deleted files.** In the first long run 187 parts were left out for want of room.
   - macOS gives the room of deleted files back bit by bit. The test looked once, right after it had deleted a version, and then left out all the others within a minute. It waits up to five minutes now.
   - **Go On** tests the versions that the disk had no room for, also those of a run made with 0.0.68. Before, it took them for done.
