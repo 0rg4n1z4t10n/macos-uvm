@@ -1,0 +1,21 @@
+An interrupt that another thread posts while the vCPU looks whether any is left was lost until the next one came.
+--- a/Monitor/monitor.c
++++ b/Monitor/monitor.c
+@@ -3220,12 +3220,15 @@
+ 
+ static void apic_update_pending_flag(void) {
+     u32 any = 0;
++    // uvm: down before the look and up again after it, so that a vector posted meanwhile isn't left lying with the flag down.
++    __atomic_store_n(&c->apic_irr_pending, 0, __ATOMIC_SEQ_CST);
++    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+     for (int i = 0; i < 8; i++)
+         any |= c->apic_irr[i] |
+                __atomic_load_n(&c->apic_host_irr[i], __ATOMIC_ACQUIRE) |
+                __atomic_load_n(&c->apic_host_level[i], __ATOMIC_ACQUIRE);
+-    if (!any)
+-        __atomic_store_n(&c->apic_irr_pending, 0, __ATOMIC_RELEASE);
++    if (any)
++        __atomic_store_n(&c->apic_irr_pending, 1, __ATOMIC_RELEASE);
+ }
+ 
+ // The vector that may be delivered now, or 0.
