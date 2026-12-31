@@ -27,7 +27,6 @@
  * $FreeBSD$
  */
 
-#include <pthread.h>
 #include <stdint.h>
 #include <strings.h>
 #include <xhyve/support/misc.h>
@@ -110,17 +109,6 @@ cpu_model(uint32_t host)
 	return (model != 0 ? model : host);
 }
 
-/* UVM_VMM_CORES=4: the guest sees that many cores on one chip, where it sees a chip for each processor otherwise. */
-static void
-cores(void)
-{
-	const char *e = getenv("UVM_VMM_CORES");
-	int n = e != NULL ? atoi(e) : 0;
-
-	if (n > 0 && n <= 64)
-		cores_per_package = (u_int) n;
-}
-
 int
 x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 		  uint32_t *eax, uint32_t *ebx, uint32_t *ecx, uint32_t *edx)
@@ -133,9 +121,6 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 	u_int tsc_is_invariant, smp_tsc;
 	enum x2apic_state x2apic_state;
 
-	static pthread_once_t once = PTHREAD_ONCE_INIT;
-
-	pthread_once(&once, cores);
 	VCPU_CTR2(vm, vcpu_id, "cpuid %#x,%#x", *eax, *ecx);
 
 	tsc_is_invariant = 1;

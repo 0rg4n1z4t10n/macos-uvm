@@ -17,7 +17,9 @@
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <mach/mach.h>
 #include <poll.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -49,7 +51,8 @@ extern ref CGColorSpaceCreateDeviceRGB(void), CGBitmapContextCreate(void *data, 
 extern void CGContextDrawImage(ref context, struct rect r, ref image), CGContextRelease(ref context), CGColorSpaceRelease(ref space), CGImageRelease(ref image);
 extern ref CGEventCreateMouseEvent(ref source, uint32_t type, struct point at, uint32_t button), CGEventCreateKeyboardEvent(ref source, uint16_t key, bool down);
 extern void CGEventPost(uint32_t tap, ref event), CGEventSetFlags(ref event, uint64_t flags), CGEventKeyboardSetUnicodeString(ref event, unsigned long n, const uint16_t *text);
-extern int proc_listpids(uint32_t type, uint32_t info, void *to, int size), proc_pidpath(int pid, void *to, uint32_t size);
+extern kern_return_t mach_vm_read_overwrite(mach_port_t task, uint64_t from, uint64_t size, uint64_t to, uint64_t *got);
+extern int proc_listpids(uint32_t type, uint32_t info, void *to, int size), proc_pidpath(int pid, void *to, uint32_t size), proc_regionfilename(int pid, uint64_t at, void *to, uint32_t size);
 
 enum { UTF8 = 0x08000100, INT32 = 3, FLOAT64 = 13, ON_SCREEN = 1, NOT_THE_DESK = 16, THIS_WINDOW = 8, NO_SHADOW = 1, MOVED = 5, DOWN = 1, UP = 2, SHIFT = 1 << 17, COMMAND = 1 << 20, ENOUGH = 8 };
 
@@ -602,11 +605,108 @@ stop(pid_t p)
 		rest(0.1);
 }
 
+/* A crash is noted here before macOS deals with it as it always does: a recovery's own reports go to a disk that can't be written. */
+#pragma pack(push, 4)
+struct fault { mach_msg_header_t head; mach_msg_body_t body; mach_msg_port_descriptor_t thread, task; NDR_record_t ndr; int32_t kind; uint32_t codes; int64_t code[2]; int32_t flavor; uint32_t words; x86_thread_state64_t at; char rest[1024]; };
+struct answer { mach_msg_header_t head; NDR_record_t ndr; int32_t result; };
+#pragma pack(pop)
+static mach_port_t faults;
+enum { FAULTS = EXC_MASK_BAD_ACCESS | EXC_MASK_BAD_INSTRUCTION | EXC_MASK_ARITHMETIC };
+
+static void
+say_place(mach_port_t task, uint64_t at)
+{
+	char file[1024] = "";
+	Dl_info i;
+	int pid = 0;
+
+	pid_for_task(task, &pid);
+	if (proc_regionfilename(pid, at, file, sizeof(file)) > 0 && strstr(file, "dyld_shared_cache") == NULL)
+		printf("UVM-CRASH 0x%llx %s\n", (unsigned long long)at, file);
+	else if (dladdr((void *)at, &i) != 0 && i.dli_fname != NULL)
+		printf("UVM-CRASH 0x%llx %s + 0x%llx, %s + 0x%llx\n", (unsigned long long)at, i.dli_fname, (unsigned long long)(at - (uint64_t)i.dli_fbase), i.dli_sname != NULL ? i.dli_sname : "?",
+		    (unsigned long long)(at - (uint64_t)i.dli_saddr));
+	else
+		printf("UVM-CRASH 0x%llx %s\n", (unsigned long long)at, file);
+}
+
+static void
+say_fault(const struct fault *f)
+{
+	const uint64_t *r = (const uint64_t *)&f->at;
+	mach_port_t task = f->task.name;
+	uint64_t at = r[6], frame[2];
+	uint64_t got;
+	uint8_t code[32];
+
+	printf("UVM-CRASH kind %d, codes 0x%llx 0x%llx\n", f->kind, (unsigned long long)f->code[0], (unsigned long long)f->code[1]);
+	for (int i = 0; i < 18; i += 6)
+		printf("UVM-CRASH %s 0x%llx 0x%llx 0x%llx 0x%llx 0x%llx 0x%llx\n", i == 0 ? "rax rbx rcx rdx rdi rsi" : i == 6 ? "rbp rsp r8 r9 r10 r11" : "r12 r13 r14 r15 rip flags", (unsigned long long)r[i],
+		    (unsigned long long)r[i + 1], (unsigned long long)r[i + 2], (unsigned long long)r[i + 3], (unsigned long long)r[i + 4], (unsigned long long)r[i + 5]);
+	if (mach_vm_read_overwrite(task, r[16] - 16, sizeof(code), (uint64_t)code, &got) == KERN_SUCCESS) {
+		printf("UVM-CRASH code from rip-16:");
+		for (size_t i = 0; i < sizeof(code); i++)
+			printf(" %02x", code[i]);
+		printf("\n");
+	}
+	say_place(task, r[16]);
+	for (int i = 0; i < 14 && at != 0 && mach_vm_read_overwrite(task, at, sizeof(frame), (uint64_t)frame, &got) == KERN_SUCCESS && frame[1] != 0; i++) {
+		say_place(task, frame[1]);
+		if (frame[0] <= at)
+			break;
+		at = frame[0];
+	}
+	fflush(stdout);
+}
+
+static void *
+faults_come(void *nothing)
+{
+	struct fault f;
+	struct answer a;
+
+	(void)nothing;
+	while (mach_msg(&f.head, MACH_RCV_MSG, 0, sizeof(f), faults, 0, 0) == KERN_SUCCESS) {
+		if (f.head.msgh_id == 2407 && f.flavor == x86_THREAD_STATE64) {
+			say_fault(&f);
+			mach_port_deallocate(mach_task_self(), f.thread.name);
+			mach_port_deallocate(mach_task_self(), f.task.name);
+		}
+		memset(&a, 0, sizeof(a));
+		a.head.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(f.head.msgh_bits), 0);
+		a.head.msgh_size = sizeof(a);
+		a.head.msgh_remote_port = f.head.msgh_remote_port;
+		a.head.msgh_id = f.head.msgh_id + 100;
+		a.ndr = NDR_record;
+		a.result = KERN_FAILURE;
+		mach_msg(&a.head, MACH_SEND_MSG, sizeof(a), 0, 0, 0, 0);
+	}
+	return (NULL);
+}
+
+/* What fork makes from here on tells us of its faults, until it is called with false. */
+static void
+hear(bool on)
+{
+	pthread_t t;
+
+	if (faults == 0) {
+		if (mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &faults) != KERN_SUCCESS || mach_port_insert_right(mach_task_self(), faults, faults, MACH_MSG_TYPE_MAKE_SEND) != KERN_SUCCESS ||
+		    pthread_create(&t, NULL, faults_come, NULL) != 0)
+			return;
+	}
+	task_set_exception_ports(mach_task_self(), FAULTS, on ? faults : 0, (int)(EXCEPTION_STATE_IDENTITY | MACH_EXCEPTION_CODES), x86_THREAD_STATE64);
+}
+
 static pid_t
 begin(const struct app *a, const char *with)
 {
-	pid_t p = fork();
+	pid_t p;
 
+	hear(!by_open);
+	p = fork();
+	if (p != 0)
+		hear(false);
 	if (p == 0) {
 		int out = open("/private/var/tmp/uvm-app.txt", O_WRONLY | O_CREAT | O_TRUNC, 0666);
 		dup2(out, 1);
@@ -617,7 +717,7 @@ begin(const struct app *a, const char *with)
 		else if (by_open)
 			execl("/usr/bin/open", "open", "-a", a->path, NULL);
 		else
-			execl(a->program, a->program, with, NULL);
+			execl(a->program, a->program, a->id[0] != '\0' || with == NULL ? with : "fault", a->id[0] != '\0' ? NULL : with, NULL);
 		_exit(127);
 	}
 	return (p);
@@ -804,6 +904,20 @@ main(int argc, char **argv)
 			only = argv[++i];
 		else if (strcmp(argv[i], "-limit") == 0 && i + 1 < argc)
 			limit = atoi(argv[++i]);
+	}
+	if (strcmp(what, "fault") == 0 && argc == 3) {
+		struct app self = { .path = "uvm-apps" };
+		char how[80] = "";
+		pid_t p;
+
+		if (strcmp(argv[2], "now") == 0)
+			*(volatile int *)16 = 1;
+		snprintf(self.program, sizeof(self.program), "%s", argv[0]);
+		p = begin(&self, "now");
+		while (!ended(p, how, sizeof(how)))
+			rest(0.1);
+		printf("UVM-CRASH check: %s\n", how);
+		return (0);
 	}
 	if (strcmp(what, "list") != 0 && strcmp(what, "test") != 0) {
 		fprintf(stderr, "usage: uvm-apps list [FOLDER...] | test [-open] [-hold] [-jobs FILE] [-done FILE] [-only FILE] [-limit SECONDS]\n");
