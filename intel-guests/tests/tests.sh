@@ -54,6 +54,7 @@ begin() { # NAME SECONDS FOLDER_OF_THE_KERNEL DISK OPTIONS...
       # 10.14 waits for good at its end for somebody who holds on to the disk's top folder: the VM says who.
       case $version in 10.14*) export UVM_VMM_ROOT=1 ;; esac
       case $version in 10.13*) more=,com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
+      case $version in 10.13.[23]*) more+=,com.apple.driver.pmtelemetry ;; esac
       export UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall$more
       rm -rf results/line; ./agent make results/line; line=(-W -s "5,ahci-hd,results/line/line.img")
       ./agent run results/line "$seconds" "guest/${STEPS:-orders}" > "results/steps-$start.txt" 2>&1 & agent=$! ;;

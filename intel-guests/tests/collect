@@ -24,7 +24,7 @@ sub whole { my ($file) = @_; open my $f, '<', $file or return; my (@l, %said);
 sub keep_log { my ($log, @l) = @_; open my $f, '>', "$to/$log" or die "$to/$log: $!\n"; print $f clean($_), "\n" for @l; close $f; $log }
 
 if ($what eq 'start') {
-	my @files = @rest > 2 ? (files => [keep_log(join('-', 'logs/' . $version, $system, 'making.txt'), whole($rest[2]))]) : ();
+	my @files = @rest > 2 ? (files => [keep_log(join('-', 'logs/' . $version, $build || (), $system, 'making.txt'), whole($rest[2]))]) : ();
 	add(test => 'start', name => 'macOS', result => $rest[0], why => $rest[1], @files); exit;
 }
 if ($what eq 'offered') {
@@ -118,7 +118,7 @@ for my $key (sort { $rank{$by{$a}[0]{test}} <=> $rank{$by{$b}[0]{test}} } @order
 	$l{why} //= $bad->{verdict} if $bad;
 	if ($bad) {
 		$failed ||= $result eq 'failed';
-		my $n = 0; my $file = join '-', $version, $system, $one->{test}, $one->{name}; $file =~ s/[^A-Za-z0-9.]+/-/g;
+		my $n = 0; my $file = join '-', $version, $build || (), $system, $one->{test}, $one->{name}; $file =~ s/[^A-Za-z0-9.]+/-/g;
 		for my $b (grep { !$_->{ok} } @tries) {
 			$n++; my $log = "logs/$file-$n.txt";
 			keep_log($log, $b->{test} =~ /^(?:start|screen|shutdown)$/ ? whole($b->{file}) : @{$b->{log}}); push @{$l{files}}, $log;

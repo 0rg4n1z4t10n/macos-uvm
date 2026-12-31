@@ -28,11 +28,12 @@ cat > /System/Library/LaunchDaemons/uvm.keychain.plist << 'JOB'
 <key>EnvironmentVariables</key><dict><key>HOME</key><string>/var/root</string></dict><key>RunAtLoad</key><true/><key>LaunchOnlyOnce</key><true/></dict></plist>
 JOB
 chmod 644 /System/Library/LaunchDaemons/uvm.keychain.plist
-# 10.13 and 10.14 tell a recovery by a disk that can't be written, so theirs stays so, and /private/var goes into memory.
+# 10.13 and 10.14 tell a recovery by a disk that can't be written, so theirs stays so, and /private/var goes into memory. The mount that changes nothing gives the
+# disk its name: a power driver (X86PlatformPlugin) looks for it by that name, and where there is none it never lets go of the top folder. 10.14 then waits for it for good at its end.
 case $(sw_vers -productVersion) in 10.1[34]*)
   part 4 /usr/local/uvm/var-in-memory
   . /usr/local/uvm/var-in-memory
-  sed -i '' 's|^mount -uw /$|. /etc/uvm-var.sh; RAMDisk /Volumes 1024; RAMDisk /System/Installation 1024|' /etc/rc.cdrom
+  sed -i '' 's|^mount -uw /$|mount -ur /; . /etc/uvm-var.sh; RAMDisk /Volumes 1024; RAMDisk /System/Installation 1024|' /etc/rc.cdrom
   sed -n 3p /etc/rc.cdrom ;;
 esac
 mkdir -p /var/log/dm /var/root/Library/Keychains /var/root/Library/Containers /var/tmp/RecoveryTemp /var/tmp/InstallerCookies /var/tmp/OSISPredicateUpdateProductTemp
@@ -43,6 +44,8 @@ case $(sw_vers -productVersion) in 10.13*)
   for f in IOBluetoothFamily.kext IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext; do
     sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' /System/Library/Extensions/$f/Contents/Info.plist
   done
+  # The driver pmtelemetry as it came with these two releases writes past the end of its memory in this VM, and the kernel stops.
+  case $(sw_vers -productVersion) in 10.13.[23]) sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' /System/Library/Extensions/pmtelemetry.kext/Contents/Info.plist ;; esac
   touch /System/Library/Extensions ;;
 esac
 /usr/sbin/kextcache -system-caches || echo "kextcache: $?"

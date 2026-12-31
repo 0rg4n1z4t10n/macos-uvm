@@ -168,6 +168,7 @@ agent() { # NAME PROCESSORS MB SECONDS STEPS DISK OPTIONS..., with more for the 
   ./gvproxy -config guest/net.yaml -listen-vfkit "unixgram://$net" > "results/$name-net.txt" 2>&1 & switch=$!
   for ((n = 0; n < 50; n++)); do [ -S "$net" ] && { card=(-s "6,virtio-tap,unixgram=$net"); break; }; sleep 0.1; done
   case $version in 10.13*) more=,com.apple.iokit.IOBluetoothFamily,com.apple.driver.ACPI_SMC_PlatformPlugin ;; esac
+  case $version in 10.13.[23]*) more+=,com.apple.driver.pmtelemetry ;; esac
   [ ${#card[@]} -gt 0 ] || echo "$name: no network, results/$name-net.txt says why"
   UVM_VMM_SYSTEM_ID=$id UVM_VMM_SMC=1 UVM_VMM_NOT_LOADED=com.apple.nke.applicationfirewall$more UVM_VMM_ENGINE_KEPT=results/$version-${SYSTEM:+full-}${KERNEL:-agent}.kept \
     vm "$name" $((seconds + 5)) 'Darwin Kernel Version' "$cpus" "$mb" -W -s "3,${DISK:-ahci-hd},$disk" -s "5,${DISK:-ahci-hd},results/line/line.img" ${card[@]+"${card[@]}"} "$@" -s 31,lpc -l com1,stdio \
