@@ -211,7 +211,9 @@ static u64 image_header(u64 page, u64 *span) {
             gpa = e & X_ADDR;
             if (e & X_P && e & X_US && gpa < cfg.ram_size && *(u32 *)ram_at(gpa) == 0xFEEDFACF && (*span = image_span(va)) > page - va)
                 return va;
-            if (!(va >> 12 & 0x1ff) || va <= least)
+            if (va <= least)
+                return 0;
+            if (!(va >> 12 & 0x1ff))
                 break;
         }
     }
