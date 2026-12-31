@@ -32,7 +32,8 @@ cd "$top"
 git fetch -q --depth 1 https://github.com/0rg4n1z4t10n/macos-uvm "$BUILT"
 for f in engine.a uvm-vmm-core LICENSE.engine; do git show "FETCH_HEAD:$f" > "$work/$f"; done
 echo "$ENGINE_SUM  $work/engine.a" | sha256sum -c --quiet
-"$here/engine/on-linux.sh" "$work/engine.a" "$work/uvm-vmm-core" "$work/engine"
+EXTRA=$(printf 'libSystem %s\n' __dyld_get_image_vmaddr_slide _mach_thread_self _task_threads _thread_get_state _vm_deallocate _vm_read_overwrite) \
+	"$here/engine/on-linux.sh" "$work/engine.a" "$work/uvm-vmm-core" "$work/engine"
 LD64=$arm "$here/engine/c-on-linux.sh" "$work/engine"
 rm -rf vmm/hv/build
 LD64=$arm PATH=$top/packaging/linux/bin:$PATH make -s -C vmm/hv -j"$(nproc)" ENGINE="$work/engine" ARCH=arm64 GUEST_CC=/usr/bin/clang build/uvm-vmm-core

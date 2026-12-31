@@ -25,7 +25,11 @@
 #include <translator.h>
 #include <compat_segments.h>
 #include <Hypervisor/hv.h>
+#include <mach/mach.h>
 #include <mach/mach_time.h>
+#ifndef __linux__
+#include <mach-o/dyld.h>
+#endif
 #include <xhyve/support/apicreg.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/support/specialreg.h>
@@ -799,8 +803,78 @@ engine_vcpu_dump(void *arg, int vcpuid)
 int uvm_vmx_getreg(int vcpu, enum vm_reg_name reg, uint64_t *val) { return (engine_getreg(NULL, vcpu, reg, val)); }
 int uvm_vmx_getdesc(int vcpu, enum vm_reg_name reg, struct seg_desc *desc) { return (engine_getdesc(NULL, vcpu, reg, desc)); }
 
-void uvm_dump_vcpus(void);
 void uvm_apic_report(uint64_t guest_cnt);
+int uvm_asked(int i, uint64_t asked[4], uint64_t *cr3);
+
+static bool
+guest_word(struct x86_state *x, uint64_t at, uint64_t *v)
+{
+	const struct x86_env env = { .memory = i_memory };
+	uint64_t gpa;
+	void *host;
+
+	if ((at & 7) || !x86_translate(x, &env, at, &gpa) || (host = vm_gpa2hva(the_vm, gpa, 8)) == NULL)
+		return (false);
+	memcpy(v, host, 8);
+	return (true);
+}
+
+/* Where the threads of this program are, as addresses that its symbols know. */
+static void
+say_threads(void)
+{
+#ifndef __linux__
+	const uint64_t slide = (uint64_t)_dyld_get_image_vmaddr_slide(0);
+	thread_act_array_t threads;
+	mach_msg_type_number_t count;
+
+	if (task_threads(mach_task_self(), &threads, &count) != KERN_SUCCESS)
+		return;
+	for (mach_msg_type_number_t i = 0; i < count; i++) {
+		arm_thread_state64_t t;
+		mach_msg_type_number_t n = ARM_THREAD_STATE64_COUNT;
+		char line[1400];
+		int at;
+
+		if (threads[i] != mach_thread_self() && thread_get_state(threads[i], ARM_THREAD_STATE64, (thread_state_t)&t, &n) == KERN_SUCCESS) {
+			uint64_t frame = arm_thread_state64_get_fp(t), next[2];
+			vm_size_t got;
+
+			at = snprintf(line, sizeof(line), "uvm-vmm: thread %u at %#llx %#llx", i, (unsigned long long)(arm_thread_state64_get_pc(t) - slide),
+			    (unsigned long long)((arm_thread_state64_get_lr(t) & 0x7fffffffffull) - slide));
+			for (int j = 0; j < 14 && frame != 0 && vm_read_overwrite(mach_task_self(), frame, sizeof(next), (vm_address_t)next, &got) == KERN_SUCCESS; j++, frame = next[0])
+				at += snprintf(line + at, sizeof(line) - (size_t)at, " %#llx", (unsigned long long)((next[1] & 0x7fffffffffull) - slide));
+			at += snprintf(line + at, sizeof(line) - (size_t)at, "; x");
+			for (int j = 0; j < 29; j++)
+				at += snprintf(line + at, sizeof(line) - (size_t)at, " %llx", (unsigned long long)t.__x[j]);
+			fprintf(stderr, "%s\n", line);
+		}
+		mach_port_deallocate(mach_task_self(), threads[i]);
+	}
+	vm_deallocate(mach_task_self(), (vm_address_t)threads, count * sizeof(*threads));
+#endif
+}
+
+/* What each vCPU last asked the engine's host side for, and the guest's bytes there if it was a translation. */
+static void
+say_asked(void)
+{
+	for (int i = 0; i < VM_MAXCPU; i++) {
+		struct x86_state x = vcpus[0].x;
+		uint64_t asked[4], word;
+
+		if (!uvm_asked(i, asked, &x.cr3))
+			continue;
+		x.cpl = 0;
+		fprintf(stderr, "uvm-vmm: vcpu%d asked %#llx %#llx %#llx %#llx, bytes from %#llx:", i, (unsigned long long)asked[0], (unsigned long long)asked[1],
+		    (unsigned long long)asked[2], (unsigned long long)asked[3], (unsigned long long)asked[1] & ~7ull);
+		for (uint64_t at = asked[1] & ~7ull; at < (asked[1] & ~7ull) + 512 && guest_word(&x, at, &word); at += 8)
+			fprintf(stderr, " %016llx", (unsigned long long)__builtin_bswap64(word));
+		fputc('\n', stderr);
+	}
+}
+
+void uvm_dump_vcpus(void);
 void
 uvm_dump_vcpus(void)
 {
@@ -820,21 +894,10 @@ uvm_dump_vcpus(void)
 		}
 	}
 	uvm_apic_report(0);
+	say_asked();
+	say_threads();
 	if (vcpus[0].handle != NULL)
 		engine_tally_write(vcpus[0].handle);
-}
-
-static bool
-guest_word(struct x86_state *x, uint64_t at, uint64_t *v)
-{
-	const struct x86_env env = { .memory = i_memory };
-	uint64_t gpa;
-	void *host;
-
-	if ((at & 7) || !x86_translate(x, &env, at, &gpa) || (host = vm_gpa2hva(the_vm, gpa, 8)) == NULL)
-		return (false);
-	memcpy(v, host, 8);
-	return (true);
 }
 
 static void
