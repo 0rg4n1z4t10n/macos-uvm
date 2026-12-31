@@ -1,6 +1,6 @@
 /* The same code at many addresses, as macOS gives them to a program that starts again and again: process 1 copies some functions to new memory, at an address drawn
  * anew each time, and compares what they say with the first. They use what depends on the address: constants, calls, jumps by a table, a number for the x87. One
- * constant lies across a page's end, and its second half differs from copy to copy. */
+ * constant lies across a page's end, and its second half differs from copy to copy. One copy lies in the first 64 KB, with nothing of a program below it. */
 #include "xnu.h"
 
 enum { COPIES = 60, CHILDREN = 4, SIZE = 0x4000, PROT_RWX = 7, MAP_PRIVATE_FIXED_ANON = 0x1012 };
@@ -32,7 +32,7 @@ rounds(uint64_t seed)
 
 	for (int i = 0; i < COPIES; i++) {
 		seed = (seed ^ seed >> 30) * 0xbf58476d1ce4e5b9ull + 0x9e3779b97f4a7c15ull;
-		uint64_t to = 0x200000000ull + (seed >> 32 & 0xfffffff) * 0x4000;
+		uint64_t to = i == COPIES / 2 ? 0xc000 : 0x200000000ull + (seed >> 32 & 0xfffffff) * 0x4000;
 		if (call(SYS_mmap, (long)to, SIZE, PROT_RWX, MAP_PRIVATE_FIXED_ANON, -1, 0) != (long)to) {
 			return 1000;
 		}
