@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 124
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 125
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [10.14.6, 10.15.7] }
+      matrix: { version: [10.13.2-17C88, 10.13.3-17D47, 10.13.4, 10.13.6, 10.14.6] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -35,7 +35,7 @@ jobs:
                   while j < len(code) and j not in seen:
                       seen = seen | {j}; b, op, to = code[j]
                       if op.startswith("call"):
-                          if "_vnode_put" in to: break
+                          if "_vnode_put" in to and "Sandbox" not in sys.argv[1]: break
                           way = way + ["CALL " + to[:60]]
                       if "literal pool" in to or "cstring" in to: way = way + [to.split("##")[-1].strip()[:60]]
                       if op.startswith("ret"): out[tuple(way)] = 1; break
@@ -94,7 +94,12 @@ jobs:
                       if o.startswith("call") and ("_vfs_rootvnode" in t or "_vnode_lookup" in t):
                           for w in ways(code, i + 1, at)[:12]: print("WAY", f[-30:], " ; ".join(w))
           END
-          for k in IOPlatformPluginFamily.kext/Contents/PlugIns/X86PlatformPlugin Sandbox AppleMobileFileIntegrity; do
-            b=System/Library/Extensions/$k.kext/Contents/MacOS/${k##*/}
-            llvm-objdump-18 --macho --arch=x86_64 -d -r $b > /tmp/$(basename $k).txt 2> /dev/null; python3 -I ../../paths.py /tmp/$(basename $k).txt | g 1100
-          done
+          k=pmtelemetry; b=$(find System/Library/Extensions -type f -path '*/MacOS/pmtelemetry' | head -1); echo "PM $b $(stat -c %s "$b") $(sha256sum < "$b" | cut -c1-12)" | g 300
+          python3 -I -c 'import plistlib,sys; p=plistlib.load(open(sys.argv[1],"rb")); print("PM", p["CFBundleVersion"], p.get("IOKitPersonalities"))' "$(dirname "$b")/../Info.plist" | g 900
+          llvm-objdump-18 --macho --arch=x86_64 -d -r "$b" > /tmp/pm.txt 2> /dev/null
+          grep -c . /tmp/pm.txt | g; grep -E "^_|^__Z" /tmp/pm.txt | tr -d ':' | tr '\n' ' ' | fold -w 900 | sed 's/^/PMF /' | g 1000
+          grep -E "call.*(IOMalloc|bzero|memset|mp_rendezvous|mp_cpus_call|cpu_number|kalloc)" /tmp/pm.txt | awk '{print $NF}' | sort | uniq -c | sed 's/^/PMC /' | g
+          case $v in 10.13.6 | 10.14*)
+            for k in Sandbox; do b=System/Library/Extensions/$k.kext/Contents/MacOS/$k
+              llvm-objdump-18 --macho --arch=x86_64 -d -r $b > /tmp/$k.txt 2> /dev/null; python3 -I ../../paths.py /tmp/$k.txt | grep "WAY.*protected_volume" | g 900; done ;;
+          esac
