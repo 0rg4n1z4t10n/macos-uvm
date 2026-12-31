@@ -1,6 +1,6 @@
 name: A look into Apple's Intel recoveries
 
-# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 120
+# Reads what Apple's servers give for an Intel release, on Linux. Runs and keeps nothing of it; the log holds names, sizes and single lines. look 121
 on:
   push:
     branches: [claude/project-thread-0yh58v]
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix: { version: [10.14.1-18B75, 10.14.6-18G103, 10.13.6, 10.15.2-19C58, 10.15.3-19D76, 10.15.3-19D2064, 10.15.4-19E287, 10.15.4-19E2269, 10.15.5-19F101, 10.15.5-19F2200, 10.15.6-19G2006] }
+      matrix: { version: [10.13.6, 10.14.1-18B75, 10.14.6, 10.15.7] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -25,5 +25,29 @@ jobs:
           v=${{ matrix.version }}; g() { tr -cd '\11\12\40-\176' | cut -c1-${1:-120} | sed "s/^/GOT|$v|/"; }
           bash k/fetch.sh $v base.dmg 2>&1 | tail -3 | g 300; mkdir o; k/recovery base.dmg o 2>&1 | tail -5 | g 200; ls -l o base.dmg | awk '{print $5, $9}' | g
           k/recovery disk base.dmg base.raw > /dev/null; mkdir r; 7z x -y -or base.raw > /dev/null 2>&1; cd r/*/ || ls r | g
-          grep -rlaF autoSendLogIfEnabled . 2> /dev/null | head | g 200
-          llvm-nm-18 ../../o/kernel 2> /dev/null | grep -w '_rootvnode\|_IdlePML4\|_cpu_data_ptr\|_kernproc\|_allproc\|_threads' | g
+          cat > ../../kexts.py <<'END'
+          import os, struct, sys
+          want = [b"_vfs_rootvnode", b"_vnode_lookup", b"_vnode_open", b"_vnode_getwithvid", b"_vfs_iterate", b"_vnode_iterate"]
+          for top, _, files in os.walk("System/Library/Extensions"):
+              for f in files:
+                  p = os.path.join(top, f)
+                  if "/MacOS" not in top or os.path.islink(p): continue
+                  d = open(p, "rb").read()
+                  if d[:4] == bytes.fromhex("cafebabe"):
+                      for i in range(struct.unpack(">I", d[4:8])[0]):
+                          c, _, o, n, _ = struct.unpack(">5I", d[8 + 20 * i:28 + 20 * i])
+                          if c == 0x01000007: d = d[o:o + n]; break
+                  if d[:4] != bytes.fromhex("cffaedfe"): continue
+                  n, at, syms = struct.unpack("<I", d[16:20])[0], 32, set()
+                  for _ in range(n):
+                      cmd, size = struct.unpack("<II", d[at:at + 8])
+                      if cmd == 2:
+                          so, ns, st, _ = struct.unpack("<4I", d[at + 8:at + 24])
+                          for k in range(ns):
+                              x, ty = struct.unpack("<IB", d[so + 16 * k:so + 16 * k + 5])
+                              if ty & 0x0e == 0: syms.add(d[st + x:d.index(b"\0", st + x)])
+                      at += size
+                  has = [w.decode()[1:] for w in want if w in syms]
+                  if has: print(f, " ".join(has))
+          END
+          python3 -I ../../kexts.py | sort | g 200
