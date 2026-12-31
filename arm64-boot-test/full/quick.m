@@ -213,7 +213,8 @@ int quick_ready(NSString *first, NSString *app) {
     NSDictionary *env = environment(writes, @[disk], true);
     for (NSString *k in env) setenv(k.UTF8String, ((NSString *)env[k]).UTF8String, 1);
     setenv("UVM_SESSION_WAIT", TOOLS "/uvm-session in 501 tester /Volumes/layer-1/bin/uvm-window --wait 60", 1);
-    setenv("UVM_START", [NSString stringWithFormat:@"export HOME=/Users/tester USER=tester LOGNAME=tester; cd /; (" TOOLS "/uvm-session in 501 tester '%@' > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) > /dev/null 2>&1 &", app].UTF8String, 1);
+    /* macOS shows the apps of this disk image in /Applications, by a list that this start doesn't read. */
+    setenv("UVM_START", [NSString stringWithFormat:@"export HOME=/Users/tester USER=tester LOGNAME=tester; cd /; a='%@'; [ -e \"$a\" ] || a=/System/Cryptexes/App/System/Applications/${a##*/}; (" TOOLS "/uvm-session in 501 tester \"$a\" > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) > /dev/null 2>&1 &", app].UTF8String, 1);
     return 0;
 }
 
