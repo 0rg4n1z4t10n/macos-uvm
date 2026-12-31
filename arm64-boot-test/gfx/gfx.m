@@ -120,8 +120,11 @@ static void show_if_asked(void) {
     free(p);
 }
 
+static int (*map_before)(id, SEL, uint32_t), (*unmap_before)(id, SEL, uint32_t);
+static int maps, unmaps;
 void gfx_finish(void) {
     finished = true;
+    if (map_before) printf("gfx: %d surfaces mapped, %d let go\n", maps, unmaps);
     if (!C.picture || !display) return;
     dispatch_sync(frames, ^{
         printf("gfx: at the end told %lu, fetched %lu, refused %lu, presents %lu, looked %lu times\n", told, fetched, refused, (unsigned long)display.guestPresentCount, ticks);
@@ -469,7 +472,42 @@ static bool moved_pictures(void) {
     return true;
 }
 
+/* UVM_GFX_ERRORS=1 tells each job that the Mac's card refuses or gives up. The guest hears of those, but its programs keep it to themselves. */
+static void (*commit_before)(id, SEL);
+static void commit_told(id<MTLCommandBuffer> self, SEL s) {
+    static _Atomic int n, bad;
+    int number = ++n;
+    [self addCompletedHandler:^(id<MTLCommandBuffer> b) {
+        if (b.error && ++bad < 200) printf("gfx: job %d failed at %.0f ms: %s\n", number, (CFAbsoluteTimeGetCurrent() - began) * 1000, b.error.description.UTF8String);
+    }];
+    commit_before(self, s);
+}
+static int map_told(id self, SEL s, uint32_t i) {
+    int r = map_before(self, s, i);
+    maps++;
+    static int bad;
+    if (r && bad++ < 100) printf("gfx: surface %u couldn't be mapped at %.0f ms: %d; %d mapped, %d let go before\n", i, (CFAbsoluteTimeGetCurrent() - began) * 1000, r, maps, unmaps);
+    if (!(maps % 100)) printf("gfx: %d surfaces mapped, %d let go, the last one was %u, at %.0f ms\n", maps, unmaps, i, (CFAbsoluteTimeGetCurrent() - began) * 1000);
+    return r;
+}
+static int unmap_told(id self, SEL s, uint32_t i) {
+    int r = unmap_before(self, s, i);
+    unmaps++;
+    static int bad;
+    if (r && bad++ < 100) printf("gfx: surface %u couldn't be let go at %.0f ms: %d\n", i, (CFAbsoluteTimeGetCurrent() - began) * 1000, r);
+    return r;
+}
+static void tell_errors(void) {
+    Class k = NSClassFromString(@"PGIOSurfaceHostDevice");
+    Method map = class_getInstanceMethod(k, NSSelectorFromString(@"mapSurface:")), unmap = class_getInstanceMethod(k, NSSelectorFromString(@"unmapSurface:"));
+    if (map && unmap) map_before = (typeof(map_before))set_way(map, (IMP)map_told), unmap_before = (typeof(unmap_before))set_way(unmap, (IMP)unmap_told);
+    id<MTLCommandBuffer> b = [[gpu newCommandQueue] commandBuffer];
+    Method m = class_getInstanceMethod(object_getClass(b), @selector(commit));
+    if (m) commit_before = (typeof(commit_before))set_way(m, (IMP)commit_told);
+}
+
 static int start_devices(void) {
+    if (getenv("UVM_GFX_ERRORS")) tell_errors();
     if (!getenv("UVM_GFX_MOVED") && !moved_pictures()) printf("gfx: this macOS's framework isn't as we know it, so texts and icons can turn into noise\n");
     if (!getenv("UVM_GFX_PAGES") && !only_changes()) printf("gfx: this macOS's framework isn't as we know it, so managed memory is written back in whole pages\n");
     Class fifo = NSClassFromString(@"PGFIFO");

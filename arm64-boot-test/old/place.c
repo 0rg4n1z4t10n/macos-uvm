@@ -534,6 +534,31 @@ static int no_cipher(uint8_t *k, size_t klen) {
     return 1;
 }
 
+/* When memory runs short, this kernel packs pages with two instructions that Apple's chips don't give to a VM, and panics. In front of each it asks whether the chip has them and else uses
+ * ordinary ones. Here it always does the latter. */
+int old_packs_itself;
+static int packs_itself(uint8_t *k, size_t klen) {
+    enum { PACK = 0x00200800, UNPACK = 0x00200c00, NEAR = 6 };
+    int found = 0;
+    uint64_t off = 32;
+    for (uint32_t i = 0; i < rd32(k + 16) && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16) || fo > klen || fs > klen - fo) continue;
+        for (uint64_t p = 4 * NEAR; p + 4 <= fs; p += 4) {
+            uint32_t w = rd32(k + fo + p) & ~0x3ffu;
+            if (w != PACK && w != UNPACK) continue;
+            for (uint64_t q = p - 4; q >= p - 4 * NEAR; q -= 4) {
+                uint32_t b = rd32(k + fo + q);
+                if ((b & 0xff000000) != 0x35000000) continue; /* cbnz wN */
+                b = 0x14000000 | ((uint32_t)((int32_t)(b << 8) >> 13) & 0x3ffffff);
+                memcpy(k + fo + q, &b, 4), found++;
+                break;
+            }
+        }
+    }
+    return found;
+}
+
 int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out, uint64_t readonly[2]) {
     memset(out, 0, sizeof *out);
     if (place_kernel(m, in, ram, out)) return -1;
@@ -551,6 +576,7 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
         old_moved_register = old_spares[0] ? answer_inside(AT(out->kc_pa), out->kc_size) : 0;
         old_switch_answered = old_answer ? answer_switch(AT(out->kc_pa), out->kc_size, old_answer, 0) : 0;
         old_no_switch = old_switch_answered ? 0 : no_memory_switch(AT(out->kc_pa), out->kc_size);
+        old_packs_itself = packs_itself(AT(out->kc_pa), out->kc_size);
         old_idle_left_out = no_idle_pictures(AT(out->kc_pa), out->kc_size);
         old_swaps_taken = out->darwin < 2004 ? older_swaps(AT(out->kc_pa), out->kc_size) : 0;
     }
@@ -566,6 +592,8 @@ int old_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout
         if (!strncmp((const char *)c + 8, "__TEXT", 16)) base = va;
         if (base && !strncmp((const char *)c + 8, "__PRELINK_INFO", 16)) readonly[1] = out->kc_pa + (va - base);
     }
+    if (!in->sites) find_counted_twice(k, in->kernel.len, base, out);
+    else if (in->counted_at) out->counted_va = out->kc_va + in->counted_at;
 
     const uint64_t panic_pa = m->ram_base + m->ram_size - 0x1000000, usable = panic_pa - (in->graphics ? VRAM : 0) - m->ram_base;
     out->dt_pa = out->kc_pa + out->kc_size;

@@ -139,6 +139,29 @@ bool clock_waits_no_second(uint8_t *ram, const boot_layout *l) {
     return l->clock_va != 0;
 }
 
+/* The graphics driver of macOS 11 counts the memory of a picture that programs share twice when it takes it into use, once in reserve_sysmem_wired and once itself, and takes it off once. So
+ * each use leaves the picture's size in the count, and at a third of the VM's memory the driver refuses every job of every program: windows stay empty until the VM ends. The second time is
+ * the only atomic addition in the function. Apple's later drivers don't have it. */
+void find_counted_twice(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    enum { LENGTH = 0x58 };
+    uint64_t va = 0, at = 0, found = 0, off = 32;
+    for (uint32_t i = 0; !at && i < rd32(k + 16) && off + 32 <= klen; i++, off += rd32(k + off + 4))
+        if (rd32(k + off) == LC_FILESET_ENTRY) at = code_of(k, klen, rd64(k + off + 16), "__ZN25AppleParavirtMapperMemory4wireEv", LENGTH, &va);
+    for (uint64_t i = 4; at && i < LENGTH; i += 4) {
+        uint32_t w = rd32(k + at + i), before = rd32(k + at + i - 4);
+        if ((w & 0xfffffc00) == 0xd65f0c00 || w == 0xd65f03c0) break;
+        if ((w & 0xff20fc00) != 0xf8200000 || (before & 0xffc00000) != 0x91000000 || (before & 31) != (w >> 5 & 31)) continue;
+        if (found) return;
+        found = va + i;
+    }
+    if (found) out->counted_va = found - lo + out->kc_va;
+}
+
+bool pictures_counted_once(uint8_t *ram, const boot_layout *l) {
+    if (l->counted_va) *(uint32_t *)(ram + (l->counted_va - l->virt_base)) = 0xd503201f; /* nop */
+    return l->counted_va != 0;
+}
+
 /* Makes the driver say "nothing stored" after MS milliseconds, and "saved" at once. If it says the first too early, process 1 stops in AppleImage4. */
 bool storage_answers_late(uint8_t *ram, const boot_layout *l, uint16_t ms) {
     if (!l->storage_va[0] || !l->storage_va[1] || !l->storage_va[2]) return false;
@@ -579,6 +602,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         out->sleep_va = in->sleep_at ? out->kc_va + in->sleep_at : 0;
         out->root_check_va = in->root_check_at ? out->kc_va + in->root_check_at : 0;
         out->clock_va = in->clock_at ? out->kc_va + in->clock_at : 0;
+        out->counted_va = in->counted_at ? out->kc_va + in->counted_at : 0;
         out->halt_va = in->halt_at ? out->kc_va + in->halt_at : 0;
         out->variant_va = in->variant_at ? out->kc_va + in->variant_at : 0;
         out->page_check_va = in->page_check_at ? out->kc_va + in->page_check_at : 0;
@@ -589,6 +613,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
     }
     out->darwin = darwin_of(k, klen);
     out->old_nvram = out->darwin && out->darwin <= 2104;
+    find_counted_twice(k, klen, lo, out);
     find_root_check(k, klen, lo, out);
     find_halt(k, klen, lo, out);
     find_page_check(k, klen, lo, out);

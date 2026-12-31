@@ -289,6 +289,8 @@ int main(void) {
     assert(clock_waits_no_second(code, &clock) && w[0xc0] == 0xd503201f);
     clock.clock_va = 0;
     assert(!clock_waits_no_second(code, &clock));
+    boot_layout counted = {.virt_base = 0x1000, .counted_va = 0x1704};
+    assert(pictures_counted_once(code, &counted) && w[0xc1] == 0xd503201f && !(counted.counted_va = 0) && !pictures_counted_once(code, &counted));
     boot_layout kind = {.virt_base = 0x1000, .variant_va = 0x1800};
     uint64_t *answer = (uint64_t *)(code + 0x800);
     assert(!not_recovery(code, &kind) && !*answer);

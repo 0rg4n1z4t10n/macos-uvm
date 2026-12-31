@@ -100,7 +100,7 @@ static void intel_programs(uint8_t *ram, const boot_layout *l) {
     without_own_registers(ram, l);
 }
 
-#define PLACES 14 /* words of kernel-places.raw before the key calls */
+#define PLACES 15 /* words of kernel-places.raw before the key calls */
 static int kernel_make(void) {
     machine m = plain_machine(1);
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
@@ -133,6 +133,7 @@ static int kernel_make(void) {
     places[8] = l.page_check_va ? (uint32_t)(l.page_check_va - l.kc_va) : 0;
     for (int i = 0; i < 2; i++) places[11 + i] = l.console_va[i] ? (uint32_t)(l.console_va[i] - l.kc_va) : 0;
     places[13] = l.clock_va ? (uint32_t)(l.clock_va - l.kc_va) : 0;
+    places[14] = l.counted_va ? (uint32_t)(l.counted_va - l.kc_va) : 0;
     for (int i = 0; i < l.nsites; i++) places[PLACES + i] = (uint32_t)(l.site_va[i] - l.kc_va);
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
@@ -154,7 +155,7 @@ void also_trust(NSString *disk) {
 /* Off until starts with it were measured on a Mac. */
 #define SHORT_LIST false
 
-typedef struct { bool short_list, own, sleep, base, base_disk, graphics, fine, sip, key_storage, clock_now, check_pages, launchd_tells, plain; uint16_t storage_ms; } words_given;
+typedef struct { bool short_list, own, sleep, base, base_disk, graphics, fine, sip, key_storage, clock_now, counted_twice, check_pages, launchd_tells, plain; uint16_t storage_ms; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -174,6 +175,7 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+plain"]) g->plain = true;
         else if ([w isEqual:@"+key-storage"]) g->key_storage = true;
         else if ([w isEqual:@"+clock-now"]) g->clock_now = true;
+        else if ([w isEqual:@"+counted-twice"]) g->counted_twice = true;
         else if ([w isEqual:@"+no-storage"]) g->storage_ms = 50;
         else if ([w isEqual:@"+no-storage-slowly"]) g->storage_ms = 45000; /* under emulation */
         else if ([w hasPrefix:@"+"] && [w containsString:@"="]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
@@ -236,6 +238,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
         in.release_type_at = places[10];
         memcpy(in.console_at, places + 11, sizeof in.console_at);
         in.clock_at = places[13];
+        in.counted_at = places[14];
         in.sites = places + PLACES;
         in.nsites = (int)(sites.len / 4) - PLACES;
     }
@@ -298,6 +301,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     if (l->darwin && l->darwin < 2500 && !g.base_disk && !g.launchd_tells && !is_restore_system(*ram, l)) printf("note the kernel's kind of release wasn't found\n");
     if (g.storage_ms && !storage_answers_late(*ram, l, g.storage_ms)) printf("note the key store's storage wasn't found in this kernel\n");
     if (g.clock_now && !clock_waits_no_second(*ram, l)) printf("note the clock driver's wait for network cards wasn't found in this kernel\n");
+    if (g.graphics && !g.counted_twice) pictures_counted_once(*ram, l);
     if (!l->halt_va) printf("note the kernel's halt wasn't found, so the VM doesn't see its shutdown\n");
     else *(uint32_t *)(*ram + (l->halt_va - l->virt_base)) = 0xd4000002 | HALTED << 5;
     if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, base_image(), VOLUME_AT);

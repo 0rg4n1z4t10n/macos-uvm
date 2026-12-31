@@ -413,18 +413,19 @@ static void test(Line *a, NSString *out, bool direct) {
             a[@"ms to window"] = ms(start);
             double seen = now();
             bool drawn = false;
-            /* Sizes and contents settle for a moment, so the last look counts, not the first. */
+            /* Sizes and contents settle for a moment, so the last look counts, not the first. macOS 11 lets each picture's memory go 5 s later, so 200 MB of them a second are enough. */
             while (now() - seen < 10 && alive(p)) {
                 w = largest(windows_of(p, -20, 24)) ?: w;
                 CGImageRef i = picture(w);
-                if (i) n = colors(i, &black, &clear), looks++, taken += (double)CGImageGetWidth(i) * (double)CGImageGetHeight(i) * 4 / 1e6, CGImageRelease(i);
+                double size = i ? (double)CGImageGetWidth(i) * (double)CGImageGetHeight(i) * 4 / 1e6 : 0;
+                if (i) n = colors(i, &black, &clear), looks++, taken += size, CGImageRelease(i);
                 if (n >= 16) last = looks;
                 /* A program started by hand isn't in front, and some draw only then. */
                 if (clear > 99 && !a[@"brought to front"] && now() - seen > 1) a[@"brought to front"] = @([[NSRunningApplication runningApplicationWithProcessIdentifier:p] activateWithOptions:3]);
                 if (clear > 99 && !of_screen && now() - seen > 5) of_screen = true, a[@"picture"] = @"of the screen";
                 if (n >= 16 && !drawn) drawn = true, a[@"ms to picture"] = ms(start);
                 if (drawn && now() - seen > 2.5) break;
-                rest(drawn ? 0.25 : 0.05);
+                rest(fmax(drawn ? 0.25 : 0.05, size / 200));
             }
             w = largest(windows_of(p, -20, 24)) ?: w;
             CGImageRef i = picture(w);

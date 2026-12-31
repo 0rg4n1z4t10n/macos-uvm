@@ -468,6 +468,16 @@ macOS 11.3 is the first version with a kernel for VMs, but Apple's restore image
 
 38 of 38 starts with 1, 2, 4 and 8 processors and 4 GB answered the first command, the last six with the code as it is here, 112 to 122 ms after the start once the files were in the Mac's memory (load 2 to 5, power mode not known). 12.0.1, 14.6.1 and 27.3.1 start as before. With a disk of 12.6.1 behind it the kernel finds the disk, mounts its system and starts its first program, which then ends because its libraries are of another version. Still missing for windows and apps: 11.3's own recovery disk, and a RAM volume (its recovery kernel answers "Operation not supported by device" to tmpfs).
 
+
+## Memory packed in software, macOS 11 (0.0.70)
+
+When memory runs short, macOS packs pages that nobody uses. macOS 11's kernel is that of a real chip (T8020) and does this with two instructions of Apple's own. In a VM they are undefined, and the kernel panics, first seen on 31 December 2026 in 11.7.10 when a program of ours used 3.2 of 4 GB. In front of each of them the kernel asks whether the chip has them, and has ordinary code for the other case. `packs_itself` in old/place.c makes both questions go that way, one instruction each.
+
+- **Tried on the same Mac:** a program that uses 3.6 of 4 GB runs through, with 1.9 GB packed into 8 MB (its pages are nearly empty). One that wants 5 GB is ended by the kernel, as on a Mac without a swap file, and the VM goes on.
+- **Not taken:** `vm_compressor_codec=1`, an argument in Apple's public source that chooses another method. The kernel gets it and still packs with its own instructions.
+- **Cost:** the software way takes more processor time per page. It's only used when memory is short. Not measured.
+- **No switch**, since the way back is a panic.
+
 ## A disk that keeps its writes (after 0.0.44)
 
 **`WRITES` and `ROOM`** ([uvm-tool.md](uvm-tool.md)) are for the GitHub runner and for work that goes on after a stop. Both are off unless asked for, because a start that nobody goes back to is quicker and simpler with a disk that can't change.
