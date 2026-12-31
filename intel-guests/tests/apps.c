@@ -61,6 +61,8 @@ struct found { uint32_t window; struct rect at; int windows, colors; double blac
 
 static bool by_open, hold;
 static int limit = 40;
+static volatile sig_atomic_t froze;
+static volatile pid_t trying;
 static const char *jobs;
 
 static double
@@ -746,6 +748,19 @@ say_sample(pid_t p)
 	fflush(stdout);
 }
 
+/* An app that stops the window server stops us too, in a call that waits for it. orders.sh, which is root, then looks at both, and the app goes. */
+static void
+frozen(int signal)
+{
+	(void)signal;
+	froze = 1;
+	(void)!write(1, "UVM-APPS frozen\n", 16);
+	close(open("/private/var/tmp/uvm-frozen", O_WRONLY | O_CREAT, 0666));
+	sleep(25);
+	if (trying > 0)
+		kill(trying, SIGKILL);
+}
+
 static void
 one(const struct app *a)
 {
@@ -765,6 +780,10 @@ one(const struct app *a)
 		write_file(file);
 	if (by_open && (p = running(a->program)) != 0)
 		stop(p);
+	froze = 0;
+	trying = 0;
+	signal(SIGALRM, frozen);
+	alarm(150);
 	began = now();
 	p = begin(a, named ? with : NULL);
 	if (by_open) {
@@ -785,6 +804,7 @@ one(const struct app *a)
 			return;
 		}
 	}
+	trying = p;
 	while (now() - began < limit) {
 		if (ended(p, how, sizeof(how))) {
 			verdict = how;
@@ -833,6 +853,9 @@ one(const struct app *a)
 		if (!quits && stuck(p))
 			verdict = "hangs";
 	}
+	alarm(0);
+	if (froze)
+		verdict = "freezes the screen";
 	line("s", "name", a->name, "s", "path", a->path, "s", "version", a->version, "s", "verdict", verdict != NULL ? verdict : "runs", "i", "ms", drawn != 0 ? (int)((drawn - began) * 1000) : 0, "i", "window",
 	    there != 0 ? (int)((there - began) * 1000) : 0, "i", "windows", f.windows, "i", "colors", f.colors, "i", "black", (int)(f.black * 100), "i", "x", (int)f.at.at.x, "i", "y", (int)f.at.at.y, "i", "w", (int)f.at.size.x,
 	    "i", "h", (int)f.at.size.y, "b", "quits", quits, "s", "needs", verdict != NULL ? needs : "", "");

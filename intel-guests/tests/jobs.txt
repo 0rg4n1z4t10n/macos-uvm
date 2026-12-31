@@ -17,16 +17,16 @@ write /private/var/tmp/uvm-text.txt first line\n
 with /private/var/tmp/uvm-text.txt
 wait 1
 key down command
-type second line
-see second line
+type Second line
+see Second line
 key s command
-file /private/var/tmp/uvm-text.txt second line
+file /private/var/tmp/uvm-text.txt Second line
 
 app Stickies
 key n command
 wait 1
-type uvm keeps this note
-see uvm keeps this note
+type This note stays here
+see This note stays here
 
 app Script Editor
 key n command
@@ -51,6 +51,19 @@ type data:text/html,<p id=a>none</p><script>document.getElementById("a").textCon
 key return
 wait 2
 see uvm page 42
+
+app Preview
+write /private/var/tmp/uvm-page.pdf %PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>> endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>> endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R>> endobj\n4 0 obj<</Length 53>>stream\n1 0 0 rg 40 40 90 90 re f 0 0 1 rg 160 40 90 90 re f\nendstream endobj\nxref\n0 5\n0000000000 65535 f \n0000000009 00000 n \n0000000053 00000 n \n0000000103 00000 n \n0000000182 00000 n \ntrailer<</Size 5/Root 1 0 R>>\nstartxref\n280\n%%EOF\n
+with /private/var/tmp/uvm-page.pdf
+
+app QuickTime Player
+with /System/Library/Sounds/Ping.aiff
+
+app Archive Utility
+not opens no window by itself
+
+app Wireless Diagnostics
+needs Wi-Fi
 
 app Boot Recovery Assistant
 not restarts the Mac as soon as it is opened

@@ -9,6 +9,11 @@ dd if=$d of=$t/uvm-apps bs=1048576 skip=1 count=1 2> /dev/null; chmod 755 $t/uvm
 n=2; for f in jobs done only more; do dd if=$d bs=1048576 skip=$n count=1 2> /dev/null | tr -d '\000' > $t/$f; chmod 644 $t/$f; n=$((n + 1)); done
 o="$(cat $t/more) -jobs $t/jobs -done $t/done"; [ ! -s $t/only ] || o="$o -only $t/only"
 touch /private/var/tmp/uvm-end
+(while sleep 3; do
+  [ -e /private/var/tmp/uvm-frozen ] || continue
+  rm -f /private/var/tmp/uvm-frozen; ps -axo pid,stat,time,command | sort -k3 | tail -12 | cut -c1-120 | sed 's/^/UVM-SAMPLE /'
+  for p in $(ps -axc -o pid,command | sed -n 's/^ *\([0-9]*\) WindowServer$/\1/p'); do sample $p 1 -mayDie -file /dev/stdout 2> /dev/null | grep '^    ' | cut -c1-200 | head -90 | sed 's/^/UVM-SAMPLE /'; done
+done) &
 if [ -d /Users/tester ]; then
   i=0; until p=$(ps -axc -o pid,command | sed -n 's/^ *\([0-9]*\) Dock$/\1/p' | head -1); [ -n "$p" ]; do i=$((i + 1)); [ $i -lt 600 ] || { echo UVM-ORDERS no desktop; exit 1; }; sleep 0.2; done
   echo UVM-ORDERS desktop; sleep 3
