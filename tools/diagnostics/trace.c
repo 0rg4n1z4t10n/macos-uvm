@@ -27,9 +27,11 @@ say(const CHAR16 *f, ...)
 	va_start(a, f);
 	VSPrint(line, sizeof line, (CHAR16 *)f, a);
 	va_end(a);
+	EFI_TPL tpl = old.RaiseTPL(TPL_HIGH_LEVEL);
 	for (CHAR16 *p = line; *p; p++)
 		byte(*p);
 	byte('\r'), byte('\n');
+	old.RestoreTPL(tpl);
 }
 
 static struct { EFI_GUID g; void *from; UINTN n, bad; } seen[400];
@@ -88,7 +90,19 @@ mounted(EFI_FILE_IO_INTERFACE *v, EFI_FILE **root)
 
 #define FV(n, what) static EFIAPI EFI_STATUS fv##n(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f) \
 	{ EFI_STATUS s = fv_old[n](t, a, b, c, d, e, f); say(L"TRACE FV " what L" %r", s); return (s); }
-FV(0, L"attributes") FV(1, L"set") FV(3, L"section") FV(5, L"next")
+FV(0, L"attributes") FV(1, L"set") FV(5, L"next")
+
+static EFIAPI EFI_STATUS
+fv3(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f)
+{
+	EFI_STATUS s = fv_old[3](t, a, b, c, d, e, f);
+	say(L"TRACE FV section %g type %x number %d: %r, %d bytes", a, b & 0xff, c, s, s || !e ? 0 : *(UINT32 *)e);
+#ifdef NOT_DENIED
+	if (s == EFI_ACCESS_DENIED)
+		s = EFI_NOT_FOUND;
+#endif
+	return (s);
+}
 
 static EFIAPI EFI_STATUS
 fv2(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f)
@@ -217,6 +231,7 @@ efi_main(EFI_HANDLE me, EFI_SYSTEM_TABLE *t)
 	EFI_GUID smbios = SMBIOS_TABLE_GUID;
 
 	InitializeLib(me, t);
+	old = *t->BootServices, was = *t->RuntimeServices;
 	self = me;
 	say(L"TRACE firmware %s", t->FirmwareVendor);
 	for (UINTN i = 0; i < t->NumberOfTableEntries; i++)

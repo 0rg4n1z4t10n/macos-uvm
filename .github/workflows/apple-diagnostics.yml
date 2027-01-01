@@ -17,7 +17,8 @@ jobs:
       matrix:
         include:
           - {name: opencore, way: opencore}
-    env: {WITHOUT: '${{ matrix.without }}', QEMU_FLAGS: '${{ matrix.flags }}'}
+          - {name: not-denied, way: opencore, trace: -DNOT_DENIED}
+    env: {TRACE_FLAGS: '${{ matrix.trace }}', WITHOUT: '${{ matrix.without }}', QEMU_FLAGS: '${{ matrix.flags }}'}
     steps:
       - uses: actions/checkout@v4
       - run: |
