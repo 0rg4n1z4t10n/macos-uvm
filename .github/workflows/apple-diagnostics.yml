@@ -1,4 +1,4 @@
-name: Apple's Diagnostics in a VM
+name: Apple Diagnostics in a VM
 
 on:
   push:
@@ -9,11 +9,26 @@ permissions:
   contents: read
 
 jobs:
-  look:
+  start:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: plain, way: plain, model: 'iMac19,1', what: Mac-AA95B1DDAB278B95}
+          - {name: opencore, way: opencore, model: 'iMac19,1', what: Mac-AA95B1DDAB278B95}
+          - {name: old, way: opencore, model: 'iMac12,2', what: Mac-942B59F58194171B}
+    env: {MODEL: '${{ matrix.model }}', GH_TOKEN: '${{ github.token }}'}
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip libplist-utils > /dev/null
-          ls -l /dev/kvm; python3 tools/diagnostics/look.py
+          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip gnu-efi ovmf qemu-system-x86 mtools netcat-openbsd netpbm > /dev/null; sudo chmod 666 /dev/kvm
+          gh release view -R acidanthera/OpenCorePkg --json tagName,assets --jq '.tagName, (.assets[]|.name+" "+.digest)'
+          gh release download -R acidanthera/OpenCorePkg -p '*DEBUG.zip' -O oc.zip; mkdir oc; cd oc; unzip -q ../oc.zip; cd ..
+          python3 tools/diagnostics/get.py apple '${{ matrix.what }}'
+          find apple -name '*nfo.plist' -exec strings {} +
+          OPENCORE=$PWD/oc/X64 bash tools/diagnostics/run.sh apple out ${{ matrix.way }}
+          tr -d '\r' < out/serial.log | tail -c 60000
+          for p in $(ls -v out/*.ppm); do echo "$p $(sha1sum < $p)"; done
+          last=; for p in $(ls -v out/*.ppm); do s=$(sha1sum < $p); [ "$s" = "$last" ] && continue; last=$s; echo "PICTURE $p"; pnmscale -width 720 $p | pnmtopng -compression 9 2> /dev/null | base64 -w 3000; echo PICTURE END; done

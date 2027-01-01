@@ -1,0 +1,177 @@
+/*
+ * trace.efi: starts Apple Diagnostics and tells on the serial port what it asks of the firmware: protocols and variables, with the answer, and files that it starts. It is put where boot.efi would be,
+ * so that OpenCore starts it as it starts macOS, or where a plain UEFI firmware looks first.
+ */
+#include <efi.h>
+#include <efilib.h>
+
+static EFI_BOOT_SERVICES old;
+static EFI_RUNTIME_SERVICES was;
+static EFI_HANDLE self;
+
+static void
+byte(UINT8 c)
+{
+	UINT8 s;
+	do
+		__asm__ volatile("inb %w1, %0" : "=a"(s) : "Nd"(0x3fd));
+	while (!(s & 0x20));
+	__asm__ volatile("outb %0, %w1" : : "a"(c), "Nd"(0x3f8));
+}
+
+static void
+say(const CHAR16 *f, ...)
+{
+	CHAR16 line[400];
+	va_list a;
+	va_start(a, f);
+	VSPrint(line, sizeof line, (CHAR16 *)f, a);
+	va_end(a);
+	for (CHAR16 *p = line; *p; p++)
+		byte(*p);
+	byte('\r'), byte('\n');
+}
+
+static struct { EFI_GUID g; void *from; UINTN n, bad; } seen[400];
+static UINTN known;
+
+/* The same question a second time isn't worth a line. */
+static BOOLEAN
+first(EFI_GUID *g, BOOLEAN bad)
+{
+	for (UINTN i = 0; i < known; i++)
+		if (!CompareMem(&seen[i].g, g, sizeof *g) && seen[i].bad == bad)
+			return (seen[i].n++ < 1);
+	if (known == 400)
+		return (FALSE);
+	seen[known].g = *g, seen[known].bad = bad, seen[known++].n = 1;
+	return (TRUE);
+}
+
+static EFIAPI EFI_STATUS
+locate(EFI_GUID *g, void *r, void **i)
+{
+	EFI_STATUS s = old.LocateProtocol(g, r, i);
+	if (first(g, s != 0))
+		say(L"TRACE locate %g %r", g, s);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+handle(EFI_HANDLE h, EFI_GUID *g, void **i)
+{
+	EFI_STATUS s = old.HandleProtocol(h, g, i);
+	if (first(g, s != 0))
+		say(L"TRACE handle %g %r", g, s);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+openp(EFI_HANDLE h, EFI_GUID *g, void **i, EFI_HANDLE a, EFI_HANDLE c, UINT32 how)
+{
+	EFI_STATUS s = old.OpenProtocol(h, g, i, a, c, how);
+	if (first(g, s != 0))
+		say(L"TRACE open %g %r", g, s);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+handles(EFI_LOCATE_SEARCH_TYPE t, EFI_GUID *g, void *k, UINTN *n, EFI_HANDLE **b)
+{
+	EFI_STATUS s = old.LocateHandleBuffer(t, g, k, n, b);
+	if (g && first(g, s != 0))
+		say(L"TRACE handles %g %r", g, s);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+events(UINT32 t, EFI_TPL l, EFI_EVENT_NOTIFY f, void *c, EFI_GUID *g, EFI_EVENT *e)
+{
+	if (g)
+		say(L"TRACE event group %g", g);
+	return (old.CreateEventEx(t, l, f, c, g, e));
+}
+
+static EFIAPI EFI_STATUS
+load(BOOLEAN boot, EFI_HANDLE parent, EFI_DEVICE_PATH *path, void *from, UINTN size, EFI_HANDLE *image)
+{
+	EFI_STATUS s = old.LoadImage(boot, parent, path, from, size, image);
+	CHAR16 *name = path ? DevicePathToStr(path) : NULL;
+	say(L"TRACE load %s: %r", name ? name : L"-", s);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+start(EFI_HANDLE image, UINTN *n, CHAR16 **data)
+{
+	EFI_STATUS s = old.StartImage(image, n, data);
+	say(L"TRACE started: %r %s", s, n && *n && data && *data ? *data : L"");
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+leave(EFI_HANDLE image, EFI_STATUS s, UINTN n, CHAR16 *data)
+{
+	say(L"TRACE exit: %r %s", s, n && data ? data : L"");
+	return (old.Exit(image, s, n, data));
+}
+
+static EFIAPI EFI_STATUS
+variable(CHAR16 *name, EFI_GUID *g, UINT32 *a, UINTN *n, void *d)
+{
+	EFI_STATUS s = was.GetVariable(name, g, a, n, d);
+	EFI_GUID key = *g;
+	for (CHAR16 *p = name; *p; p++)
+		key.Data1 = key.Data1 * 31 + *p;
+	if (first(&key, s != 0))
+		say(L"TRACE variable %s %g %r", name, g, s);
+	return (s);
+}
+
+static EFIAPI void
+reset(EFI_RESET_TYPE t, EFI_STATUS s, UINTN n, CHAR16 *d)
+{
+	say(L"TRACE reset %d %r", t, s);
+	was.ResetSystem(t, s, n, d);
+}
+
+EFI_STATUS
+efi_main(EFI_HANDLE me, EFI_SYSTEM_TABLE *t)
+{
+	EFI_LOADED_IMAGE *mine;
+	EFI_HANDLE image;
+	EFI_STATUS s;
+	EFI_GUID smbios = SMBIOS_TABLE_GUID;
+
+	InitializeLib(me, t);
+	self = me;
+	say(L"TRACE firmware %s", t->FirmwareVendor);
+	for (UINTN i = 0; i < t->NumberOfTableEntries; i++)
+		if (!CompareMem(&t->ConfigurationTable[i].VendorGuid, &smbios, sizeof smbios))
+			for (UINT8 *p = (UINT8 *)(UINTN)*(UINT32 *)((UINT8 *)t->ConfigurationTable[i].VendorTable + 24), *q; p[0] != 127; p = q + 2) {
+				for (q = p + p[1]; q[0] || q[1]; q++)
+					;
+				if (p[0] == 1 || p[0] == 2) {
+					UINT8 *w = p + p[1];
+					for (int k = 1; k < p[5]; k++)
+						w += strlena(w) + 1;
+					say(L"TRACE SMBIOS %d: %a", p[0], w);
+				}
+			}
+	s = uefi_call_wrapper(t->BootServices->HandleProtocol, 3, me, &gEfiLoadedImageProtocolGuid, (void **)&mine);
+	old = *t->BootServices, was = *t->RuntimeServices;
+	EFI_DEVICE_PATH *path = FileDevicePath(mine->DeviceHandle, L"\\System\\Library\\CoreServices\\.diagnostics\\diags.efi");
+	s = old.LoadImage(FALSE, me, path, NULL, 0, &image);
+	say(L"TRACE diags.efi: %r", s);
+	if (EFI_ERROR(s))
+		return (s);
+	EFI_TPL tpl = old.RaiseTPL(TPL_HIGH_LEVEL);
+	t->BootServices->LocateProtocol = (void *)locate, t->BootServices->HandleProtocol = (void *)handle, t->BootServices->OpenProtocol = (void *)openp;
+	t->BootServices->LocateHandleBuffer = (void *)handles, t->BootServices->CreateEventEx = (void *)events, t->BootServices->LoadImage = (void *)load;
+	t->BootServices->StartImage = (void *)start, t->BootServices->Exit = (void *)leave;
+	t->RuntimeServices->GetVariable = (void *)variable, t->RuntimeServices->ResetSystem = (void *)reset;
+	old.RestoreTPL(tpl);
+	s = old.StartImage(image, NULL, NULL);
+	say(L"TRACE end: %r", s);
+	return (s);
+}

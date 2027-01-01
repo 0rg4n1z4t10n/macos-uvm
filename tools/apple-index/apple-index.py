@@ -8,6 +8,7 @@ import argparse
 import base64
 import collections
 import datetime
+import gzip
 import hashlib
 import json
 import pathlib
@@ -29,7 +30,7 @@ MESU = "https://mesu.apple.com/assets/"
 ITUNES = "https://s.mzstatic.com/version"
 GDMF = "https://gdmf.apple.com/v2/"
 OSRECOVERY = "http://osrecovery.apple.com/"
-APPLEDB = "https://api.appledb.dev/ios/"
+APPLEDB = "https://api.appledb.dev/main.json"
 CATALOG = "https://swscan.apple.com/content/catalogs/others/index-%s.sucatalog"
 OLD = "10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1"
 CATALOGS = ["27-26-15-14-13-12-10.16-" + OLD, "26-15-14-13-12-10.16-" + OLD, "15-14-13-12-10.16-" + OLD, "27-1", "26-1", "15-1", "14-1", "13-1", "12-1", "10.16-1", OLD]
@@ -38,6 +39,7 @@ MAC_RELEASES = "60b55e25-a8ed-4f45-826c-c1495a4ccc65"
 ZEROS = "0" * 17
 APPLE = re.compile(r"https?://([a-z0-9-]+\.)*(apple|cdn-apple)\.com/")
 context = None
+volunteers = None
 trouble = []
 
 
@@ -46,7 +48,8 @@ def ask(url, data=None, headers=None, method=None, timeout=60, tries=4):
         try:
             request = urllib.request.Request(url, data, {"User-Agent": "curl/8", **(headers or {})}, method=method)
             with urllib.request.urlopen(request, timeout=timeout, context=context if url.startswith(GDMF) else None) as r:
-                return r.status, r.headers, r.read()
+                body = r.read()
+                return r.status, r.headers, gzip.decompress(body) if body[:2] == b"\x1f\x8b" else body
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503, 504) or n == tries - 1:
                 return e.code, e.headers, e.read()
@@ -185,7 +188,7 @@ def installers():
             if lists:
                 e["pieces"] = lists[0]
             if len(parts[name].get("Digest", "")) == 40:
-                e["sha1"] = parts[name]["Digest"]
+                e["digest"] = parts[name]["Digest"]
             out.append(e)
         return out
 
@@ -202,7 +205,7 @@ def support_pages():
         except OSError as e:
             trouble.append(str(e))
             continue
-        for address, name in re.findall(r'href="(https?://updates\.cdn-apple\.com/[^"]+\.dmg)"[^>]*>(?:<[^>]*>)*([^<]*)', text):
+        for address, name in re.findall(r'href="(https?://[a-z.-]*cdn-apple\.com/[^"]+\.dmg)"[^>]*>(?:<[^>]*>)*([^<]*)', text):
             version = re.search(r"10\.\d+", name) or re.search(r"(?:macOS|OS X)[^<]{0,40}?(10\.\d+)", text)
             e = {"kind": "installer", "os": "macOS", "version": version[version.lastindex or 0] if version else None, "for": set(), "address": secure(address), "page": page}
             if e["address"] not in {x["address"] for x in out}:
@@ -273,19 +276,21 @@ def fetch(e, folder):
     for n in range(4):
         try:
             request = urllib.request.Request(e["address"], headers=agent | ({"Cookie": "AssetToken=" + told["AT"]} if told else {}))
-            sums = hashlib.sha256()
+            sums, short = hashlib.sha256(), hashlib.sha1()
             with urllib.request.urlopen(request, timeout=60) as r, open(to, "wb") as out:
                 for size, want in pieces:
                     part = r.read(size)
                     if len(part) != size or hashlib.sha256(part).digest() != want:
                         raise OSError("a piece that isn't Apple's")
-                    sums.update(part)
+                    sums.update(part), short.update(part)
                     out.write(part)
             break
         except OSError:
             if n == 3:
                 raise
             time.sleep(2 ** n)
+    if e.get("digest") and e["digest"] != short.hexdigest():
+        trouble.append("%s: the catalog's digest isn't its sha1" % e["address"])
     e["sha256"], e["bytes"] = sums.hexdigest(), sum(s for s, _ in pieces)
     return to
 
@@ -293,23 +298,27 @@ def fetch(e, folder):
 def inside(image, folder):
     """Version and build in a disk image, by 7-Zip."""
     work = folder / (image.stem + ".d")
-    subprocess.run(["7z", "x", "-y", "-o" + str(work), str(image), "-ir!SystemVersion.plist", "-ir!*.hfs", "-ir!*.apfs", "-ir!com.apple.recovery.boot*"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["7z", "x", "-y", "-o" + str(work), str(image), "-ir!SystemVersion.plist", "-ir!*.diagnostics*/*nfo.plist", "-ir!*.hfs", "-ir!*.apfs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for inner in [p for p in work.rglob("*") if p.is_file() and p.suffix in (".hfs", ".apfs")]:
-        subprocess.run(["7z", "x", "-y", "-o" + str(inner) + ".d", str(inner), "-ir!SystemVersion.plist"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["7z", "x", "-y", "-o" + str(inner) + ".d", str(inner), "-ir!SystemVersion.plist", "-ir!*.diagnostics*/*nfo.plist"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         inner.unlink()
     found = (None, None)
     for p in work.rglob("SystemVersion.plist"):
         d = plistlib.loads(p.read_bytes())
         found = d["ProductVersion"], d["ProductBuildVersion"]
+    for p in work.rglob(".diagnostics/Info.plist"):
+        found = plistlib.loads(p.read_bytes()).get("CFBundleShortVersionString"), None
     subprocess.run(["rm", "-rf", str(work)])
     return found
 
 
-def appledb(name, types):
+def appledb(systems, types):
     """What a list kept by volunteers knows of Apple's files: also those that Apple no longer names."""
+    global volunteers
+    volunteers = volunteers or json.loads(get(APPLEDB, timeout=300))["ios"]
     out = []
-    for r in json.loads(get(APPLEDB + name + "/main.json", timeout=300)):
-        if r.get("beta") or r.get("rc") or r.get("simulator") or r.get("sdk"):
+    for r in volunteers:
+        if r.get("osStr") not in systems or r.get("beta") or r.get("rc") or r.get("simulator") or r.get("sdk"):
             continue
         for s in r.get("sources") or []:
             if s["type"] not in types or s.get("prerequisiteBuild"):
@@ -317,7 +326,7 @@ def appledb(name, types):
             links = [l["url"] for l in s.get("links", []) if APPLE.match(l["url"])]
             if not links:
                 continue
-            e = {"kind": types[s["type"]], "os": name, "version": r["version"], "build": r.get("build"), "for": set(s.get("deviceMap", [])), "address": secure(sorted(links, key=lambda u: "updates.cdn-apple" not in u)[0]), "bytes": s.get("size"),
+            e = {"kind": types[s["type"]], "os": r["osStr"], "version": r["version"], "build": r.get("build"), "for": set(s.get("deviceMap", [])), "address": secure(sorted(links, key=lambda u: "updates.cdn-apple" not in u)[0]), "bytes": s.get("size"),
                  "date": r.get("released")}
             sums = s.get("hashes") or {}
             e |= {k: sums[h] for k, h in (("sha1", "sha1"), ("sha256", "sha2-256")) if isinstance(sums.get(h), str)}
@@ -351,7 +360,7 @@ def order(e):
 
 
 def write(path, entries, now):
-    keys = ["kind", "os", "version", "build", "date", "address", "bytes", "sha1", "sha256", "pieces", "product", "page", "ask", "until", "signed", "offered", "from", "for"]
+    keys = ["kind", "os", "version", "build", "date", "address", "bytes", "sha1", "sha256", "digest", "pieces", "product", "page", "ask", "until", "signed", "offered", "from", "for"]
     lines = []
     for e in sorted(entries, key=order, reverse=True):
         e["for"] = sorted(e["for"])
@@ -372,6 +381,15 @@ def alive(entries):
         e["bytes"] = size or e.get("bytes")
     with ThreadPoolExecutor(24) as pool:
         list(pool.map(one, [e for e in entries if "told" not in e]))
+
+
+def summary(entries):
+    for kind in sorted({(e["os"], e["kind"]) for e in entries}):
+        these = [e for e in entries if (e["os"], e["kind"]) == kind]
+        for name, part in (("offered", [e for e in these if e.get("offered")]), ("gone", [e for e in these if e.get("offered") is False]), ("not asked", [e for e in these if "offered" not in e])):
+            if part:
+                versions = list(dict.fromkeys("%s %s" % (e["version"], e["build"]) for e in sorted(part, key=order)))
+                print("%-10s %-16s %-9s %5d files, %4d builds: %s" % (*kind, name, len(part), len(versions), ", ".join(versions if len(versions) < 130 else versions[:4] + ["..."] + versions[-4:])))
 
 
 def main():
@@ -402,7 +420,7 @@ def main():
     source("support.apple.com", "pages", support_pages)
     seen = {b for _, l in lists for e in l for b in e["for"] if b.startswith("Mac-")}
     source("osrecovery.apple.com", "recovery", lambda: recoveries(seen))
-    source("appledb.dev", "appledb", lambda: appledb("macOS", {"ipsw": "restore", "ota": "update", "installassistant": "installer"}))
+    source("appledb.dev", "appledb", lambda: appledb(["macOS", "OS X", "Mac OS X"], {"ipsw": "restore", "ota": "update", "installassistant": "installer"}))
     macs = merged(lists)
     told = {}
     for name, l in lists:
@@ -427,7 +445,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
 
         def read(e):
-            if e.get("sha256") and e.get("build"):
+            if e.get("sha256") and e.get("version"):
                 return
             try:
                 image = fetch(e, folder)
@@ -441,14 +459,16 @@ def main():
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(read, images))
     write(a.out, macs, now)
+    summary(macs)
 
     if a.devices:
         lists.clear()
         source("s.mzstatic.com", "restore", itunes)
         source("mesu.apple.com", "restore", lambda: mesu("visionos/com_apple_visionOSIPSW/com_apple_visionOSIPSW.xml", "visionOS") + mesu("bridgeos/com_apple_bridgeOSIPSW/com_apple_bridgeOSIPSW.xml", "bridgeOS"))
-        for name in ("iOS", "iPadOS", "tvOS", "audioOS", "visionOS", "bridgeOS"):
-            source("appledb.dev", "appledb", lambda: appledb(name, {"ipsw": "restore"}))
-        write(a.devices, merged(lists), now)
+        source("appledb.dev", "appledb", lambda: appledb({r.get("osStr") for r in volunteers or []} - {"macOS", "OS X", "Mac OS X"}, {"ipsw": "restore"}))
+        devices = merged(lists)
+        write(a.devices, devices, now)
+        summary(devices)
     for t in sorted(set(trouble))[:60]:
         print("NOTE " + t)
 
