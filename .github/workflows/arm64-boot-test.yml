@@ -2,10 +2,11 @@ name: Apple silicon boot test
 
 # Changing arm64-boot-test/app/release builds the app, on Linux. Changing arm64-boot-test/app/mac-check has a Mac check that app too. Changing arm64-boot-test/rig/start opens one session that checks the
 # loader under emulation and picks up later commits by itself. Changing VERSION builds the app of that release as release.yml will, on Linux.
+# Changing arm64-boot-test/app/parts-check builds the PKG's part for Apple silicon with Apple's own tools on a Mac, as release.yml does.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**, VERSION, arm64-boot-test/app/preview.md]
+    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/app/parts-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**, VERSION, arm64-boot-test/app/preview.md]
 
 permissions:
   contents: read
@@ -62,6 +63,7 @@ jobs:
     outputs:
       app: ${{ steps.c.outputs.app }}
       check: ${{ steps.c.outputs.check }}
+      parts: ${{ steps.c.outputs.parts }}
       rig: ${{ steps.c.outputs.rig }}
       preview: ${{ steps.c.outputs.preview }}
       release: ${{ steps.c.outputs.release }}
@@ -76,6 +78,7 @@ jobs:
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
           echo "app=$(grep -cxE 'arm64-boot-test/(app/release|app/mac-check|linux/.*)' <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "parts=$(grep -cx arm64-boot-test/app/parts-check <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "version=$(cat arm64-boot-test/app/release)" >> "$GITHUB_OUTPUT"
           echo "preview=$(grep -cxE 'VERSION|arm64-boot-test/app/preview.md' <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "release=$(tr -d ' \n' < VERSION)" >> "$GITHUB_OUTPUT"
@@ -106,6 +109,20 @@ jobs:
     with:
       version: ${{ needs.parts.outputs.release }}
       preview: true
+
+  apples-tools:
+    name: The PKG's part for Apple silicon, built with Apple's tools
+    needs: parts
+    if: needs.parts.outputs.parts != '0'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - run: arm64-boot-test/build.sh parts "$RUNNER_TEMP/parts"
 
   report:
     needs: [parts, app, turn]

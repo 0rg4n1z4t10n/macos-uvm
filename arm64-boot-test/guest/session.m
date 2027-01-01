@@ -13,8 +13,8 @@
 
 #define READY "/private/var/run/uvm-session"
 struct session { uid_t user; unsigned success, failure; int32_t port; uint32_t type, address[4]; pid_t id; uint64_t flags; };
-int setaudit_addr(const struct session *, int);
-int getaudit_addr(struct session *, int);
+int set_session(const struct session *, int) __asm("_setaudit_addr");
+int get_session(struct session *, int) __asm("_getaudit_addr");
 int posix_spawnattr_setprocesstype_np(posix_spawnattr_t *, int);
 int posix_spawnattr_set_darwin_role_np(posix_spawnattr_t *, uint64_t);
 #define CALL(from, type, name) ((type)dlsym(from, name))
@@ -111,7 +111,7 @@ int main(int argc, char **argv) {
     }
     unlink(READY);
     struct session s = {.user = user, .type = 4, .id = -1, .flags = 0x1030};
-    if (setaudit_addr(&s, sizeof s) || getaudit_addr(&s, sizeof s)) return said("a session with graphics");
+    if (set_session(&s, sizeof s) || get_session(&s, sizeof s)) return said("a session with graphics");
     CALL(RTLD_DEFAULT, void (*)(int, ...), "load_launchd_jobs_at_loginwindow_prompt")(2, NULL);
     /* launchd takes the user from the caller's effective id. 2: nothing starts unasked. */
     seteuid(user);
