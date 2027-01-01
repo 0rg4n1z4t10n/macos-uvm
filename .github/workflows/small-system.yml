@@ -1,0 +1,19 @@
+name: What Apple's small server system holds
+
+# Changing arm64-boot-test/rig/small-system.py runs it. It prints names and sizes. What it fetches stays on the runner and goes away with it.
+on:
+  push:
+    branches: [claude/project-thread-f0hhum]
+    paths: [arm64-boot-test/rig/small-system.py]
+
+permissions:
+  contents: read
+
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q cryptography pyliblzfse
+      - run: python3 arm64-boot-test/rig/small-system.py https://updates.cdn-apple.com/private-cloud-compute/ca052dd709c33236647d1f94e00fa25de821298bf154ffe18147b0ddb65ed0b9
