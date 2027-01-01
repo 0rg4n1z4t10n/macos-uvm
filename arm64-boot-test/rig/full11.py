@@ -53,7 +53,7 @@ for i in range(nimages):
     a, _, _, p, _ = struct.unpack_from("<3Q2I", table, 32 * i)
     if i < 3000 and a:
         names[a] = p
-first = min(names.values())
+first = struct.unpack_from("<I", table, 24)[0]
 texts = read(first, 1 << 20)
 for a, p in names.items():
     if not 0 <= p - first < len(texts) - 300:

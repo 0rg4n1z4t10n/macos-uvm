@@ -47,7 +47,7 @@ libraries() { # SIZES of the two images, in bytes, tell which disk is which
 helper() {
   for d in /dev/disk?; do diskutil info "$d" 2> /dev/null | grep -q "(5242880000 Bytes)" && N=${d#/dev/}; done; [ -n "$N" ] || fail "no disk"
   diskutil partitionDisk "$N" GPT %Apple_APFS_ISC% %noformat% R 2>&1 | tail -1; P=$(diskutil list "$N" | awk '/ISC/ { print $NF }')
-  W=newfs_apfs; if [ -n "$OLD" ]; then for _ in $(seq 50); do W=$(ls -d /Volumes/*$A/newfs_apfs 2> /dev/null | head -1); [ -n "$W" ] && break; sleep 0.3; done; [ -n "$W" ] || fail "no tool of its own: $(ls /Volumes | tr '\n' ' ')"; fi
+  W=newfs_apfs; if [ -n "$OLD" ]; then S=$(with System); mkdir -p s; [ -n "$S" ] && mount_apfs -o rdonly "/dev/$S" s || fail "the system, for its own tool"; W=s/sbin/newfs_apfs; fi
   "$W" -C "/dev/$P" || fail "container"; sleep 1; C=$(diskutil list "$N" | grep ISC | grep -oE "Container disk[0-9]+" | cut -d' ' -f2)
   newfs_apfs -A -v iSCPreboot -R b "$C" && newfs_apfs -A -v xarts "$C" && newfs_apfs -A -v Hardware -R h "$C" && newfs_apfs -A -v Recovery -R r "$C" || fail "volumes"; sync; echo "DONE helper"
 }

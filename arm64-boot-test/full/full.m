@@ -372,10 +372,11 @@ static int helper_disk(void) {
         if (f < 0 || ftruncate(f, 5000ll << 20)) return wrong(@"the helper's disk can't be made");
         close(f);
         /* macOS 11 can't read a container that 27.3.1 has made, so its own tool makes that one. */
-        NSArray *own = now->old ? @[[at(@"ramdisk.raw") stringByAppendingString:@":ro"]] : @[];
-        if (now->old) [NSFileManager.defaultManager copyItemAtPath:at(@"trustcache.raw") toPath:at(@"ramdisk.raw.trust") error:nil];
+        NSArray *own = now->old ? @[[at(@"base.img") stringByAppendingString:@":ro"]] : @[];
+        if (now->old) [NSFileManager.defaultManager copyItemAtPath:at(@"base-trust.raw") toPath:at(@"base.img.trust") error:nil];
         bool good = workshop([own arrayByAddingObject:at(fresh)]) && do_inside(@"helper", now->old ? @"OLD=1" : nil, nil);
         vm_end(0);
+        drop(@"base.img.trust");
         if (!good || disk_role(at(fresh).fileSystemRepresentation, "xarts", 0x100, &why)) return wrong(good ? @(why) : @"the helper's disk couldn't be made");
         if (rename(at(fresh).fileSystemRepresentation, shared.fileSystemRepresentation)) return -1;
     }

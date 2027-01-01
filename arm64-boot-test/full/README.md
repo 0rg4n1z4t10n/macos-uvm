@@ -31,7 +31,7 @@ The words, by build. An address counts only for that build.
 - **The parts** come from the image's entry for the first Apple silicon Mac (`j274ap`), since macOS 11's images know no virtual machine, apart from 11.3's.
 - **The kernel** is the one that the recovery system of that release starts with, with the same graphics driver joined to it.
 - **The seal** is made by 27.3.1's tools and compared with Apple's hash, as they did for 11.3.
-- **The helper's disk** is one for all of macOS 11. Its container comes from macOS 11's own `newfs_apfs`, run in 27.3.1's recovery, because macOS 11 can't read a container that 27.3.1 made. The volumes in it are still added by 27.3.1.
+- **The helper's disk** is one for all of macOS 11. Its container comes from `newfs_apfs` on the system volume just made, run in 27.3.1's recovery, because macOS 11 can't read a container that 27.3.1 made. The volumes in it are still added by 27.3.1.
 - **The user** is made with `dscl`, since `sysadminctl` never ends there.
 - **Before 11.4** the system has no Metal file for the card. It goes to `/Library/GPUBundles` and `/Library/Extensions` on the Data volume, so that the system volume keeps Apple's seal.
 
