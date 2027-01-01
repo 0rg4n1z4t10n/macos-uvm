@@ -3,6 +3,11 @@ A test app for Apple silicon Macs with macOS 15.4 or later. It isn't a release o
 It starts macOS in a small virtual machine, times each stage up to the first command answered inside it, and can show apps from the
 virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser and Safari.
 
+- **New since 0.0.70: Safari of the full macOS 27.3.1 opens on the fast start.** It lies on a disk image of its own, and the start didn't look there. All 69 apps were started once this way on a real Mac: 64 open their window, three want a file first, Messages and Wireless Diagnostics show nothing.
+- **Intel macOS: Chess in all of 10.15.7 stopped the whole virtual machine.** Our engine searched for the beginning of its program below address 0, without end. The same fault is cured on Linux, Chess itself hasn't been tried on a Mac since.
+  - An interrupt could stay unseen until the next one came. Cured, tested on Linux.
+  - The tests name an app that freezes the screen and stop it.
+  - Programs that an earlier version translated and kept are translated once more, so the first start of each Intel version is slower.
 - **New since 0.0.69: all of macOS 11, from 11.0.1 to 11.7.11, draws on the Mac's graphics card by itself**, sharp on a fine screen, and scrolling takes a quarter of the processor time.
   - Their Recovery has no complete driver for that. 11.0.1 to 11.3.1 use macOS 11.4's, so they aren't that macOS alone; the others take three files from their own full system. The app says so at each start.
   - **To turn it off**, pick a macOS 11 and take away the tick "On the graphics card", or set `OLD_GRAPHICS=off` for a command. If you have set or removed that tick before, your choice stays.
