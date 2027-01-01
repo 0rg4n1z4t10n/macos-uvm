@@ -173,5 +173,7 @@ efi_main(EFI_HANDLE me, EFI_SYSTEM_TABLE *t)
 	old.RestoreTPL(tpl);
 	s = old.StartImage(image, NULL, NULL);
 	say(L"TRACE end: %r", s);
-	return (s);
+	*t->BootServices = old, *t->RuntimeServices = was;
+	for (;;)
+		old.Stall(1000000);
 }
