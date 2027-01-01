@@ -73,7 +73,7 @@ def text(p):
 
 for a, p in names.items():
     name = text(p)
-    if not re.search(r"/Versions/A/(Metal|IOGPU|IOKit)$", name):
+    if not re.search(r"^/usr/lib/|/(IOAccelerator|OpenCL|CoreGraphics|CoreServices|CarbonCore|LaunchServices|Foundation|OpenGL|libGPUSupport\w*.dylib|libCoreVMClient.dylib|libGFXShared.dylib)$", name):
         continue
     h = read(place(a), 0x8000)
     q = 32
@@ -82,10 +82,10 @@ for a, p in names.items():
         if kind == 0x19:
             for s in range(struct.unpack_from("<I", h, q + 64)[0]):
                 sect = h[q + 72 + 80 * s:q + 152 + 80 * s]
-                if sect[:16].rstrip(b"\0") in (b"__cstring", b"__oslogstring"):
+                if sect[:16].rstrip(b"\0") in (b"__cstring",):
                     v, z = struct.unpack_from("<2Q", sect, 32)
-                    said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if re.search(rb"^.?/(System|Library)|undle|Extensions|^%@/|^%s/", t)}
-                    print("  ", name, sect[:16].rstrip(b"\0").decode(), sorted(t[:90] for t in said)[:40])
+                    said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if re.search(rb"GPUBundles|Library/Extensions|ccelerator bundle", t)}
+                    if said: print("  ", name, sect[:16].rstrip(b"\0").decode(), sorted(t[:90] for t in said)[:40])
         q += n
 sys.stdout.flush()
 os._exit(0)
