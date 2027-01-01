@@ -21,6 +21,14 @@ on:
         description: With vm, also run the plain Intel image test
         type: boolean
         default: false
+      try:
+        description: Also push the PKG's payload, unpacked, to the branch vmm-logs/RUN-try, for a try without an install
+        type: boolean
+        default: false
+      part:
+        description: With vm, only this part of scripts/test-recovery.sh (1, 2, 3 or writes), on one Intel Mac and without the Apple silicon job
+        type: string
+        default: ''
 
 concurrency:
   group: ci-${{ github.ref }}-${{ github.event_name }}
@@ -106,6 +114,8 @@ jobs:
     if: needs.changes.outputs.mac == 'true' && needs.changes.outputs.released == 'true'
     runs-on: macos-15-intel
     timeout-minutes: 60
+    permissions:
+      contents: write  # only the try step pushes, to vmm-logs/RUN-try
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -124,12 +134,22 @@ jobs:
       - name: Build and test (x86_64)
         run: swift build --build-tests && swift test --skip-build
       - name: Package (universal, with the Intel VMM)
-        run: UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
+        run: UVM_REQUIRE_VMM=1 UVM_REQUIRE_ARM64=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: macos-uvm-pkg
           path: dist/*.pkg
           retention-days: 14
+      - name: The payload, unpacked, on vmm-logs/RUN-try
+        if: github.event_name == 'workflow_dispatch' && inputs.try
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pkgutil --expand-full dist/*.pkg x
+          mkdir try && for p in x/*/Payload; do cp -R "$p"/usr/local/. try/ 2> /dev/null || cp -R "$p"/. try/; done
+          ls -R try | head -40
+          cd try && git init -q -b try && git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Payload of run $GITHUB_RUN_ID"
+          git push -q "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" "try:refs/heads/vmm-logs/$GITHUB_RUN_ID-try"
 
   vmm:
     name: Installed PKG boots macOS recovery with uvm-vmm (Intel, ${{ matrix.os }})
@@ -138,7 +158,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel]
+        os: ${{ fromJSON(inputs.part != '' && '["macos-15-intel"]' || '["macos-15-intel", "macos-26-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     permissions:
@@ -176,6 +196,7 @@ jobs:
           PUSH: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '1' || '0' }}
           QUICK: ${{ (inputs.push || needs.changes.outputs.round_trip == 'full') && '0' || '1' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}-${{ matrix.os }}
+          PART: ${{ inputs.part }}
         run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
       - name: Plain Intel image on uvm-vmm
         if: always() && inputs.plain
@@ -202,6 +223,37 @@ jobs:
       - run: swift build --build-tests
       - run: swift test --skip-build
       - run: UVM=.build/debug/uvm scripts/test-cli.sh
+
+  arm64-pkg:
+    name: The PKG on an Apple silicon Mac, up to a start
+    # Started by hand: installs 0.0.12 and an image of it, then this PKG over it, and makes the base (about 1.7 GB from Apple,
+    # which stays on the runner). GitHub's Apple silicon Macs can't start the VM itself.
+    needs: [macos]
+    if: github.event_name == 'workflow_dispatch' && inputs.part == '' && !inputs.try
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-uvm-pkg
+          path: dist
+      - name: The older uvm and an image of it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.0.12 -p 'macos-uvm-0.0.12.pkg' -D old
+          sudo installer -pkg old/macos-uvm-0.0.12.pkg -target /
+          mkdir -p b && truncate -s 1m b/disk.img && truncate -s 1k b/nvram.bin
+          echo '{"arch":"arm64","hardwareModel":"AA==","cpuCount":2,"memorySize":2147483648,"diskSize":1048576,"defaultUser":"admin","agent":true}' > b/config.json
+          uvm import b local/older:1
+      - name: Install this PKG over it
+        run: sudo installer -pkg dist/*.pkg -target /
+      - name: Check
+        timeout-minutes: 45
+        run: OLD_IMAGE=local/older:1 scripts/test-arm64-pkg.sh 2>&1 | tee arm64-pkg.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### The PKG on Apple silicon"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO" arm64-pkg.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   linux:
     name: Portable core and registry round trip (Linux)

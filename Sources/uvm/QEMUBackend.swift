@@ -37,7 +37,7 @@ struct RunQEMU: AsyncParsableCommand {
         guard share.isEmpty else { throw UVMError("the qemu backend doesn't support shared folders yet") }
         let qemu = try QEMU.locate(arch: Arch.normalize(config.arch))
         let agentPort = try QEMU.freePort()
-        let qmpPath = ControlSocket.path(for: dir, name: "qmp-\(getpid())") + ".qmp"
+        let qmpPath = try ControlSocket.path(for: dir, name: "qmp-\(getpid())") + ".qmp"
         unlink(qmpPath)
         var args = QEMU.arguments(config: config, bundle: vm, agentPort: agentPort, qmp: qmpPath, graphics: graphics)
         args += QEMU.extraArguments(bundle: vm)
@@ -233,6 +233,7 @@ final class QEMUControl: @unchecked Sendable {
         case "STOP":
             reply(client, "OK"); close(client)
             stoppedCleanly = true
+            if let fd = try? connectAgent() { AgentClient.sync(FrameChannel(fd: fd)) }
             if let fd = try? connectAgent() {
                 let channel = FrameChannel(fd: fd)
                 try? AgentClient.shutdown(channel)

@@ -1,6 +1,6 @@
 # The whole macOS 27 starts
 
-28 December 2026. Until now every VM of ours ran Apple's recovery system. Tonight all of macOS 27.3.1 started on Pedro's Mac, from a disk that we built: Apple's kernel, launchd, 179 processes, the login window, and a test user's session, drawn by the virtual graphics card. [What it took](../../apple-silicon/full-macos.md#2731-starts-what-it-took) has every change with its reason.
+28 December 2026. Until now every VM of ours ran Apple's recovery system. Tonight all of macOS 27.3.1 started on Pedro's Mac, from a disk that we built: Apple's kernel, launchd, 179 processes, the login window, and a test user's session, drawn by the virtual graphics card. [What it took](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon/full-macos.md#2731-starts-what-it-took) has every change with its reason.
 
 **What went wrong on the way, in order.**
 1. *The kernel took the wrong volume for its root* and found no launchd. On a Mac, the boot program iBoot tells it which one. We start the kernel ourselves, so we have to say so.

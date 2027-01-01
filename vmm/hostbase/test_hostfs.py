@@ -2,7 +2,7 @@
 """Tests hostfs on Linux or macOS: test_hostfs.py HOSTFS. Makes a map and an image of the same files,
 compares them byte for byte, and reads the volume back with a small HFS+ reader of its own.
 With fsck.hfsplus (Debian's hfsprogs) it is checked by Apple's fsck_hfs too."""
-import hashlib, json, os, random, shutil, stat, struct, subprocess, sys, tempfile
+import hashlib, json, os, random, shutil, stat, struct, subprocess, sys, tempfile, unicodedata
 
 HEAD, RUN, FILE = struct.Struct("<8s7Q"), struct.Struct("<3Q2I"), struct.Struct("<4Q")
 PART = 1 << 20
@@ -246,6 +246,12 @@ def main(hostfs):
     make("/usr/bin/holes", b"\0" * 9000 + b"end")
     for i in range(3000):
         make("/usr/bin/%s%d" % (rnd.choice(["Name", "name-", "_n", "Z.", "z ", "a" * 200]), i), rnd.randbytes(rnd.randrange(50)))
+    for name in ("ヒラギノ角ゴシック W0.ttc", "ヒラギノ丸ゴ ProN W4.ttc", "中文.txt", "Île.txt", "Zoë", "zoe", "ZOF"):
+        make("/usr/bin/" + name, name.encode())
+        expect[unicodedata.normalize("NFD", "/usr/bin/" + name)] = expect.pop("/usr/bin/" + name)
+    for name in ("Straße", "ΑΒΓ"):
+        make("/usr/bin/" + name, b"left out")
+        del expect["/usr/bin/" + name]
     make("/dyld_shared_cache_x86_64h.01", cache(rnd))
     os.symlink("bin/tool", src + "/usr/link")
     expect["/usr/link"] = b"bin/tool"
@@ -289,7 +295,7 @@ def main(hostfs):
     expect.update({"/own": None, "/own/secret": b"mine"})
     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/" + kind])) for kind in ("map", "image")]
     assert said[0] == said[1], said
-    assert said[0]["leftOut"]["private"] == 1
+    assert said[0]["leftOut"] == {"private": 1, "names": 2}
     assert said[0]["changed"] == ([] if os.environ.get("LIBNETWORK") == "1" else ["libnetwork"])
     subprocess.check_call([hostfs, "copy", work + "/map", work + "/copy", work + "/sums"])
     listed = sorted({l.split("\t", 1)[1] for l in subprocess.check_output([hostfs, "list", work + "/map"], text=True).splitlines()})

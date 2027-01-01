@@ -32,6 +32,9 @@ jobs:
       # "[no check]" in the last commit's message lets a push through a wrong finding.
       - if: ${{ !contains(github.event.head_commit.message, '[no check]') }}
         run: vmm/ci/check.sh --strict
+      - name: The Apple silicon guest's writable.c and block_cow are this tree's
+        if: hashFiles('arm64-boot-test/guest/get.sh') != ''
+        run: scripts/check-guest-pin.sh
       - name: Tests of the scripts, side by side
         run: |
           pids=()

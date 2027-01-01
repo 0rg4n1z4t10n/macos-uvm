@@ -1,0 +1,31 @@
+name: Runner layer check
+
+# Linux: runner/recovery/layer.sh reads the runner release from GitHub's API and, when the API refuses (as it does
+# for shared CI Macs past its hourly limit), from the release pages; both ways must give the same checked archive.
+on:
+  push:
+    branches: [claude/project-thread-b2nk1c]
+    paths: [runner/recovery/layer.sh, .github/workflows/runner-layer-check.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Through the API
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: set -o pipefail; GIT=none bash runner/recovery/layer.sh api | tee api.txt
+      - name: Through the release pages
+        run: set -o pipefail; RUNNER_API=https://api.github.com/repos/actions/runner/no-such-path GIT=none bash runner/recovery/layer.sh pages | tee pages.txt
+      - run: |
+          grep -q "read from GitHub's release pages" pages.txt
+          a=$(sed -n 's/^layer: actions runner //p' api.txt); p=$(sed -n 's/^layer: actions runner //p' pages.txt)
+          echo "API: $a, pages: $p"; [ -n "$a" ] && [ "$a" = "$p" ]
+          diff -r api/actions-runner pages/actions-runner > /dev/null && echo "same runner files both ways"
+          RUNNER_VERSION=$a RUNNER_API=https://api.github.com/repos/actions/runner/no-such-path GIT=none bash runner/recovery/layer.sh pinned | grep "release pages"

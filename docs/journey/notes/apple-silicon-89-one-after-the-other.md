@@ -4,7 +4,7 @@
 
 A single app of the full system took 2.7 to 3.0 s from the click to its picture. The boot was over after less than a second of that, and the app alone took 1.0 to 1.2 s to its window. What does an app do for a second on such a fast machine?
 
-**Apple's own tool came too late.** `sample` waits for a program by its name, but by the time it has read all symbols, the window stands. So we wrote a small one, [uvm-stand](../../../arm64-boot-test/lab-tools/stand.c): it waits, notes the stack every millisecond, and looks up the names only at the end.
+**Apple's own tool came too late.** `sample` waits for a program by its name, but by the time it has read all symbols, the window stands. So we wrote a small one, [uvm-stand](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/apple-silicon-boot-wmwqgu/arm64-boot-test/lab-tools/stand.c): it waits, notes the stack every millisecond, and looks up the names only at the end.
 
 **Calculator waited for 0.6 s of its first 1.0 s.** For the program that sets up its sandbox (0.18 s), for Apple Events, the fonts, the window manager, the Dock's place, each time for a service that launchd starts only when somebody asks. One question after the other, and each answer cost a program start. With these services started beside each other while the user's session opens, Calculator put up its window 0.4 s earlier.
 

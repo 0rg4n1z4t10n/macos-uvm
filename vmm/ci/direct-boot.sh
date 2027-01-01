@@ -19,6 +19,7 @@
 # UVM_VMM_NOT_LOADED (com.apple.nke.applicationfirewall: security extensions that the kernel leaves alone; up to macOS 14 this one drops every UDP
 # packet that comes in while Apple's firewall service isn't running; empty, or UVM_VMM_SECURE=1, loads it),
 # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only),
+# WRITES (the file that keeps the guest's changes to the base, uvm-vmm's writes=; VMDIR/disk.writes, relative to VMDIR),
 # SHARES (folders of the host, one to a line, TAG=PATH or TAG=PATH:ro; mount_virtiofs TAG FOLDER in the guest, as in vmm/hv/README.md),
 # PORTS ([IP:]HOSTPORT:GUESTPORT, separated by commas or spaces, as in vmm/hv/README.md), DISKDEV (virtio-blk, or ahci-hd), MSIX (1: virtio devices offer MSI-X; else MSI and a pin), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
 # A base of macOS 10.x (image.json beside it says so; base-spec.sh made it, boot.kc is from tools/unpack-kernel.py) starts otherwise: on a copy of
@@ -42,7 +43,8 @@ secure_base=; { [ -f "$(dirname "$image")/secure-base" ] || [ -f secure-base ]; 
 [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -z "$secure_base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
 
 extradev=virtio-blk
-older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1 || true)
+older=$(cat "$(dirname "$image")/image.json" image.json 2> /dev/null | sed -n 's/.*"macOS": "\([0-9.]*\)".*/\1/p' | head -1 || true)
+case $older in 10.*) ;; *) older= ;; esac
 [ "$older" != 10.16 ] || older=
 { [ -z "$older" ] && grep -qs '"cache_hashes": "later"' "$(dirname "$image")/image.json" image.json; } && later=1 || later=0
 export UVM_VMM_CACHE_LATER=${UVM_VMM_CACHE_LATER-$later}
@@ -114,6 +116,7 @@ fast="serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2"; [ -n "${UVM_VMM_LOWMEM:-
 [ -n "${UVM_VMM_LINKEDIT:-}" ] || fast+=" keepsyms=1"
 [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 bootargs=${BOOT_ARGS:-$fast}${MORE_BOOT_ARGS:+ $MORE_BOOT_ARGS}
+[ ! -s "${WRITES:-disk.writes}" ] || bootargs+=" uvm.check=1"
 export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
 export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
 export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
@@ -125,7 +128,8 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^
 mkdir -p vsock; rm -f vsock/line
 if [ "${LINE:-}" = 1 ]; then python3 "$here/uvmctl.py" line vsock/line; bootargs+=" uvm.line=disk"; fi
 msi=-W; [ "${MSIX:-}" != 1 ] || msi=
-args=(-A -H ${PAUSE_EXIT:+-P} -u -w $msi -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk",writes=disk.writes)
+writes=${WRITES:-disk.writes}; case $writes in *,*) echo "direct-boot.sh: WRITES=$writes: a path without commas" >&2; exit 2 ;; esac
+args=(-A -H ${PAUSE_EXIT:+-P} -u -w $msi -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk",writes="$writes")
 [ -n "${NET:-}" ] && args+=(-s "6,${NETDEV:-virtio-net}")
 [ "${LINE:-}" = 1 ] && args+=(-s 5,ahci-hd,"$PWD/vsock/line")
 [ -n "${FB:-}" ] && mkdir -p fb && args+=(-s 4,fbuf,w=1280,h=800,dump="$PWD/fb")

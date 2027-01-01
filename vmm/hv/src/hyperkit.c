@@ -627,6 +627,9 @@ vmexit_suspend(struct vm_exit *vme, int *pvcpu)
 	}
 	pthread_mutex_unlock(&resetcpu_mtx);
 
+	if (how == VM_SUSPEND_RESET || how == VM_SUSPEND_TRIPLEFAULT)
+		fprintf(stderr, "uvm-vmm: the VM ended with a %s\r\n", how == VM_SUSPEND_RESET ? "reset" : "triple fault");
+
 	switch ((int) (how)) {
 	case VM_SUSPEND_POWEROFF:
 	case VM_SUSPEND_HALT:

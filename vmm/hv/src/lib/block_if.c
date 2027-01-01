@@ -760,7 +760,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 		}
 		/* Lock the file to prevent concurrent write+write or read+write as this
 		   would usually lead to corruption */
-		if (flock(fd, LOCK_NB | (ro ? LOCK_SH : LOCK_EX)) < 0) {
+		if (block_lock(nopt, fd, ro ? LOCK_SH : LOCK_EX) < 0) {
 			perror("Could not lock backing file");
 			goto err;
 		}

@@ -3,8 +3,11 @@
 # an Intel Mac: build examples/recovery, push it to REF, delete it, pull it back
 # (the base disk is made on this Mac, not downloaded from the registry), run a
 # command in it and check its output and exit code.
-# QUICK=1 is the short check for every release: one build, runs, an exec, cp, ports, start/restart and a stop; no rebuild,
+# QUICK=1 is the short check for every release: one build, runs, an exec, cp, ports, shared folders, start/restart and a stop; no rebuild,
 # push or pull.
+# PART=1, 2 or 3 runs a third, each on a Mac of its own (GitHub's Macs stop answering after about a dozen VM starts): 1 the build,
+# push, pull, runs and from: host; 2 shared folders and what a VM keeps; 3 ports and --code-signing-checks.
+# PART=writes builds and then only looks at what a VM keeps over stop, start and kill, from both sides (4 starts).
 # Env: PUSH=1 to push to REF (a registry reference) and pull it back, with registry credentials (GITHUB_TOKEN
 # for ghcr.io); otherwise push --dry-run lists the layers' files and the local image is run.
 set -uo pipefail
@@ -13,6 +16,7 @@ PUSH=${PUSH:-0}
 QUICK=${QUICK:-0}
 [ "$QUICK" = 1 ] && PUSH=0
 full() { [ "$QUICK" != 1 ]; }
+part() { [ -z "${PART:-}" ] || [ "$PART" = "$1" ]; }
 [ "$PUSH" = 1 ] && REF=${REF:?set REF to a registry reference}
 fail=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
@@ -21,6 +25,8 @@ stamp() { while IFS= read -r l; do printf '%s %s\n' "$(date -u +%H:%M:%S)" "$l";
 
 uvm --version
 store="${UVM_HOME:-$HOME/Library/Application Support/macos-uvm}"
+node=$(ls -d ~/actions-runner/cached/externals/node2*/bin/node 2>/dev/null | tail -1)
+nodejs='console.log("node " + process.version)'
 # A small one-step layer that can't be read after its build: what the disk looks like, and which change makes it build.
 diagnose() {
   local img="$store/cache/build-logs/last-layer/uvmdata.img" d v
@@ -53,6 +59,7 @@ diagnose() {
 }
 
 # First, so that a failure shows early. The first build also makes the base.
+if part 1; then
 for bad in apple-copy dyld-path; do
   echo "$(date -u +%H:%M:%S) step: uvm build of $bad"
   uvm build -t "local/refused-$bad" "$here/scripts/test-images/$bad" 2>&1 | stamp | tee "refused-$bad.log"; bst=${PIPESTATUS[0]}
@@ -62,6 +69,7 @@ for bad in apple-copy dyld-path; do
   check "push refuses a layer with Apple's files ($bad)" '[ $bst = 0 ] && [ $st != 0 ] && grep -q "apple-file" "refused-$bad.log"'
   uvm rmi "local/refused-$bad" > /dev/null 2>&1
 done
+fi
 t0=$(python3 -c 'import time; print(time.time())')
 echo "$(date -u +%H:%M:%S) step: uvm build of examples/recovery"
 uvm build -t local/recovery-test "$here/examples/recovery" 2>&1 | stamp; st=${PIPESTATUS[0]}
@@ -69,7 +77,7 @@ check "build ($(t "$t0") s)" '[ $st = 0 ]'
 uvm images
 uvm inspect local/recovery-test 2>/dev/null | head -40
 
-if full; then
+if full && part 1; then
 t0=$(python3 -c 'import time; print(time.time())')
 echo "$(date -u +%H:%M:%S) step: cached rebuild"
 uvm build -t local/recovery-test "$here/examples/recovery" 2>&1 | stamp > rebuild.log; st=${PIPESTATUS[0]}
@@ -80,7 +88,7 @@ fi
 layer() { find "$store/images" -path "*disks/uvmdata.img" 2>/dev/null | head -1; }
 marker() { f=$(layer); [ -n "$f" ] && LC_ALL=C grep -a -c "UVM-DELETED-MARKER" "$f" || true; }
 
-if full; then
+if full && part 1; then
 uvm push --dry-run local/recovery-test 2>&1 | tee push.log; st=${PIPESTATUS[0]}
 files=$(sed -n 's/^  \(\/[^ ]*\) (.*/\1/p' push.log | sort | tr '\n' ' ')
 echo "layer files: $files"
@@ -91,7 +99,7 @@ check "nothing of a deleted file is left in the layer (marker found $n times)" '
 
 fi
 
-if [ "$PUSH" = 1 ] && [ $fail = 0 ]; then
+if [ "$PUSH" = 1 ] && [ $fail = 0 ] && part 1; then
   t0=$(python3 -c 'import time; print(time.time())')
   uvm push local/recovery-test "$REF" 2>&1 | tee push.log; st=${PIPESTATUS[0]}
   check "push to $REF ($(t "$t0") s)" '[ $st = 0 ] && grep -q "disk uvmdata:" push.log'
@@ -104,24 +112,60 @@ if [ "$PUSH" = 1 ] && [ $fail = 0 ]; then
   n=$(marker)
   check "the pulled layer has nothing of the deleted file (marker found $n times)" '[ "$n" = 0 ]'
   IMG=$REF
-elif [ "$PUSH" = 1 ]; then
+elif [ "$PUSH" = 1 ] && part 1; then
   echo "not pushing: an earlier check failed"
   exit 1
 else
   IMG=local/recovery-test
 fi
 
-before=$(uvm ps -a -q | sort | tr '\n' ' ')
-t0=$(python3 -c 'import time; print(time.time())')
-out=$(uvm run --rm -v /tmp:/mnt "$IMG" -- true 2>&1); st=$?; s=$(t "$t0")
+if part 2; then
+# Shared folders: live both ways, :ro refused in the guest by the VMM, and a base made before its agent had refresh made again.
+sh=$(mktemp -d); echo from-host > "$sh/file"; g=/Users/Shared/uvm-share
+uvm run -d --name vt -v "$sh:$g" -v "$sh:/tmp/uvm-ro:ro" "$IMG"; st=$?
+out=$(uvm exec vt -- cat "$g/file" 2>&1)
+check "-v shows the host's files in the guest" '[ $st = 0 ] && [ "$out" = from-host ]'
+echo changed-on-host > "$sh/file"; echo new-on-host > "$sh/new"
+out=$(uvm exec vt -- /bin/sh -c "cat $g/file $g/new" 2>&1)
+check "a write on the host is seen in the guest's next command" '[ "$(echo $out)" = "changed-on-host new-on-host" ]'
+out=$(uvm exec vt -- /bin/sh -c "echo from-guest > /tmp/uvm-ro/guest.txt" 2>&1); st=$?
 echo "$out"
-check "-v other than HOST_DIR:TAG:ro is refused before a VM starts, exit $st ($s s)" '[ $st = 2 ] && grep -q "takes only HOST_DIR:TAG:ro" <<< "$out" && awk "BEGIN{exit !($s < 10)}" && [ "$(uvm ps -a -q | sort | tr "\n" " ")" = "$before" ]'
-vol=$(mktemp -d); cp "$here/examples/recovery/"* "$vol/"; printf 'volumes: [".:/src"]\n' >> "$vol/uvm.yaml"
-out=$(uvm build -t local/volumes-refused "$vol" 2>&1); st=$?
+check ":ro refuses a write in the guest (exit $st)" '[ $st != 0 ] && [ ! -e "$sh/guest.txt" ] && [ "$(uvm exec vt -- cat /tmp/uvm-ro/file 2>&1)" = changed-on-host ]'
+uvm exec vt -- /bin/sh -c "echo from-guest > $g/guest.txt && mkdir $g/d && echo deep > $g/d/f"; st=$?
+check "a write in the guest is seen on the host" '[ $st = 0 ] && [ "$(cat "$sh/guest.txt" "$sh/d/f" 2>&1 | tr "\n" " ")" = "from-guest deep " ]'
+uvm stop vt; uvm rm vt
+out=$(uvm run --rm -v "$sh:/src" "$IMG" -- /bin/sh -c "cat /src/file && echo from-guest-src > /src/written.txt" 2>&1); st=$?
+echo "$out"
+check "-v HOSTDIR:/src works on the read-only / and a file the guest writes there is on the Mac (exit $st)" '[ $st = 0 ] && grep -q changed-on-host <<< "$out" && [ "$(cat "$sh/written.txt" 2>&1)" = from-guest-src ]'
+out=$(uvm run --rm --timing -v "$sh:/uvm-two/rw" -v "$sh:/uvm-two/ro:ro" "$IMG" -- /bin/sh -c "cat /uvm-two/rw/file /uvm-two/ro/file" 2>&1); st=$?
+echo "$out"
+mount_s=$(sed -n 's/^timing: .*, mount \([0-9.]*\)s.*/\1/p' <<< "$out" | head -1)
+echo "INFO: two -v folders at new paths made and mounted by one uvm-init share in ${mount_s:-?} s"
+check "two -v folders at new paths are mounted by one uvm-init share (exit $st, mount ${mount_s:-?} s)" '[ $st = 0 ] && [ "$(grep -c changed-on-host <<< "$out")" = 2 ] && [ -n "$mount_s" ]'
+store_img=$(uvm inspect "$IMG" | python3 -c 'import json, sys; print(json.load(sys.stdin)["path"])')
+if [ -f "$store_img/boot/agent-features" ]; then
+  rm "$store_img/boot/agent-features"
+  t0=$(python3 -c 'import time; print(time.time())')
+  out=$(uvm run --rm -v "$sh:$g" "$IMG" -- cat "$g/file" 2>&1); st=$?
+  echo "$out"
+  check "an image whose base predates shared folders gets it made again, said once ($(t "$t0") s)" '[ $st = 0 ] && [ "$(grep -c "predates shared folders" <<< "$out")" = 1 ] && grep -q changed-on-host <<< "$out" && [ -f "$store_img/boot/agent-features" ]'
+else
+  check "the image's base records its agent's features ($store_img/boot/agent-features)" false
+fi
+if full; then
+vol=$(mktemp -d); cp "$here/examples/recovery/"* "$vol/"; printf 'volumes: ["%s:/Users/Shared/from-yaml:ro"]\n' "$sh" >> "$vol/uvm.yaml"
+out=$(uvm build -t local/volumes-yaml "$vol" 2>&1); st=$?
 echo "$out" | tail -2
-check "build refuses volumes: on from: recovery, exit $st" '[ $st = 2 ] && grep -q "volumes: isn.t available yet" <<< "$out" && ! uvm images -q | grep -q volumes-refused'
+out=$(uvm run --rm local/volumes-yaml -- cat /Users/Shared/from-yaml/file 2>&1); rst=$?
+echo "$out"
+check "volumes: in uvm.yaml on from: recovery is shared by uvm run (build $st, run $rst)" '[ $st = 0 ] && [ $rst = 0 ] && grep -q changed-on-host <<< "$out"'
+uvm rmi local/volumes-yaml > /dev/null 2>&1
 rm -rf "$vol"
+fi
+rm -rf "$sh"
+fi
 
+if part 1; then
 t0=$(python3 -c 'import time; print(time.time())')
 out=$(uvm run --rm --timing "$IMG" -- /Volumes/uvmdata/bin/hello.sh 7 2>&1); st=$?
 echo "$out"
@@ -144,13 +188,14 @@ out=$(uvm run --rm "$IMG" -- hello.sh 5 2>&1); st=$?
 echo "$out"
 check "the layer's bin folder is on PATH (uvm-layer.json)" '[ $st = 5 ] && grep -q "hello from macOS" <<< "$out"'
 fi
+fi
 
+if part 2; then
 uvm run -d --name rt "$IMG"; st=$?
 check "run -d" '[ $st = 0 ]'
 out=$(uvm exec rt -- /bin/echo exec-ok 2>&1); st=$?
 check "exec in the running instance" '[ $st = 0 ] && [ "$out" = exec-ok ]'
-node=$(ls -d ~/actions-runner/cached/externals/node2*/bin/node 2>/dev/null | tail -1)
-nodejs='console.log("node " + process.version)'
+uvm exec rt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo kept-$$ > /opt/uvm-kept.txt && echo work-$$ > /Volumes/uvmwork/uvm-kept.txt && sync"; kst=$?
 if [ -n "$node" ]; then
   uvm cp "$node" rt:/Volumes/uvmwork/node; st=$?
   t0=$(python3 -c 'import time; print(time.time())')
@@ -185,8 +230,88 @@ check "cp of a folder out to - writes a tar archive" '[ $st = 0 ] && grep -q "tr
 t0=$(python3 -c 'import time; print(time.time())')
 uvm stop rt; st=$?
 check "stop through the agent ($(t "$t0") s)" '[ $st = 0 ]'
-uvm rm rt
+uvm start rt; st=$?
+out=$(uvm exec rt -- /bin/cat /opt/uvm-kept.txt /Volumes/uvmwork/uvm-kept.txt 2>&1)
+check "files written outside -v folders (/opt, /Volumes/uvmwork) survive uvm stop and uvm start (write $kst, start $st)" '[ $kst = 0 ] && [ $st = 0 ] && [ "$(echo $out)" = "kept-$$ work-$$" ]'
+uvm rm -f rt
+uvm run -d --name rt "$IMG"; st=$?
+out=$(uvm exec rt -- /bin/cat /opt/uvm-kept.txt /Volumes/uvmwork/uvm-kept.txt 2>&1); cst=$?
+check "they are gone after uvm rm and a new uvm run (run $st, cat $cst)" '[ $st = 0 ] && [ $cst != 0 ] && ! grep -q "kept-$$\|work-$$" <<< "$out"'
+uvm rm -f rt
 
+kinst="$store/instances/kt"
+uvm run -d --name kt "$IMG"; st=$?
+uvm exec kt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo first > /opt/uvm-kill-first.txt && sync"; wst=$?
+uvm exec -d kt -- /bin/sh -c 'i=0; while :; do i=$((i + 1)); echo "$i" > /opt/uvm-kill-$((i % 50)).txt; dd if=/dev/zero of=/Volumes/uvmwork/kill-$((i % 20)).bin bs=64k count=16 2> /dev/null; done' > /dev/null
+sleep 3
+uvm kill kt; kst=$?
+out=$(uvm start kt 2>&1); sst=$?
+echo "$out" | tail -3
+check "a VM killed while writing to its system disk isn't started again with those writes (run $st, writable $wst, kill $kst, start $sst)" '[ $st = 0 ] && [ $wst = 0 ] && [ $kst = 0 ] && [ $sst != 0 ] && grep -q "writes-unclean: instance kt was turned off without syncing" <<< "$out" && grep -q "uvm rm kt" <<< "$out" && [ -e "$kinst/running" ]'
+rm -f "$kinst/disk.writes"
+uvm start kt; st=$?
+out=$(uvm exec kt -- /bin/sh -c 'mount | grep uvmwork; touch /Volumes/uvmwork/after-kill && echo uvmwork-writable; ls /Volumes/uvmwork | wc -l' 2>&1)
+uvm stop kt > /dev/null
+echo "INFO: after the kill, the guest says about uvmwork: $(echo $out)"
+echo "INFO: its serial line: $(grep -h 'disks:' "$kinst/logs/last-serial.log" 2> /dev/null | grep -i 'uvmwork\|unmounted' | tr '\n' ' ')"
+check "after deleting disk.writes as the message says, uvm start works and /Volumes/uvmwork mounts (start $st)" '[ $st = 0 ] && grep -q "/Volumes/uvmwork" <<< "$out" && [ ! -e "$kinst/running" ]'
+uvm rm -f kt
+fi
+
+if [ "${PART:-}" = writes ]; then
+# What a VM writes, looked at from both sides: the guest's mounts, the files the VMM has open, and disk.writes' written pages.
+pages() { python3 - "$1" <<'PY'
+import os, struct, sys
+p = sys.argv[1]
+if not os.path.exists(p): print("no file"); sys.exit()
+n = os.path.getsize(p)
+if n < 32: print("size %d, no trailer" % n); sys.exit()
+with open(p, "rb") as f:
+    f.seek(n - 32); t = f.read(32)
+    if t[:8] != b"UVMCOW1\0": print("size %d, no trailer" % n); sys.exit()
+    size, bsize, bmtime = struct.unpack("<QQQ", t[8:])
+    pg = (size + 4095) // 4096
+    f.seek(pg * 4096); bm = f.read((pg + 7) // 8)
+print("size %d, disk %d, base %d/%d, written pages %d" % (n, size, bsize, bmtime, sum(bin(b).count("1") for b in bm)))
+PY
+}
+host() {
+  local i="$store/instances/$1"
+  echo "INFO: [$2] instance folder: $(ls -l "$i" 2>&1 | tail -n +2 | awk '{print $5, $6, $7, $8, $9}' | tr '\n' ';')"
+  echo "INFO: [$2] disk.writes: $(pages "$i/disk.writes")"
+  echo "INFO: [$2] uvmwork.img: $(stat -f '%z bytes, %b blocks, modified %Sm' "$i/uvmwork.img" 2>&1)"
+  local v; v=$(pgrep -f uvm-vmm-core | head -1)
+  [ -n "$v" ] && echo "INFO: [$2] VMM $v has open: $(lsof -p "$v" 2>/dev/null | awk '$NF ~ /\.img|writes|\.map/ {print $4, $NF}' | tr '\n' ';')"
+  [ -n "$v" ] && echo "INFO: [$2] VMM's arguments: $(ps -o args= -p "$v" | tr ' ' '\n' | grep -E '^[0-9]+,' | tr '\n' ' ')"
+}
+guest() { uvm exec "$1" -- /bin/sh -c 'mount; df -k / /opt /Volumes/uvmwork 2> /dev/null; ls -la /opt /Volumes/uvmwork 2>&1 | head -20' 2>&1 | sed "s/^/INFO: [$2] guest: /"; }
+
+uvm run -d --name rt "$IMG"; st=$?
+uvm exec rt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo kept-$$ > /opt/uvm-kept.txt && echo work-$$ > /Volumes/uvmwork/uvm-kept.txt && sync"; kst=$?
+guest rt written; host rt written
+sleep 10; host rt "10 s later"
+uvm stop rt; sst=$?
+host rt stopped
+echo "INFO: serial after the stop: $(tail -c 1500 "$store/instances/rt/logs/last-serial.log" 2>/dev/null | tr '\n' '|')"
+uvm start rt; st2=$?
+host rt started; guest rt started
+out=$(uvm exec rt -- /bin/cat /opt/uvm-kept.txt /Volumes/uvmwork/uvm-kept.txt 2>&1); echo "INFO: read back: $(echo $out)"
+echo "INFO: serial's disk lines: $(grep -h 'disks:\|uvmwork\|unmounted\|writable' "$store/instances/rt/logs/last-serial.log" 2>/dev/null | tr '\n' '|')"
+check "files written outside -v folders survive uvm stop and uvm start (run $st, write $kst, stop $sst, start $st2)" '[ $st = 0 ] && [ $kst = 0 ] && [ $sst = 0 ] && [ $st2 = 0 ] && [ "$(echo $out)" = "kept-$$ work-$$" ]'
+uvm stop rt > /dev/null; uvm rm -f rt
+
+uvm run -d --name kt "$IMG"; st=$?
+uvm exec kt -- /bin/sh -c "/usr/local/uvm/uvm-init writable /opt && echo first > /opt/uvm-kill-first.txt && sync"; wst=$?
+sleep 3; host kt "written, before the kill"
+uvm kill kt; kst=$?
+host kt killed
+out=$(uvm start kt 2>&1); sst=$?
+echo "$out" | tail -3
+check "a VM killed after writing to its system disk isn't started again with those writes (run $st, writable $wst, kill $kst, start $sst)" '[ $st = 0 ] && [ $wst = 0 ] && [ $kst = 0 ] && [ $sst != 0 ] && grep -q "writes-unclean" <<< "$out"'
+uvm rm -f kt
+fi
+
+if part 3; then
 cat > port-server.c <<'C'
 #include <netinet/in.h>
 #include <stdio.h>
@@ -279,6 +404,8 @@ if [ -n "$node" ]; then
   check "--code-signing-checks: Apple's programs run, the developer-signed Node is refused without Apple's services (exit $nst)" '[ $st = 0 ] && [ "$ls" = apple-ok ] && [ $nst != 0 ] && ! grep -q "^node v" <<< "$out"'
   uvm stop cs; uvm rm cs
 fi
+fi
+if part 1; then
 hd=$(mktemp -d)
 cp -R "$here/examples/recovery/." "$hd/"
 sed -i '' 's/^from: recovery$/from: host/' "$hd/uvm.yaml"
@@ -303,5 +430,6 @@ out=$(uvm run --rm --timing "$HIMG" -- /Volumes/uvmdata/bin/hello.sh 7 2>&1); st
 echo "$out"
 check "from: host: run COMMAND: exit code 7 and output come back" '[ $st = 7 ] && grep -q "hello from macOS" <<< "$out"'
 uvm rmi "$HIMG" > /dev/null 2>&1; rm -rf "$hd"
+fi
 uvm ls
 exit $fail

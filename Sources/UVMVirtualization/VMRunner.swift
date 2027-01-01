@@ -140,6 +140,9 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
         if !force {
             var asked = false
             if config.agent, let channel = try? await connectAgent() {
+                await Task.detached { AgentClient.sync(channel) }.value
+            }
+            if config.agent, let channel = try? await connectAgent() {
                 let ok = await Task.detached { (try? AgentClient.shutdown(channel)) != nil }.value
                 asked = ok
             }

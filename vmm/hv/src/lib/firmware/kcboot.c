@@ -521,14 +521,21 @@ pages_before_their_hash(const uint8_t *kc, size_t kc_size)
 	if (!weakens_unless("UVM_VMM_KILL_UNSIGNED"))
 		return false;
 	for (int i = 0; i < 4; i++) {
-		if (!symbol_range(kc, kc_size, makers[i / 2], &start, &end) || !symbol_range(kc, kc_size, setters[i % 2], &set, &set_end) ||
-		    start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL)
+		bool maker = symbol_range(kc, kc_size, makers[i / 2], &start, &end), setter = symbol_range(kc, kc_size, setters[i % 2], &set, &set_end);
+
+		if (!maker || !setter || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || (call = call_to(start, end, set)) == NULL) {
+			fprintf(stderr, "kcboot: %s -> %s: %s\n", makers[i / 2], setters[i % 2], !maker ? "no maker" : !setter ? "no setter" : "no call");
 			continue;
+		}
 		for (int back = sizeof(yes); back <= 16; back++)
 			if (memcmp(call - back, yes, sizeof(yes)) == 0) {
 				call[1 - back] = 0;
 				return true;
 			}
+		fprintf(stderr, "kcboot: %s -> %s: the 16 bytes before the call:", makers[i / 2], setters[i % 2]);
+		for (int back = 16; back > 0; back--)
+			fprintf(stderr, " %02x", call[-back]);
+		fprintf(stderr, "\n");
 	}
 	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
 	return false;

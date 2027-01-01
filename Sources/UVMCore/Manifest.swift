@@ -288,9 +288,6 @@ public struct BuildManifest: Equatable, Sendable {
         manifest.labels = try stringMap(root["labels"], "labels")
         manifest.run.ports = try strings(text, "ports").flatMap(PublishedPort.parse)
         manifest.run.shares = try strings(text, "volumes").map { try Share.parse($0, relativeTo: baseDirectory) }
-        if !manifest.run.shares.isEmpty, case .recovery = source {
-            throw UVMError.usage("volumes: isn't available yet for images on the macOS recovery base; copy files in with a copy: step or `uvm cp`")
-        }
 
         if let provision = root["provision"] {
             guard let list = provision as? [Any] else { throw UVMError.usage("provision must be a list") }
@@ -388,7 +385,7 @@ extension BuildManifest {
         var config = VMConfig(cpuCount: cpus ?? 4, memorySize: memory ?? 4 * 1024 * 1024 * 1024,
                               diskSize: 0, display: display ?? VMConfig.Display(width: 1280, height: 800, pixelsPerInch: 72),
                               defaultUser: "root", agent: true)
-        config.arch = Arch.amd64
+        config.arch = base.layout == BaseImage.arm64Direct ? Arch.arm64 : Arch.amd64
         config.base = base
         if codeSigningChecks { config.codeSigningChecks = true }
         config.osVersion = base.osVersion

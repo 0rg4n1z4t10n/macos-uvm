@@ -11,13 +11,11 @@ import Glibc
 ///   AGENT\n  -> "OK\n", then the connection is bridged to uvm-agent over vsock
 ///   STOP\n   -> graceful stop;  KILL\n -> force stop;  STATUS\n -> "running\n"
 public enum ControlSocket {
-    public static func path(for instanceDirectory: URL, name: String) -> String {
+    public static func path(for instanceDirectory: URL, name: String) throws -> String {
         let preferred = instanceDirectory.appendingPathComponent(BundleFile.control).path
         // sockaddr_un.sun_path is 104 bytes on macOS.
         if preferred.utf8.count < 100 { return preferred }
-        let dir = "/tmp/uvm-\(getuid())"
-        mkdir(dir, 0o700)
-        return "\(dir)/\(name).sock"
+        return try RunFolder.ensure().appendingPathComponent("\(name).sock").path
     }
 
     public static func command(_ path: String, _ command: String) throws -> String {
@@ -64,6 +62,15 @@ public enum AgentClient {
     public static func shutdown(_ channel: FrameChannel) throws {
         try channel.send(Frame.json(.request, AgentProtocol.Request(op: .shutdown)))
         _ = try? channel.receive()
+    }
+
+    /// Runs sync(8) in the guest, so that a VM turned off afterwards keeps what it wrote; false without an answer within `seconds`.
+    @discardableResult
+    public static func sync(_ channel: FrameChannel, seconds: Int = 5) -> Bool {
+        var tv = timeval(tv_sec: seconds, tv_usec: 0)
+        setsockopt(channel.fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+        return (try? exec(channel, AgentProtocol.Request(op: .exec, argv: ["/bin/sync"], user: "root"),
+                          io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())) == 0
     }
 
     /// Writes a file in the guest from `source` (read until end of file). The file appears only once complete.

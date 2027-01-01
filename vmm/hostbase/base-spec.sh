@@ -149,9 +149,11 @@ jobs() {
   fi
   # What does nothing in place of Apple's; macOS 11.0.1's recovery has no /usr/bin/true.
   local nothing=$root/usr/bin/true
-  [ -f "$nothing" ] || { nothing=$work/true; printf '#!/bin/sh\nexit 0\n' > "$nothing"; touch -r "$root/sbin/launchd" "$nothing"; }
+  [ -f "$nothing" ] || { nothing=$work/true; printf '#!/bin/sh\nexit 0\n' > "$nothing"; touch -r "$root/sbin/launchd" "$nothing" 2> /dev/null || touch -t 200101010000 "$nothing"; }
   (cd "$root/" && find System/Library/Filesystems/apfs.fs usr/libexec -name apfs_boot_util 2> /dev/null || true; ls usr/libexec/cc_fips_test usr/sbin/BootCacheControl 2> /dev/null || true) |
     while read -r f; do line file "$nothing" "/$f" 755; done
+  # What programs take for recovery's system: launchd then skips the checks and mounts of a Mac's start. The link leads nowhere until it takes over.
+  [ -e "$root/System/Library/BaseSystem" ] || [ "$what" = recovery ] || line link /System/Library/BaseSystem /private/var/run/uvm-as-recovery
   line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
   line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
 }

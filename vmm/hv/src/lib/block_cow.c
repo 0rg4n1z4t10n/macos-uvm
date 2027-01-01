@@ -12,10 +12,16 @@
 #include <sys/file.h>
 #include <sys/param.h>
 #include <sys/stat.h>
+#include <sys/uio.h>
 #include <unistd.h>
 #include <xhyve/block_cow.h>
 
 #define PAGE 4096u
+
+/* In ms: a VMM that was killed still has its files for a while when it no longer shows as a process. */
+#ifndef LOCK_WAIT
+#define LOCK_WAIT 5000
+#endif
 
 struct belongs {
 	char magic[8];
@@ -23,7 +29,7 @@ struct belongs {
 };
 
 struct block_cow {
-	int fd;
+	int fd;                 /* used by one thread; macOS before 11 has no preadv() */
 	uint64_t size, pages;
 	uint8_t *there;
 	bool any;
@@ -58,6 +64,23 @@ there(const struct block_cow *c, uint64_t page)
 	return ((c->there[page / 8] >> page % 8 & 1) != 0);
 }
 
+int
+block_lock(const char *path, int fd, int how)
+{
+	enum { STEP = 5 };
+	int waited = 0;
+
+	while (flock(fd, how | LOCK_NB) != 0) {
+		if (errno != EWOULDBLOCK || waited >= LOCK_WAIT)
+			return (-1);
+		usleep(STEP * 1000);
+		waited += STEP;
+	}
+	if (waited > 0)
+		fprintf(stderr, "%s: another process had it for %d ms\r\n", path, waited);
+	return (0);
+}
+
 struct block_cow *
 block_cow_open(const char *path, int base, off_t size, block_cow_read *read, void *disk)
 {
@@ -75,7 +98,7 @@ block_cow_open(const char *path, int base, off_t size, block_cow_read *read, voi
 	bytes = (size_t)(c->pages + 7) / 8;
 	c->there = calloc(1, bytes);
 	c->fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-	if (c->there == NULL || c->fd < 0 || flock(c->fd, LOCK_EX | LOCK_NB) != 0 || fstat(base, &st) != 0 || fstat(c->fd, &own) != 0)
+	if (c->there == NULL || c->fd < 0 || block_lock(path, c->fd, LOCK_EX) != 0 || fstat(base, &st) != 0 || fstat(c->fd, &own) != 0)
 		goto err;
 	want.base_size = (uint64_t)st.st_size;
 #ifdef __APPLE__
@@ -118,27 +141,57 @@ block_cow_flush(struct block_cow *c)
 	return (fsync(c->fd) == 0 ? 0 : errno);
 }
 
+static uint64_t
+length(const struct iovec *iov, int iovcnt)
+{
+	uint64_t n = 0;
+
+	for (int i = 0; i < iovcnt; i++)
+		n += iov[i].iov_len;
+	return (n);
+}
+
+/* From PAGE on, how many of the COUNT pages are where the first one is */
+static uint64_t
+alike(const struct block_cow *c, uint64_t page, uint64_t count)
+{
+	bool first = there(c, page);
+	uint64_t n = 1;
+
+	while (n < count && there(c, page + n) == first)
+		n++;
+	return (n);
+}
+
 ssize_t
 block_cow_preadv(struct block_cow *c, const struct iovec *iov, int iovcnt, off_t offset)
 {
-	uint64_t at = (uint64_t)offset;
+	uint64_t at = (uint64_t)offset, whole = length(iov, iovcnt), first = at / PAGE;
 
-	if (!c->any)
+	if (!c->any || whole == 0)
 		return (c->read(c->disk, iov, iovcnt, offset));
+	if (at < c->size && whole <= c->size - at) {
+		uint64_t count = (at + whole - 1) / PAGE - first + 1;
+
+		if (alike(c, first, count) == count) {
+			if (!there(c, first))
+				return (c->read(c->disk, iov, iovcnt, offset));
+			ssize_t got = lseek(c->fd, offset, SEEK_SET) == offset ? readv(c->fd, iov, iovcnt) : -1;
+
+			if (got == (ssize_t)whole)
+				return (got);
+		}
+	}
 	for (int i = 0; i < iovcnt; i++)
 		for (size_t done = 0, n; done < iov[i].iov_len; done += n, at += n) {
 			uint8_t *to = (uint8_t *)iov[i].iov_base + done;
 			uint64_t page = at / PAGE;
-			bool own;
 
 			if (at >= c->size)
 				return ((ssize_t)(at - (uint64_t)offset));
-			own = there(c, page);
-			n = PAGE - at % PAGE;
-			while (n < iov[i].iov_len - done && ++page < c->pages && there(c, page) == own)
-				n += PAGE;
-			n = MIN(MIN(n, iov[i].iov_len - done), c->size - at);
-			if (own) {
+			n = MIN(iov[i].iov_len - done, c->size - at);
+			n = MIN(n, (page + alike(c, page, (at + n - 1) / PAGE - page + 1)) * PAGE - at);
+			if (there(c, page)) {
 				if (!all(pread, c->fd, to, n, at))
 					return (-1);
 			} else {
@@ -172,8 +225,12 @@ mark(struct block_cow *c, uint64_t page, uint64_t count)
 ssize_t
 block_cow_pwritev(struct block_cow *c, const struct iovec *iov, int iovcnt, off_t offset)
 {
-	uint64_t at = (uint64_t)offset;
+	uint64_t at = (uint64_t)offset, all_of_it = length(iov, iovcnt);
 
+	/* A guest's request is mostly of whole pages, each in a piece of memory of its own. */
+	if (at % PAGE == 0 && all_of_it % PAGE == 0 && all_of_it > 0 && at < c->size && all_of_it <= c->size - at &&
+	    lseek(c->fd, offset, SEEK_SET) == offset && writev(c->fd, iov, iovcnt) == (ssize_t)all_of_it)
+		return (mark(c, at / PAGE, all_of_it / PAGE) ? (ssize_t)all_of_it : -1);
 	for (int i = 0; i < iovcnt; i++)
 		for (size_t done = 0, n; done < iov[i].iov_len; done += n, at += n) {
 			uint8_t *from = (uint8_t *)iov[i].iov_base + done, whole[PAGE] = { 0 };

@@ -16,6 +16,8 @@ public enum BundleFile {
     public static let disks = "disks"
     /// What a direct boot needs beside disk.img, made on this Mac and never pushed: boot/boot.kc, boot/boot-uuid.
     public static let boot = "boot"
+    /// An instance's own writable disk (/Volumes/uvmwork) on the recovery base, made at its first start, never in an image.
+    public static let workDisk = "uvmwork.img"
     public static let imageMeta = "image.json"
     public static let instanceMeta = "instance.json"
     public static let lock = "instance.lock"
@@ -103,10 +105,16 @@ public struct Share: Codable, Equatable, Sendable {
         }
     }
 
-    /// The commands that mount shares (with a guestPath) in the guest, outer folders first.
-    public static func mountCommands(_ shares: [Share]) -> [(share: Share, argv: [String])] {
-        shares.filter { $0.guestPath != nil }.sorted { $0.guestPath!.utf8.count < $1.guestPath!.utf8.count }.map { share in
-            (share, ["/bin/sh", "-c", "/bin/mkdir -p \"$2\" && exec /sbin/mount_virtiofs \"$1\" \"$2\"", "uvm", share.tag, share.guestPath!])
+    /// The commands that mount shares (with a guestPath) in the guest, outer folders first. On the macOS recovery base one
+    /// `uvm-init share` makes every folder (its / is read-only until a folder needs it) and mounts them all without mount_virtiofs.
+    public static func mountCommands(_ shares: [Share], recoveryBase: Bool = false) -> [(shares: [Share], argv: [String])] {
+        let placed = shares.filter { $0.guestPath != nil }.sorted { $0.guestPath!.utf8.count < $1.guestPath!.utf8.count }
+        guard !placed.isEmpty else { return [] }
+        if recoveryBase {
+            return [(placed, [BaseAgent.initCommand, "share"] + placed.flatMap { [$0.tag, $0.guestPath!] })]
+        }
+        return placed.map { share in
+            ([share], ["/bin/sh", "-c", "/bin/mkdir -p \"$2\" && exec /sbin/mount_virtiofs \"$1\" \"$2\"", "uvm", share.tag, share.guestPath!])
         }
     }
 }
@@ -159,7 +167,9 @@ public struct VMBundle: Sendable {
     public var bootDirectory: URL { url.appendingPathComponent(BundleFile.boot) }
     /// disk.img starts by direct kernel boot: boot/boot.kc and boot/boot-uuid are there.
     public var hasDirectBoot: Bool {
-        ["boot.kc", "boot-uuid"].allSatisfy { FileManager.default.fileExists(atPath: bootDirectory.appendingPathComponent($0).path) }
+        let fm = FileManager.default
+        return ["boot.kc", "boot-uuid"].allSatisfy { fm.fileExists(atPath: bootDirectory.appendingPathComponent($0).path) }
+            || fm.fileExists(atPath: bootDirectory.appendingPathComponent("kernel.raw").path)
     }
     public func diskURL(named name: String) -> URL {
         url.appendingPathComponent(BundleFile.disks).appendingPathComponent("\(name).img")
@@ -173,7 +183,8 @@ public struct VMBundle: Sendable {
         let disksDir = url.appendingPathComponent(BundleFile.disks)
         let extra = (try? FileManager.default.contentsOfDirectory(at: disksDir, includingPropertiesForKeys: nil)) ?? []
         var total: UInt64 = 0
-        for file in [configURL, diskURL, nvramURL] + extra {
+        let kept = [DiskWrites.fileName, BundleFile.workDisk].map { url.appendingPathComponent($0) }
+        for file in [configURL, diskURL, nvramURL] + kept + extra {
             var st = stat()
             if stat(file.path, &st) == 0 { total += UInt64(st.st_blocks) * 512 }
         }

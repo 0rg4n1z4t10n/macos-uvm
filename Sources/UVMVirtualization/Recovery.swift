@@ -83,8 +83,8 @@ public enum Recovery {
                        tag: "build-failed")
     }
 
-    static func controlPath(_ bundle: VMBundle) -> String {
-        ControlSocket.path(for: bundle.url.deletingLastPathComponent(), name: "recovery-\(UUID().uuidString.prefix(8))")
+    static func controlPath(_ bundle: VMBundle) throws -> String {
+        try ControlSocket.path(for: bundle.url.deletingLastPathComponent(), name: "recovery-\(UUID().uuidString.prefix(8))")
     }
 
     /// Boots normally and asks the agent for `csrutil status`.

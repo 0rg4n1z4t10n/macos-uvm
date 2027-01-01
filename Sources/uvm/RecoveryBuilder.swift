@@ -33,6 +33,10 @@ final class RecoveryBuilder {
         let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
         let base: BaseImage, baseDirectory: URL
         switch manifest.source {
+        case let .recovery(version, _) where VMM.guestArch == Arch.arm64:
+            if let version { throw UVMError.usage("from: recovery:\(version) isn't there on Apple silicon yet; write from: recovery") }
+            if manifest.secure { throw UVMError.usage("secure: true isn't there on Apple silicon yet") }
+            (base, baseDirectory) = try RecoveryBase.prepareArm64(store: store, log: log)
         case let .recovery(version, sha):
             let want = sha.map { BaseImage(sha256: $0, size: 0, osVersion: version, recipe: "") }
             (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, secure: manifest.secure, log: log)
@@ -42,7 +46,10 @@ final class RecoveryBuilder {
         default: throw UVMError("not a recovery or host manifest")
         }
         log("base \(base.reference) ready after \(Self.seconds(since: start))")
-        if manifest.layer.writable, base.layout != BaseImage.hfsKCBoot {
+        if !manifest.services.isEmpty, base.layout == BaseImage.arm64Direct {
+            throw UVMError.usage("services: isn't there on Apple silicon yet")
+        }
+        if manifest.layer.writable, base.layout != BaseImage.hfsKCBoot, base.layout != BaseImage.arm64Direct {
             throw UVMError.usage("layer.writable needs a base that starts directly (\(BaseImage.hfsKCBoot))")
         }
         if !manifest.services.isEmpty {
@@ -93,7 +100,7 @@ final class RecoveryBuilder {
         if done < keys.count {
             let backend = try Backends.select(nil, for: config)
             try backend.require(.agent, for: config)
-            let control = ControlSocket.path(for: work, name: "build")
+            let control = try ControlSocket.path(for: work, name: "build")
             var options = LaunchOptions(controlPath: control)
             options.logPath = work.appendingPathComponent("console.log").path
             log("booting the recovery VM (\(backend.name))")
@@ -102,9 +109,15 @@ final class RecoveryBuilder {
             do {
                 let info = try await handle.waitForAgent(timeout: 600)
                 log("guest shell ready after \(Self.seconds(since: start)) (macOS \(info.osVersion))")
+                let writes = work.appendingPathComponent(DiskWrites.fileName)
+                let written = DiskWrites.writtenPages(of: writes)
                 for i in done..<keys.count {
                     let step = manifest.steps[i - 1]
                     try await run(step, number: i, handle: handle)
+                    _ = try await exec(handle, ["/bin/sync"], env: [:])
+                    if DiskWrites.writtenPages(of: writes) > written {
+                        throw UVMError(DiskWrites.lostInBuild(step: i, layer: guestData), tag: "build-failed")
+                    }
                     try await snapshot(handle: handle, bundle: bundle, key: keys[i])
                 }
                 await handle.stop(timeout: 60, force: false)
