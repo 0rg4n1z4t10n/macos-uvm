@@ -1,0 +1,19 @@
+name: Apple's Diagnostics in a VM
+
+on:
+  push:
+    branches: [claude/project-thread-j14mpn]
+    paths: ['tools/diagnostics/**', .github/workflows/apple-diagnostics.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip libplist-utils > /dev/null
+          ls -l /dev/kvm; python3 tools/diagnostics/look.py
