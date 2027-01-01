@@ -50,7 +50,7 @@ first(EFI_GUID *g, BOOLEAN bad)
 
 static EFI_GUID volume = {0x389F751F, 0x1838, 0x4388, {0x83, 0x90, 0xCD, 0x81, 0x54, 0xBD, 0x27, 0xF8}};
 static EFI_FILE_OPEN file_open;
-static EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_OPEN_VOLUME volume_open;
+static EFI_VOLUME_OPEN volume_open;
 typedef EFIAPI EFI_STATUS (*fv_call)(void *, void *, UINTN, UINTN, UINTN, UINTN, UINTN);
 static fv_call fv_old[6];
 
