@@ -1,6 +1,6 @@
 # The engine runs, and Apple's hidden setting is our own plan
 
-27 December 2026, evening. [Design](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/apple-silicon/intel-guests.md), [the private setting](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/apple-silicon/cpu-emulator.md).
+27 December 2026, evening. [Design](../../apple-silicon/intel-guests.md), [the private setting](../../apple-silicon/cpu-emulator.md).
 
 **First Intel code in a VM on Pedro's Mac.** Hybrid Hypervisor's test kernels ran on his M5 Max at the first attempt, with the public right for VMs only. Over nine small jobs it needed 1.09 times as long as Rosetta. One stop under Rosetta costs 16 to 24 µs, so a monitor around Rosetta is out: it could have afforded 5.
 

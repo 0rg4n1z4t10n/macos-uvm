@@ -1,0 +1,22 @@
+name: A Mac's SMC keys, asked by the Mac's owner
+
+# Tests intel-guests/smc-keys on Linux and builds it there for Apple silicon Macs. No key is in it or in the log.
+on:
+  push:
+    branches: [master, 'claude/project-thread-0yh58v']
+    paths: ['intel-guests/smc-keys/**', .github/workflows/smc-keys.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
+      - run: intel-guests/smc-keys/build.sh smc-keys && file smc-keys && sha256sum smc-keys
+      - uses: actions/upload-artifact@v4
+        with: {name: smc-keys, path: smc-keys, retention-days: 14}

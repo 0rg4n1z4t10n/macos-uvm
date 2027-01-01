@@ -295,6 +295,24 @@ passthrough would need; the kernel thread measured 6.96 s against 8.32 s on thre
 default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; ahci-hd still works), FOREGROUND=1.
 `vmm/ci/vm-up.sh KCBOOT=1` does the same inside the CI scripts.
 
+`UVM_VMM_NVRAM=NAME=VALUE` shows macOS one variable of Apple's in its otherwise empty NVRAM, for example
+`prev-lang:kbd=en-US:0`, the language that recovery then doesn't ask for (that it doesn't is still to be seen).
+
+`UVM_VMM_FIXED_ADDRESSES=1` takes the random part out of programs' addresses, by writing 0 where the loaded copy of the kernel draws a number for them (10.7.5 to 10.15.7, one to four places), and adds `-disable_aslr`, which the loader of
+macOS up to 10.15 reads for the shared libraries, once System Integrity Protection's flags say that this is one of Apple's own installations (0x10, which the option
+sets too). It's for Intel guests on ARM processors, whose translations then serve the next start too. It weakens a
+protection inside the VM, so it's off by default and `UVM_VMM_SECURE=1` keeps it off.
+
+`UVM_VMM_FIXED_ADDRESSES=start` weakens it less: programs keep addresses that nobody can foresee, but the kernel draws them once for each start of the VM and not for
+each process. A number, like `0x5c71`, stands for the same draw at each start with it, for translations that are kept between starts. Only Intel guests on ARM gain from either.
+
+While no `opendirectoryd` has registered, the kernel sleeps half a second each time a user other than root looks up a path whose rights hang on a group, and then goes on
+without an answer. The loaded copy goes on at once (`no_wait_for_groups`). `UVM_VMM_GROUPS_WAIT=1` leaves the sleep in.
+
+`UVM_VMM_ACPI_PLUGIN=1` gives the first processor's ACPI object the property `plugin-type` = 1. Then `X86PlatformPlugin` should take the
+processors and not `ACPI_SMC_PlatformPlugin`, which waits 5 s for a driver that a VM never gets (10.15.7 with all its drivers). The table is
+checked with ACPICA's tools, and 10.15.7 doesn't wait any more with it. Off by default, as no other macOS has started with it yet.
+
 What the loader hands over: the collection's segments at `vmaddr - 0xffffff8000000000` (no slide), with
 the kexts' chained fixups left to the kernel (`KC_hdrs_vaddr`); boot_args; a device tree like boot.efi's
 (/chosen, /efi, /efi/platform with `system-id`); an EFI memory map; a GDT; an EFI system table whose

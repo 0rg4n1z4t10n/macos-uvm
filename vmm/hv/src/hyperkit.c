@@ -82,6 +82,7 @@
 #include <xhyve/uvm_kboot.h>
 #include <xhyve/ahead.h>
 #include <xhyve/uvm_prof.h>
+#include <xhyve/uvm_threads.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -428,6 +429,21 @@ vmexit_inout(struct vm_exit *vme, int *pvcpu)
 		return (VMEXIT_CONTINUE);
 	}
 }
+
+#ifdef __aarch64__
+/* An MSR that vmm.c doesn't know, for a hypervisor that has to have the answer at once. False: the guest gets #GP. */
+bool uvm_other_msr(int vcpu, uint32_t code, bool write, uint64_t *val);
+bool
+uvm_other_msr(int vcpu, uint32_t code, bool write, uint64_t *val)
+{
+	if ((write ? emulate_wrmsr(vcpu, code, *val) : emulate_rdmsr(vcpu, code, val)) == 0)
+		return (true);
+	fprintf(stderr, "%s to register %#x on vcpu %d\n", write ? "wrmsr" : "rdmsr", code, vcpu);
+	if (!strictmsr && !write)
+		*val = 0;
+	return (!strictmsr);
+}
+#endif
 
 static int
 vmexit_rdmsr(struct vm_exit *vme, int *pvcpu)
@@ -1298,6 +1314,9 @@ main(int argc, char *argv[])
 	dispatch_source_set_event_handler(sigquit_source, ^{
 			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");
 			vi_report();
+			uint64_t cr3 = 0;
+			if (getenv("UVM_VMM_THREADS") != NULL && uvm_vmx_getreg(0, VM_REG_GUEST_CR3, &cr3) == 0)
+				uvm_threads_say(cr3);
 			uvm_power_off();
 		});
 	signal(SIGQUIT, SIG_IGN);

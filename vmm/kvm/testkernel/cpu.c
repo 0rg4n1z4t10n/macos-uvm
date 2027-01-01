@@ -119,6 +119,34 @@ CHECK(115, cpuid_osxsave, "cpuid-osxsave")
 	return lo == (avx ? 7u : 3u);
 }
 
+CHECK(117, fpu_functions, "fpu-functions")
+{
+	long out[5] = { 0 };
+
+	__asm__ volatile("fninit; fld1; fld1; fpatan; fildq %5; fmulp; fldl2e; fmulp; fistpq %0\n"
+	    "	fld1; fld1; fpatan; fadd %%st(0); fsincos; fildq %5; fmulp; fistpq %1; fildq %5; fmulp; fistpq %2\n"
+	    "	fld1; fld1; fpatan; fptan; fsubrp; fildq %5; fmulp; fistpq %3\n"
+	    "	fld1; fildq %5; fyl2x; fld1; fchs; f2xm1; fmulp; fistpq %4; fninit"
+	    : "=m"(out[0]), "=m"(out[1]), "=m"(out[2]), "=m"(out[3]), "=m"(out[4]) : "m"((long){ 1l << 40 }));
+	REQUIRE(out[0] == 1245845669302 && out[1] == 0 && out[2] == 1l << 40 && out[3] == 0 && out[4] == -20, "%ld %ld %ld %ld %ld", out[0], out[1], out[2], out[3], out[4]);
+	return true;
+}
+
+CHECK(118, segment_questions, "segment-questions")
+{
+	uint32_t cs, ss, access = 0, limit = 0;
+	uint8_t code, stack, readable, writable, none;
+
+	__asm__ volatile("mov %%cs, %0; mov %%ss, %1" : "=r"(cs), "=r"(ss));
+	__asm__ volatile("lar %2, %0; setz %1" : "+r"(access), "=q"(code) : "r"(cs) : "cc");
+	__asm__ volatile("lsl %2, %0; setz %1" : "+r"(limit), "=q"(stack) : "r"(ss) : "cc");
+	__asm__ volatile("verw %w1; setz %0" : "=q"(writable) : "r"(cs) : "cc");
+	__asm__ volatile("verr %w1; setz %0" : "=q"(readable) : "r"(cs) : "cc");
+	__asm__ volatile("lar %1, %1; setz %0" : "=q"(none) : "r"(0xfff8) : "cc");
+	REQUIRE(code && (access & 0x209a00) == 0x209a00 && stack && readable && !writable && !none, "cs %x, ss limit %x, %u%u%u%u%u", access, limit, code, stack, readable, writable, none);
+	return true;
+}
+
 CHECK(116, fpu_state, "fpu-state")
 {
 	uint32_t r[4];

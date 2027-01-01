@@ -38,12 +38,16 @@
 #else
 #define NANOSECONDS(st, which) ((st)->st_##which##tim.tv_nsec)
 #endif
+#include <xhyve/uvm_threads.h>
+#include <xhyve/fbuf.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
 #include <xhyve/firmware/kctrim.h>
+#include <xhyve/firmware/nvram.h>
 #include <xhyve/firmware/ready.h>
 #include <xhyve/marks.h>
+#include <xhyve/support/misc.h>
 
 uint64_t uvm_host_tsc_hz(void);
 
@@ -57,7 +61,7 @@ uint64_t uvm_host_tsc_hz(void);
 #define LC_SYMTAB 0x2
 #define LC_UNIXTHREAD 0x5
 #define LC_FILESET_ENTRY 0x80000035
-#define FSB_FREQUENCY 134217000ull
+#define FSB_FREQUENCY (UVM_APIC_HZ / 1000 * 1000)
 
 static struct {
 	char *kc;
@@ -100,6 +104,23 @@ struct boot_args {
 	uint32_t reserved[692];
 };
 
+/* What a kernel of 10.6 takes, the last one with version 1 (pexpert/i386/boot.h). */
+struct boot_args_1 {
+	uint16_t Revision, Version;
+	char CommandLine[1024];
+	uint32_t MemoryMap, MemoryMapSize, MemoryMapDescriptorSize, MemoryMapDescriptorVersion;
+	uint32_t Video[6];
+	uint32_t deviceTreeP, deviceTreeLength;
+	uint32_t kaddr, ksize;
+	uint32_t efiRuntimeServicesPageStart, efiRuntimeServicesPageCount, efiSystemTable;
+	uint8_t efiMode, reserved_1[3];
+	uint32_t reserved_2;
+	uint32_t performanceDataStart, performanceDataSize;
+	uint64_t efiRuntimeServicesVirtualPageStart;
+	uint32_t reserved_3[2];
+};
+
+_Static_assert(__builtin_offsetof(struct boot_args_1, efiMode) == 1096 && sizeof(struct boot_args_1) == 1128, "boot_args of version 1");
 _Static_assert(__builtin_offsetof(struct boot_args, kslide) == 1108, "boot_args layout");
 _Static_assert(__builtin_offsetof(struct boot_args, KC_hdrs_vaddr) == 1256, "boot_args layout");
 
@@ -303,6 +324,8 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
 	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL)
 		add_argument("amfi_get_out_of_my_way=1");
+	if (weakens("UVM_VMM_FIXED_ADDRESSES") && strstr(config.cmdline, "-disable_aslr") == NULL)
+		add_argument("-disable_aslr");
 	return 0;
 }
 
@@ -439,6 +462,107 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 }
 
 /*
+ * The kernel asks opendirectoryd who is in which group when a user other than root looks up a path. As long as no opendirectoryd has said that it answers,
+ * kauth_resolver_submit sleeps half a second and then goes on without an answer, for each question anew. In the recoveries of 10.11 and 10.12 it never says so,
+ * and the window server and the font service sleep for 3 to 4 s in all. The sleep is there for a machine whose one processor such a program could keep from
+ * opendirectoryd. Without it the same answer comes at once. UVM_VMM_GROUPS_WAIT=1 leaves it in.
+ */
+static void
+no_wait_for_groups(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t returns_0[5] = {0x31, 0xc0, 0x0f, 0x1f, 0x00};
+	static const char why[] = "kr_submit";
+	const uint64_t around = 256 << 10;
+	uint64_t near, sleep, unused;
+	int found = 0;
+
+	/* The function has no name in Apple's kernels, so it is known by what it tells tsleep, and it lies in the same source file as one that has a name. */
+	if (symbol_range(kc, kc_size, "_tsleep", &sleep, &unused) && symbol_range(kc, kc_size, "_kauth_cred_ismember_gid", &near, &unused) &&
+	    near >= KERNEL_BASE + around && near + around - KERNEL_BASE <= lowmem) {
+		uint8_t *first = gpa(near - around - KERNEL_BASE), *last = first + 2 * around - 5;
+		for (uint8_t *p = first + 64; p < last; p++) {
+			int32_t offset;
+			memcpy(&offset, p + 1, 4);
+			if (p[0] != 0xe8 || near - around + (uint64_t)(p - first) + 5 + (uint64_t)(int64_t)offset != sleep)
+				continue;
+			for (uint8_t *lea = p - 64; lea <= p - 7; lea++) {
+				memcpy(&offset, lea + 3, 4);
+				const uint64_t text = near - around + (uint64_t)(lea - first) + 7 + (uint64_t)(int64_t)offset - KERNEL_BASE;
+				if ((lea[0] & 0xfb) == 0x48 && lea[1] == 0x8d && (lea[2] & 0xc7) == 5 && text + sizeof(why) <= lowmem && memcmp(gpa(text), why, sizeof(why)) == 0) {
+					memcpy(p, returns_0, sizeof(returns_0));
+					found++;
+					break;
+				}
+			}
+		}
+	}
+	fprintf(stderr, "kcboot: the wait for who is in a group found %d times%s\n", found, found > 0 ? ", taken out" : "");
+}
+
+static bool
+left_out(const char *name)
+{
+	const char *v = getenv(name);
+	return v != NULL && strcmp(v, "0") == 0 && !secure();
+}
+
+static int
+kernel_version(const uint8_t *kc, size_t kc_size)
+{
+	uint64_t text, end;
+
+	if (!symbol_range(kc, kc_size, "_version", &text, &end) || text < KERNEL_BASE || text + 32 - KERNEL_BASE > lowmem ||
+	    memcmp(gpa(text - KERNEL_BASE), "Darwin Kernel Version ", 22) != 0)
+		return 0;
+	return atoi((const char *)gpa(text - KERNEL_BASE) + 22);
+}
+
+static bool
+starts_with(const uint8_t *kc, size_t kc_size, const char *name, const void *code, size_t size)
+{
+	uint64_t start, end;
+
+	if (!symbol_range(kc, kc_size, name, &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start < size)
+		return false;
+	memcpy(gpa(start - KERNEL_BASE), code, size);
+	return true;
+}
+
+/*
+ * UVM_VMM_DTRACE=0: the kernel looks for the static probes of DTrace in its table of symbols at each start, and for each of them goes through the whole
+ * table to find the function it is in: 57 ms of 10.15.7's start on the engine. Without it DTrace has no probes of the provider sdt; its others stay.
+ */
+static void
+no_static_probes(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t ret[] = {0xc3};
+	const bool done = starts_with(kc, kc_size, "_sdt_early_init", ret, sizeof(ret)) || starts_with(kc, kc_size, "_sdt_init", ret, sizeof(ret));
+	fprintf(stderr, "kcboot: DTrace's static probes %s\n", done ? "left out" : "not found, kernel left as it is");
+}
+
+/*
+ * UVM_VMM_PAGE_CHECKS=0: each page of signed code counts as checked, and as good, when a program first touches it. The kernel hashes it otherwise, 4 % of
+ * all the work in a start of 10.15.7 on the engine. A program whose code was changed on the disk then runs. The signature itself is still checked.
+ * Which argument says where "changed" goes to depends on the version.
+ */
+static void
+no_page_checks(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t range[] = {0x41, 0xc7, 0x01, 0, 0, 0, 0, 0xb8, 1, 0, 0, 0, 0xc3}, page[] = {0x41, 0xc7, 0x00, 0, 0, 0, 0, 0xb8, 1, 0, 0, 0, 0xc3},
+	    old_page[] = {0xc7, 0x01, 0, 0, 0, 0, 0xb8, 1, 0, 0, 0, 0xc3};
+	const int version = kernel_version(kc, kc_size);
+	bool done = false;
+
+	if (version >= 16 && version <= 19)
+		done = starts_with(kc, kc_size, "_cs_validate_range", range, sizeof(range));
+	else if (version >= 12 && version <= 15)
+		done = starts_with(kc, kc_size, "_cs_validate_page", page, sizeof(page));
+	else if (version >= 10 && version <= 11)
+		done = starts_with(kc, kc_size, "_cs_validate_page", old_page, sizeof(old_page));
+	fprintf(stderr, "kcboot: the check of each page of signed code %s\n", done ? "left out" : "not known in this kernel, left as it is");
+}
+
+/*
  * UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy.
  * NAME=OLD:VALUE for one that isn't 0 there.
  */
@@ -468,6 +592,59 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
 }
 
 /*
+ * UVM_VMM_FIXED_ADDRESSES=1: every program and its loader come to the same addresses at each start, and so do the shared libraries up to 10.15, whose loader
+ * reads -disable_aslr itself if SIP's flags have 0x10, Apple's own installations. =start, or a number like 0x5c71: programs keep their random addresses, but
+ * the kernel draws them once and not for each new process. "start" draws anew at each start of the VM, a number stands for the same addresses at each start
+ * with it. Whoever knows where a program lies in one process then knows it for others that run the same program. An emulator can use its translations of a
+ * program again either way. Both weaken a protection inside the VM.
+ *
+ * _load_machfile draws a number for each address and takes its low bits as pages, 0 being the address in the file. The number comes from _random up to 10.9,
+ * and from _read_random into a variable up to 10.14. 10.15 has that function inlined: it calls the generator through a pointer that is set later.
+ */
+static void
+program_addresses(const uint8_t *kc, size_t kc_size, const char *which)
+{
+	static const uint8_t four_rsi[] = {0xbe, 4, 0, 0, 0, 0xe8}, four_rdx[] = {0xba, 4, 0, 0, 0, 0xff, 0x15};
+	const bool fixed = strcmp(which, "1") == 0;
+	uint64_t start, end, random = 0, read_random = 0, unused, seed = strtoull(which, NULL, 0);
+	int found = 0;
+
+	if (strcmp(which, "start") == 0)
+		arc4random_buf(&seed, sizeof(seed));
+	symbol_range(kc, kc_size, "_random", &random, &unused);
+	symbol_range(kc, kc_size, "_read_random", &read_random, &unused);
+	if (symbol_range(kc, kc_size, "_load_machfile", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start >= 16 && end - start < 1 << 16)
+		for (uint8_t *first = gpa(start - KERNEL_BASE), *p = first, *last = p + (end - start) - 11; p <= last; p++) {
+			const int at = p[0] == 0xe8 ? 1 : memcmp(p, four_rsi, sizeof(four_rsi)) == 0 ? 6 : 0;
+			int32_t offset;
+
+			seed = (seed ^ seed >> 30) * 0xbf58476d1ce4e5b9ull + 0x9e3779b97f4a7c15ull;
+			const uint32_t value = fixed ? 0 : (uint32_t)(seed >> 33);
+			if (memcmp(p, four_rdx, sizeof(four_rdx)) == 0) {
+				memcpy(p, "\xc7\x01", 2);	/* movl value, (%rcx) */
+				memcpy(p + 2, &value, 4);
+				memcpy(p + 6, "\x0f\x1f\x44\0\0", 5);
+				found++;
+			}
+			if (at == 0)
+				continue;
+			memcpy(&offset, p + at, 4);
+			const uint64_t to = start + (uint64_t)(p - first) + (uint64_t)at + 4 + (uint64_t)(int64_t)offset;
+			if (at == 1 && to == random) {
+				p[0] = 0xb8;			/* movl value, %eax */
+				memcpy(p + 1, &value, 4);
+				found++;
+			} else if (at == 6 && to == read_random) {
+				memcpy(p, "\xc7\x07", 2);	/* movl value, (%rdi) */
+				memcpy(p + 2, &value, 4);
+				memcpy(p + 6, "\x0f\x1f\x40\0", 4);
+				found++;
+			}
+		}
+	fprintf(stderr, "kcboot: programs' addresses are %s, %d places\n", fixed ? "the same at each start" : "drawn once", found);
+}
+
+/*
  * The kernel checks that one signature covers each mapped part of the library cache. An image made with
  * CACHE_HASHES=later (vmm/hostbase/hostfs.c) has a small one for the first program and hands over the full one after the first
  * command. The check is off until the guest's agent first calls, before it takes a command; process 1's programs are all that ran by then.
@@ -475,6 +652,9 @@ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
  * hostbase.sh's default; without it the check stays on, for an image with one signature.
  */
 static volatile uint32_t *cache_check;
+
+bool kcboot_clock_by_ratio;
+static int darwin;	/* the kernel's major version, 0 if it doesn't say */
 
 static void
 cache_check_off(const uint8_t *kc, size_t kc_size)
@@ -784,7 +964,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "NOT_LOADED", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET", "SECURE", "FIXED_ADDRESSES", "GROUPS_WAIT", "DTRACE", "PAGE_CHECKS", "CACHE_LATER", "KILL_UNSIGNED", "AMFI", "COMMPAGE", "COMMPAGE_TEST"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -948,6 +1128,7 @@ extern const uint8_t lazy[] __asm__("uvm_lazy_timer"), lazy_config[] __asm__("uv
 #define LAZY_SET_FOR 0x2222222222222222ull
 #define LAZY_SET 0x3333333333333333ull
 #define LAZY_CONFIG 0x4444444444444444ull
+#ifdef __x86_64__	/* elsewhere arm64/guest_code.py makes it */
 __asm__(
 "	.data\n"
 "	.globl uvm_lazy_timer\n"
@@ -993,6 +1174,7 @@ __asm__(
 "uvm_lazy_timer_end:\n"
 "	.text\n"
 );
+#endif
 
 static void
 lazy_timer(const uint8_t *kc, size_t kc_size)
@@ -1043,6 +1225,7 @@ extern const uint8_t commpage_test[] __asm__("uvm_commpage_test"), commpage_test
 #define TEST_TOOK 0x2222222222222222ull
 #define TEST_POINTER 0x3333333333333333ull
 #define TEST_WAIT 0x4444444444444444ull
+#ifdef __x86_64__	/* elsewhere arm64/guest_code.py makes it */
 __asm__(
 "	.data\n"
 "	.globl uvm_commpage_test\n"
@@ -1082,6 +1265,7 @@ __asm__(
 "uvm_commpage_test_end:\n"
 "	.text\n"
 );
+#endif
 
 static void *
 first_writes(void *arg)
@@ -1367,13 +1551,13 @@ trim_kext_list(const uint8_t *segment)
 }
 
 /*
- * UVM_VMM_NOT_LOADED=BUNDLE,...: security extensions that the kernel doesn't load by itself any more: their key in the kext list
- * gets another name of the same length. They stay in the list and can still be loaded by name.
+ * UVM_VMM_NOT_LOADED=BUNDLE,...: security extensions and drivers that the kernel doesn't start by itself any more: their key in the kext list, a driver's
+ * list of what it fits, gets another name of the same length. They stay in the list and can still be loaded by name.
  */
 static void
 not_loaded(const uint8_t *segment, const char *bundles)
 {
-	static const char key[] = "<key>AppleSecurityExtension</key>";
+	static const char *const keys[] = {"<key>AppleSecurityExtension</key>", "<key>IOKitPersonalities</key>"};
 	uint64_t at = *(const uint64_t *)(segment + 24);
 
 	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
@@ -1401,10 +1585,12 @@ not_loaded(const uint8_t *segment, const char *bundles)
 			depth = 0;
 			for (to = tag; to < end && depth >= 0; to++)
 				depth += strncmp(to, "</dict>", 7) == 0 ? -1 : strncmp(to, "<dict", 5) == 0 && to[5] != '/' ? 1 : 0;
-			char *k = memmem(from, (size_t)(to - from), key, sizeof(key) - 1);
-			if (k != NULL) {
-				k[5] = 'X';
-				found = 1;
+			for (size_t i = 0; i < 2 && !found; i++) {
+				char *k = memmem(from, (size_t)(to - from), keys[i], strlen(keys[i]));
+				if (k != NULL) {
+					k[5] = 'X';
+					found = 1;
+				}
 			}
 		}
 		fprintf(stderr, "kcboot: %.*s %s\n", len, b, found ? "isn't loaded at the start" : "has no key to take away");
@@ -1438,6 +1624,8 @@ kcboot(void)
 		exit(1);
 	}
 	bool fileset = mh[3] == MH_FILESET;
+	if (kernel_header(kc) != NULL)
+		uvm_threads_kernel(kernel_header(kc), kc, (size_t)st.st_size);
 	const uint8_t *lc = kc + 32, *kext_list = NULL, *prelink = NULL;
 	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
@@ -1582,6 +1770,15 @@ kcboot(void)
 		kept.commands_first = 1;
 		commands_first();
 	}
+	const char *addresses = getenv("UVM_VMM_FIXED_ADDRESSES");
+	if (weakens("UVM_VMM_FIXED_ADDRESSES") || (addresses != NULL && !secure() && (strcmp(addresses, "start") == 0 || strncmp(addresses, "0x", 2) == 0)))
+		program_addresses(kc, (size_t)st.st_size, addresses);
+	if (getenv("UVM_VMM_GROUPS_WAIT") == NULL || *getenv("UVM_VMM_GROUPS_WAIT") != '1')
+		no_wait_for_groups(kc, (size_t)st.st_size);
+	if (left_out("UVM_VMM_DTRACE"))
+		no_static_probes(kc, (size_t)st.st_size);
+	if (left_out("UVM_VMM_PAGE_CHECKS"))
+		no_page_checks(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
@@ -1594,6 +1791,7 @@ kcboot(void)
 	}
 prepared:
 	free(key);
+	darwin = kernel_version(kc, (size_t)st.st_size), kcboot_clock_by_ratio = darwin != 0 && darwin < 12;
 	if (kept.clock_later)
 		tell_the_time();
 	uvm_mark("kernel prepared");
@@ -1651,6 +1849,14 @@ prepared:
 	rts[3 + 6] = stub_va + 0x10;
 	rts[3 + 7] = stub_va + 0x10;
 	rts[3 + 8] = stub_va + 0x20;
+	/* UVM_VMM_NVRAM=NAME=VALUE: one variable of Apple's in it */
+	if (getenv("UVM_VMM_NVRAM") != NULL) {
+		if (nvram_put((uint8_t *)gpa(rtcode_pa) + 0x100, PAGE - 0x100, getenv("UVM_VMM_NVRAM"))) {
+			rts[3 + 6] = stub_va + 0x100 + NVRAM_GET;
+			rts[3 + 7] = stub_va + 0x100 + NVRAM_NEXT;
+		} else
+			fprintf(stderr, "uvm-vmm: UVM_VMM_NVRAM is not NAME=VALUE, or too long\n");
+	}
 	rts[3 + 13] = stub_va + 0x30;
 	((uint32_t *)rts)[4] = crc32(rts, 24 + 14 * 8);
 
@@ -1777,9 +1983,32 @@ prepared:
 	ba->pciConfigSpaceEndBusNumber = 255;
 	/* UVM_VMM_CSR: System Integrity Protection's flags; 0xfef turns it off, so that a changed system volume and our process 1 run. SECURE's 0x2
 	 * leaves all of it on but the protection of system files, without which AMFI refuses our process 1, signed ad hoc (session 110). */
-	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 : 0xfef;
+	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 :
+	    weakens("UVM_VMM_FIXED_ADDRESSES") ? 0xfff : 0xfef;
 	ba->Video.v_display = 2;
+	uint64_t screen;
+	uint32_t width, height;
+	if (fbuf_screen(&screen, &width, &height)) {
+		ba->Video.v_display = 1;
+		ba->Video.v_rowBytes = width * 4, ba->Video.v_width = width, ba->Video.v_height = height, ba->Video.v_depth = 32;
+		ba->Video.v_baseAddr = screen;
+		uint32_t before_10_11[] = { (uint32_t)screen, 1, width * 4, width, height, 32 };
+		memcpy(ba->VideoV1, before_10_11, sizeof(before_10_11));
+	}
 	ba->KC_hdrs_vaddr = fileset ? mh_vm : 0;
+
+	if (darwin != 0 && darwin < 11) {
+		struct boot_args_1 old = {
+			.Revision = 6, .Version = 1, .efiMode = ba->efiMode, .deviceTreeP = ba->deviceTreeP, .deviceTreeLength = ba->deviceTreeLength,
+			.MemoryMap = ba->MemoryMap, .MemoryMapSize = ba->MemoryMapSize, .MemoryMapDescriptorSize = ba->MemoryMapDescriptorSize, .MemoryMapDescriptorVersion = 1,
+			.kaddr = ba->kaddr, .ksize = ba->ksize, .efiSystemTable = ba->efiSystemTable, .efiRuntimeServicesPageStart = ba->efiRuntimeServicesPageStart,
+			.efiRuntimeServicesPageCount = ba->efiRuntimeServicesPageCount, .efiRuntimeServicesVirtualPageStart = ba->efiRuntimeServicesVirtualPageStart,
+		};
+		memcpy(old.CommandLine, ba->CommandLine, sizeof(old.CommandLine));
+		memcpy(old.Video, ba->VideoV1, sizeof(old.Video));
+		memset(ba, 0, sizeof(*ba));
+		memcpy(ba, &old, sizeof(old));
+	}
 
 	uint64_t *gdt = gpa(gdt_pa);
 	gdt[1] = 0x00cf9a000000ffffull;

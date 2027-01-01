@@ -1,0 +1,110 @@
+Constants that Swift on Linux takes too long to work out, and C types that it reads differently there.
+diff --git a/Sources/Engine/Engine.swift b/Sources/Engine/Engine.swift
+index 2c3fcef..01b3854 100644
+--- a/Sources/Engine/Engine.swift
++++ b/Sources/Engine/Engine.swift
+@@ -456,7 +456,7 @@ public final class Engine {
+         // 48-bit VA both ways, 4 KB granule, 16-bit ASIDs from TTBR0, 36-bit or 40-bit IPA.
+         let ips: UInt64 = useLargeIPA ? 2 : 1
+         let tcr: UInt64 =
+-            16 | 16 << 16 | 3 << 12 | 1 << 10 | 1 << 8 | 3 << 28 | 1 << 26 | 1 << 24 | 2 << 30 | ips << 32 | 1 << 36
++            0x10_B510_3510 | ips << 32
+         try sys(HV_SYS_REG_TCR_EL1, tcr)
+         try sys(HV_SYS_REG_TTBR0_EL1, bootTTBR)
+         try sys(HV_SYS_REG_TTBR1_EL1, bootTTBR)
+diff --git a/Sources/Engine/FlatGuest.swift b/Sources/Engine/FlatGuest.swift
+index c2b096d..3049762 100644
+--- a/Sources/Engine/FlatGuest.swift
++++ b/Sources/Engine/FlatGuest.swift
+@@ -181,7 +181,7 @@ public enum CPUIDModel {
+         case 1:
+             // Family 6, cx8, cmov, fxsr, sse, sse2, tsc, msr, pae, pge, clflush. cx16 and popcnt in ecx.
+             let edx: UInt32 =
+-                1 << 4 | 1 << 5 | 1 << 6 | 1 << 8 | 1 << 13 | 1 << 15 | 1 << 19 | 1 << 24 | 1 << 25 | 1 << 26
++                0x708A170
+             let ecx: UInt32 = 1 | 1 << 9 | 1 << 13 | 1 << 23  // sse3, ssse3, cx16, popcnt
+             return (0x0006_06A6, 0x0001_0800, ecx, edx)
+         case 0x8000_0000:
+diff --git a/Sources/engine-run/CAPIHarness.swift b/Sources/engine-run/CAPIHarness.swift
+index 57adcf7..5106367 100644
+--- a/Sources/engine-run/CAPIHarness.swift
++++ b/Sources/engine-run/CAPIHarness.swift
+@@ -126,9 +126,9 @@ final class CAPIHarness {
+         stopper.start()
+         var stops = 0
+         while true {
+-            let result = engine_run(handle)
++            let result = engine_run(handle).rawValue
+             switch result {
+-            case ENGINE_RUN_BOUNDARY:
++            case ENGINE_RUN_BOUNDARY.rawValue:
+                 stops += 1
+                 var s = EngineX86State()
+                 engine_get_state(handle, &s)
+@@ -143,10 +143,10 @@ final class CAPIHarness {
+                     }
+                 }
+                 engine_set_state(handle, &s)
+-            case ENGINE_RUN_EXIT:
++            case ENGINE_RUN_EXIT.rawValue:
+                 FileHandle.standardError.write(Data("C API: \(stops) boundary stops with full state round trips\n".utf8))
+                 return Int32(bitPattern: exitCode)
+-            case ENGINE_RUN_ERROR:
++            case ENGINE_RUN_ERROR.rawValue:
+                 FileHandle.standardError.write(Data("engine stop: \(String(cString: engine_error_text(handle)))\n".utf8))
+                 return 2
+             default:
+diff --git a/Sources/engine-run/HybridHarness.swift b/Sources/engine-run/HybridHarness.swift
+index 8bb2b72..2ae5bd1 100644
+--- a/Sources/engine-run/HybridHarness.swift
++++ b/Sources/engine-run/HybridHarness.swift
+@@ -55,7 +55,7 @@ final class HybridHarness {
+         case 13:
+             var buffer: UnsafeMutableRawPointer?
+             posix_memalign(&buffer, 1 << 14, 1 << 16)
+-            memset(buffer, 0, 1 << 16)
++            memset(buffer!, 0, 1 << 16)
+             buffer!.storeBytes(of: 0x0123_4567_89AB_CDEF as UInt64, as: UInt64.self)
+             (buffer! + 8191 * 8).storeBytes(of: 0xFEDC_BA98_7654_3210 as UInt64, as: UInt64.self)
+             direct = buffer
+@@ -112,7 +112,7 @@ final class HybridHarness {
+                 var s = state
+                 engine_set_state(second, &s)
+                 while true {
+-                    switch engine_run(second) {
++                    switch engine_run(second).rawValue {
+                     case ENGINE_RUN_FALLBACK.rawValue:
+                         engine_get_state(second, &s)
+                         playTCG(&s)
+@@ -315,18 +315,18 @@ final class HybridHarness {
+         var fallbacks = 0
+         var boundaries = 0
+         while true {
+-            let result = engine_run(handle)
++            let result = engine_run(handle).rawValue
+             switch result {
+-            case ENGINE_RUN_FALLBACK:
++            case ENGINE_RUN_FALLBACK.rawValue:
+                 fallbacks += 1
+                 engine_get_state(handle, &s)
+                 playTCG(&s)
+                 engine_set_state(handle, &s)
+-            case ENGINE_RUN_BOUNDARY:
++            case ENGINE_RUN_BOUNDARY.rawValue:
+                 boundaries += 1
+                 engine_get_state(handle, &s)
+                 engine_set_state(handle, &s)
+-            case ENGINE_RUN_EXIT:
++            case ENGINE_RUN_EXIT.rawValue:
+                 if let failed {
+                     FileHandle.standardError.write(Data("host check failed: \(failed)\n".utf8))
+                     return 4
+@@ -390,7 +390,7 @@ final class HybridHarness {
+                 FileHandle.standardError.write(
+                     Data("hybrid: \(fallbacks) fallbacks, \(boundaries) boundary stops, \(tr_stats().reused) dead blocks reused, \(tr_stats().call_tails) call lookups\n".utf8))
+                 return Int32(bitPattern: exitCode)
+-            case ENGINE_RUN_ERROR:
++            case ENGINE_RUN_ERROR.rawValue:
+                 FileHandle.standardError.write(
+                     Data("engine stop: \(String(cString: engine_error_text(handle)))\n".utf8))
+                 return 2

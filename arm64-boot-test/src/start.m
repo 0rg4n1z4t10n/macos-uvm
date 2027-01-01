@@ -299,7 +299,7 @@ int start_vm(int argc, char **argv) {
     r.m.minimal_tree = true;
     vm_pci(&r.m);
     make_room(&r.m, args.UTF8String);
-    bool mapped = !access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK);
+    bool mapped = kernel_prepared(); /* uvm also starts bases that an earlier version of this program prepared */
     if (load(&r.m, args.UTF8String, 1 + arc4random_uniform(15), id, true, mapped, &r.ram, &r.l)) return VM_BAD_ARGUMENTS;
     mark("the kernel and its parts are in the VM's memory");
     vm_create(&r.m, r.ram);

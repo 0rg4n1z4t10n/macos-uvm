@@ -1,0 +1,133 @@
+name: Intel guests on ARM
+
+# Our Intel VMM with the engine for ARM processors on an emulated ARM machine: starts our own builds of Apple's public kernels. No Mac needed.
+# The second job tries recovery/ on Apple's recovery systems and keeps nothing of them.
+on:
+  push:
+    branches: [master, 'claude/project-thread-0yh58v']
+    paths: ['intel-guests/engine/**', 'intel-guests/recovery/**', 'vmm/hv/**', 'vmm/kvm/testkernel/**', .github/workflows/intel-guests.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intel-guests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KERNELS_COMMIT: 036a4d948ed335cd9a1b804ff9ac2262e4c690ad
+
+jobs:
+  starts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q qemu-system-arm cpio gcc-aarch64-linux-gnu clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk tcsh bc > /dev/null
+          for t in clang ld.lld; do sudo ln -sf /usr/lib/llvm-18/bin/$t /usr/local/bin/$t; done
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/ld64" --override-channels -c conda-forge ld64_osx-arm64=956.6 > /dev/null
+          intel-guests/engine/swift.sh "$RUNNER_TEMP/swift"
+      - uses: actions/cache@v4
+        id: kernels
+        with: {path: kernels, key: "intel-guests-kernels-2-${{ env.KERNELS_COMMIT }}-${{ hashFiles('intel-guests/engine/test/*.[ch]') }}"}
+      - name: Our kernels and the machine's
+        if: steps.kernels.outputs.cache-hit != 'true'
+        run: |
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
+          git fetch -q --depth 1 origin $KERNELS_COMMIT
+          mkdir "$RUNNER_TEMP/k" kernels
+          git archive FETCH_HEAD vmm | tar -x -C "$RUNNER_TEMP/k"
+          linux=$RUNNER_TEMP/k/vmm/kernel/linux
+          TAG=test-kernel-c66f7c58050d "$linux/publish/fetch.sh" "$RUNNER_TEMP/xnu"
+          "$linux/boot/mkcollection.py" "$RUNNER_TEMP/xnu/kernel" kernels/sequoia.kernel
+          CCTOOLS="$RUNNER_TEMP/cctools" "$linux/old/10.9/build.sh" "$RUNNER_TEMP/old" > "$RUNNER_TEMP/old.log" 2>&1 || { tail -40 "$RUNNER_TEMP/old.log"; exit 1; }
+          cp "$RUNNER_TEMP/old/kernel" kernels/mavericks.kernel
+          CCTOOLS="$RUNNER_TEMP/cctools" "$linux/init/build.sh" "$PWD/kernels/init"
+          for p in pages wide moved across away; do
+            clang -target x86_64-apple-macos10.9 -ffreestanding -O2 -fno-stack-protector -fno-builtin -mno-red-zone -c intel-guests/engine/test/$p.c -o "$RUNNER_TEMP/$p.o"
+            "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld -static -platform_version macos 10.9 10.9 -pagezero_size 0 -image_base 0x100000000 -e start "$RUNNER_TEMP/$p.o" -o kernels/$p
+          done
+          intel-guests/engine/test/across-pages.sh kernels/across-pages
+          intel-guests/engine/test/flags.sh 2500 "$GITHUB_RUN_ID" "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld kernels/flags
+          intel-guests/engine/test/apart.sh 90 "$GITHUB_RUN_ID" "$(ls "$RUNNER_TEMP"/cctools/bin/x86_64-apple-darwin*-ld)" kernels/apart
+          get() { curl -fsSL --retry 3 -o "$RUNNER_TEMP/x.deb" "http://ports.ubuntu.com/pool/main/$1" && echo "$2 $RUNNER_TEMP/x.deb" | sha256sum -c --quiet && dpkg-deb -x "$RUNNER_TEMP/x.deb" "$RUNNER_TEMP/deb"; }
+          get l/linux-signed/linux-image-6.8.0-31-generic_6.8.0-31.31_arm64.deb 7d0168a6ea0ebc7263fed3cce3dc45153ddd4e0e4a4b2737f74f0bd72cbaa292
+          gzip -dc "$RUNNER_TEMP"/deb/boot/vmlinuz* > kernels/Image
+          docker pull -q --platform linux/arm64 docker.io/library/busybox:1.37.0-musl
+          id=$(docker create --platform linux/arm64 docker.io/library/busybox:1.37.0-musl)
+          docker cp "$id:/bin/busybox" kernels/busybox
+          ls -l kernels
+      - name: Build
+        run: |
+          SWIFT="$RUNNER_TEMP/swift" LD64=$(echo "$RUNNER_TEMP"/ld64/bin/arm64-apple-darwin*-ld) LIBRARY_ONLY=1 intel-guests/engine/build-linux.sh "$RUNNER_TEMP/engine"
+          make -C vmm/hv -j4 ENGINE="$RUNNER_TEMP/engine" 2>&1 | grep -E 'error|\*\*\*' || true
+          make -s -C vmm/kvm/testkernel OUT="$RUNNER_TEMP/tk"
+          mkdir "$RUNNER_TEMP/starts"
+          aarch64-linux-gnu-strip -o "$RUNNER_TEMP/starts/uvm-vmm-core" vmm/hv/build/uvm-vmm-core
+          cp "$RUNNER_TEMP/tk/testkernel.kc" "$RUNNER_TEMP/starts/test-kernel.kc"
+          cp kernels/{init,pages,wide,moved,across,away,flags,apart,across-pages,mavericks.kernel,sequoia.kernel} "$RUNNER_TEMP/starts"
+          "$RUNNER_TEMP/engine/cc" -O2 -std=gnu11 -D_GNU_SOURCE -w -static -Iintel-guests/engine/linux/include -I"$RUNNER_TEMP/engine/include" \
+            intel-guests/engine/test/covers.c vmm/hv/arm64/{interp,x87}.c "$RUNNER_TEMP"/engine/work/o/{translate,x86_decode,emit_int,emit_sse,emit_x87,recip_tables,api_atomics}.o \
+            -fuse-ld=lld -lm -o "$RUNNER_TEMP/covers"
+          c=$RUNNER_TEMP/engine/work/source/Source/HybridHypervisor/Sources/CEngine
+          gcc -O2 -std=gnu11 -w -I"$RUNNER_TEMP/engine/include" -I"$c" intel-guests/engine/test/cut.c "$c/x86_decode.c" -o "$RUNNER_TEMP/cut"
+          "$RUNNER_TEMP/cut" && "$RUNNER_TEMP/cut" 32
+      - uses: actions/upload-artifact@v4
+        with: {name: covers, path: '${{ runner.temp }}/covers', retention-days: 14}
+      - name: Start
+        run: KERNEL=$PWD/kernels/Image BUSYBOX=$PWD/kernels/busybox intel-guests/engine/test/starts.sh "$RUNNER_TEMP/starts" | tee "$RUNNER_TEMP/said" && sed 's/^/- /' "$RUNNER_TEMP/said" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: starts, path: '${{ runner.temp }}/starts/log', retention-days: 14}
+
+  parts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Our own disk images
+        run: |
+          sudo apt-get install -y -q libbz2-dev zlib1g-dev > /dev/null
+          make -s -C vmm/hostbase build/hostfs
+          gcc -O1 -g -Wall -Wextra -Werror -D_GNU_SOURCE -fsanitize=address,undefined intel-guests/recovery/recovery.c -lz -lbz2 -lm -o checked
+          gcc -O2 -Wall -Wextra -Werror vmm/hv/tests/test_x87.c vmm/hv/arm64/x87.c -o test_x87 && ./test_x87 5000000 "$GITHUB_RUN_ID"
+          gcc -O1 -g -Wall -Wextra -Werror vmm/hv/tests/test_interp.c vmm/hv/arm64/{interp,x87}.c -pie -fPIE -o test_interp && ./test_interp 5000000 "$GITHUB_RUN_ID"
+          ASAN_OPTIONS=detect_leaks=0 python3 intel-guests/recovery/test.py checked vmm/hostbase/build/hostfs
+          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+      - name: Apple's
+        run: |
+          for v in 10.15.7 10.14.6 10.13.6 10.12.6 10.11.6 10.10.5 10.9.5 10.8.5 10.7.5; do
+            echo "== $v"
+            intel-guests/recovery/fetch.sh $v base.dmg && ls -l base.dmg | awk '{print $5}' && ./recovery base.dmg out && cat out/boot-uuid && echo && intel-guests/recovery/protected.py out/disk.img
+            rm -rf base.dmg out
+          done
+
+  covers:
+    needs: starts
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: {version: [10.15.7, 10.14.6, 10.13.6, 10.12.6, 10.11.6, 10.10.5, 10.9.5, 10.8.5, 10.7.5]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: covers}
+      - name: Instructions that nothing of ours knows
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q qemu-user-static libbz2-dev zlib1g-dev > /dev/null
+          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          chmod +x covers
+          intel-guests/recovery/fetch.sh ${{ matrix.version }} base.dmg && ./recovery base.dmg out && rm base.dmg
+          intel-guests/recovery/names.py out/boot.kc < /dev/null
+          echo "== the kernel and its drivers"
+          intel-guests/engine/test/covers.py 'qemu-aarch64-static ./covers' out/boot.kc
+          echo "== one program or library in ten of the system"
+          EVERY=10 intel-guests/engine/test/covers.py 'qemu-aarch64-static ./covers' out/disk.img

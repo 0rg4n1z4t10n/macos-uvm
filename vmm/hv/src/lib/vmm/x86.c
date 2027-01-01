@@ -33,6 +33,7 @@
 #include <xhyve/support/atomic.h>
 #include <xhyve/support/specialreg.h>
 #include <xhyve/vmm/vmm.h>
+#include <xhyve/firmware/kcboot.h>
 #include <xhyve/vmm/vmm_host.h>
 #include <xhyve/vmm/vmm_ktr.h>
 #include <xhyve/vmm/x86.h>
@@ -48,12 +49,16 @@ static const char bhyve_id[12] = "bhyve bhyve ";
 uint64_t
 uvm_host_tsc_hz(void)
 {
+#ifdef __aarch64__
+	return (1000000000ull << kcboot_clock_by_ratio);
+#else
 	static uint64_t hz;
 	size_t len = sizeof hz;
 
 	if (hz == 0 && sysctlbyname("machdep.tsc.frequency", &hz, &len, NULL, 0) != 0)
 		hz = 0;
 	return (hz);
+#endif
 }
 
 /* UVM_VMM_TSC_DEADLINE=1: the local APIC timer takes a TSC deadline, one exit per setting instead of four. */
@@ -518,7 +523,7 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 			 * kHz. macOS guests need it to calibrate time.
 			 */
 			regs[0] = (uint32_t)(uvm_host_tsc_hz() / 1000);
-			regs[1] = (uint32_t)(128 * 1024 * 1024 / 1000);
+			regs[1] = (uint32_t)(UVM_APIC_HZ / 1000);
 			regs[2] = 0;
 			regs[3] = 0;
 			break;

@@ -1,6 +1,6 @@
 # The other processor: Rosetta can't, others already have
 
-26 December 2026. Branch `claude/project-thread-0yh58v`. All details and sources: [other-processor.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/research/other-processor.md).
+26 December 2026. Branch `claude/project-thread-0yh58v`. All details and sources: [other-processor.md](../../research/other-processor.md).
 
 **Question.** Can Rosetta start a kernel of the other processor, so that OS X Mavericks runs on Apple silicon and macOS 27 on Intel?
 

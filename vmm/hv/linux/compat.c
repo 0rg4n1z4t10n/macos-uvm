@@ -74,7 +74,11 @@ sysctlbyname(const char *name, void *old, size_t *oldlen, void *new, size_t newl
 		return (0);
 	}
 	if (strcmp(name, "hw.optional.avx1_0") == 0 && *oldlen == sizeof(uint32_t)) {
+#ifdef __x86_64__
 		*(uint32_t *)old = __builtin_cpu_supports("avx") != 0;
+#else
+		*(uint32_t *)old = 0;
+#endif
 		return (0);
 	}
 	errno = ENOENT;

@@ -11,6 +11,15 @@
 #define DISPATCH_SOURCE_TYPE_SIGNAL 1
 #define DISPATCH_SOURCE_TYPE_TIMER 2
 
+#ifdef __aarch64__	/* the engine brings the real ones, for itself */
+#define dispatch_queue_create uvm_dispatch_queue_create
+#define dispatch_after uvm_dispatch_after
+#define dispatch_source_create uvm_dispatch_source_create
+#define dispatch_source_set_event_handler uvm_dispatch_source_set_event_handler
+#define dispatch_source_set_timer uvm_dispatch_source_set_timer
+#define dispatch_resume uvm_dispatch_resume
+#endif
+
 typedef uint64_t dispatch_time_t;
 typedef struct dispatch_queue *dispatch_queue_t;
 typedef void (^dispatch_block_t)(void);

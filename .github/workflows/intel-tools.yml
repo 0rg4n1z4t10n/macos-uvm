@@ -1,0 +1,31 @@
+name: Apple's command line tools for the Intel guests
+
+# Looks at what Apple's servers have, and keeps none of it. run 6
+on:
+  push:
+    branches: ['claude/project-thread-0yh58v']
+    paths: ['intel-guests/tools/**', .github/workflows/intel-tools.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: The recovery of 10.15.7
+        run: |
+          sudo apt-get install -y -q libbz2-dev zlib1g-dev liblzma-dev p7zip-full > /dev/null
+          gcc -O2 -D_GNU_SOURCE intel-guests/recovery/recovery.c -lz -lbz2 -lm -o recovery
+          intel-guests/recovery/fetch.sh 10.15.7 base.dmg && ./recovery base.dmg out && rm base.dmg
+          7z l -slt out/disk.img | sed -n 's/^Path = \(.*HFS[^/]*\|[^/]*\)\///p' > names; wc -l names; grep -m3 libSystem names || head -5 names
+      - name: Who calls what decides on random addresses
+        run: |
+          for v in 10.15.7 10.14.6 10.13.6; do
+            echo "== $v"
+            [ -s out/boot.kc ] || { intel-guests/recovery/fetch.sh $v base.dmg && ./recovery base.dmg out && rm base.dmg; }
+            python3 -I intel-guests/recovery/calls.py out/boot.kc _vm_map_get_max_aslr_slide_pages _vm_map_get_max_loader_aslr_slide_pages _load_machfile _random _vm_map_page_shift
+            rm -rf out
+          done

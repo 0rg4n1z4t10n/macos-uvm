@@ -67,9 +67,9 @@
  */
 #define SET_DECLARE(set, ptype) \
 	extern ptype __weak *__CONCAT(__start_set_,set) \
-		__asm("segment$start$__"#set); \
+		__asm("section$start$__"#set"$__set"); \
 	extern ptype __weak *__CONCAT(__stop_set_,set) \
-		__asm("segment$end$__"#set)
+		__asm("section$end$__"#set"$__set")
 
 #define SET_BEGIN(set) \
 	(&__CONCAT(__start_set_,set))

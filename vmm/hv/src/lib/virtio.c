@@ -499,6 +499,33 @@ vq_retchain(struct vqueue_info *vq)
 	vq->vq_last_avail--;
 }
 
+/* The guest's memory that the device has written for this chain. */
+static void
+note_written(struct vqueue_info *vq, uint16_t idx)
+{
+#ifdef __aarch64__
+	volatile struct virtio_desc *table = vq->vq_desc, *d;
+	uint32_t size = vq->vq_qsize, n = idx;
+
+	for (int i = 0; i < VQ_MAX_DESCRIPTORS && n < size; i++, n = d->vd_next) {
+		d = &table[n];
+		if ((d->vd_flags & VRING_DESC_F_INDIRECT) != 0) {
+			size = d->vd_len / 16;
+			table = paddr_guest2host(d->vd_addr, d->vd_len);
+			if (table == NULL || size == 0)
+				break;
+			d = &table[0];
+		}
+		if ((d->vd_flags & VRING_DESC_F_WRITE) != 0)
+			uvm_guest_written(d->vd_addr, d->vd_len);
+		if ((d->vd_flags & VRING_DESC_F_NEXT) == 0)
+			break;
+	}
+#else
+	(void)vq, (void)idx;
+#endif
+}
+
 /*
  * Return specified request chain to the guest, setting its I/O length
  * to the provided value.
@@ -523,6 +550,7 @@ vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen)
 	 * (I apologize for the two fields named vu_idx; the
 	 * virtio spec calls the one that vue points to, "id"...)
 	 */
+	note_written(vq, idx);
 	mask = vq->vq_qsize - 1;
 	vuh = vq->vq_used;
 

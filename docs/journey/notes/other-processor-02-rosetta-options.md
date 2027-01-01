@@ -1,6 +1,6 @@
 # Rosetta once more: eight ways in, three that hold
 
-27 December 2026. Branch `claude/project-thread-0yh58v`. Details and sources: [rosetta-options.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/apple-silicon/rosetta-options.md), and the design in [intel-guests.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/project-thread-0yh58v/docs/apple-silicon/intel-guests.md).
+27 December 2026. Branch `claude/project-thread-0yh58v`. Details and sources: [rosetta-options.md](../../apple-silicon/rosetta-options.md), and the design in [intel-guests.md](../../apple-silicon/intel-guests.md).
 
 **Question.** An Intel macOS guest on Apple silicon should be as fast as Mac apps under Rosetta. Can pieces of Rosetta, private ones too, get us there?
 

@@ -16,7 +16,10 @@ INC     := -Isrc/include
 
 SRC := $(wildcard src/lib/vmm/*.c src/lib/vmm/intel/*.c src/lib/vmm/io/*.c) \
        $(wildcard src/lib/*.c src/lib/firmware/*.c) src/hyperkit.c
-OBJ := $(SRC:src/%.c=build/%.o)
+ifdef ENGINE
+include arm64/arm64.mk
+endif
+OBJ := $(SRC:src/%.c=build/%.o) $(PROCESSOR)
 
 # ZIG is set where ci/check.sh compiles the macOS build on Linux.
 ifeq ($(shell uname -s)$(ZIG),Linux)
@@ -35,7 +38,7 @@ build/%.o: src/%.c
 	$(CC) $(CFLAGS) $(INC) -MMD -c $< -o $@
 
 build/uvm-vmm-core: $(OBJ) uvm-vmm.entitlements
-	$(CC) $(LDFLAGS) -o $@ $(OBJ)
+	$(if $(ENGINE),$(ENGINE)/link $(filter-out -arch $(ARCH),$(LDFLAGS)),$(CC) $(LDFLAGS)) -o $@ $(OBJ)
 	codesign -f -s - --entitlements uvm-vmm.entitlements $@
 
 # uvm backend front end (bundle + control socket); runs uvm-vmm-core.
@@ -51,5 +54,6 @@ core: build/uvm-vmm-core
 clean:
 	rm -rf build src/include/xhyve/dtrace.h
 
+.DEFAULT_GOAL := all
 -include $(OBJ:.o=.d)
 .PHONY: all core clean

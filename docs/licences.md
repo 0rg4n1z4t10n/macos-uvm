@@ -1,6 +1,6 @@
 # Licences, file by file
 
-Our code is Apache-2.0. [REUSE.toml](../REUSE.toml) lists the files that aren't, one by one, because they hold code of others, and says where each comes from. `vmm/ci/check.sh` looks after the list on Linux with every
+Our code is Apache-2.0. [REUSE.toml](../REUSE.toml) lists the files that aren't, one by one, because they hold code of others, and says where each comes from. The texts of the licences are in [LICENSES](../LICENSES), and `reuse lint` passes. `vmm/ci/check.sh` looks after the list on Linux with every
 push. What helped us without being in our files is in [credits.md](credits.md).
 
 ## The rules
@@ -20,6 +20,8 @@ The check reports a file that isn't in the list but holds somebody else's notice
 | 130 in `vmm/hv/src` | BSD-2-Clause; 9 headers BSD-3-Clause, the network card also ISC, `md5c.c` and `md5.h` RSA's own | HyperKit, so xhyve and bhyve | yes |
 | 6 in `vmm/hv/src` (`pci_e82545.c`, `pci_fbuf.c`, `pci_virtio_console.c`, `e1000_defines.h`, `e1000_regs.h`, `mii.h`) | BSD-2-Clause; the two e1000 headers BSD-3-Clause | bhyve and FreeBSD's drivers | yes |
 | `vmm/hv/linux/kvm.c`, two functions of it | BSD-2-Clause | HyperKit's `vmx_msr.c` | no |
+| `vmm/hv/arm64/engine.c`, its functions for model-specific registers | BSD-2-Clause | the same | no; in uvm Preview |
+| 4 patches in `intel-guests/engine/patches` | MIT | Hybrid Hypervisor, which Intel guests on Apple silicon run on | no; in uvm Preview |
 | 3 in `arm64-boot-test/pci` | BSD-2-Clause | HyperKit | with Apple silicon |
 | 3 in `vmm/firmware/UvmPkg`: the reset vector and the two lists of parts | BSD-2-Clause-Patent | EDK II | no |
 | 4 patches in `vmm/firmware/patches` | BSD-2-Clause-Patent | EDK II | no |

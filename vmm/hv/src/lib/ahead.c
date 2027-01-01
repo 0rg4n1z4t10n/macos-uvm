@@ -42,6 +42,7 @@ extern const uint8_t code[] __asm__("uvm_ahead_code"), code_end[] __asm__("uvm_a
  * At 0xfffff200. 0xffff0000: the list, an address and pages - 1 in each entry. 0xffffe000: the page table.
  * 0xfffff000: struct vars. ebx: 4 * processor.
  */
+#ifdef __x86_64__	/* elsewhere arm64/guest_code.py makes it */
 __asm__(
 "	.data\n"
 "	.globl uvm_ahead_code\n"
@@ -91,6 +92,7 @@ __asm__(
 "uvm_ahead_code_end:\n"
 "	.text\n"
 );
+#endif
 
 static uint8_t *rom;
 static struct vars *vars;

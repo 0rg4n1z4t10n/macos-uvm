@@ -50,6 +50,8 @@
 #include <xhyve/block_cow.h>
 #include <xhyve/block_map.h>
 #include <xhyve/dtrace.h>
+#include <xhyve/first_write.h>
+#include <xhyve/support/misc.h>
 
 #include "mirage_block_c.h"
 
@@ -581,6 +583,10 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 		break;
 	}
 
+	if (be->be_op == BOP_READ)
+		for (i = 0; i < br->br_iovcnt; i++)
+			uvm_host_written(br->br_iov[i].iov_base, br->br_iov[i].iov_len);
+
 	pthread_mutex_lock(&bc->bc_mtx);
 	be->be_status = BST_DONE;
 	pthread_cond_broadcast(&bc->bc_done);
@@ -924,6 +930,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 		pthread_create(&bc->bc_btid[i], NULL, blockif_thr, bc);
 	}
 	blockif_listed(bc, true);
+	if (!ro && cow == NULL && map == NULL)
+		uvm_first_write(fd);
 
 	return (bc);
 err:

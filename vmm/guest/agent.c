@@ -497,7 +497,7 @@ static void *layer_services(void *unused)
 
 static int usage(void)
 {
-	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over SOCKET] [--layers N] [--layer-services] [--signature]\n", stderr);
+	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over SOCKET] [--layers N] [--layer-services] [--signature] [--fixed-addresses]\n", stderr);
 	return 2;
 }
 
@@ -536,6 +536,10 @@ int agent_main(int argc, char **argv)
 		}
 		if (!strcmp(a, "--signature")) {
 			agent_signature = 1;
+			continue;
+		}
+		if (!strcmp(a, "--fixed-addresses")) {
+			agent_fixed = 1;
 			continue;
 		}
 		if (!strcmp(a, "--layer-services")) {

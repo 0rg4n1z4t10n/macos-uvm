@@ -16,6 +16,7 @@ machine plain_machine(int cpus);
 int prepare(NSString *program);
 /* The kernel as it lies in the guest's memory, so that a start can map it in place of unpacking it. */
 int prepare_kernel(void);
+bool kernel_prepared(void); /* whether the kernel laid out for mapping is there and made by this version */
 /* Makes the machine's memory larger when the words ask for the base as a RAM disk. The guest counts the disk as its own memory. */
 bool make_room(machine *m, const char *args);
 /* Maps memory for the machine and puts all that the kernel needs in it. Words in ARGS that start with + are not for the kernel: +own starts the

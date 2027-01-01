@@ -1,0 +1,61 @@
+What the interrupts of each vCPU wait for, on stderr, when a VM that hangs is ended.
+--- a/Sources/CEngine/api_atomics.c
++++ b/Sources/CEngine/api_atomics.c
+@@ -1,4 +1,5 @@
+ // Host-side atomics on state shared with the monitor. Swift has no atomics on imported C fields.
++#include <stdio.h>
+ #include <fcntl.h>
+ #include <sys/mman.h>
+ #include <unistd.h>
+@@ -94,7 +95,50 @@
+         s->remaining_ns = 0;
+ }
+ 
+-void engine_ctx_set_stop(void *ctx) { __atomic_store_n(&((EngineCtx *)ctx)->stop_requested, 1, __ATOMIC_RELEASE); }
++// uvm: every vCPU that was ever stopped, and what the interrupts of each wait for, for the report of a VM that hangs.
++static EngineCtx *uvm_known[32];
++
++static void uvm_know(EngineCtx *c) {
++    for (int i = 0; i < 32; i++) {
++        EngineCtx *none = NULL;
++        if (__atomic_load_n(&uvm_known[i], __ATOMIC_ACQUIRE) == c || __atomic_compare_exchange_n(&uvm_known[i], &none, c, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE) || none == c)
++            return;
++    }
++}
++
++static void uvm_vectors(const char *name, const uint32_t set[8]) {
++    fprintf(stderr, ", %s", name);
++    for (int v = 0; v < 256; v++)
++        if (__atomic_load_n(&set[v / 32], __ATOMIC_RELAXED) >> v % 32 & 1)
++            fprintf(stderr, " %#x", v);
++}
++
++void uvm_apic_report(uint64_t guest_cnt) {
++    for (int i = 0; i < 32 && uvm_known[i]; i++) {
++        const EngineCtx *c = uvm_known[i];
++        fprintf(stderr, "uvm-vmm: apic %u enabled %u: tpr %#x timer %#x due in %lld, pending %u, irq line %u", c->apic_id, (unsigned)c->apic_enabled, c->apic_tpr, c->apic_lvt_timer,
++                c->apic_deadline_cnt ? (long long)(c->apic_deadline_cnt - guest_cnt) : 0ll, c->apic_irr_pending, (unsigned)c->irq_line);
++        uvm_vectors("in service", c->apic_isr);
++        uvm_vectors("waiting", c->apic_irr);
++        uvm_vectors("posted", c->apic_host_irr);
++        uvm_vectors("level", c->apic_host_level);
++        fprintf(stderr, "\n");
++    }
++}
++
++// What vCPU I last asked the host for, see HC_TRANSLATE and the others.
++int uvm_asked(int i, uint64_t asked[4], uint64_t *cr3) {
++    if (i < 0 || i >= 32 || !uvm_known[i])
++        return 0;
++    asked[0] = uvm_known[i]->req_a[0];
++    asked[1] = uvm_known[i]->req_a[1];
++    asked[2] = uvm_known[i]->req_a[2];
++    asked[3] = uvm_known[i]->req_a[3];
++    *cr3 = uvm_known[i]->cr3;
++    return 1;
++}
++
++void engine_ctx_set_stop(void *ctx) { uvm_know(ctx); __atomic_store_n(&((EngineCtx *)ctx)->stop_requested, 1, __ATOMIC_RELEASE); }
+ 
+ void engine_ctx_set_irq_line(void *ctx, bool level) { __atomic_store_n(&((EngineCtx *)ctx)->irq_line, level, __ATOMIC_RELEASE); }
+ 

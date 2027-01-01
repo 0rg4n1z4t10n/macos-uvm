@@ -4,5 +4,5 @@ targets: [ x86_64-macos ]
 install-name: '/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit'
 exports:
   - targets: [ x86_64-macos ]
-    symbols: [ _IOConnectCallStructMethod, _IOObjectRelease, _IOServiceClose, _IOServiceGetMatchingService, _IOServiceMatching, _IOServiceOpen, _kIOMainPortDefault ]
+    symbols: [ _IOConnectCallStructMethod, _IOIteratorNext, _IOObjectRelease, _IOServiceClose, _IOServiceGetMatchingService, _IOServiceGetMatchingServices, _IOServiceMatching, _IOServiceOpen, _kIOMainPortDefault ]
 ...

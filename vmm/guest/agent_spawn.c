@@ -259,6 +259,19 @@ static int make_pipe(int p[2])
 #endif
 }
 
+int agent_fixed;
+#ifdef __APPLE__
+/* What debuggers ask for: the program and all that it starts get the addresses in their files, not ones drawn anew for each start. */
+#define FIXED_ADDRESSES 0x0100
+
+static void exec_fixed(const struct spawn_req *r)
+{
+	posix_spawnattr_t at;
+	if (!(errno = posix_spawnattr_init(&at)) && !(errno = posix_spawnattr_setflags(&at, POSIX_SPAWN_SETEXEC | FIXED_ADDRESSES)))
+		errno = posix_spawn(NULL, r->path, NULL, &at, r->argv, r->envp);
+}
+#endif
+
 #if !UVM_OLD
 /* posix_spawn doesn't copy our address space, which counts for more on macOS
  * and in a VM; it can't change user or, on XNU (which handles SETSID after the
@@ -278,7 +291,7 @@ static int spawn_direct(const struct spawn_req *r, const int fds[3], pid_t *pid)
 		return err;
 	}
 #ifdef __APPLE__
-	flags |= POSIX_SPAWN_CLOEXEC_DEFAULT;
+	flags |= POSIX_SPAWN_CLOEXEC_DEFAULT | (agent_fixed ? FIXED_ADDRESSES : 0);
 #endif
 	sigemptyset(&none);
 	sigfillset(&all);
@@ -332,6 +345,11 @@ static void in_child(const struct spawn_req *r, const int fds[3], int report, in
 		sigaction(s, &dfl, NULL);
 	sigemptyset(&none);
 	sigprocmask(SIG_SETMASK, &none, NULL);
+#ifdef __APPLE__
+	if (agent_fixed)
+		exec_fixed(r);
+	else
+#endif
 	execve(r->path, r->argv, r->envp);
 fail:;
 	int e = errno;

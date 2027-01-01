@@ -14,6 +14,7 @@
  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
  *   uvm.clock=MS     the time at the VM's start, in milliseconds since 1970, for a kernel that didn't wait for its clock
  *   uvm.line=DEVICE  the agent has no vsock and serves this device, or "disk" (agent_line.c)
+ *   uvm.aslr=0       commands, and what they start, get the same addresses each time (weakens a protection)
  *   uvm.launchd=1    hand process 1 over to Apple's launchd as soon as our services run
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
@@ -398,7 +399,7 @@ static void fill_data(void)
 
 static struct service {
 	int (*run)(int, char **);
-	char *argv[10];
+	char *argv[14];
 	bool enabled, once;
 	pid_t pid;
 	uint64_t started, wait_until;
@@ -722,6 +723,8 @@ int init_main(int argc, char **argv)
 	in_parts = signature_in_parts();
 	if (in_parts && on("uvm.hold", true))
 		add_arg(&services[AGENT], "--signature");
+	if (!on("uvm.aslr", true))
+		add_arg(&services[AGENT], "--fixed-addresses");
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
 	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;

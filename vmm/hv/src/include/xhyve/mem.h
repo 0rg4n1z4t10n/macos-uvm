@@ -28,8 +28,12 @@
 
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <xhyve/support/linker_set.h>
+
+struct vie;
+struct vm_guest_paging;
 
 typedef int (*mem_func_t)(int vcpu, int dir, uint64_t addr, int size,
 	uint64_t *val, void *arg1, long arg2);
@@ -53,6 +57,7 @@ void init_mem(void);
 int emulate_mem(int vcpu, uint64_t paddr, struct vie *vie,
 	struct vm_guest_paging *paging);
 
+int access_mem(int vcpu, uint64_t paddr, bool write, int size, uint64_t *val);
 int register_mem(struct mem_range *memp);
 int register_mem_fallback(struct mem_range *memp);
 int unregister_mem(struct mem_range *memp);

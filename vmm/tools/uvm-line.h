@@ -359,10 +359,13 @@ line_exchange(struct line_bridge *l)
 	return (moved);
 }
 
-/* DIR/line.img anew. */
+/* DIR/line.img anew, with a table of partitions behind the magic: one, of the kind Apple_Boot, which macOS neither mounts nor shows. Of a disk that
+ * holds nothing it knows, a desktop would ask what to do with it. */
 static int
 line_make(const char *dir)
 {
+	const uint32_t from = LINE_BLOCK / 512, count = LINE_SIZE / 512 - from;
+	uint8_t first[512] = LINE_MAGIC, kind[] = {0, 254, 255, 255, 0xab, 254, 255, 255};
 	char path[1200], with[1200];
 	int fd;
 
@@ -371,7 +374,11 @@ line_make(const char *dir)
 	unlink(with);
 	if ((fd = open(with, O_RDWR | O_CREAT | O_EXCL, 0600)) < 0)
 		return (-1);
-	int bad = write(fd, LINE_MAGIC, sizeof(LINE_MAGIC) - 1) != sizeof(LINE_MAGIC) - 1 || ftruncate(fd, LINE_SIZE) != 0;
+	memcpy(first + 446, kind, sizeof(kind));
+	for (int i = 0; i < 4; i++)
+		first[454 + i] = (uint8_t)(from >> 8 * i), first[458 + i] = (uint8_t)(count >> 8 * i);
+	first[510] = 0x55, first[511] = 0xaa;
+	int bad = write(fd, first, sizeof(first)) != (ssize_t)sizeof(first) || ftruncate(fd, LINE_SIZE) != 0;
 	close(fd);
 	return (bad || rename(with, path) != 0 ? -1 : 0);
 }

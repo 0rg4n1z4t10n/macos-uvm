@@ -1,0 +1,61 @@
+mkdir /usr/local/uvm/apple
+for job in com.apple.install.cd com.apple.InstallerProgress; do mv "/System/Library/LaunchDaemons/$job.plist" /usr/local/uvm/apple/; done
+cp -p /etc/rc.cdrom /usr/local/uvm/apple/
+cat > /etc/rc.cdrom << 'RC'
+#!/bin/sh
+# Apple's makes 25 small RAM disks over the folders that programs write to, as its disk is read-only. Ours is a copy that may be written.
+mount -uw /
+launchctl setenv __OSINSTALL_ENVIRONMENT 1
+launchctl setenv CI_DEFAULT_OPENCL_USAGE 0
+touch /var/run/rc.cdrom.done
+launchctl load -D system
+sleep 9999999
+RC
+part 5 /usr/local/uvm/uvm-show
+# As Apple's /etc/rc.install does, which doesn't run here: a keychain for root, from 10.14 on also one for the system. The programs of a recovery run in
+# the session of the system, where only the second counts: without it Safari of 10.13 stops at a question. A job of its own, as rc.cdrom above doesn't get
+# past its last launchctl.
+cat > /usr/local/uvm/keychain << 'KEYCHAIN'
+sed -n '/^# Add and unlock a .*keychain/,/^$/p' /etc/rc.install | sh
+k=/Library/Keychains/System.keychain
+[ -e $k ] || { /usr/bin/security create-keychain -p '' $k; /usr/bin/security unlock-keychain -p '' $k; }
+touch /private/var/tmp/uvm-keychain
+KEYCHAIN
+cat > /System/Library/LaunchDaemons/uvm.keychain.plist << 'JOB'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Label</key><string>uvm.keychain</string><key>ProgramArguments</key><array><string>/bin/sh</string><string>/usr/local/uvm/keychain</string></array>
+<key>EnvironmentVariables</key><dict><key>HOME</key><string>/var/root</string></dict><key>RunAtLoad</key><true/><key>LaunchOnlyOnce</key><true/></dict></plist>
+JOB
+chmod 644 /System/Library/LaunchDaemons/uvm.keychain.plist
+# 10.13 and 10.14 tell a recovery by a disk that can't be written, so theirs stays so, and /private/var goes into memory. The mount that changes nothing gives the
+# disk its name: a power driver (X86PlatformPlugin) looks for it by that name, and where there is none it never lets go of the top folder. 10.14 then waits for it for good at its end.
+case $(sw_vers -productVersion) in 10.1[34]*)
+  part 4 /usr/local/uvm/var-in-memory
+  . /usr/local/uvm/var-in-memory
+  sed -i '' 's|^mount -uw /$|mount -ur /; . /etc/uvm-var.sh; RAMDisk /Volumes 1024; RAMDisk /System/Installation 1024|' /etc/rc.cdrom
+  sed -n 3p /etc/rc.cdrom ;;
+esac
+mkdir -p /var/log/dm /var/root/Library/Keychains /var/root/Library/Containers /var/tmp/RecoveryTemp /var/tmp/InstallerCookies /var/tmp/OSISPredicateUpdateProductTemp
+mkdir -p -m 1777 /var/db/mds
+# 10.13's window server waits until no driver is busy, and this one waits 5 s for the driver of a chip that isn't there. run.sh takes both out of the kernel file, this keeps the
+# loader of drivers from starting them.
+case $(sw_vers -productVersion) in 10.13*)
+  for f in IOBluetoothFamily.kext IOPlatformPluginFamily.kext/Contents/PlugIns/ACPI_SMC_PlatformPlugin.kext; do
+    sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' /System/Library/Extensions/$f/Contents/Info.plist
+  done
+  # The driver pmtelemetry as it came with these two releases writes past the end of its memory in this VM, and the kernel stops.
+  case $(sw_vers -productVersion) in 10.13.[23]) sed -i '' 's/<key>IOKitPersonalities</<key>XOKitPersonalities</' /System/Library/Extensions/pmtelemetry.kext/Contents/Info.plist ;; esac
+  touch /System/Library/Extensions ;;
+esac
+/usr/sbin/kextcache -system-caches || echo "kextcache: $?"
+ls -lR /System/Library/Caches || true
+# Services that start by themselves and that no window asks for: push messages, Find My, Bluetooth, Wi-Fi's firmware, a web filter, the installer's log, the
+# time from the network, the Touch Bar, two keepers of keys for chips that a VM doesn't have, FileVault's login window.
+cd /System/Library/LaunchDaemons
+for job in com.apple.apsd com.apple.icloud.findmydeviced com.apple.findmydeviced com.apple.bluetoothd com.apple.wifiFirmwareLoader com.apple.webcontentfilter.dns \
+  com.apple.installer.instlogd org.ntp.sntp com.apple.dfrRecoveryd com.apple.mobile.keybagd com.apple.xartstorageremoted com.apple.efilogin-helper; do
+  [ -e "$job.plist" ] && mv "$job.plist" /usr/local/uvm/apple/ && echo "out: $job" || echo "no file for $job"
+done
+cd /
+return

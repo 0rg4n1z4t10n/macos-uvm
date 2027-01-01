@@ -5,6 +5,7 @@
  */
 #include <fcntl.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,6 +39,7 @@ void uvm_mark(const char *name) { (void)name; }
 uint64_t uvm_host_tsc_hz(void) { return 2000000000; }
 /* A kernel kept from an earlier start (ready.c) isn't what is tried here. */
 int ready_path(void) { return 0; }
+bool fbuf_screen(uint64_t *address, uint32_t *width, uint32_t *height) { (void)address, (void)width, (void)height; return false; }
 int ready_map(void) { return 0; }
 void ready_save(void) {}
 

@@ -59,9 +59,20 @@ static NSString *list_file(blob kernel) {
     return kernel.data && list_name(kernel, name) ? in_cache(@(name)) : nil;
 }
 
+#define PLACES 16 /* words of kernel-places.raw before the key calls */
+#define PLACED 24 /* goes up with every change to what the prepared kernel holds or to these words */
+#define PLACED_WORD (0x75760000 | PLACED) /* the last of them. No earlier uvm wrote it, and no place in a kernel is that large */
+
+bool kernel_prepared(void) {
+    blob words = map_file(@"kernel-places.raw");
+    bool is = words.len >= 4 * PLACES && ((const uint32_t *)words.data)[PLACES - 1] == PLACED_WORD && !access(in_cache(@"kernel-placed.raw").fileSystemRepresentation, R_OK);
+    if (words.data) munmap((void *)words.data, words.len);
+    return is;
+}
+
 static int kernel_make(void);
 int prepare_kernel(void) {
-    NSString *kind = [NSString stringWithFormat:@"places 23 %s%s%s", getenv("UVM_SPARE") ?: "", getenv("UVM_SIGNATURES") ?: "", getenv("UVM_OWN_REGISTERS") ? " own" : getenv("UVM_ORDER_EACH_TIME") ? " each" : ""];
+    NSString *kind = [NSString stringWithFormat:@"places %d %s%s%s", PLACED, getenv("UVM_SPARE") ?: "", getenv("UVM_SIGNATURES") ?: "", getenv("UVM_OWN_REGISTERS") ? " own" : getenv("UVM_ORDER_EACH_TIME") ? " each" : ""];
     NSMutableArray *files = [@[own_file()] mutableCopy];
     for (NSString *n in @[@"kernel.raw", @"devicetree.raw", @"trustcache.raw", @"ramdisk.raw", @"kernel-placed.raw", @"kernel-places.raw"]) [files addObject:in_cache(n)];
     NSString *list = list_file(map_file(@"kernel.raw"));
@@ -100,7 +111,6 @@ static void intel_programs(uint8_t *ram, const boot_layout *l) {
     without_own_registers(ram, l);
 }
 
-#define PLACES 15 /* words of kernel-places.raw before the key calls */
 static int kernel_make(void) {
     machine m = plain_machine(1);
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
@@ -134,6 +144,7 @@ static int kernel_make(void) {
     for (int i = 0; i < 2; i++) places[11 + i] = l.console_va[i] ? (uint32_t)(l.console_va[i] - l.kc_va) : 0;
     places[13] = l.clock_va ? (uint32_t)(l.clock_va - l.kc_va) : 0;
     places[14] = l.counted_va ? (uint32_t)(l.counted_va - l.kc_va) : 0;
+    places[PLACES - 1] = PLACED_WORD;
     for (int i = 0; i < l.nsites; i++) places[PLACES + i] = (uint32_t)(l.site_va[i] - l.kc_va);
     NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
     BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
