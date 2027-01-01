@@ -148,9 +148,32 @@ fv2(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f)
 	return (s);
 }
 
+/* OpenCore's reader of pictures knows only the plain size. Diagnostics asks for the double one of files that are drawn at it already. */
+static EFI_GUID pictures = {0x0DFCE9F6, 0xC4E3, 0x45EE, {0xA0, 0x6A, 0xA8, 0x61, 0x3B, 0x98, 0xA5, 0x07}};
+typedef EFIAPI EFI_STATUS (*picture_call)(void *from, UINTN n, void *a, void *b);
+static picture_call picture_size, picture_pixels;
+
+static EFIAPI EFI_STATUS
+any_size(void *from, UINTN n, UINTN scale, void *w, void *h)
+{
+	EFI_STATUS s = picture_size(from, n, w, h);
+	say(L"TRACE picture of %d bytes at %d: %r, %d by %d", n, scale, s, s ? 0 : *(UINT32 *)w, s ? 0 : *(UINT32 *)h);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+any_pixels(void *from, UINTN n, UINTN scale, void *to, void *size)
+{
+	return (picture_pixels(from, n, to, size));
+}
+
 static void
 watch(EFI_GUID *g, void *i)
 {
+	if (!CompareMem(g, &pictures, sizeof *g)) {
+		void **p = i;
+		picture_size = p[3], picture_pixels = p[4], p[5] = any_size, p[6] = any_pixels;
+	}
 	if (!CompareMem(g, &gEfiSimpleFileSystemProtocolGuid, sizeof *g)) {
 		EFI_FILE_IO_INTERFACE *v = i;
 		if ((void *)v->OpenVolume != (void *)mounted)

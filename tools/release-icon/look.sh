@@ -1,9 +1,6 @@
 #!/bin/bash
-# look.sh VERSION: names, sizes and pixel sizes of what may be the release's own icon in its recovery system. Shows no picture.
+# look.sh VERSION[-BUILD] x86_64|arm64: what a release's recovery system holds as its own icon: names, formats, sizes, and where the two kinds differ. Shows no picture.
 set -uo pipefail
-python3 tools/apple-index/fetch.py "$1" recovery /tmp/b.dmg || exit 1
-cd /tmp; 7z l b.dmg | tail -3
-7z x -y -ob b.dmg > /dev/null 2>&1; for v in $(find b -maxdepth 2 -type f \( -name '*.hfs' -o -name '*.apfs' \)); do 7z x -y -o"$v.d" "$v" > /dev/null 2>&1; done
-cd b; echo "APPS $1"; find . -name '*.app' -maxdepth 6 | grep -iE 'install|about|util' | head -20
-echo "NAMES $1"; find . \( -iname '*InstallAssistant*' -o -iname 'ProductPageIcon*' -o -iname '*SystemLogo*' -o -iname '*OSLogo*' -o -iname '*macos*icon*' -o -iname '*osx*.icns' -o -iname '*release*icon*' \) -not -type d | head -40 | while read -r f; do stat -c '%s %n' "$f"; done
-echo "ICNS $1"; find . \( -path '*Install*' -o -path '*About*' -o -path '*CDIS*' -o -path '*Setup*' -o -path '*Startup*' -o -path '*Language*' \) \( -name '*.icns' -o -name 'Assets.car' -o -name '*.tif*' -o -name '*.heic' \) -not -type d | head -60 | while read -r f; do stat -c '%s %n' "$f"; done
+python3 tools/release-icon/arm.py "$1" /tmp/b.dmg "$2" || exit 1
+mkdir /tmp/b; cd /tmp/b; 7z x -y -o. ../b.dmg > /dev/null 2>&1; for v in $(find . -maxdepth 2 -type f \( -name '*.hfs' -o -name '*.apfs' \)); do 7z x -y -o"$v.d" "$v" > /dev/null 2>&1; done
+find . -maxdepth 4 -name 'Install *.app' | while read -r a; do echo "APP $1 $2 ${a#./}"; python3 -I "$OLDPWD/tools/release-icon/sizes.py" "$a/Contents"; done
