@@ -1,11 +1,11 @@
 name: Apple silicon boot test
 
 # Changing arm64-boot-test/app/release builds the app, on Linux. Changing arm64-boot-test/app/mac-check has a Mac check that app too. Changing arm64-boot-test/rig/start opens one session that checks the
-# loader under emulation and picks up later commits by itself.
+# loader under emulation and picks up later commits by itself. Changing VERSION builds the app of that release as release.yml will, on Linux.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
+    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**, VERSION, arm64-boot-test/app/preview.md]
 
 permissions:
   contents: read
@@ -63,6 +63,8 @@ jobs:
       app: ${{ steps.c.outputs.app }}
       check: ${{ steps.c.outputs.check }}
       rig: ${{ steps.c.outputs.rig }}
+      preview: ${{ steps.c.outputs.preview }}
+      release: ${{ steps.c.outputs.release }}
       rig_on: ${{ steps.c.outputs.rig_on }}
       version: ${{ steps.c.outputs.version }}
     steps:
@@ -75,6 +77,8 @@ jobs:
           echo "app=$(grep -cxE 'arm64-boot-test/(app/release|app/mac-check|linux/.*)' <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "check=$(grep -cx arm64-boot-test/app/mac-check <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "version=$(cat arm64-boot-test/app/release)" >> "$GITHUB_OUTPUT"
+          echo "preview=$(grep -cxE 'VERSION|arm64-boot-test/app/preview.md' <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "release=$(tr -d ' \n' < VERSION)" >> "$GITHUB_OUTPUT"
           echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
           echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
 
@@ -94,6 +98,14 @@ jobs:
     uses: ./.github/workflows/apple-silicon-app.yml
     with:
       version: ${{ needs.parts.outputs.version }}
+
+  preview:
+    needs: parts
+    if: needs.parts.outputs.preview != '0'
+    uses: ./.github/workflows/apple-silicon-app.yml
+    with:
+      version: ${{ needs.parts.outputs.release }}
+      preview: true
 
   report:
     needs: [parts, app, turn]

@@ -1,11 +1,9 @@
 # uvm Preview, for Apple silicon
 
-Starts macOS in a small virtual machine on Hypervisor.framework and shows its apps in windows of your Mac: Terminal, Calculator, Disk Utility, Startup Disk, RepairAssistant,
-recovery's Web Browser, or Safari. It's a preview of what `uvm` will do on Apple silicon Macs, as an app of its own: it doesn't use uvm's images, and uvm doesn't need it.
-Needs macOS 15.4 or later.
+Starts macOS in small virtual machines on Hypervisor.framework and shows their apps in windows of your Mac: the Recovery of 11.0.1 to 27.3.1, one app at a time, and for some versions all of macOS. It's a preview of what
+`uvm` will do on Apple silicon Macs, as an app of its own: it doesn't use uvm's images, and uvm doesn't need it. Needs macOS 15.4 or later.
 
-The VM's system is Apple's own recovery system of macOS 27.3.1 with a first process of ours, and it starts about 40 of its 240 background services. A command inside it answers about
-0.2 s after the start on an M5 Max. An app's window takes a few seconds.
+On an M5 Max a command inside a Recovery answers about 0.1 to 0.2 s after the start. Terminal shows its window about a second after the click, from the second start on.
 
 ## Install
 
@@ -18,29 +16,30 @@ bash "/Volumes/uvm Preview VERSION/sign.sh" "Developer ID Application: …"
 
 ## Use
 
-- **Open in the VM** opens one app. Its menus are in the Mac's menu bar while it's in front, and its Dock icon lists its windows. The item in the menu bar switches between the app's windows and the
-  VM's whole screen.
+- **Pick a version** at the left, Recovery or Full, then an app or the desktop, and press **Start**. Before anything is downloaded, a question names the size. Several can run at once.
+- **Full** was made and started so far in 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6 and 12.6.1. Its user is `tester`, with the password `uvm-tester`. For 27.3.1 an app can also start alone, much sooner, with "Fast, on Recovery's start".
+- **macOS 11 draws on the graphics card.** 11.0.1 to 11.3.1 take macOS 11.4's graphics drivers for that, so they aren't that macOS alone. The tick "On the graphics card" turns it off.
+- **Automatic Tests…** starts the versions you pick by itself, opens their apps and says which draw and end. **Save Results…** gives one file to pass on.
+- **macOS 10.7 to 10.15**, for Intel Macs, runs in these tests only. It needs the file `smc-keys` in the app's folder, with two values that an Intel Mac gives its macOS. The app neither brings nor makes it, and without it these
+  versions are greyed out.
 - **Test Drawing** checks the pictures that the VM draws, and **Time Starts** measures many starts. Both print a report that you can copy.
-- **Stop** ends the VM. It also ends when you quit the app inside, or after 20 minutes.
-- **Remove Files** deletes everything that it keeps on the Mac.
+- **Stop** ends a VM. **Delete** takes one version's files away, **Remove Files** everything that the app keeps.
 
 ## What it does on the Mac
 
-- **Downloads:** 1.7 GB from Apple's server, once, read out of Apple's restore image for macOS 27.3.1, and the recovery system's key. Safari and Calculator take 2.5 GB more. Nothing before you press a button.
-- **Disk:** about 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, and 7.9 GB more with Safari or Calculator, which need 20 GB free while their disks are made.
+- **Downloads:** 1.7 GB from Apple's server for the first start, and the recovery system's key. Another version's Recovery takes 0.5 to 1.7 GB, a full macOS up to 17 GB, Safari and Calculator of 27.3.1 2.5 GB more. Nothing before you press a button.
+- **Disk:** about 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, 4 to 6 GB for each further Recovery, 14 to 20 GB for a full macOS, which needs about 26 GB while it's made. 16 GB of the disk stay free, 35 GB during the automatic tests.
+- **Memory:** up to 8 GB for each VM.
 - **Permissions:** none, no administrator password, and no change to the Mac's settings.
-- **Network:** the VM reaches the internet through a small router inside the app, but neither this Mac nor its local network. Nothing is uploaded.
-- **Files:** the VM sees none of this Mac's but a copy of its Calculator. What it writes is gone when it ends.
-- **Clipboard** (new, hardly tested): text that you copy goes into the VM only when you paste there, and what you copy there comes to the Mac. **Share Clipboard** in the VM menu switches that off.
+- **Network:** the VM reaches the internet through a small router inside the app, but neither this Mac nor its local network. For a full macOS 13 or later Apple's signing service is asked once, with a made-up number and nothing of your Mac. Nothing else is sent.
+- **Files:** the VM sees none of this Mac's but a copy of its Calculator. What it writes in a Recovery is gone when it ends.
+- **Clipboard:** text that you copy goes into the VM only when you paste there, and what you copy there comes to the Mac. **Share Clipboard** in the VM menu switches that off.
 - **Protection:** some of macOS's own checks are off inside the VM, for speed. None of the Mac's are. The list, with how to have each one back, is in
   [docs/apple-silicon/decisions.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/master/docs/apple-silicon/decisions.md).
 
 ## Known faults
 
-- In full screen, a new tab or a change of tabs leaves it, Return to Default Size stretches the picture, and other windows can show the full screen's picture.
-- Cmd+` and a window picked in Mission Control don't bring that window to the front in the VM.
-- In the VM's whole screen its menu bar shows but doesn't open.
-- The Mac's Dock has one icon for the VM and not one for each app in it.
-- Its Dock icon is a drawn blank one in the whole screen.
-- Arrow keys have stopped working in Terminal once, for a while.
-- No sound, no apps from the App Store, no iOS apps and no Intel programs in the VM yet.
+- Messages and Wireless Diagnostics of 27.3.1 show nothing. At times the Apple logo of the full 27.3.1 stays for up to 22 s.
+- The whole Recovery stops at its page "Activate Mac". Its apps open one by one.
+- No sound, no Apple account, no apps from the App Store and no iOS apps in the VM.
+- The rest: [docs/apple-silicon/broken.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/master/docs/apple-silicon/broken.md).
