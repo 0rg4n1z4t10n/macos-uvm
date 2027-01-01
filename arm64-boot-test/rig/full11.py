@@ -75,7 +75,7 @@ for a, p in names.items():
         if kind == 0x19:
             for s in range(struct.unpack_from("<I", h, q + 64)[0]):
                 sect = h[q + 72 + 80 * s:q + 152 + 80 * s]
-                if sect[:16].rstrip(b"\0") == in (b"__cstring", b"__oslogstring", b"__const"):
+                if sect[:16].rstrip(b"\0") in (b"__cstring", b"__oslogstring", b"__const"):
                     v, z = struct.unpack_from("<2Q", sect, 32)
                     said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if re.search(rb"^.?/(System|Library)|undle|Extensions|^%@/|^%s/", t)}
                     print("  ", name, sect[:16].rstrip(b"\0").decode(), sorted(t[:90] for t in said)[:40])
