@@ -49,28 +49,40 @@ first(EFI_GUID *g, BOOLEAN bad)
 }
 
 static EFI_GUID volume = {0x389F751F, 0x1838, 0x4388, {0x83, 0x90, 0xCD, 0x81, 0x54, 0xBD, 0x27, 0xF8}};
-static EFI_FILE_OPEN file_open;
-static EFI_VOLUME_OPEN volume_open;
+
+/* Each file system has calls of its own, so what was there before is kept by the thing that it belongs to. */
+static struct { void *of, *was; } kept[2000];
+
+static void **
+before(void *of)
+{
+	UINTN i = 0;
+	while (i < 1999 && kept[i].of && kept[i].of != of)
+		i++;
+	kept[i].of = of;
+	return (&kept[i].was);
+}
+
 typedef EFIAPI EFI_STATUS (*fv_call)(void *, void *, UINTN, UINTN, UINTN, UINTN, UINTN);
 static fv_call fv_old[6];
 
 static EFIAPI EFI_STATUS
 opened(EFI_FILE *f, EFI_FILE **n, CHAR16 *name, UINT64 mode, UINT64 attributes)
 {
-	EFI_STATUS s = file_open(f, n, name, mode, attributes);
+	EFI_STATUS s = ((EFI_FILE_OPEN)*before(f))(f, n, name, mode, attributes);
 	say(L"TRACE file %s %r", name, s);
-	if (!s)
-		(*n)->Open = (void *)opened;
+	if (!s && (void *)(*n)->Open != (void *)opened)
+		*before(*n) = (*n)->Open, (*n)->Open = (void *)opened;
 	return (s);
 }
 
 static EFIAPI EFI_STATUS
 mounted(EFI_FILE_IO_INTERFACE *v, EFI_FILE **root)
 {
-	EFI_STATUS s = volume_open(v, root);
+	EFI_STATUS s = ((EFI_VOLUME_OPEN)*before(v))(v, root);
 	say(L"TRACE volume %r", s);
 	if (!s && (void *)(*root)->Open != (void *)opened)
-		file_open = (*root)->Open, (*root)->Open = (void *)opened;
+		*before(*root) = (*root)->Open, (*root)->Open = (void *)opened;
 	return (s);
 }
 
@@ -92,7 +104,7 @@ watch(EFI_GUID *g, void *i)
 	if (!CompareMem(g, &gEfiSimpleFileSystemProtocolGuid, sizeof *g)) {
 		EFI_FILE_IO_INTERFACE *v = i;
 		if ((void *)v->OpenVolume != (void *)mounted)
-			volume_open = v->OpenVolume, v->OpenVolume = (void *)mounted;
+			*before(v) = v->OpenVolume, v->OpenVolume = (void *)mounted;
 	} else if (!CompareMem(g, &volume, sizeof *g)) {
 		fv_call *f = i;
 		if (f[0] != fv0) {

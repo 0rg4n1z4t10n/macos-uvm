@@ -16,6 +16,7 @@ import plistlib
 import re
 import secrets
 import ssl
+import struct
 import subprocess
 import sys
 import time
@@ -59,9 +60,9 @@ def ask(url, data=None, headers=None, method=None, timeout=60, tries=4):
         time.sleep(2 ** n)
 
 
-def get(url, **more):
+def get(url, expect=200, **more):
     code, _, body = ask(url, **more)
-    if code != 200:
+    if code != expect:
         raise OSError("%s: HTTP %d" % (url, code))
     return body
 
@@ -154,6 +155,48 @@ def updates():
             e["for"] |= set(r["SupportedDevices"])
             e["until"] = r["ExpirationDate"]
     return list(found.values())
+
+
+def table(address):
+    """The names in a zip file on Apple's server, with place and packed size, from its end alone."""
+    def part(start, length):
+        return get(address, headers={"Range": "bytes=%d-%d" % (start, start + length - 1)}, expect=206)
+    total = size_of(address)
+    tail = part(total - 70000, 70000)
+    at = tail.rfind(b"PK\x05\x06")
+    size, start = struct.unpack("<II", tail[at + 12:at + 20])
+    wide = tail.rfind(b"PK\x06\x07", 0, at)
+    if wide >= 0 and 0xFFFFFFFF in (size, start):
+        size, start = struct.unpack("<QQ", part(struct.unpack("<Q", tail[wide + 8:wide + 16])[0], 56)[40:56])
+    listing, found, p = part(start, size), {}, 0
+    while listing[p:p + 4] == b"PK\x01\x02":
+        packed, full, n, extra, note, offset = struct.unpack("<20xIIHHH8xI", listing[p:p + 46])
+        name, rest = listing[p + 46:p + 46 + n].decode(), listing[p + 46 + n:p + 46 + n + extra]
+        while len(rest) >= 4:
+            kind, length = struct.unpack("<HH", rest[:4])
+            if kind == 1:
+                more = [x for x, in struct.iter_unpack("<Q", rest[4:4 + length // 8 * 8])]
+                full, packed, offset = (more.pop(0) if v == 0xFFFFFFFF else v for v in (full, packed, offset))
+            rest = rest[4 + length:]
+        found[name] = (offset, packed)
+        p += 46 + n + extra + note
+    return found
+
+
+def holds(entries):
+    """A whole update since macOS 11 has the recovery systems of both kinds of Mac and Apple Diagnostics in it, each at a place that can be downloaded alone."""
+    wanted = {"AssetData/Restore/BaseSystem.dmg": "recovery x86_64", "AssetData/payloadv2/basesystem_patches/x86_64BaseSystem.dmg": "recovery x86_64", "AssetData/payloadv2/basesystem_patches/arm64eBaseSystem.dmg": "recovery arm64",
+              "AssetData/boot/Firmware/arm64eBaseSystem.dmg": "recovery arm64", "AssetData/Restore/AppleDiagnostics.dmg": "diagnostics"}
+
+    def one(e):
+        try:
+            files = table(e["address"])
+        except (OSError, struct.error) as x:
+            trouble.append("%s: %r" % (e["address"], x))
+            return
+        e["holds"] = {wanted[n]: [n, *files[n]] for n in wanted if n in files}
+    with ThreadPoolExecutor(12) as pool:
+        list(pool.map(one, entries))
 
 
 def boards_of(text):
@@ -364,7 +407,7 @@ def order(e):
 def write(path, entries, now):
     """Models that several files share are written once."""
     sets = {}
-    keys = ["kind", "os", "version", "build", "date", "address", "bytes", "sha1", "sha256", "digest", "pieces", "product", "page", "ask", "until", "signed", "offered", "from", "for"]
+    keys = ["kind", "os", "version", "build", "date", "address", "bytes", "sha1", "sha256", "digest", "holds", "pieces", "product", "page", "ask", "until", "signed", "offered", "from", "for"]
     lines = []
     for e in sorted(entries, key=order, reverse=True):
         e["for"] = sets.setdefault(tuple(sorted(e["for"])), len(sets))
@@ -444,6 +487,10 @@ def main():
         for k in ("version", "build", "sha256"):
             if not e.get(k) and known.get(e["address"], {}).get(k):
                 e[k] = known[e["address"]][k]
+    for e in macs:
+        if "holds" in known.get(e["address"], {}):
+            e["holds"] = known[e["address"]]["holds"]
+    holds([e for e in macs if e["kind"] == "update" and e.get("offered") and "holds" not in e])
     if a.images:
         folder = pathlib.Path(a.images)
         folder.mkdir(parents=True, exist_ok=True)
@@ -464,6 +511,8 @@ def main():
             list(pool.map(read, images))
     write(a.out, macs, now)
     summary(macs)
+    for what in ("recovery x86_64", "recovery arm64", "diagnostics"):
+        print("in whole updates: %s of %s" % (what, ", ".join("%s %s" % (e["version"], e["build"]) for e in sorted(macs, key=order) if what in e.get("holds", {}))))
 
     if a.devices:
         lists.clear()

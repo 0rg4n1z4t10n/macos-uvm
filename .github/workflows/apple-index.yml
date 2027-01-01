@@ -23,9 +23,3 @@ jobs:
           ls -l *s.json; echo LIST; xz -9c macs.json | base64 -w 3000; echo END
       - uses: actions/upload-artifact@v4
         with: {name: apple-index, path: '*s.json'}
-  inside:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 tools/apple-index/inside.py
