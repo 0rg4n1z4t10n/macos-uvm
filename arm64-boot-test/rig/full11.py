@@ -6,9 +6,11 @@ import os
 import re
 import struct
 import sys
+import time
 
 import card
 
+began = time.time()
 c, im, vol = card.c, *card.volume(card.version)
 m = __import__("plistlib").loads(im.file("BuildManifest.plist"))
 one = next(i for i in m["BuildIdentities"] if i["Info"]["DeviceClass"] == "j274ap" and i["Info"]["RestoreBehavior"] == "Erase")
@@ -26,7 +28,7 @@ tools = "/System/Library/Filesystems/apfs.fs/Contents/Resources/"
 for f in (tools + "newfs_apfs", tools + "apfs_sealvolume", "/usr/sbin/mtree", "/sbin/newfs_apfs"):
     for name, v in (("restore disk", own), ("system", vol.value)):
         n = c.volume_copy(ctypes.c_void_p(v), f.encode(), b"/tmp/one/file") if v else None
-        print("  ", f, "on the", name, n)
+        print("  ", f, "on the", name, n, "after %.0f s" % (time.time() - began))
 
 f = ctypes.c_void_p(c.volume_file_open(vol, card.CACHE.encode()))
 

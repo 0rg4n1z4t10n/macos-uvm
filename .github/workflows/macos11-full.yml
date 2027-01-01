@@ -13,6 +13,9 @@ jobs:
   parts:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: {version: [11.0.1, 11.2.3, 11.3, 11.4, "11.6"]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -21,4 +24,4 @@ jobs:
       - run: |
           cd arm64-boot-test && echo 'int aes_crypt(void) { return 0; }' > /tmp/unused.c
           clang -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -o /tmp/card.so old/card.c old/lift.c old/corners.c old/fetch/udif.c old/fetch/lzvn.c src/pieces.c /tmp/unused.c -lcrypto
-          for v in 11.0.1 11.2.3 11.3 11.4 11.6; do python3 -u rig/full11.py $v /tmp/card.so ../versions/compat /tmp 2>&1 | tail -20; done
+          time python3 -u rig/full11.py ${{ matrix.version }} /tmp/card.so ../versions/compat /tmp
