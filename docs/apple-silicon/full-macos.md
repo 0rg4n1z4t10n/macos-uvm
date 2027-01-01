@@ -254,6 +254,35 @@ Five to ten starts each in turns, 27.3.1, eight processors, load 2 to 5, 29 Dece
 - The window and its picture come together (29 December, card's pictures counted every 0.02 s). The 0.9 s that stood here came from pictures counted twice a second and from another clock.
 - The first start of an app has the window server translate 59 to 81 small drawing programs, 0.34 s of work beside the start. They stay on the user's disk after that. With them there the picture isn't sooner.
 
+## Without a window: four services that can stay out
+
+1 January 2027. **Written and checked on Linux, not started on a Mac yet.** The idea comes from the list of files of Apple's server system 27.2.1, a cut-down iOS, which runs programs without these four. That macOS does too is our guess, and the trial below is there to find out.
+
+Recovery's start without a window gains nothing from it: it never starts Apple's `launchd`, so none of the four runs there.
+
+`uvm-boot-test full run VERSION COMMAND` starts a full system without a window and without a login, runs one line of shell as root and ends with its status. All of Apple's services run, unless `UVM_LEAVE_OUT` names some of the four, with commas, or says `all`:
+
+| `UVM_LEAVE_OUT=` | What it does in macOS | What may be lost without it | Apple's job |
+|---|---|---|---|
+| `runningboardd` | keeps account of apps and what they hold: priorities, time in the background, sleep | apps with windows or from Apple's frameworks may not start. Plain programs don't ask it | `com.apple.runningboardd` |
+| `tccd` | asks for and keeps permissions: Documents, Desktop, camera, control of other apps | **a protection.** Nothing can be allowed any more. Most likely macOS refuses what needs a permission, which also hits a build in `Documents` | `com.apple.tccd.system`, and the user's `com.apple.tccd` |
+| `sandboxd` | helps the kernel with sandboxes: writes down what was refused and answers some requests for more | **part of a protection.** The kernel still holds programs in their sandboxes, but reports are missing | `com.apple.sandboxd` |
+| `powerd` | sleep, battery, and what keeps the Mac awake | `caffeinate` and the like get no answer. Shutting down could take longer | `com.apple.powerd` |
+
+Each set has a small disk of its own, made out of the desktop's at its first start, so the normal one never changes. In it `launchctl disable` switches the jobs off. The system volume keeps Apple's seal.
+
+### The trial
+
+`uvm-boot-test full trial VERSION [ROUNDS]` compares six kinds of starts in turns: all services, without each one, and without all four, five starts each. In each it takes the time to the first command, and 30 s later the number of processes, the memory in use, and whether each of the four runs. Then it tries a command, a file of the user's, a file in `Documents`, a sandbox, a disk image, the network's address, a web request, and a build, and measures the shutdown. Crash reports are listed by name. The table goes to `trial.md` in the version's folder, each value to `trial.tsv`.
+
+| Setting | What it's for |
+|---|---|
+| `UVM_TRIAL_COMPILER=FILE` | zig 0.15.2 for Macs with Apple silicon, as PyPI serves it (`ziglang-0.15.2-py3-none-macosx_12_0_arm64.whl`, 93 MB). It goes onto the six disks. macOS has no compiler, so without it the build isn't tried |
+| `UVM_TRIAL_SITE=HOST` | the web request's server, `swscan.apple.com` if unset. In a session of the boot test app only a few of Apple's servers can be reached, so there it may fail in all kinds alike |
+| `UVM_TRIAL_QUIET=SECONDS` | the wait before counting, 30 if unset |
+
+**What decides:** a service can go by default only if all that works with it works without it, and the gain is larger than the spread between equal starts. `tccd` and `sandboxd` are protections, so they stay a choice in any case.
+
 ## 26.6.2: what differs from 27
 
 - **The seal.** The restore disk of 26.6.2 is a small one without the tools. 27.3.1's restore disk does the work, and the volume gets exactly the hash that Apple signs for 26.6.2.

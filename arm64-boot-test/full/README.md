@@ -50,3 +50,7 @@ Measured on an M5 Max, 28 December 2026.
 ## A single app
 
 `full open VERSION APP` opens the app alone, without the desktop, where the version's row in `full.m` says so (27.3.1), and on the desktop elsewhere. The first time makes `alone-4.img` out of the desktop's disk with [one-app](one-app/README.md); the desktop's own disk stays as it is.
+
+## Without a window
+
+`full run VERSION COMMAND` and `full trial VERSION [ROUNDS]` start it without a login and, if `UVM_LEAVE_OUT` says so, without `runningboardd`, `tccd`, `sandboxd` or `powerd` ([full-macos.md](../../docs/apple-silicon/full-macos.md#without-a-window-four-services-that-can-stay-out)). `without.h` is the Mac's side, `without.sh` the VM's. Checked on Linux by `test/without.sh`, not run on a Mac yet.

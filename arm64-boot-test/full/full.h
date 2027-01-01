@@ -11,5 +11,10 @@ int full_parts(NSString *version, NSString *first);
 int full_make(NSString *version, NSString *first);
 /* APP is the path of one app, which then opens on the desktop, or nil. */
 int full_open(NSString *version, NSString *first, NSString *app);
+/* Runs one line of shell in the version without a window and without a login, as root, and ends with its status. UVM_LEAVE_OUT names services of Apple's that launchd then doesn't start:
+ * runningboardd, tccd, sandboxd and powerd, with commas, or all. Unset, all of Apple's run. */
+int full_run(NSString *version, NSString *first, NSString *command);
+/* Compares starts without a window with all services, without each of the four and without all four, ROUNDS starts each. */
+int full_trial(NSString *version, NSString *first, int rounds);
 /* Deletes the version's files, unless a VM uses them. */
 int full_delete(NSString *version, NSString *first);

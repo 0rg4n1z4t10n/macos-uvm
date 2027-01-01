@@ -68,7 +68,7 @@ void save_guest_clock_rate(uint64_t hz) {
 #define CARD_APART "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps MACOS VERSION | delete MACOS VERSION [all] | full get|open|delete MACOS VERSION [APP] | tests FOLDER recovery:MACOS VERSION|full:MACOS VERSION... | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|disk-utility|startup-disk|repair-assistant|calculator|web-browser|safari|whole|app:PATH [MACOS VERSION] | get|apps MACOS VERSION | delete MACOS VERSION [all] | full get|open|delete MACOS VERSION [APP] | full run MACOS VERSION COMMAND | full trial MACOS VERSION [ROUNDS] | tests FOLDER recovery:MACOS VERSION|full:MACOS VERSION... | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
                     "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
                     "       uvm-boot-test tunnel-set-up NAME | tunnel-remove | remote \"PUBLIC KEY\"\n"
@@ -1587,6 +1587,8 @@ int main(int argc, char **argv) {
             if (!strcmp(argv[2], "parts")) return full_parts(@(argv[3]), first);
             if (!strcmp(argv[2], "get")) return full_make(@(argv[3]), first);
             if (!strcmp(argv[2], "open")) return full_open(@(argv[3]), first, argc > 4 ? @(argv[4]) : nil);
+            if (!strcmp(argv[2], "run") && argc == 5) return full_run(@(argv[3]), first, @(argv[4]));
+            if (!strcmp(argv[2], "trial")) return full_trial(@(argv[3]), first, argc > 4 && atoi(argv[4]) > 0 ? atoi(argv[4]) : 5);
             if (!strcmp(argv[2], "delete")) return full_delete(@(argv[3]), first);
         }
         const bool all = argc == 4 && [cmd isEqual:@"delete"] && !strcmp(argv[3], "all");

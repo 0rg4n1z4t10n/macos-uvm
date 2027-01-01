@@ -578,3 +578,5 @@ int full_open(NSString *version, NSString *first, NSString *app) {
     [NSFileManager.defaultManager removeItemAtPath:@(copies) error:nil];
     return up ? 0 : 1;
 }
+
+#include "without.h"

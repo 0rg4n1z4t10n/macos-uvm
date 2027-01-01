@@ -18,7 +18,7 @@ flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -I$out -I$out/guest/vmm/hv/
 # The names of macOS 11's drivers and of the parts to fetch, as text in the program.
 for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "$f"; echo '},'; done > $out/old-lists.inc
 # What runs inside of a full system's VMs, as text in the program.
-{ echo 'one_app() {'; for f in full/quick-login.sh full/one-app/*.sh full/one-app/*.txt; do echo "cat > ${f##*/} << 'END OF FILE'"; cat "$f"; echo 'END OF FILE'; done; echo '}'; cat full/inside.sh; } |
+{ echo 'one_app() {'; for f in full/quick-login.sh full/one-app/*.sh full/one-app/*.txt; do echo "cat > ${f##*/} << 'END OF FILE'"; cat "$f"; echo 'END OF FILE'; done; echo '}'; cat full/inside.sh full/without.sh; } |
   sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' > $out/full-inside.inc
 for f in full/in-recovery/*.{sh,txt,plist}; do echo "{\"${f##*/}\","; sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' "$f"; echo '},'; done > $out/quick.inc
 sed '1,3d; s/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' guest/bundled.txt > $out/bundled.inc
