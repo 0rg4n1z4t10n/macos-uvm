@@ -63,7 +63,9 @@ until pgrep -x Dock > /dev/null && launchctl print gui/501 > /dev/null 2>&1; do 
 exec launchctl asuser 501 /Library/uvm/uvm-window --hands
 H
   chmod 755 d/Library/uvm/*; chown -R root:wheel d/Library/uvm
-  if [ -s card.tar ]; then for f in GPUBundles Extensions; do mkdir -p d/Library/$f && tar -xf card.tar -C d/Library/$f && chown -R root:wheel d/Library/$f || fail "the card's files"; done; fi # the system itself stays as Apple sealed it
+  if [ -s card.tar ]; then # the system itself stays as Apple sealed it. Programs take a card's driver from here only if it's protected like the system
+    b=d/Library/GPUBundles; mkdir -p $b && tar -xf card.tar -C $b && chown -R root:wheel $b && xattr -w com.apple.rootless KernelExtensionManagement $b && chflags -R restricted $b || fail "the card's files"; ls -ldO $b $b/*
+  fi
   cat > $A/dev.uvm.agent.plist << 'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -33,7 +33,7 @@ The words, by build. An address counts only for that build.
 - **The seal** is made by 27.3.1's tools and compared with Apple's hash, as they did for 11.3.
 - **The helper's disk** is one for all of macOS 11. Its container comes from `newfs_apfs` on the system volume just made, run in 27.3.1's recovery, because macOS 11 can't read a container that 27.3.1 made. The volumes in it are still added by 27.3.1.
 - **The user** is made with `dscl`, since `sysadminctl` never ends there.
-- **Before 11.4** the system has no Metal file for the card. It goes to `/Library/GPUBundles` and `/Library/Extensions` on the Data volume, so that the system volume keeps Apple's seal.
+- **Before 11.4** the system has no Metal file for the card. It goes to `/Library/GPUBundles` on the Data volume, so that the system volume keeps Apple's seal. Programs look for a card's driver there and in `/System/Library/Extensions` (`libsystem_sandbox` names both), and the sandbox rules let them read both.
 
 11.6.1 to 11.7.11 exist only as updates, file by file. Their system volume has to be put together first, and for 11.7.11 that gave another total than Apple's ([broken.md](../../docs/apple-silicon/broken.md)).
 
