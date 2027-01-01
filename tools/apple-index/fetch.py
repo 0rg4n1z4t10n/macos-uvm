@@ -4,6 +4,7 @@ otherwise out of a whole update, or "diagnostics" out of a whole update."""
 import hashlib
 import importlib.util
 import json
+import lzma
 import pathlib
 import struct
 import sys
@@ -39,6 +40,34 @@ def member(address, offset, packed):
     raise OSError("the download of %s broke off" % address)
 
 
+def unpatched(blocks):
+    """From macOS 12 on the recovery system is a patch to nothing, which holds all of it: BXDIFF50, then pbzx, pieces packed with xz."""
+    have = b""
+
+    def take(n):
+        nonlocal have
+        parts, got = [have], len(have)
+        while got < n:
+            parts.append(block := next(blocks))
+            got += len(block)
+        have = b"".join(parts)
+        out, have = have[:n], have[n:]
+        return out
+    head = take(8)
+    if head != b"BXDIFF50":
+        yield head + have
+        yield from blocks
+        return
+    size, control = struct.unpack("<8xQQ", take(24))
+    if control or take(40)[28:32] != b"pbzx":
+        sys.exit("fetch.py: the recovery system is packed in another way")
+    while size > 0:
+        full, packed = struct.unpack(">QQ", take(16))
+        piece = take(packed)
+        yield piece if packed == full else lzma.decompress(piece)
+        size -= full
+
+
 def main():
     (version, _, build), what, out = sys.argv[1].partition("-"), sys.argv[2], pathlib.Path(sys.argv[3])
     files = [e for e in json.loads((HERE / "macs.json").read_text())["files"] if e["version"] == version and build in ("", e["build"]) and e.get("offered")]
@@ -60,7 +89,7 @@ def main():
     pieces = index.signed_pieces(b"".join(member(whole["address"], *index.table(whole["address"])["AssetData/Restore/%s.chunklist" % name])))
     rest, at = b"", 0
     with open(out, "wb") as to:
-        for block in member(whole["address"], offset, packed):
+        for block in unpatched(member(whole["address"], offset, packed)):
             rest += block
             while at < len(pieces) and len(rest) >= pieces[at][0]:
                 size, want = pieces[at]

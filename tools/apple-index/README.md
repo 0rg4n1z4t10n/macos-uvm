@@ -38,8 +38,8 @@ So a restore image or a whole update is an address to keep, and an `InstallAssis
 
 ## Intel's recovery systems
 
-The recovery service gives a board two versions at most, by `os=default` and `os=latest`, and another one when the number ends with the code of a model that shipped with an older system. All 77 known boards and 18 more from
-`pmv` and the catalogs give 20 versions together. The field `ask` of an entry says what to ask; the address alone isn't enough, as the file wants a token from the answer.
+The recovery service gives a board two versions at most, by `os=default` and `os=latest`, and another one when the number ends with the code of a model that shipped with an older system. The 77 boards of OpenCore's list and 26 more from
+`pmv` and the catalogs give 21 builds together. The field `ask` of an entry says what to ask; the address alone isn't enough, as the file wants a token from the answer.
 
 Whole updates since 11.0.1 hold both recovery systems and Apple Diagnostics as separate files. `holds` says where: name in the zip file, offset of its header and packed size, for one request by range instead of 12 to 18 GB. That covers
 every public version of macOS 11 and later for Intel.

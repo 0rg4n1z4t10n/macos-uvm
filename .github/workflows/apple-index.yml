@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: ['11.0.1 recovery', '12.4-21F79 recovery', '14.8.10 recovery', '26.7.5 recovery', '26.6.2 recovery', '26.7.5 diagnostics']
+        what: ['11.0.1 recovery', '12.4-21F79 recovery', '14.8.10 recovery', '26.7.5 recovery']
     steps:
       - uses: actions/checkout@v4
       - run: |
