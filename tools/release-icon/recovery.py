@@ -2,6 +2,7 @@
 """recovery.py VERSION[-BUILD] OUT KIND: a recovery system for the survey. KIND: x86_64, arm64 out of a whole update, or restore, Apple silicon's out of a restore image. The last two are unchecked, for looking only."""
 import importlib.util
 import json
+import os
 import pathlib
 import plistlib
 import subprocess
@@ -26,6 +27,19 @@ else:
     path = next(i["Manifest"]["BaseSystem"]["Info"]["Path"] for i in about["BuildIdentities"] if "BaseSystem" in i["Manifest"])
     print(e["version"], e["build"], path, names[path])
     blocks = fetch.member(e["address"], *names[path])
+if kind == "restore" and path.endswith(".aea"):
+    spec = importlib.util.spec_from_file_location("pieces", os.environ["PIECES"])
+    pieces = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pieces)
+    with open(out + ".aea", "wb") as to:
+        for block in blocks:
+            to.write(block)
+    with open(out + ".aea", "rb") as f:
+        sealed = pieces.Sealed(lambda at, n: os.pread(f.fileno(), n, at))
+        with open(out, "wb") as to:
+            for at in range(0, sealed.size, 1 << 24):
+                to.write(sealed.at(at, min(1 << 24, sealed.size - at)))
+    sys.exit()
 with open(out, "wb") as to:
     for block in blocks:
         to.write(block)

@@ -16,15 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {v: 10.7.5, kind: x86_64}
-          - {v: 10.11.6, kind: x86_64}
-          - {v: 26.7.5, kind: x86_64}
-          - {v: 11.0.1, kind: restore}
-          - {v: 11.7.10, kind: restore}
           - {v: "27.0", kind: restore}
           - {v: 27.3.1, kind: restore}
+    env:
+      PIECES: /tmp/pieces/arm64-boot-test/rig/pieces.py
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip python3-pil > /dev/null
+          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip python3-pil python3-cryptography > /dev/null; python3 -m pip install -q --break-system-packages pyliblzfse
+          git fetch -q --depth 1 origin claude/apple-silicon-boot-wmwqgu; mkdir /tmp/pieces; git archive FETCH_HEAD arm64-boot-test/rig/pieces.py arm64-boot-test/rig/apple-parts.py | tar -x -C /tmp/pieces
           bash tools/release-icon/look.sh ${{ matrix.v }} ${{ matrix.kind }}
