@@ -1,0 +1,15 @@
+right: a file of 200 MB: counted 200 MB, the disk says 200
+right: and a copy: counted 200 MB, the disk says 200
+right: 60 MB of the copy changed: counted 260 MB, the disk says 260
+right: and 50 MB added to it: counted 324 MB, the disk says 324
+right: a second copy, 50 MB elsewhere changed: counted 374 MB, the disk says 374
+right: a copy of the first copy: counted 360 MB, the disk says 360
+right: a second name: counted 360 MB, the disk says 360
+right: the original deleted: counted 360 MB, the disk says 360
+right: a copy changed all over: counted 610 MB, the disk says 614
+right: a copy changed in 8,000 places, with a hole: counted 701 MB, the disk says 707
+right: a copy of a file outside takes 0 MB, and 60 after 60 MB of it changed
+counting again takes 0.4 ms
+and after a change in that copy 10.9 ms
+counting 4,000 files takes 4.2 ms
+copies: 0 counted too low

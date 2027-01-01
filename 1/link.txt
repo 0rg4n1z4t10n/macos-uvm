@@ -1,0 +1,4 @@
+WRONG: /Users/runner/Library/Caches/macos-uvm-lab-test/lab isn't a folder of its own any more. Remove Files takes it away
+WRONG: the sandbox can't be made ready
+1 wrong
+lab: the session is closed, and nothing that it started runs any more
