@@ -53,12 +53,19 @@ for i in range(nimages):
     a, _, _, p, _ = struct.unpack_from("<3Q2I", table, 32 * i)
     if i < 3000 and a:
         names[a] = p
-first = struct.unpack_from("<I", table, 24)[0]
-texts = read(first, 1 << 20)
+print("  ", len(names), "libraries, names at", min(names.values()), "to", max(names.values()))
+held = {}
+
+
+def text(p):
+    k = p >> 18
+    if k not in held:
+        held[k] = read(k << 18, (1 << 18) + 300)
+    return held[k][p & 0x3ffff:].split(b"\0", 1)[0].decode("latin1")
+
+
 for a, p in names.items():
-    if not 0 <= p - first < len(texts) - 300:
-        continue
-    name = texts[p - first:p - first + 300].split(b"\0", 1)[0].decode("latin1")
+    name = text(p)
     if not re.search(r"/(Metal|MTLCompiler|IOAccelerator|IOGPU|GPU\w*|libGPU\w*|CoreFoundation|OpenCL|libCoreFSCache)(\.framework/.*|\.dylib)$", name):
         continue
     h = read(place(a), 0x8000)
