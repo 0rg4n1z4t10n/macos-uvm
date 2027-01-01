@@ -10,7 +10,7 @@
 | `UVM_SPIH=FILE` | SHA-384 of the ticket for the library images, as `/chosen/asmb` `lp-spih` | 13 |
 | `UVM_TRUST=FILE:FILE` | more lists of trusted programs | all |
 | `UVM_WORDS=ADDRESS:WORD,...` | words of the kernel in memory, each printed with what stood there | 13, 12 |
-| `UVM_NONE=1` in place of `UVM_MATCH`, `UVM_BOOT_GROUP` and `UVM_SNAPSHOT` | the root is found by `boot-uuid`, the system volume's own. `/` is then the sealed snapshot, as on a Mac | 11.7.11, not tried in others |
+| `UVM_NONE=1` in place of `UVM_MATCH`, `UVM_BOOT_GROUP` and `UVM_SNAPSHOT` | the root is found by `boot-uuid`, the system volume's own. `/` is then the sealed snapshot, as on a Mac | 11: started in 11.7.11, `full.m` sets it for all |
 | `UVM_RULES=0` | the prepared sandbox rules of recovery stay out | 11.7.11 |
 | `UVM_HOST_TIME=0` | the kernel's clock isn't answered by the VM program: the date is 1970 until the network sets it | 11 |
 
@@ -23,6 +23,19 @@ The words, by build. An address counts only for that build.
 | 13.6 (22G120) | `0xfffffe0008746a14:aa1f03e1,0xfffffe0008746a18:97ec6305` | `AppleImage4` publishes the resource `IONVRAM` itself, since no driver of a settings store does here. Without it apfs gives up on `AppleImage4` and setting a password hangs |
 | 12.6.1 (21G217) | `0xfffffe00081e79cc:aa1f03e1,0xfffffe00081e79d0:97ed2ff8,0xfffffe00081e79ec:92800001` | the same. The kernel's text also needs `AppleImage4`'s `IOResourceMatch` as `IOKit` in place of `IONVRAM` (same length, two spaces after the tag) |
 | 12.6.1 (21G217) | `0xfffffe0007cd421c:1400004b` | disks other than the root's stay visible to programs (`IOService::doServiceMatch`). Without it launchd's first step doesn't find the helper volumes |
+
+### How a disk of macOS 11 is made
+
+`UVM_FULL_11=1` lets `uvm-boot-test full get VERSION` make one. Written on 1 January 2027 for the 13 releases that Apple offers as one image (11.0.1 to 11.6), not started yet.
+
+- **The parts** come from the image's entry for the first Apple silicon Mac (`j274ap`), since macOS 11's images know no virtual machine, apart from 11.3's.
+- **The kernel** is the one that the recovery system of that release starts with, with the same graphics driver joined to it.
+- **The seal** is made by 27.3.1's tools and compared with Apple's hash, as they did for 11.3.
+- **The helper's disk** is one for all of macOS 11. Its container comes from macOS 11's own `newfs_apfs`, run in 27.3.1's recovery, because macOS 11 can't read a container that 27.3.1 made. The volumes in it are still added by 27.3.1.
+- **The user** is made with `dscl`, since `sysadminctl` never ends there.
+- **Before 11.4** the system has no Metal file for the card. It goes to `/Library/GPUBundles` and `/Library/Extensions` on the Data volume, so that the system volume keeps Apple's seal.
+
+11.6.1 to 11.7.11 exist only as updates, file by file. Their system volume has to be put together first, and for 11.7.11 that gave another total than Apple's ([broken.md](../../docs/apple-silicon/broken.md)).
 
 ## What makes the start faster
 
