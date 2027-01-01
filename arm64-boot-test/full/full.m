@@ -3,6 +3,7 @@
 #import "../src/base.h"
 #include "../src/ask.h"
 #include "../src/use.h"
+#import "../old/fetch/old.h"
 #include "disk.h"
 #include "words.h"
 #include <CommonCrypto/CommonDigest.h>
@@ -383,10 +384,17 @@ static int helper_disk(void) {
 
 static int agent(void) {
     if (there(@"agent.txt")) return 0;
-    bool good = workshop(@[at(@"base.img")]) && bring(beside(@"uvm-init"), @"uvm-init") && bring(beside(@"uvm-window"), @"uvm-window") && do_inside(@"agent", nil, nil);
+    NSMutableArray *ours = [@[beside(@"uvm-init"), beside(@"uvm-window")] mutableCopy];
+    NSString *card = at(@"card/System/Library/Extensions");
+    if (now->old && old_fetch_card(now->version)) return wrong(@"what the graphics card needs couldn't be downloaded");
+    bool with = now->old && !access(at(@"card/complete").fileSystemRepresentation, F_OK);
+    if (with && run_tool(@[@"/usr/bin/tar", @"-cf", at(@"card.tar"), @"-C", card, @"."], NULL)) return wrong(@"what the graphics card needs can't be packed");
+    if (with) [ours addObject:card];
+    bool good = workshop(@[at(@"base.img")]) && bring(beside(@"uvm-init"), @"uvm-init") && bring(beside(@"uvm-window"), @"uvm-window") && (!with || bring(at(@"card.tar"), @"card.tar")) && do_inside(@"agent", nil, nil);
     vm_end(0);
+    drop(@"card.tar");
     if (!good) return wrong(@"our agent couldn't be put onto the disk");
-    trust_all(@[beside(@"uvm-init"), beside(@"uvm-window")], at(@"ours"));
+    trust_all(ours, at(@"ours"));
     [volume(@"system") writeToFile:at(@"base-volume.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     /* What iBoot hands over: 48 bytes that name its ticket, which nobody compares here, and Apple's hash of the system volume. */
     NSMutableData *root = [NSMutableData dataWithLength:CC_SHA384_DIGEST_LENGTH];

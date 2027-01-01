@@ -402,6 +402,12 @@ int old_fetch_base(NSString *version) {
     return 0;
 }
 
+int old_fetch_card(NSString *version) {
+    NSString *from = release_drivers(release_named(version)), *folder = in_cache(@"card");
+    if (!from || [from isEqual:version] || [NSFileManager.defaultManager fileExistsAtPath:[folder stringByAppendingPathComponent:@"complete"]]) return 0;
+    return card_parts(release_of(version), from, folder) ? 0 : -1;
+}
+
 NSArray<NSString *> *old_full_files(void) {
     NSMutableArray *all = [NSMutableArray array];
     NSString *full = in_cache(@"full");
