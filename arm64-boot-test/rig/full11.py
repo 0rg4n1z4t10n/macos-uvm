@@ -34,12 +34,10 @@ for f in (tools + "newfs_apfs", tools + "apfs_sealvolume", "/usr/sbin/mtree", "/
         n = c.volume_copy(ctypes.c_void_p(v), f.encode(), b"/tmp/one/file") if v else None
         print("  ", f, "on the", name, n, "after %.0f s" % (time.time() - began))
 
-print("  ", "sandbox rules", c.volume_copy(vol, b"/System/Library/Sandbox/Profiles", b"/tmp/one/rules"))
-for folder, _, files in os.walk("/tmp/one/rules"):
-    for n in files:
-        for t in open(os.path.join(folder, n), errors="replace"):
-            if re.search("GPUBundles|Library/Extensions", t):
-                print("     ", n, t.strip()[:120])
+print("  ", "the protected places", c.volume_copy(vol, b"/System/Library/Sandbox/rootless.conf", b"/tmp/one/rootless"))
+print("     ", *[" ".join(t.split()) for t in open("/tmp/one/rootless") if re.search("GPUBundles|KernelExt", t)], sep="\n      ")
+for place in ("/Library/GPUBundles", "/System/Library/Templates/Data/Library/GPUBundles", "/System/Library/Templates/Data/Library/Extensions"):
+    print("  ", place, c.volume_copy(vol, place.encode(), b"/tmp/one/place" + str(len(place)).encode()))
 
 f = ctypes.c_void_p(c.volume_file_open(vol, card.CACHE.encode()))
 
@@ -73,7 +71,7 @@ def text(p):
 
 for a, p in names.items():
     name = text(p)
-    if not re.search(r"^/usr/lib/|/(IOAccelerator|OpenCL|CoreGraphics|CoreServices|CarbonCore|LaunchServices|Foundation|OpenGL|libGPUSupport\w*.dylib|libCoreVMClient.dylib|libGFXShared.dylib)$", name):
+    if not re.search(r"^/usr/lib/system/libsystem_sandbox.dylib$", name):
         continue
     h = read(place(a), 0x8000)
     q = 32
@@ -84,7 +82,7 @@ for a, p in names.items():
                 sect = h[q + 72 + 80 * s:q + 152 + 80 * s]
                 if sect[:16].rstrip(b"\0") in (b"__cstring",):
                     v, z = struct.unpack_from("<2Q", sect, 32)
-                    said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if re.search(rb"GPUBundles|Library/Extensions|ccelerator bundle", t)}
+                    said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if re.search(rb"undle|rootless|restrict|Extens", t)}
                     if said: print("  ", name, sect[:16].rstrip(b"\0").decode(), sorted(t[:90] for t in said)[:40])
         q += n
 sys.stdout.flush()
