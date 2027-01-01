@@ -152,11 +152,13 @@ fv2(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f)
 static EFI_GUID pictures = {0x0DFCE9F6, 0xC4E3, 0x45EE, {0xA0, 0x6A, 0xA8, 0x61, 0x3B, 0x98, 0xA5, 0x07}};
 typedef EFIAPI EFI_STATUS (*picture_call)(void *from, UINTN n, void *a, void *b);
 static picture_call picture_size, picture_pixels;
+static BOOLEAN after;
 
 static EFIAPI EFI_STATUS
 any_size(void *from, UINTN n, UINTN scale, void *w, void *h)
 {
 	EFI_STATUS s = picture_size(from, n, w, h);
+	after = TRUE;
 	say(L"TRACE picture of %d bytes at %d: %r, %d by %d", n, scale, s, s ? 0 : *(UINT32 *)w, s ? 0 : *(UINT32 *)h);
 	return (s);
 }
@@ -164,7 +166,10 @@ any_size(void *from, UINTN n, UINTN scale, void *w, void *h)
 static EFIAPI EFI_STATUS
 any_pixels(void *from, UINTN n, UINTN scale, void *to, void *size)
 {
-	return (picture_pixels(from, n, to, size));
+	say(L"TRACE pixels to %lx, room %lx", *(void **)to, *(UINTN *)size);
+	EFI_STATUS s = picture_pixels(from, n, to, size);
+	say(L"TRACE pixels %r at %lx, %lx bytes", s, *(void **)to, *(UINTN *)size);
+	return (s);
 }
 
 static void
@@ -241,7 +246,7 @@ static EFIAPI EFI_STATUS
 pool(EFI_MEMORY_TYPE t, UINTN size, void **to)
 {
 	EFI_STATUS s = old.AllocatePool(t, size, to);
-	if (s || size > 1 << 20)
+	if (s || size > 1 << 20 || after)
 		say(L"TRACE memory %lx: %r", (UINT64)size, s);
 	return (s);
 }
