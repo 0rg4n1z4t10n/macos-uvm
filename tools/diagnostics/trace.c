@@ -215,6 +215,23 @@ events(UINT32 t, EFI_TPL l, EFI_EVENT_NOTIFY f, void *c, EFI_GUID *g, EFI_EVENT 
 }
 
 static EFIAPI EFI_STATUS
+pool(EFI_MEMORY_TYPE t, UINTN size, void **to)
+{
+	EFI_STATUS s = old.AllocatePool(t, size, to);
+	if (s || size > 1 << 20)
+		say(L"TRACE memory %lx: %r", (UINT64)size, s);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+pages(EFI_ALLOCATE_TYPE how, EFI_MEMORY_TYPE t, UINTN n, EFI_PHYSICAL_ADDRESS *to)
+{
+	EFI_STATUS s = old.AllocatePages(how, t, n, to);
+	say(L"TRACE pages %lx at %lx: %r", (UINT64)n, *to, s);
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
 load(BOOLEAN boot, EFI_HANDLE parent, EFI_DEVICE_PATH *path, void *from, UINTN size, EFI_HANDLE *image)
 {
 	EFI_STATUS s = old.LoadImage(boot, parent, path, from, size, image);
@@ -304,6 +321,7 @@ efi_main(EFI_HANDLE me, EFI_SYSTEM_TABLE *t)
 	EFI_TPL tpl = old.RaiseTPL(TPL_HIGH_LEVEL);
 	t->BootServices->LocateProtocol = (void *)locate, t->BootServices->HandleProtocol = (void *)handle, t->BootServices->OpenProtocol = (void *)openp;
 	t->BootServices->LocateHandleBuffer = (void *)handles, t->BootServices->CreateEventEx = (void *)events, t->BootServices->LoadImage = (void *)load;
+	t->BootServices->AllocatePool = (void *)pool, t->BootServices->AllocatePages = (void *)pages;
 	t->BootServices->StartImage = (void *)start, t->BootServices->Exit = (void *)leave;
 	t->RuntimeServices->GetVariable = (void *)variable, t->RuntimeServices->ResetSystem = (void *)reset;
 	old.RestoreTPL(tpl);

@@ -17,7 +17,6 @@ jobs:
       matrix:
         include:
           - {name: opencore, way: opencore}
-    env: {TRACE_FLAGS: '${{ matrix.trace }}', WITHOUT: '${{ matrix.without }}', QEMU_FLAGS: '${{ matrix.flags }}'}
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -28,5 +27,6 @@ jobs:
           gcc -O2 -Wall -o /tmp/unpack tools/diagnostics/unpack.c; /tmp/unpack font /tmp/f && file /tmp/f && ls -l /tmp/f; mv font apple/
           OPENCORE=$PWD/oc/X64 bash tools/diagnostics/run.sh apple out ${{ matrix.way }}
           tr -d '\r' < out/serial.log | grep -av 'OCABC\|OCSB\|OCPE\|OCB:\|TRACE open.*Unsupported' | tail -c 60000
+          for l in out/2*.log; do echo "LOG $l"; tr -d '\r\0' < $l | head -c 20000; done; echo LOG END
           for p in $(ls -v out/*.ppm); do echo "$p $(sha1sum < $p)"; done
           last=; for p in $(ls -v out/*.ppm); do s=$(sha1sum < $p); [ "$s" = "$last" ] && continue; last=$s; echo "PICTURE $p"; pnmscale -width 720 $p | pnmtopng -compression 9 2> /dev/null | base64 -w 3000; echo PICTURE END; done

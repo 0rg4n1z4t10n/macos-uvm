@@ -28,3 +28,4 @@ for s in $(seq "${SECONDS_:-60}"); do
   if [ "$s" = 12 ]; then for k in ${KEYS:-}; do echo "sendkey $k" | nc -U -q 1 mon > /dev/null || true; done; fi
 done
 echo quit | nc -U -q 1 mon > /dev/null 2>&1 || true; wait $pid 2> /dev/null || true
+mcopy -n -i disk.img "::*.log" . 2> /dev/null || true
