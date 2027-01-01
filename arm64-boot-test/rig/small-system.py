@@ -1,94 +1,137 @@
 #!/usr/bin/env python3
-"""small-system.py IMAGE: what Apple's small server system holds: sizes, services, programs and kernel extensions. Prints names and sizes only."""
+"""small-system.py URL: what Apple's small server system holds, from the open parts of its image: Apple's own list of the system's files, the kernels and the trust caches.
+Reads single places over the network and prints names and sizes only."""
 import collections
 import importlib.util
-import os
+import lzma
 import pathlib
 import plistlib
 import re
 import struct
 import sys
 import traceback
+import urllib.parse
+import urllib.request
 
 here = pathlib.Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("pieces", here / "pieces.py")
-pieces = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(pieces)
-parts = pieces.parts
+spec = importlib.util.spec_from_file_location("parts", here / "apple-parts.py")
+parts = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(parts)
 parts.IMAGE = sys.argv[1]
-image = open(parts.IMAGE, "rb")
-parts.size_of = os.path.getsize
 
 
-def local(_, start=0, length=-1):
-    image.seek(start)
-    return image.read(length)
-
-
-parts.get = local
-WHEN = ["RunAtLoad", "KeepAlive", "MachServices", "LaunchEvents", "Sockets", "StartInterval", "StartCalendarInterval", "WatchPaths", "LaunchOnlyOnce", "Disabled", "EnableTransactions", "EnablePressuredExit"]
-
-
-def unpack(packed):
-    """What an Image4 payload holds."""
+def opened(packed):
     import liblzfse
-    at = packed.find(b"bvx")
-    if at < 0 or at > 400:
-        at = packed.find(b"\xcf\xfa\xed\xfe")
-        return packed[at:]
-    return liblzfse.decompress(packed[at:])
+    at = packed.find(b"bvx", 0, 400)
+    return liblzfse.decompress(packed[at:]) if at >= 0 else packed
+
+
+def chunks(data):
+    """Apple's chunked archive, each chunk packed by itself."""
+    import liblzfse
+    at = data.find(b"pbz", 0, 400)
+    if at < 0:
+        return data
+    out, p = [], at + 12
+    while p + 16 <= len(data):
+        full, size = struct.unpack(">QQ", data[p:p + 16])
+        one = data[p + 16:p + 16 + size]
+        if not size or len(one) < size:
+            break
+        out.append(one if size == full else lzma.decompress(one) if one[:1] == b"\xfd" else liblzfse.decompress(one))
+        p += 16 + size
+    return b"".join(out)
+
+
+def listed(data):
+    """Path, kind and size of everything in the list."""
+    start = max(data.find(b"#mtree"), 0)
+    if not start:
+        start = max(data.rfind(b"\n", 0, data.find(b"type=")) + 1, 0)
+    text = data[start:].decode(errors="replace").replace("\\\n", " ").split("\n")
+    print("sample:", [re.sub(r"\S*digest=\S+", "", t)[:160] for t in text[:5]])
+    preset, at = {}, []
+    for line in text:
+        words = line.split()
+        if not words or words[0][0] == "#":
+            continue
+        facts = dict(w.split("=", 1) for w in words[1:] if "=" in w)
+        if words[0] == "/set":
+            preset.update(facts)
+            continue
+        if words[0] == "..":
+            at = at[:-1]
+            continue
+        facts = {**preset, **facts}
+        name = re.sub(r"\\(\d{3})", lambda m: chr(int(m[1], 8)), words[0])
+        if "/" in name:
+            path = name
+        else:
+            path = "/".join(at + [name])
+            if facts.get("type") == "dir":
+                at = at + [name]
+        if "type" in facts:
+            yield "/" + path.lstrip("./"), facts["type"], int(facts.get("size", 0))
+
+
+def files_of(path):
+    return opened(parts.read(parts.entries_now[path]))
+
+
+def system(path):
+    all = list(listed(chunks(files_of(path))))
+    kinds = collections.Counter(k for _, k, _ in all)
+    print("## system: %s, %.0f MB in files" % (dict(kinds), sum(s for _, k, s in all if k == "file") / 1e6))
+
+    def below(folder, depth, least):
+        sizes, count = collections.Counter(), collections.Counter()
+        for p, k, s in all:
+            if p.startswith(folder) and k != "dir":
+                one = "/".join(p[len(folder):].split("/")[:depth])
+                sizes[one] += s
+                count[one] += 1
+        print("## below %s: %d" % (folder, len(sizes)))
+        print("; ".join("%s %.1f MB" % (n, s / 1e6) + (" (%d)" % count[n] if count[n] > 1 else "") for n, s in sizes.most_common() if s >= least))
+
+    below("/", 2, 0)
+    below("/System/Library/", 1, 3e5)
+    below("/System/Library/Caches/", 2, 0)
+    below("/System/Cryptexes/", 3, 0)
+    for folder, least in [("/usr/libexec/", 0), ("/usr/sbin/", 0), ("/usr/bin/", 0), ("/sbin/", 0), ("/bin/", 0), ("/usr/local/", 0), ("/System/Library/CoreServices/", 0), ("/System/Library/PrivateFrameworks/", 1e6), ("/System/Library/Frameworks/", 1e6)]:
+        below(folder, 1, least)
+    for folder in ["LaunchDaemons", "LaunchAgents", "LaunchAngels"]:
+        names = sorted(p.rsplit("/", 1)[1].removesuffix(".plist") for p, k, _ in all if "/%s/" % folder in p and k != "dir")
+        print("## %s: %d" % (folder, len(names)))
+        print(" ".join(names))
 
 
 def extensions(name, kernel):
-    at = kernel.find(b"<key>_PrelinkInfoDictionary")
-    at = max(kernel.rfind(b"<dict", 0, at), 0) if at > 0 else kernel.find(b"_PrelinkInfoDictionary")
-    text = kernel[at:kernel.find(b"\0", at)].decode(errors="replace")
-    ids = []
-    for one in re.finditer(r"<key>CFBundleIdentifier</key><string[^>]*>([^<]+)<", text):
-        if one[1] not in ids:
-            ids.append(one[1])
-    print("## %s: %.1f MB open, %d names" % (name, len(kernel) / 1e6, len(ids)))
+    at = kernel.find(b"\xcf\xfa\xed\xfe")
+    count, p, ids = struct.unpack("<I", kernel[at + 16:at + 20])[0], at + 32, []
+    for _ in range(count):
+        kind, size = struct.unpack("<II", kernel[p:p + 8])
+        if kind == 0x80000035:
+            n = struct.unpack("<I", kernel[p + 24:p + 28])[0]
+            ids.append(kernel[p + n:p + size].split(b"\0")[0].decode())
+        p += size
+    print("## %s: %.1f MB open, %d parts" % (name, len(kernel) / 1e6, len(ids)))
     print(" ".join(sorted(ids)))
 
 
-def volume(name, entry):
-    _, packed, _, offset = entry
-    n, extra = struct.unpack("<HH", local(0, offset + 26, 4))
-    base = offset + 30 + n + extra
-    a = pieces.Sealed(lambda at, size: local(0, base + at, size))
-    print("## %s: open %.1f MB, packed %.1f MB, first %r" % (name, a.size / 1e6, a.packed / 1e6, a.at(0, 40)))
-    return pieces.Volume(a.at)
-
-
-def folder(v, path, least=0):
-    id = v.find(path)
-    if not id:
-        return print("missing", path)
-    rows = []
-    for name, below, kind in v.names(id):
-        rows.append((*pieces.weigh(v, below), name) if kind in (4, 8) else (0, 0, name))
-    print("## %s: %d entries" % (path, len(rows)))
-    for files, size, name in sorted(rows, key=lambda r: -r[1]):
-        if size >= least:
-            print("%9.2f MB %6d  %s" % (size / 1e6, files, name))
-
-
-def services(v, path):
-    id = v.find(path)
-    if not id:
-        return print("missing", path)
-    print("## services in", path)
-    keys = collections.Counter()
-    for name, below, kind in sorted(v.names(id)):
-        if not name.endswith(".plist"):
-            print("other", name)
-            continue
-        job = plistlib.loads(v.content(below))
-        keys.update(job.keys())
-        mode = ["%s=%s" % (k, str(job[k]).replace(" ", "")) for k in job if "BootMode" in k or "RequiredBy" in k or "LimitLoad" in k]
-        program = job.get("Program") or (job.get("ProgramArguments") or ["?"])[0]
-        print(name[:-6], "|", program, "|", ",".join(k for k in WHEN if job.get(k)), "|", " ".join(mode))
-    print("keys", " ".join("%s:%d" % k for k in keys.most_common()))
+def key(path):
+    """Who keeps the key of the encrypted system, and what its address answers."""
+    _, _, _, offset = parts.entries_now[path]
+    n, extra = struct.unpack("<HH", parts.get(parts.IMAGE, offset + 26, 4))
+    head = parts.get(parts.IMAGE, offset + 30 + n + extra, 8192)
+    size, p = struct.unpack("<I", head[8:12])[0], 12
+    while p < 12 + size:
+        n = struct.unpack("<I", head[p:p + 4])[0]
+        name, value = head[p + 4:p + n].split(b"\0", 1)
+        print("about", name.decode(), len(value))
+        if name.endswith(b"key-url"):
+            where = urllib.parse.urlparse(value.decode())
+            print("key kept at", where.netloc)
+        p += n
 
 
 def attempt(what, *more):
@@ -98,27 +141,15 @@ def attempt(what, *more):
         traceback.print_exc(file=sys.stdout)
 
 
-def main():
-    files = parts.entries()
-    manifest = plistlib.loads(parts.read(files["BuildManifest.plist"]))
-    one = [b for b in manifest["BuildIdentities"] if b["Info"].get("DeviceClass", "").startswith("vresearch")][0]
-    path = {k: p["Info"]["Path"] for k, p in one["Manifest"].items() if p.get("Info", {}).get("Path")}
-    print("version", manifest.get("ProductVersion"), manifest.get("ProductBuildVersion"))
-    v = attempt(volume, "system", files[path["OS"]])
-    if v:
-        print("volume", v.name, v.files, "files")
-        attempt(folder, v, "/")
-        attempt(folder, v, "/System/Library", .5)
-        attempt(folder, v, "/System/Library/Frameworks")
-        attempt(folder, v, "/System/Library/PrivateFrameworks", .3)
-        for p in ["/usr/libexec", "/usr/sbin", "/usr/bin", "/sbin", "/bin", "/System/Library/CoreServices", "/System/Library/Caches", "/System/Library/Caches/com.apple.dyld", "/System/Cryptexes", "/System/Library/Filesystems"]:
-            attempt(folder, v, p)
-        for p in ["/System/Library/LaunchDaemons", "/System/Library/LaunchAgents", "/System/Library/NanoLaunchDaemons", "/System/Library/xpc", "/System/Library/LaunchAngels"]:
-            attempt(services, v, p)
-    attempt(lambda: extensions("kernel of the VM", unpack(parts.read(files[path["KernelCache"]]))))
-    for k in ["StaticTrustCache", "RestoreTrustCache"]:
-        raw = parts.read(files[path[k]])
-        print("##", k, len(raw), "bytes")
-
-
-main()
+parts.entries_now = parts.entries()
+manifest = plistlib.loads(parts.read(parts.entries_now["BuildManifest.plist"]))
+one = next(b for b in manifest["BuildIdentities"] if b["Info"].get("DeviceClass", "").startswith("vresearch"))
+path = {k: p["Info"]["Path"] for k, p in one["Manifest"].items() if p.get("Info", {}).get("Path")}
+print("version", manifest.get("ProductVersion"), manifest.get("ProductBuildVersion"))
+attempt(key, path["OS"])
+attempt(system, path["Ap,SystemVolumeCanonicalMetadata"])
+attempt(lambda: extensions("kernel of the VM", files_of(path["KernelCache"])))
+for k in ["StaticTrustCache", "RestoreTrustCache"]:
+    raw = files_of(path[k])
+    at = next((a for a in range(len(raw) - 24) if raw[a:a + 4] in (b"\1\0\0\0", b"\2\0\0\0") and struct.unpack("<I", raw[a + 20:a + 24])[0] * 22 <= len(raw) < struct.unpack("<I", raw[a + 20:a + 24])[0] * 24 + 400), None)
+    print("##", k, len(raw), "bytes,", at is not None and struct.unpack("<I", raw[at + 20:at + 24])[0], "programs")

@@ -15,6 +15,5 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install -q cryptography pyliblzfse
-      - run: curl -fsS --retry 3 -o "$RUNNER_TEMP/image" https://updates.cdn-apple.com/private-cloud-compute/ca052dd709c33236647d1f94e00fa25de821298bf154ffe18147b0ddb65ed0b9
-      - run: python3 arm64-boot-test/rig/small-system.py "$RUNNER_TEMP/image"
+      - run: python3 -m pip install -q pyliblzfse
+      - run: python3 arm64-boot-test/rig/small-system.py https://updates.cdn-apple.com/private-cloud-compute/ca052dd709c33236647d1f94e00fa25de821298bf154ffe18147b0ddb65ed0b9
