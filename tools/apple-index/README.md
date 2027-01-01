@@ -7,6 +7,11 @@ serial number. The workflow "Where Apple offers its systems" runs it on Linux; t
     python3 apple-index.py macs.json --images /tmp/images                   # also opens recovery systems that the list doesn't know yet (0.5 to 1 GB each)
     python3 apple-index.py macs.json --devices devices.json                 # and the restore images of iPhones, iPads, Apple TVs, HomePods, Vision Pro and the T2
 
+`fetch.py` gets one file by the list, checked piece by piece against Apple's signed list:
+
+    python3 fetch.py 14.8.10 recovery BaseSystem.dmg                        # Intel's recovery system of any release that the list has
+    python3 fetch.py 26.7.5 diagnostics AppleDiagnostics.dmg
+
 ## The sources
 
 | Source | Who asks it | What it names | What guards it |

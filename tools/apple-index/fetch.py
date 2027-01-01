@@ -70,13 +70,15 @@ def unpatched(blocks):
 
 def main():
     (version, _, build), what, out = sys.argv[1].partition("-"), sys.argv[2], pathlib.Path(sys.argv[3])
-    files = [e for e in json.loads((HERE / "macs.json").read_text())["files"] if e["version"] == version and build in ("", e["build"]) and e.get("offered")]
-    asked = next((e for e in files if e["kind"] == what and "ask" in e), None)
+    files = [e for e in json.loads((HERE / "macs.json").read_text())["files"] if e.get("version") == version and build in ("", e.get("build")) and e.get("offered")]
+    asked = next((e for e in files if e["kind"] == what and "pieces" in e), None)
     if asked:
-        told = index.service("RecoveryImage", *asked["ask"][0])
-        e = {"address": told["AU"], "pieces": told["CU"], "told": told}
-        if told["AU"] != asked["address"]:
-            sys.exit("fetch.py: the recovery service now gives another file for that board, macs.json is out of date")
+        e = {"address": asked["address"], "pieces": asked["pieces"]}
+        if "ask" in asked:
+            told = index.service("RecoveryImage" if what == "recovery" else "Diagnostics", *asked["ask"][0])
+            if not told or told["AU"] != e["address"]:
+                sys.exit("fetch.py: the recovery service now gives another file for that board, macs.json is out of date")
+            e = {"address": told["AU"], "pieces": told["CU"], "told": told}
         index.fetch(e, out.resolve().parent).rename(out)
         if e["sha256"] != asked["sha256"]:
             sys.exit("fetch.py: not the file of macs.json")
