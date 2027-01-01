@@ -40,7 +40,7 @@ Off means the plain screen, drawn by the VM's processors, and no file of another
 
 ### Where it's on
 
-**Since 0.0.70 it's on for all of macOS 11.** The rule was that a release gets it only after all of its Recovery's apps have passed the automatic tests on a real Mac, with a proof that macOS drew on the graphics card. That holds: 11.0.1, 11.1, 11.2, 11.2.1, 11.2.2, 11.2.3, 11.3, 11.4, 11.5.2, 11.6.8, 11.7.10 and 11.7.11 passed with every app at the first try on 31 December 2026, at the Mac's own 2056 x 1329 points, with the three changes that "The fourth round" below describes. The others from 11.3.1 to 11.7.9 passed the third round, DiagsLoader as the first app of a VM only, and carry the same changes since. What it costs: up to 80 MB more to download and about 2 GB more on the disk for each version.
+**Since 0.0.70 it's on for all of macOS 11.** The rule was that a release gets it only after all of its Recovery's apps have passed the automatic tests on a real Mac, with a proof that macOS drew on the graphics card. That holds for all 33 since "The fifth round" below. What it costs: up to 80 MB more to download and about 2 GB more on the disk for each version.
 
 Before that: 0.0.67 had it on for 11.0.1, 11.2.3, 11.3 and 11.7.11, where the window server and Terminal had drawn on 28 and 30 December; its first test round took that back. Since 0.0.68 the tick in the app or `OLD_GRAPHICS=on` turns it on for all of macOS 11.
 
@@ -77,6 +77,46 @@ The second round, the same Mac and day, Boot Test 0.0.68, with a proof that the 
 - **The empty windows.** Apple's driver counts how much memory pictures shared between programs have in use (`AppleParavirtMapperMemory`). Taking one into use adds its size **twice**, once by asking for the room and once more by itself. Letting it go takes it off once. So each use leaves the picture's size in the count for ever, though its memory is given back five seconds later. At a third of the VM's memory the driver answers every job of every program with "Insufficient Memory", which the window server keeps to itself. From then on nothing new shows, neither in the test's pictures nor on the VM's screen, until the VM ends. With 4 GB that is after 80 pictures of 17 MB, in a test program after one second. Big windows get there sooner, and a VM with more memory later. The same function in 27.3.1 has no second addition, so Apple has mended it since. Our change takes it out, one instruction in the VM's memory (`find_counted_twice` in src/loader.c; `CARD_COUNT=apple` or `UVM_VMM_SECURE=1` leaves it).
 - **The test after it:** in all twelve versions Disk Utility, Startup Disk, Terminal, DiagsLoader and Safari, in one VM each, at the first try. Terminal's picture came 0.36 to 0.41 s after its start. The test notes "nothing in it" beside Startup Disk and beside DiagsLoader of 11.0.1 and 11.1, since a few words on a dark window are less than it asks for; the pictures, looked at, are complete.
 - **Seen after it**, in 11.7.10 with 4 GB and the Mac's own 2056 x 1329 points at two pixels each: four of Recovery's apps, then windows up to the whole screen, all full in every picture. Before, all were empty from the first or second window on.
+
+**The fifth round, Boot Test 0.0.70, 31 December 2026, the same Mac: every one of the 33 releases that Apple offers, from 11.0.1 to 11.7.11, passes with the drivers and without them.** Disk Utility, Startup Disk, Terminal, DiagsLoader and Safari at the first try, the small jobs in Terminal and Disk Utility, and 528 of 528 starts in turns. Language Chooser can't be tested in macOS 11, it waits for Apple's installer. The Mac was in use, its load 2 to 20.
+
+With the drivers Terminal's picture comes 0.04 s later (the middle of the 33, -0.04 to +0.09), and scrolling takes 0.06 s of the window server's processor time instead of 0.19 (250 lines in Terminal). Each figure is the middle one of eight starts, with the fastest and the slowest:
+
+| | From the VM's start to Terminal's picture, drivers on | Off | Scrolling, on | Off |
+|---|---|---|---|---|
+| 11.0.1 | 1.17 s (1.15 to 1.18) | 1.14 s (1.13 to 1.16) | 0.05 s | 0.16 s |
+| 11.1 | 1.24 s (1.18 to 1.46) | 1.22 s (1.16 to 1.41) | 0.06 s | 0.22 s |
+| 11.2 | 1.19 s (1.18 to 1.21) | 1.23 s (1.20 to 1.26) | 0.06 s | 0.18 s |
+| 11.2.1 | 1.61 s (1.24 to 1.68) | 1.56 s (1.22 to 1.62) | 0.08 s | 0.19 s |
+| 11.2.2 | 1.23 s (1.16 to 1.36) | 1.26 s (1.15 to 1.29) | 0.06 s | 0.21 s |
+| 11.2.3 | 1.21 s (1.19 to 1.28) | 1.21 s (1.19 to 1.25) | 0.06 s | 0.19 s |
+| 11.3 | 1.16 s (1.15 to 1.22) | 1.12 s (1.11 to 1.16) | 0.06 s | 0.19 s |
+| 11.3.1 | 1.16 s (1.13 to 1.17) | 1.13 s (1.11 to 1.14) | 0.05 s | 0.21 s |
+| 11.4 | 1.25 s (1.24 to 1.33) | 1.22 s (1.18 to 1.26) | 0.06 s | 0.22 s |
+| 11.5 | 1.21 s (1.20 to 1.23) | 1.17 s (1.15 to 1.19) | 0.06 s | 0.19 s |
+| 11.5.1 | 1.18 s (1.17 to 1.21) | 1.16 s (1.14 to 1.19) | 0.05 s | 0.21 s |
+| 11.5.2 | 1.24 s (1.21 to 1.26) | 1.18 s (1.16 to 1.20) | 0.06 s | 0.23 s |
+| 11.6 | 1.20 s (1.18 to 1.43) | 1.22 s (1.16 to 1.47) | 0.06 s | 0.20 s |
+| 11.6.1 | 1.22 s (1.20 to 1.26) | 1.19 s (1.16 to 1.22) | 0.06 s | 0.19 s |
+| 11.6.2 | 1.32 s (1.29 to 1.41) | 1.28 s (1.25 to 1.35) | 0.07 s | 0.23 s |
+| 11.6.3 | 1.34 s (1.24 to 1.39) | 1.25 s (1.17 to 1.44) | 0.07 s | 0.18 s |
+| 11.6.4 | 1.26 s (1.20 to 1.32) | 1.20 s (1.17 to 1.28) | 0.06 s | 0.21 s |
+| 11.6.5 | 1.20 s (1.19 to 1.24) | 1.17 s (1.15 to 1.20) | 0.07 s | 0.20 s |
+| 11.6.6 | 1.23 s (1.20 to 1.25) | 1.20 s (1.17 to 1.21) | 0.06 s | 0.20 s |
+| 11.6.7 | 1.24 s (1.21 to 1.28) | 1.18 s (1.17 to 1.24) | 0.06 s | 0.18 s |
+| 11.6.8 | 1.26 s (1.24 to 1.27) | 1.20 s (1.19 to 1.22) | 0.06 s | 0.18 s |
+| 11.7 | 1.28 s (1.23 to 1.35) | 1.22 s (1.21 to 1.25) | 0.05 s | 0.18 s |
+| 11.7.1 | 1.30 s (1.26 to 1.32) | 1.24 s (1.19 to 1.32) | 0.06 s | 0.18 s |
+| 11.7.2 | 1.27 s (1.24 to 1.40) | 1.23 s (1.20 to 1.32) | 0.06 s | 0.18 s |
+| 11.7.3 | 1.25 s (1.22 to 1.30) | 1.20 s (1.17 to 1.26) | 0.06 s | 0.17 s |
+| 11.7.4 | 1.18 s (1.18 to 1.20) | 1.16 s (1.14 to 1.17) | 0.05 s | 0.19 s |
+| 11.7.5 | 1.24 s (1.22 to 1.26) | 1.19 s (1.16 to 1.22) | 0.06 s | 0.20 s |
+| 11.7.6 | 1.18 s (1.13 to 1.30) | 1.12 s (1.11 to 1.13) | 0.05 s | 0.20 s |
+| 11.7.7 | 1.20 s (1.17 to 1.43) | 1.13 s (1.12 to 1.18) | 0.05 s | 0.17 s |
+| 11.7.8 | 1.18 s (1.17 to 1.41) | 1.15 s (1.11 to 1.18) | 0.04 s | 0.18 s |
+| 11.7.9 | 1.17 s (1.15 to 1.20) | 1.16 s (1.11 to 1.18) | 0.05 s | 0.16 s |
+| 11.7.10 | 1.19 s (1.17 to 1.23) | 1.16 s (1.14 to 1.29) | 0.05 s | 0.18 s |
+| 11.7.11 | 1.26 s (1.23 to 1.29) | 1.20 s (1.17 to 1.22) | 0.05 s | 0.18 s |
 
 **11.3.1's cause, cured in 0.0.68:** our device tree gave the card and its mapper an interrupt of one number, where this interrupt controller takes two (`#interrupt-cells`). macOS reads that as no interrupt at all, the driver doesn't start, and the window server makes up a screen of its own. Apple's tree for 12.0.1 has 8 bytes there, of which our reader had shown only the first number, since the second is 0. The test then looked at the windows, which are there either way. Now it wants the line "macOS shows pictures on the graphics card", which our program writes when the VM's driver has shown its first picture.
 

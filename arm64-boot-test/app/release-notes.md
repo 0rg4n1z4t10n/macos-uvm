@@ -8,7 +8,7 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
   - An interrupt could stay unseen until the next one came. Cured, tested on Linux.
   - The tests name an app that freezes the screen and stop it.
   - Programs that an earlier version translated and kept are translated once more, so the first start of each Intel version is slower.
-- **New since 0.0.69: all of macOS 11, from 11.0.1 to 11.7.11, draws on the Mac's graphics card by itself**, sharp on a fine screen, and scrolling takes a quarter of the processor time.
+- **New since 0.0.69: all of macOS 11, from 11.0.1 to 11.7.11, draws on the Mac's graphics card by itself**, sharp on a fine screen, and scrolling takes about a third of the processor time. All 33 releases passed 0.0.70's automatic tests on a real Mac, with the card and without it.
   - Their Recovery has no complete driver for that. 11.0.1 to 11.3.1 use macOS 11.4's, so they aren't that macOS alone; the others take three files from their own full system. The app says so at each start.
   - **To turn it off**, pick a macOS 11 and take away the tick "On the graphics card", or set `OLD_GRAPHICS=off` for a command. If you have set or removed that tick before, your choice stays.
   - The first start with the card downloads up to 80 MB more and takes about 2 GB more of the disk for each version.
