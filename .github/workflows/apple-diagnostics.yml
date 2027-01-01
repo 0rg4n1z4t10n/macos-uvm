@@ -9,12 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  applesn:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 tools/diagnostics/applesn.py
   start:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -22,10 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: plain, way: plain}
-          - {name: no-fv, way: opencore, without: FirmwareVolume}
-          - {name: no-fv-net, way: opencore, without: FirmwareVolume, flags: '-nic user,model=e1000-82545em'}
-          - {name: no-theme, way: opencore, without: 'FirmwareVolume AppleUserInterfaceTheme'}
+          - {name: opencore, way: opencore}
     env: {WITHOUT: '${{ matrix.without }}', QEMU_FLAGS: '${{ matrix.flags }}'}
     steps:
       - uses: actions/checkout@v4

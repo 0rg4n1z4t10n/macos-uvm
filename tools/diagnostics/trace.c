@@ -41,11 +41,65 @@ first(EFI_GUID *g, BOOLEAN bad)
 {
 	for (UINTN i = 0; i < known; i++)
 		if (!CompareMem(&seen[i].g, g, sizeof *g) && seen[i].bad == bad)
-			return (seen[i].n++ < 1);
+			return (seen[i].n++ < 4);
 	if (known == 400)
 		return (FALSE);
 	seen[known].g = *g, seen[known].bad = bad, seen[known++].n = 1;
 	return (TRUE);
+}
+
+static EFI_GUID volume = {0x389F751F, 0x1838, 0x4388, {0x83, 0x90, 0xCD, 0x81, 0x54, 0xBD, 0x27, 0xF8}};
+static EFI_FILE_OPEN file_open;
+static EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_OPEN_VOLUME volume_open;
+typedef EFIAPI EFI_STATUS (*fv_call)(void *, void *, UINTN, UINTN, UINTN, UINTN, UINTN);
+static fv_call fv_old[6];
+
+static EFIAPI EFI_STATUS
+opened(EFI_FILE *f, EFI_FILE **n, CHAR16 *name, UINT64 mode, UINT64 attributes)
+{
+	EFI_STATUS s = file_open(f, n, name, mode, attributes);
+	say(L"TRACE file %s %r", name, s);
+	if (!s)
+		(*n)->Open = (void *)opened;
+	return (s);
+}
+
+static EFIAPI EFI_STATUS
+mounted(EFI_FILE_IO_INTERFACE *v, EFI_FILE **root)
+{
+	EFI_STATUS s = volume_open(v, root);
+	say(L"TRACE volume %r", s);
+	if (!s && (void *)(*root)->Open != (void *)opened)
+		file_open = (*root)->Open, (*root)->Open = (void *)opened;
+	return (s);
+}
+
+#define FV(n, what) static EFIAPI EFI_STATUS fv##n(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f) \
+	{ EFI_STATUS s = fv_old[n](t, a, b, c, d, e, f); say(L"TRACE FV " what L" %r", s); return (s); }
+FV(0, L"attributes") FV(1, L"set") FV(3, L"section") FV(5, L"next")
+
+static EFIAPI EFI_STATUS
+fv2(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f)
+{
+	EFI_STATUS s = fv_old[2](t, a, b, c, d, e, f);
+	say(L"TRACE FV file %g %r", a, s);
+	return (s);
+}
+
+static void
+watch(EFI_GUID *g, void *i)
+{
+	if (!CompareMem(g, &gEfiSimpleFileSystemProtocolGuid, sizeof *g)) {
+		EFI_FILE_IO_INTERFACE *v = i;
+		if ((void *)v->OpenVolume != (void *)mounted)
+			volume_open = v->OpenVolume, v->OpenVolume = (void *)mounted;
+	} else if (!CompareMem(g, &volume, sizeof *g)) {
+		fv_call *f = i;
+		if (f[0] != fv0) {
+			CopyMem(fv_old, f, sizeof fv_old);
+			f[0] = fv0, f[1] = fv1, f[2] = fv2, f[3] = fv3, f[5] = fv5;
+		}
+	}
 }
 
 static EFIAPI EFI_STATUS
@@ -54,6 +108,8 @@ locate(EFI_GUID *g, void *r, void **i)
 	EFI_STATUS s = old.LocateProtocol(g, r, i);
 	if (first(g, s != 0))
 		say(L"TRACE locate %g %r", g, s);
+	if (!s)
+		watch(g, *i);
 	return (s);
 }
 
@@ -63,6 +119,8 @@ handle(EFI_HANDLE h, EFI_GUID *g, void **i)
 	EFI_STATUS s = old.HandleProtocol(h, g, i);
 	if (first(g, s != 0))
 		say(L"TRACE handle %g %r", g, s);
+	if (!s && i)
+		watch(g, *i);
 	return (s);
 }
 
@@ -72,6 +130,8 @@ openp(EFI_HANDLE h, EFI_GUID *g, void **i, EFI_HANDLE a, EFI_HANDLE c, UINT32 ho
 	EFI_STATUS s = old.OpenProtocol(h, g, i, a, c, how);
 	if (first(g, s != 0))
 		say(L"TRACE open %g %r", g, s);
+	if (!s && i)
+		watch(g, *i);
 	return (s);
 }
 
@@ -104,6 +164,7 @@ load(BOOLEAN boot, EFI_HANDLE parent, EFI_DEVICE_PATH *path, void *from, UINTN s
 static EFIAPI EFI_STATUS
 start(EFI_HANDLE image, UINTN *n, CHAR16 **data)
 {
+	known = 0;
 	EFI_STATUS s = old.StartImage(image, n, data);
 	say(L"TRACE started: %r %s", s, n && *n && data && *data ? *data : L"");
 	return (s);
