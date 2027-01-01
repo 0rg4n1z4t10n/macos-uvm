@@ -10,11 +10,11 @@ fat disk.img 128
 mcopy -s -i disk.img "$from/System" ::
 if [ "$way" = plain ]; then
   mmd -i disk.img ::EFI ::EFI/BOOT; mcopy -i disk.img trace.efi ::EFI/BOOT/BOOTX64.EFI
-  smbios=(-smbios "type=1,manufacturer=Apple Inc.,product=${MODEL:-iMac19,1},version=1.0,serial=W00000000001,sku=System SKU#,family=iMac" -smbios "type=2,manufacturer=Apple Inc.,product=${BOARD:-Mac-AA95B1DDAB278B95},serial=M0000000000000001,version=1.0"
+  smbios=(-smbios "type=1,manufacturer=Apple Inc.,product=$(sed s/,/,,/g <<< "${MODEL:-iMac19,1}"),version=1.0,serial=W00000000001,sku=System SKU#,family=iMac" -smbios "type=2,manufacturer=Apple Inc.,product=${BOARD:-Mac-AA95B1DDAB278B95},serial=M0000000000000001,version=1.0"
     -smbios "type=3,manufacturer=Apple Inc.,version=${BOARD:-Mac-AA95B1DDAB278B95}" -smbios "type=0,vendor=Apple Inc.,version=1968.140.7.0.0,date=01/01/2023")
 else
   mcopy -i disk.img trace.efi ::System/Library/CoreServices/boot.efi
-  python3 "$here/opencore.py" "$OPENCORE" oc "${MODEL:-iMac19,1}"
+  python3 "$here/opencore.py" "$OPENCORE" oc "${MODEL:-iMac19,1}" ${WITHOUT:-}
   mcopy -s -i disk.img oc/EFI ::
   smbios=()
 fi

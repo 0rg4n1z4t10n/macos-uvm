@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""opencore.py X64 OUT MODEL: an OpenCore folder that starts the one boot.efi it finds, as MODEL, with Apple's protocols of its own and its log on the serial port."""
+"""opencore.py X64 OUT MODEL [PROTOCOL...]: an OpenCore folder that starts the one boot.efi it finds, as MODEL, with Apple's protocols of its own but for each PROTOCOL named, and its log on the serial port."""
 import pathlib
 import plistlib
 import shutil
@@ -24,5 +24,5 @@ c["PlatformInfo"]["Generic"].update(SystemProductName=model, SystemSerialNumber=
 c["UEFI"]["Drivers"] = [{"Arguments": "", "Comment": "", "Enabled": True, "LoadEarly": False, "Path": "OpenRuntime.efi"}]
 c["UEFI"]["APFS"]["EnableJumpstart"] = False
 for name in c["UEFI"]["ProtocolOverrides"]:
-    c["UEFI"]["ProtocolOverrides"][name] = True
+    c["UEFI"]["ProtocolOverrides"][name] = name not in sys.argv[4:]
 (out / "EFI/OC/config.plist").write_bytes(plistlib.dumps(c))
