@@ -20,7 +20,7 @@
 #define KEEP_FREE (16ull << 30)
 
 /* What a version's kernel needs beyond the usual (full/README.md). A changed word counts only for that build. */
-typedef struct { NSString *version, *build, *words; bool libraries, ticket_hash, kernel_text, one_app; } full_release;
+typedef struct { NSString *version, *build, *words; bool libraries, ticket_hash, kernel_text, one_app, old; } full_release;
 static const full_release RELEASES[] = {
     {@"27.3.1", @"26C91", nil, true, false, false, true},
     {@"26.6.2", @"25G83", nil, true, false, false},
@@ -33,7 +33,8 @@ static const full_release *release_of(NSString *v) {
     NSDictionary *r = release_named(v);
     if (!r || release_unopened(r, true)) return NULL;
     static full_release other;
-    other = (full_release){release_name(r), r[@"build"], nil, true, release_major(r).intValue < 15, false, false};
+    const int major = release_major(r).intValue;
+    other = (full_release){release_name(r), r[@"build"], nil, major > 11, major > 11 && major < 15, false, false, major == 11};
     return &other;
 }
 bool full_known(NSString *v) { return release_of(v); }
@@ -314,7 +315,15 @@ static int system_disk(void) {
     if (truncate(at(@"base.img").fileSystemRepresentation, (off_t)ROOM_GB << 30)) return wrong(@"the disk can't grow");
     [NSFileManager.defaultManager copyItemAtPath:at(@"trustcache.raw") toPath:at(@"ramdisk.raw.trust") error:nil];
     NSMutableString *said = [NSMutableString string];
-    bool good = workshop(@[[at(@"ramdisk.raw") stringByAppendingString:@":ro"], at(@"base.img")]) && bring(at(@"list/mtree.txt"), @"mtree.txt") &&
+    NSString *tools = at(@"ramdisk.raw");
+    if (now->old) {
+        /* As it was tried on a Mac: 27.3.1's tools seal macOS 11 too. */
+        tools = at(@"tools.raw");
+        drop(@"tools.raw"), drop(@"tools.raw.trust");
+        if (clonefile([first_folder stringByAppendingPathComponent:@"ramdisk.raw"].fileSystemRepresentation, tools.fileSystemRepresentation, 0) ||
+            clonefile([first_folder stringByAppendingPathComponent:@"trustcache.raw"].fileSystemRepresentation, at(@"tools.raw.trust").fileSystemRepresentation, 0)) return wrong(@"27.3.1's tools can't be copied");
+    }
+    bool good = workshop(@[[tools stringByAppendingString:@":ro"], at(@"base.img")]) && bring(at(@"list/mtree.txt"), @"mtree.txt") &&
                 bring(at(@"root_hash.im4p"), @"root_hash.im4p") && do_inside(@"seal", nil, said);
     vm_end(0);
     if (!good) return wrong(@"the system's disk couldn't be made");
@@ -353,7 +362,7 @@ static int libraries(void) {
 }
 
 static int helper_disk(void) {
-    NSString *shared = [[first_folder stringByAppendingPathComponent:@"full-macos"] stringByAppendingPathComponent:@"helper.img"], *fresh = @"helper.new";
+    NSString *shared = [[first_folder stringByAppendingPathComponent:@"full-macos"] stringByAppendingPathComponent:now->old ? @"helper-11.img" : @"helper.img"], *fresh = @"helper.new";
     const char *why = "";
     if (there(@"helper.img")) return 0;
     if (access(shared.fileSystemRepresentation, R_OK)) {
@@ -361,7 +370,10 @@ static int helper_disk(void) {
         int f = open(at(fresh).fileSystemRepresentation, O_WRONLY | O_CREAT, 0600);
         if (f < 0 || ftruncate(f, 5000ll << 20)) return wrong(@"the helper's disk can't be made");
         close(f);
-        bool good = workshop(@[at(fresh)]) && do_inside(@"helper", nil, nil);
+        /* macOS 11 can't read a container that 27.3.1 has made, so its own tool makes that one. */
+        NSArray *own = now->old ? @[[at(@"ramdisk.raw") stringByAppendingString:@":ro"]] : @[];
+        if (now->old) [NSFileManager.defaultManager copyItemAtPath:at(@"trustcache.raw") toPath:at(@"ramdisk.raw.trust") error:nil];
+        bool good = workshop([own arrayByAddingObject:at(fresh)]) && do_inside(@"helper", now->old ? @"OLD=1" : nil, nil);
         vm_end(0);
         if (!good || disk_role(at(fresh).fileSystemRepresentation, "xarts", 0x100, &why)) return wrong(good ? @(why) : @"the helper's disk couldn't be made");
         if (rename(at(fresh).fileSystemRepresentation, shared.fileSystemRepresentation)) return -1;
@@ -423,6 +435,11 @@ static NSDictionary *settings(NSString *writes, NSString *helper, NSDictionary *
         if (*words) all[@"UVM_WORDS"] = @(words);
     }
     if (now->ticket_hash) all[@"UVM_SPIH"] = ticket_hash();
+    if (now->old) {
+        /* By a matching rule its kernel takes the volume itself and not the sealed snapshot. The prepared sandbox rules are for 12 and later. */
+        for (NSString *n in @[@"UVM_MATCH", @"UVM_BOOT_GROUP", @"UVM_SNAPSHOT"]) [all removeObjectForKey:n];
+        all[@"UVM_RULES"] = @"0", all[@"SCREEN"] = release_drivers(release_named(now->version)) ? @"metal" : @"plain";
+    }
     if (strcmp(getenv("UVM_KEEP") ?: "1", "0") && strcmp(getenv("UVM_VMM_SECURE") ?: "0", "1")) {
         all[@"UVM_SHADERS"] = at(@"kept");
         mkdir(at(@"kept").fileSystemRepresentation, 0700);

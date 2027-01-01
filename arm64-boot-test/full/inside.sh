@@ -47,7 +47,8 @@ libraries() { # SIZES of the two images, in bytes, tell which disk is which
 helper() {
   for d in /dev/disk?; do diskutil info "$d" 2> /dev/null | grep -q "(5242880000 Bytes)" && N=${d#/dev/}; done; [ -n "$N" ] || fail "no disk"
   diskutil partitionDisk "$N" GPT %Apple_APFS_ISC% %noformat% R 2>&1 | tail -1; P=$(diskutil list "$N" | awk '/ISC/ { print $NF }')
-  newfs_apfs -C "/dev/$P" || fail "container"; sleep 1; C=$(diskutil list "$N" | grep ISC | grep -oE "Container disk[0-9]+" | cut -d' ' -f2)
+  W=newfs_apfs; if [ -n "$OLD" ]; then for _ in $(seq 50); do W=$(ls -d /Volumes/*$A/newfs_apfs 2> /dev/null | head -1); [ -n "$W" ] && break; sleep 0.3; done; [ -n "$W" ] || fail "no tool of its own: $(ls /Volumes | tr '\n' ' ')"; fi
+  "$W" -C "/dev/$P" || fail "container"; sleep 1; C=$(diskutil list "$N" | grep ISC | grep -oE "Container disk[0-9]+" | cut -d' ' -f2)
   newfs_apfs -A -v iSCPreboot -R b "$C" && newfs_apfs -A -v xarts "$C" && newfs_apfs -A -v Hardware -R h "$C" && newfs_apfs -A -v Recovery -R r "$C" || fail "volumes"; sync; echo "DONE helper"
 }
 
@@ -72,9 +73,14 @@ P
 
 # From here on in the full system itself. A test user who logs in alone, with a password that everybody may know: the VM's disk holds nothing else.
 user() {
-  sysadminctl -addUser tester -fullName Tester -password uvm-tester -admin 2>&1 | tail -2 | cut -c1-200
+  case $V in
+    11.*) # sysadminctl never ends there
+      T="dscl . -create /Users/tester"; $T; $T UserShell /bin/zsh; $T RealName Tester; $T UniqueID 501; $T PrimaryGroupID 20; $T NFSHomeDirectory /Users/tester
+      dscl . -append /Groups/admin GroupMembership tester; dscl . -passwd /Users/tester uvm-tester ;;
+    *) sysadminctl -addUser tester -fullName Tester -password uvm-tester -admin 2>&1 | tail -2 | cut -c1-200 ;;
+  esac
   [ -d /Users/tester ] || createhomedir -c -u tester 2>&1 | tail -1; id tester || fail "no user"
-  P=/Users/tester/Library/Preferences; F=$P/com.apple.SetupAssistant.plist; mkdir -p $P; [ -s $F ] || plutil -create xml1 $F
+  P=/Users/tester/Library/Preferences; F=$P/com.apple.SetupAssistant.plist; mkdir -p $P; [ -s $F ] || echo '<plist version="1.0"><dict/></plist>' > $F
   for k in DidSeeCloudSetup DidSeeSiriSetup DidSeePrivacy DidSeeAppearanceSetup DidSeeScreenTime DidSeeTouchIDSetup DidSeeAccessibility DidSeeAppStore DidSeeActivationLock DidSeeTermsOfAddress DidSeeLockdownMode DidSeeIntelligence DidSeeSyncSetup \
            DidSeeSyncSetup2 DidSeeiCloudLoginForStorageServices DidSeeTrueTone SkipFirstLoginOptimization; do plutil -replace $k -bool true $F; done
   for k in LastSeenCloudProductVersion LastPreLoginTasksPerformedVersion LastSeenDiagnosticsProductVersion LastSeenSiriProductVersion LastSeenIntelligenceProductVersion; do plutil -replace $k -string "$V" $F; done

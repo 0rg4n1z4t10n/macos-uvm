@@ -84,7 +84,8 @@ NSString *release_lacks(NSDictionary *r, bool full) {
     if ([part[@"from"] isEqual:@"updates"] && !getenv("UVM_TESTS_UPDATES")) return @"in full it takes Apple's updates, and none of them has worked yet";
     if (release_is_intel(r)) return !intel_tools() ? @"it's for Intel Macs, and this build can't start those yet" : !intel_keys() ? @"it's for Intel Macs, and needs the file smc-keys in this app's folder" : nil;
     if (!full) return major == 11 && !old_ready(r) ? @"its drivers aren't sorted yet" : nil;
-    if (major == 11) return @"all of macOS 11 doesn't start yet";
+    if (major == 11 && !getenv("UVM_FULL_11")) return @"all of macOS 11 doesn't start yet";
+    if (major == 11) return nil;
     if (major < 13 && ![r[@"version"] isEqual:@"12.6.1"]) return @"the places in its kernel that all of macOS needs aren't known yet";
     return nil;
 }

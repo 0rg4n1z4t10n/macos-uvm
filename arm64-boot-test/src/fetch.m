@@ -315,9 +315,10 @@ static NSDictionary *open_image(NSString *url_text, NSDictionary **about) {
     NSData *bm = extract(@"BuildManifest.plist");
     *about = bm ? [NSPropertyListSerialization propertyListWithData:bm options:0 format:nil error:nil] : nil;
     NSDictionary *pick;
+    NSString *board = old_version() ? @"j274ap" : @"vma2macosap"; /* macOS 11's images know no VM, apart from 11.3's */
     for (NSDictionary *id in (*about)[@"BuildIdentities"]) {
         NSDictionary *info = id[@"Info"];
-        if (![info[@"DeviceClass"] isEqual:@"vma2macosap"]) continue;
+        if (![info[@"DeviceClass"] isEqual:board]) continue;
         printf("identity %s / %s\n", [info[@"Variant"] description].UTF8String, [info[@"RestoreBehavior"] description].UTF8String);
         if (!pick && [info[@"RestoreBehavior"] isEqual:@"Erase"]) pick = id;
     }
