@@ -2,6 +2,7 @@
 """full11.py VERSION LIBRARY COMPAT OUT: what starting all of a macOS 11 rests on, read from Apple's image on Linux: the tools on its own restore disk, and where its Metal looks for a card's driver.
 The arguments are card.py's. Names and sizes only."""
 import ctypes
+import faulthandler
 import os
 import re
 import struct
@@ -10,6 +11,7 @@ import time
 
 import card
 
+faulthandler.dump_traceback_later(100, repeat=True)
 began = time.time()
 c, im, vol = card.c, *card.volume(card.version)
 m = __import__("plistlib").loads(im.file("BuildManifest.plist"))

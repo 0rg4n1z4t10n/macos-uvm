@@ -24,4 +24,4 @@ jobs:
       - run: |
           cd arm64-boot-test && echo 'int aes_crypt(void) { return 0; }' > /tmp/unused.c
           clang -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -o /tmp/card.so old/card.c old/lift.c old/corners.c old/fetch/udif.c old/fetch/lzvn.c src/pieces.c /tmp/unused.c -lcrypto
-          time python3 -u rig/full11.py ${{ matrix.version }} /tmp/card.so ../versions/compat /tmp
+          time timeout 280 python3 -u rig/full11.py ${{ matrix.version }} /tmp/card.so ../versions/compat /tmp
