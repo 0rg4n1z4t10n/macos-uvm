@@ -17,7 +17,7 @@ bash "/Volumes/uvm Preview VERSION/sign.sh" "Developer ID Application: …"
 ## Use
 
 - **Pick a version** at the left, Recovery or Full, then an app or the desktop, and press **Start**. Before anything is downloaded, a question names the size. Several can run at once.
-- **Full** was made and started so far in 27.3.1, 26.6.2, 15.6.1, 14.6.1, 13.6 and 12.6.1. Its user is `tester`, with the password `uvm-tester`. For 27.3.1 an app can also start alone, much sooner, with "Fast, on Recovery's start".
+- **Full** was made and started so far in 12.6.1, 13.0, 13.6, 14.0, 14.6.1, 15.0, 15.6.1, 26.0 and 26.4 to 26.6.2, and 27.3.1 from a disk made during development. Its user is `tester`, with the password `uvm-tester`. For 27.3.1 an app can also start alone, much sooner, with "Fast, on Recovery's start".
 - **macOS 11 draws on the graphics card.** 11.0.1 to 11.3.1 take macOS 11.4's graphics drivers for that, so they aren't that macOS alone. The tick "On the graphics card" turns it off.
 - **Automatic Tests…** starts the versions you pick by itself, opens their apps and says which draw and end. **Save Results…** gives one file to pass on.
 - **macOS 10.7 to 10.15**, for Intel Macs, runs in these tests only. It needs the file `smc-keys` in the app's folder, with two values that an Intel Mac gives its macOS. The app neither brings nor makes it, and without it these
@@ -39,6 +39,7 @@ bash "/Volumes/uvm Preview VERSION/sign.sh" "Developer ID Application: …"
 
 ## Known faults
 
+- The full 27.0 to 27.3.1 couldn't be made in the newest test run, so expect that to fail. The cause isn't known yet. The fast start needs the full 27.3.1. The Recoveries are not affected.
 - Messages and Wireless Diagnostics of 27.3.1 show nothing. Now and then the Apple logo of the full 27.3.1 stays for up to 22 s.
 - The whole Recovery stops at its page "Activate Mac". Its apps open one by one.
 - No sound, no Apple account, no apps from the App Store and no iOS apps in the VM.
