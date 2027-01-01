@@ -53,9 +53,12 @@ for i in range(nimages):
     a, _, _, p, _ = struct.unpack_from("<3Q2I", table, 32 * i)
     if i < 3000 and a:
         names[a] = p
-texts = read(min(names.values()), max(names.values()) + 300 - min(names.values()))
+first = min(names.values())
+texts = read(first, 1 << 20)
 for a, p in names.items():
-    name = texts[p - min(names.values()):].split(b"\0", 1)[0].decode()
+    if not 0 <= p - first < len(texts) - 300:
+        continue
+    name = texts[p - first:p - first + 300].split(b"\0", 1)[0].decode("latin1")
     if not re.search(r"/(Metal|MTLCompiler|IOAccelerator|IOGPU|GPU\w*|libGPU\w*|CoreFoundation|OpenCL|libCoreFSCache)(\.framework/.*|\.dylib)$", name):
         continue
     h = read(place(a), 0x8000)
