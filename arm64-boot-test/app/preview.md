@@ -39,7 +39,7 @@ bash "/Volumes/uvm Preview VERSION/sign.sh" "Developer ID Application: …"
 
 ## Known faults
 
-- Messages and Wireless Diagnostics of 27.3.1 show nothing. At times the Apple logo of the full 27.3.1 stays for up to 22 s.
+- Messages and Wireless Diagnostics of 27.3.1 show nothing. Now and then the Apple logo of the full 27.3.1 stays for up to 22 s.
 - The whole Recovery stops at its page "Activate Mac". Its apps open one by one.
 - No sound, no Apple account, no apps from the App Store and no iOS apps in the VM.
 - The rest: [docs/apple-silicon/broken.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/master/docs/apple-silicon/broken.md).
