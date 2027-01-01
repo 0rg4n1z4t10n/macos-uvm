@@ -43,12 +43,48 @@ def chunks(data):
     return b"".join(out)
 
 
+def entries_of(data):
+    """An Apple Archive: what its entries say of themselves, and their content."""
+    p = next((a for a in (data.find(b"AA01"), data.find(b"YAA1")) if a >= 0), -1)
+    while 0 <= p < len(data) - 6 and data[p:p + 4] in (b"AA01", b"YAA1"):
+        size = struct.unpack("<H", data[p + 4:p + 6])[0]
+        q, end, facts, blobs = p + 6, p + size, {}, []
+        while q < end:
+            name, kind = data[q:q + 3].decode(), chr(data[q + 3])
+            q += 4
+            if kind in "1248":
+                facts[name] = int.from_bytes(data[q:q + int(kind)], "little")
+                q += int(kind)
+            elif kind in "ABC":
+                n = {"A": 2, "B": 4, "C": 8}[kind]
+                blobs.append((name, int.from_bytes(data[q:q + n], "little")))
+                q += n
+            elif kind == "P":
+                n = struct.unpack("<H", data[q:q + 2])[0]
+                facts[name] = data[q + 2:q + 2 + n].decode(errors="replace")
+                q += 2 + n
+            elif kind in "FGHIJ":
+                q += {"F": 4, "G": 20, "H": 32, "I": 48, "J": 64}[kind]
+            elif kind in "ST":
+                q += {"S": 8, "T": 12}[kind]
+            elif kind != "*":
+                raise ValueError("field " + kind)
+        p, content = end, {}
+        for name, n in blobs:
+            content[name] = data[p:p + n]
+            p += n
+        yield facts, content
+
+
 def listed(data):
     """Path, kind and size of everything in the list."""
-    start = max(data.find(b"#mtree"), 0)
-    if not start:
-        start = max(data.rfind(b"\n", 0, data.find(b"type=")) + 1, 0)
-    text = data[start:].decode(errors="replace").replace("\\\n", " ").split("\n")
+    print("list: %d bytes, starts %r, archive at %d, mtree text at %d" % (len(data), data[:16], data.find(b"AA01"), data.find(b"mtree.txt")))
+    text = b""
+    for facts, content in entries_of(data):
+        print("entry", facts, {k: len(v) for k, v in content.items()})
+        if facts.get("PAT", "").endswith("mtree.txt"):
+            text = content["DAT"]
+    text = text.decode(errors="replace").replace("\\\n", " ").split("\n")
     print("sample:", [re.sub(r"\S*digest=\S+", "", t)[:160] for t in text[:5]])
     preset, at = {}, []
     for line in text:
