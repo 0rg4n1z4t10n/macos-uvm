@@ -1,6 +1,8 @@
 name: Where Apple offers its systems
 
+# Asks Apple's servers, from Linux and with no Mac's number, what they offer. The artifact holds the lists, never a file of Apple's.
 on:
+  workflow_dispatch:
   push:
     branches: [claude/project-thread-j14mpn]
     paths: ['tools/apple-index/**', .github/workflows/apple-index.yml]
@@ -9,12 +11,14 @@ permissions:
   contents: read
 
 jobs:
-  look:
+  index:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: |
-          curl -fsS https://www.apple.com/appleca/AppleIncRootCertificate.cer | openssl x509 -inform der -out apple-root.pem
-          openssl x509 -in apple-root.pem -noout -subject -fingerprint -sha256
-          python3 tools/apple-index/probe.py
+          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip > /dev/null
+          python3 tools/apple-index/apple-index.py tools/apple-index/macs.json --devices devices.json --images /tmp/images
+          cp tools/apple-index/macs.json .
+      - uses: actions/upload-artifact@v4
+        with: {name: apple-index, path: '*s.json'}
