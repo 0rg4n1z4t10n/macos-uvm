@@ -34,6 +34,13 @@ for f in (tools + "newfs_apfs", tools + "apfs_sealvolume", "/usr/sbin/mtree", "/
         n = c.volume_copy(ctypes.c_void_p(v), f.encode(), b"/tmp/one/file") if v else None
         print("  ", f, "on the", name, n, "after %.0f s" % (time.time() - began))
 
+print("  ", "sandbox rules", c.volume_copy(vol, b"/System/Library/Sandbox/Profiles", b"/tmp/one/rules"))
+for folder, _, files in os.walk("/tmp/one/rules"):
+    for n in files:
+        for t in open(os.path.join(folder, n), errors="replace"):
+            if re.search("GPUBundles|Library/Extensions", t):
+                print("     ", n, t.strip()[:120])
+
 f = ctypes.c_void_p(c.volume_file_open(vol, card.CACHE.encode()))
 
 
@@ -75,7 +82,7 @@ for a, p in names.items():
         if kind == 0x19:
             for s in range(struct.unpack_from("<I", h, q + 64)[0]):
                 sect = h[q + 72 + 80 * s:q + 152 + 80 * s]
-                if sect[:16].rstrip(b"\0") in (b"__cstring", b"__oslogstring", b"__const"):
+                if sect[:16].rstrip(b"\0") in (b"__cstring", b"__oslogstring"):
                     v, z = struct.unpack_from("<2Q", sect, 32)
                     said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if re.search(rb"^.?/(System|Library)|undle|Extensions|^%@/|^%s/", t)}
                     print("  ", name, sect[:16].rstrip(b"\0").decode(), sorted(t[:90] for t in said)[:40])
