@@ -1,0 +1,18 @@
+name: What macOS 11's images name for the whole system
+
+# Changing arm64-boot-test/rig/full11.py runs it, on Linux. It prints names, sizes and kinds, and keeps nothing of Apple's.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/full11.py]
+
+permissions:
+  contents: read
+
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u arm64-boot-test/rig/full11.py 11.0.1 11.3 11.4 11.6
