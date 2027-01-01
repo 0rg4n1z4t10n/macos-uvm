@@ -4,6 +4,7 @@
  */
 #include <efi.h>
 #include <efilib.h>
+#include "unpack.h"
 
 static EFI_BOOT_SERVICES old;
 static EFI_RUNTIME_SERVICES was;
@@ -92,6 +93,28 @@ mounted(EFI_FILE_IO_INTERFACE *v, EFI_FILE **root)
 		*before(*root) = (*root)->Open, (*root)->Open = (void *)opened;
 	return (s);
 }
+
+/* EDK's protocol for unpacking, which Apple's firmware has and a later EDK II doesn't. */
+static EFI_GUID unpack_name = {0xE84CF29C, 0x191F, 0x4EAE, {0x96, 0xE1, 0xF4, 0x6A, 0xEC, 0xEA, 0xEA, 0x0B}};
+
+static EFIAPI EFI_STATUS
+unpack_size(void *t, UINT32 *in, UINT32 size, UINT32 *full, UINT32 *room)
+{
+	if (size < 8 || in[0] + 8 > size)
+		return (EFI_INVALID_PARAMETER);
+	*full = in[1], *room = sizeof(struct unpacking);
+	return (EFI_SUCCESS);
+}
+
+static EFIAPI EFI_STATUS
+unpack_all(void *t, void *in, UINT32 size, void *out, UINT32 full, void *room, UINT32 room_size)
+{
+	EFI_STATUS s = room_size < sizeof(struct unpacking) || unpack(room, in, size, out, full, 5) ? EFI_INVALID_PARAMETER : EFI_SUCCESS;
+	say(L"TRACE unpack %d to %d bytes: %r", size, full, s);
+	return (s);
+}
+
+static void *unpacker[] = {(void *)unpack_size, (void *)unpack_all};
 
 #define FV(n, what) static EFIAPI EFI_STATUS fv##n(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f) \
 	{ EFI_STATUS s = fv_old[n](t, a, b, c, d, e, f); say(L"TRACE FV " what L" %r", s); return (s); }
@@ -275,6 +298,9 @@ efi_main(EFI_HANDLE me, EFI_SYSTEM_TABLE *t)
 	say(L"TRACE diags.efi: %r", s);
 	if (EFI_ERROR(s))
 		return (s);
+	EFI_HANDLE mine_too = NULL;
+	if (old.LocateProtocol(&unpack_name, NULL, (void **)&path))
+		say(L"TRACE unpacker: %r", old.InstallProtocolInterface(&mine_too, &unpack_name, EFI_NATIVE_INTERFACE, unpacker));
 	EFI_TPL tpl = old.RaiseTPL(TPL_HIGH_LEVEL);
 	t->BootServices->LocateProtocol = (void *)locate, t->BootServices->HandleProtocol = (void *)handle, t->BootServices->OpenProtocol = (void *)openp;
 	t->BootServices->LocateHandleBuffer = (void *)handles, t->BootServices->CreateEventEx = (void *)events, t->BootServices->LoadImage = (void *)load;
