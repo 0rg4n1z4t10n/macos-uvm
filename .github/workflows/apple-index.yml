@@ -23,3 +23,19 @@ jobs:
           ls -l *s.json; echo LIST; xz -9c macs.json | base64 -w 3000; echo END
       - uses: actions/upload-artifact@v4
         with: {name: apple-index, path: '*s.json'}
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ['11.0.1 recovery', '12.4-21F79 recovery', '14.8.10 recovery', '26.7.5 recovery', '26.6.2 recovery', '26.7.5 diagnostics']
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip > /dev/null
+          time python3 tools/apple-index/fetch.py ${{ matrix.what }} /tmp/got.dmg; ls -l /tmp/got.dmg
+          python3 -c "
+          import importlib.util, pathlib
+          s = importlib.util.spec_from_file_location('index', 'tools/apple-index/apple-index.py'); i = importlib.util.module_from_spec(s); s.loader.exec_module(i)
+          print('GOT ${{ matrix.what }}:', i.inside(pathlib.Path('/tmp/got.dmg'), pathlib.Path('/tmp')))"

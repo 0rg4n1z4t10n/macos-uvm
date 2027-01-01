@@ -1,5 +1,5 @@
 /*
- * trace.efi: starts Apple Diagnostics and tells on the serial port what it asks of the firmware: protocols and variables, with the answer, and files that it starts. It is put where boot.efi would be,
+ * trace.efi: starts Apple Diagnostics, gives it the font that a Mac's firmware has, and tells on the serial port what it asks of the firmware: protocols and variables, with the answer, and files that it starts. It is put where boot.efi would be,
  * so that OpenCore starts it as it starts macOS, or where a plain UEFI firmware looks first.
  */
 #include <efi.h>
@@ -65,6 +65,11 @@ before(void *of)
 	return (&kept[i].was);
 }
 
+/* What a Mac's firmware has for the windows of Apple Diagnostics, from the file font beside System. */
+static EFI_GUID font_name = {0xD0CFD67C, 0xE8BE, 0x499E, {0xA6, 0xC7, 0x5A, 0x90, 0x34, 0x8A, 0x17, 0x0B}};
+static void *font;
+static UINTN font_size;
+
 typedef EFIAPI EFI_STATUS (*fv_call)(void *, void *, UINTN, UINTN, UINTN, UINTN, UINTN);
 static fv_call fv_old[6];
 
@@ -95,12 +100,20 @@ FV(0, L"attributes") FV(1, L"set") FV(5, L"next")
 static EFIAPI EFI_STATUS
 fv3(void *t, void *a, UINTN b, UINTN c, UINTN d, UINTN e, UINTN f)
 {
-	EFI_STATUS s = fv_old[3](t, a, b, c, d, e, f);
-	say(L"TRACE FV section %g type %x number %d: %r, %d bytes", a, b & 0xff, c, s, s || !e ? 0 : *(UINT32 *)e);
-#ifdef NOT_DENIED
-	if (s == EFI_ACCESS_DENIED)
-		s = EFI_NOT_FOUND;
-#endif
+	void **to = (void **)d;
+	UINTN *size = (void *)e;
+	EFI_STATUS s;
+	if (font && (b & 0xff) == 0x19 && !CompareMem(a, &font_name, sizeof font_name)) {
+		s = *to ? EFI_SUCCESS : old.AllocatePool(EfiBootServicesData, font_size, to);
+		if (!s) {
+			CopyMem(*to, font, font_size);
+			*size = font_size;
+			if (f)
+				*(UINT32 *)f = 0;
+		}
+	} else
+		s = fv_old[3](t, a, b, c, d, e, f);
+	say(L"TRACE FV section %g type %x number %d: %r, %d bytes", a, b & 0xff, c, s, s ? 0 : *size);
 	return (s);
 }
 
@@ -248,6 +261,15 @@ efi_main(EFI_HANDLE me, EFI_SYSTEM_TABLE *t)
 			}
 	s = uefi_call_wrapper(t->BootServices->HandleProtocol, 3, me, &gEfiLoadedImageProtocolGuid, (void **)&mine);
 	old = *t->BootServices, was = *t->RuntimeServices;
+	EFI_FILE_HANDLE root = LibOpenRoot(mine->DeviceHandle), file;
+	if (root && !root->Open(root, &file, L"font", EFI_FILE_MODE_READ, 0)) {
+		EFI_FILE_INFO *about = LibFileInfo(file);
+		font_size = about->FileSize;
+		font = AllocatePool(font_size);
+		if (file->Read(file, &font_size, font))
+			font = NULL;
+	}
+	say(L"TRACE font: %d bytes", font ? font_size : 0);
 	EFI_DEVICE_PATH *path = FileDevicePath(mine->DeviceHandle, L"\\System\\Library\\CoreServices\\.diagnostics\\diags.efi");
 	s = old.LoadImage(FALSE, me, path, NULL, 0, &image);
 	say(L"TRACE diags.efi: %r", s);

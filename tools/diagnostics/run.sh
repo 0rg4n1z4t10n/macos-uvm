@@ -8,6 +8,7 @@ mkdir -p "$out"; out=$(realpath "$out"); cd "$out"
 fat() { truncate -s "$2M" "$1"; mformat -i "$1" -F -T $(($2 * 2048)) ::; }
 fat disk.img 128
 mcopy -s -i disk.img "$from/System" ::
+[ ! -s "$from/font" ] || mcopy -i disk.img "$from/font" ::
 if [ "$way" = plain ]; then
   mmd -i disk.img ::EFI ::EFI/BOOT; mcopy -i disk.img trace.efi ::EFI/BOOT/BOOTX64.EFI
   smbios=(-smbios "type=1,manufacturer=Apple Inc.,product=$(sed s/,/,,/g <<< "${MODEL:-iMac19,1}"),version=1.0,serial=W00000000001,sku=System SKU#,family=iMac" -smbios "type=2,manufacturer=Apple Inc.,product=${BOARD:-Mac-AA95B1DDAB278B95},serial=M0000000000000001,version=1.0"
