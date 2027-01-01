@@ -22,7 +22,9 @@ at += 2 + b[at + 1]
 size = b[at + 1] & 127
 start, size = at + 2 + size, int.from_bytes(b[at + 2:at + 2 + size], "big")
 disk = b[start:start + size]
-print(card.version, "restore disk", size >> 20, "MB,", "APFS" if b"NXSB" in disk[:1 << 16] else disk[:4])
+table, size = disk[512:520], size - max(0, disk.find(b"NXSB") - 32)
+disk = disk[len(disk) - size:]
+print(card.version, "restore disk", size >> 20, "MB,", disk[32:36], "behind", table)
 pieces = card.READ(lambda _, a, to, n: a + n <= size and bool(ctypes.memmove(to, disk[a:a + n], n)))
 own = c.volume_open(ctypes.cast(pieces, ctypes.c_void_p), None)
 os.makedirs("/tmp/one", exist_ok=True)
@@ -54,7 +56,7 @@ for i in range(nimages):
 texts = read(min(names.values()), max(names.values()) + 300 - min(names.values()))
 for a, p in names.items():
     name = texts[p - min(names.values()):].split(b"\0", 1)[0].decode()
-    if not re.search(r"/(Metal|IOAccelerator|IOSurface|libMobileGestalt)(\.framework/.*|\.dylib)$", name):
+    if not re.search(r"/(Metal|MTLCompiler|IOAccelerator|IOGPU|GPU\w*|libGPU\w*|CoreFoundation|OpenCL|libCoreFSCache)(\.framework/.*|\.dylib)$", name):
         continue
     h = read(place(a), 0x8000)
     q = 32
@@ -65,6 +67,8 @@ for a, p in names.items():
                 sect = h[q + 72 + 80 * s:q + 152 + 80 * s]
                 if sect[:16].rstrip(b"\0") == b"__cstring":
                     v, z = struct.unpack_from("<2Q", sect, 32)
-                    said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if b"Extensions" in t or b".bundle" in t or b"MetalPlugin" in t}
+                    said = {t.decode("latin1") for t in read(place(v), z).split(b"\0") if re.search(rb"/Extensions|GPUBundles|\.bundle$|^/Library|MetalPluginN", t)}
                     print("  ", name, sorted(said))
         q += n
+sys.stdout.flush()
+os._exit(0)
