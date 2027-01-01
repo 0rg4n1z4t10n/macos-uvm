@@ -1,6 +1,6 @@
 #!/bin/bash
 # run.sh FOLDER OUT [plain | opencore]: starts the Apple Diagnostics that get.py put into FOLDER in QEMU with KVM and keeps the serial port's lines and pictures of the screen in OUT.
-# "opencore" puts OpenCore in between, which gives the program Apple's protocols and a Mac's model; OPENCORE is its unpacked X64 folder. MODEL: the Mac to be. SECONDS_: how long.
+# "opencore" puts OpenCore in between, which gives the program Apple's protocols and a Mac's model; OPENCORE is its unpacked X64 folder. MODEL: the Mac to be. SECONDS_: how long. KEYS: what to press after KEYS_AT seconds, in QEMU's names.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd) from=$(realpath "$1") out=$2 way=${3:-opencore}
 mkdir -p "$out"; out=$(realpath "$out"); cd "$out"
@@ -24,8 +24,8 @@ qemu-system-x86_64 -machine q35 -accel kvm -cpu host -smp 2 -m 4096 -display non
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=vars.fd -drive if=none,id=d0,format=raw,file=disk.img -device ide-hd,drive=d0,bus=ide.0,bootindex=0 "${smbios[@]}" ${QEMU_FLAGS:-} & pid=$!
 for s in $(seq "${SECONDS_:-60}"); do
   sleep 1; kill -0 $pid 2> /dev/null || { echo "the VM ended after $s s"; break; }
-  case $s in 5 | 10 | 15 | 20 | 30 | 45 | 60 | 90 | 120) echo "screendump $out/at$s.ppm" | nc -U -q 1 mon > /dev/null || true ;; esac
-  if [ "$s" = 12 ]; then for k in ${KEYS:-}; do echo "sendkey $k" | nc -U -q 1 mon > /dev/null || true; done; fi
+  case $s in 5 | 10 | 15 | 20 | 30 | 35 | 40 | 50 | 60 | 75 | 90 | 120 | 150 | 180) echo "screendump $out/at$s.ppm" | nc -U -q 1 mon > /dev/null || true ;; esac
+  if [ "$s" = "${KEYS_AT:-31}" ]; then for k in ${KEYS:-}; do echo "sendkey $k" | nc -U -q 1 mon > /dev/null || true; sleep 1; done; fi
 done
 echo quit | nc -U -q 1 mon > /dev/null 2>&1 || true; wait $pid 2> /dev/null || true
 mcopy -n -i disk.img "::*.log" . 2> /dev/null || true
