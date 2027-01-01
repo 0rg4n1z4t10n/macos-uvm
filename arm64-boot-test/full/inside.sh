@@ -83,7 +83,7 @@ user() {
     *) sysadminctl -addUser tester -fullName Tester -password uvm-tester -admin 2>&1 | tail -2 | cut -c1-200 ;;
   esac
   [ -d /Users/tester ] || createhomedir -c -u tester 2>&1 | tail -1; id tester || fail "no user"
-  P=/Users/tester/Library/Preferences; F=$P/com.apple.SetupAssistant.plist; mkdir -p $P; [ -s $F ] || echo '<plist version="1.0"><dict/></plist>' > $F
+  P=/Users/tester/Library/Preferences; F=$P/com.apple.SetupAssistant.plist; mkdir -p $P; [ -s $F ] || plutil -create xml1 $F 2> /dev/null || echo '<plist version="1.0"><dict/></plist>' > $F
   for k in DidSeeCloudSetup DidSeeSiriSetup DidSeePrivacy DidSeeAppearanceSetup DidSeeScreenTime DidSeeTouchIDSetup DidSeeAccessibility DidSeeAppStore DidSeeActivationLock DidSeeTermsOfAddress DidSeeLockdownMode DidSeeIntelligence DidSeeSyncSetup \
            DidSeeSyncSetup2 DidSeeiCloudLoginForStorageServices DidSeeTrueTone SkipFirstLoginOptimization; do plutil -replace $k -bool true $F; done
   for k in LastSeenCloudProductVersion LastPreLoginTasksPerformedVersion LastSeenDiagnosticsProductVersion LastSeenSiriProductVersion LastSeenIntelligenceProductVersion; do plutil -replace $k -string "$V" $F; done
