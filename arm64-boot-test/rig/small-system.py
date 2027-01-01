@@ -115,7 +115,7 @@ def files_of(path):
 
 
 def system(path):
-    all = list(listed(chunks(files_of(path))))
+    all = list(listed(chunks(parts.read(parts.entries_now[path]))))
     kinds = collections.Counter(k for _, k, _ in all)
     print("## system: %s, %.0f MB in files" % (dict(kinds), sum(s for _, k, s in all if k == "file") / 1e6))
 
