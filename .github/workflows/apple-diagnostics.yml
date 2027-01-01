@@ -17,13 +17,13 @@ jobs:
       matrix:
         include:
           - {name: opencore, way: opencore}
-          - {name: not-denied, way: opencore, trace: -DNOT_DENIED}
     env: {TRACE_FLAGS: '${{ matrix.trace }}', WITHOUT: '${{ matrix.without }}', QEMU_FLAGS: '${{ matrix.flags }}'}
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq 7zip gnu-efi ovmf qemu-system-x86 mtools netcat-openbsd netpbm > /dev/null; sudo chmod 666 /dev/kvm
           curl -fsSL -o oc.zip https://github.com/acidanthera/OpenCorePkg/releases/download/1.0.9/OpenCore-1.0.9-DEBUG.zip; echo 'f13c5f3c30cad00e77b844407effec416b4528aec0306b21b93b8fe9d3151feb  oc.zip' | sha256sum -c; mkdir oc; cd oc; unzip -q ../oc.zip; cd ..
+          sudo apt-get install -y -qq libarchive-tools > /dev/null; time python3 tools/diagnostics/firmware.py font D0CFD67C-E8BE-499E-A6C7-5A90348A170B || true; ls -l font
           python3 tools/diagnostics/get.py apple
           OPENCORE=$PWD/oc/X64 bash tools/diagnostics/run.sh apple out ${{ matrix.way }}
           tr -d '\r' < out/serial.log | grep -av 'OCABC\|OCSB\|OCPE\|OCB:\|TRACE open.*Unsupported' | tail -c 60000
