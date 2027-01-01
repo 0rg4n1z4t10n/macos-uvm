@@ -43,3 +43,4 @@ bash "/Volumes/uvm Preview VERSION/sign.sh" "Developer ID Application: …"
 - The whole Recovery stops at its page "Activate Mac". Its apps open one by one.
 - No sound, no Apple account, no apps from the App Store and no iOS apps in the VM.
 - The rest: [docs/apple-silicon/broken.md](https://github.com/0rg4n1z4t10n/macos-uvm/blob/master/docs/apple-silicon/broken.md).
+
