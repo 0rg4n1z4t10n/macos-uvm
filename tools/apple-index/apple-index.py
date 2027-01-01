@@ -73,7 +73,7 @@ def size_of(url, headers=None):
 
 
 def secure(url):
-    return re.sub(r"^http://(?=(swcdn|updates\.cdn-apple|appldnld|updates-http\.cdn-apple|secure-appldnld|swdist)\.)", "https://", url)
+    return re.sub(r"^http://(?=(swcdn|updates\.cdn-apple|appldnld|secure-appldnld|swdist)\.)", "https://", url.replace("://updates-http.cdn-apple.com/", "://updates.cdn-apple.com/"))
 
 
 def trust_apple():
@@ -298,7 +298,7 @@ def fetch(e, folder):
 def inside(image, folder):
     """Version and build in a disk image, by 7-Zip."""
     work = folder / (image.stem + ".d")
-    subprocess.run(["7z", "x", "-y", "-o" + str(work), str(image), "-ir!SystemVersion.plist", "-ir!*.diagnostics*/*nfo.plist", "-ir!*.hfs", "-ir!*.apfs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["7z", "x", "-y", "-o" + str(work), str(image), "-ir!SystemVersion.plist", "-ir!*.diagnostics*/*nfo.plist", "-ir!AHT-Loading.bmp", "-ir!*.hfs", "-ir!*.apfs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for inner in [p for p in work.rglob("*") if p.is_file() and p.suffix in (".hfs", ".apfs")]:
         subprocess.run(["7z", "x", "-y", "-o" + str(inner) + ".d", str(inner), "-ir!SystemVersion.plist", "-ir!*.diagnostics*/*nfo.plist"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         inner.unlink()
@@ -308,6 +308,8 @@ def inside(image, folder):
         found = d["ProductVersion"], d["ProductBuildVersion"]
     for p in [*work.rglob(".diagnostics/Info.plist")]:
         found = plistlib.loads(p.read_bytes()).get("CFBundleShortVersionString"), None
+    if any(work.glob("AHT*")) or any(work.rglob("CommonAHTResources")):
+        found = "Apple Hardware Test", None
     subprocess.run(["rm", "-rf", str(work)])
     return found
 
@@ -360,12 +362,14 @@ def order(e):
 
 
 def write(path, entries, now):
+    """Models that several files share are written once."""
+    sets = {}
     keys = ["kind", "os", "version", "build", "date", "address", "bytes", "sha1", "sha256", "digest", "pieces", "product", "page", "ask", "until", "signed", "offered", "from", "for"]
     lines = []
     for e in sorted(entries, key=order, reverse=True):
-        e["for"] = sorted(e["for"])
+        e["for"] = sets.setdefault(tuple(sorted(e["for"])), len(sets))
         lines.append(json.dumps({k: e[k] for k in keys if e.get(k) is not None and e[k] != []}))
-    pathlib.Path(path).write_text('{"made": "%s", "files": [\n%s\n]}\n' % (now, ",\n".join(lines)))
+    pathlib.Path(path).write_text('{"made": "%s", "models": [\n%s\n], "files": [\n%s\n]}\n' % (now, ",\n".join(json.dumps(m) for m in sets), ",\n".join(lines)))
 
 
 def alive(entries):
