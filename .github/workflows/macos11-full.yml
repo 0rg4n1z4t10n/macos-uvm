@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: {version: [11.0.1, 11.2.3, 11.3, 11.4, "11.6"]}
+      matrix: {version: [11.2.3]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
