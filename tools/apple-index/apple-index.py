@@ -306,7 +306,7 @@ def inside(image, folder):
     for p in work.rglob("SystemVersion.plist"):
         d = plistlib.loads(p.read_bytes())
         found = d["ProductVersion"], d["ProductBuildVersion"]
-    for p in work.rglob(".diagnostics/Info.plist"):
+    for p in [*work.rglob(".diagnostics/Info.plist")]:
         found = plistlib.loads(p.read_bytes()).get("CFBundleShortVersionString"), None
     subprocess.run(["rm", "-rf", str(work)])
     return found
@@ -388,7 +388,7 @@ def summary(entries):
         these = [e for e in entries if (e["os"], e["kind"]) == kind]
         for name, part in (("offered", [e for e in these if e.get("offered")]), ("gone", [e for e in these if e.get("offered") is False]), ("not asked", [e for e in these if "offered" not in e])):
             if part:
-                versions = list(dict.fromkeys("%s %s" % (e["version"], e["build"]) for e in sorted(part, key=order)))
+                versions = list(dict.fromkeys("%s %s" % (e.get("version"), e.get("build")) for e in sorted(part, key=order)))
                 print("%-10s %-16s %-9s %5d files, %4d builds: %s" % (*kind, name, len(part), len(versions), ", ".join(versions if len(versions) < 130 else versions[:4] + ["..."] + versions[-4:])))
 
 

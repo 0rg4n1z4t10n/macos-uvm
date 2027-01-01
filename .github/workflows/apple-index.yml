@@ -23,21 +23,22 @@ jobs:
           ls -l *s.json; echo LIST; xz -9c macs.json | base64 -w 3000; echo END
       - uses: actions/upload-artifact@v4
         with: {name: apple-index, path: '*s.json'}
-  digest:
+  old:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cat > /tmp/d.py <<'P'
-          import importlib.util, hashlib, struct, zlib, urllib.request
+          sudo apt-get update -qq; sudo apt-get install -y -qq 7zip > /dev/null
+          cat > /tmp/o.py <<'P'
+          import importlib.util, subprocess, pathlib
           s = importlib.util.spec_from_file_location("index", "tools/apple-index/apple-index.py"); i = importlib.util.module_from_spec(s); s.loader.exec_module(i)
-          e = min((e for e in i.installers() if e["kind"] == "installer"), key=lambda e: e["bytes"]); print({k: v for k, v in e.items() if k != "for"})
-          whole, head = hashlib.sha1(), b""
-          with urllib.request.urlopen(e["address"]) as r:
-              while b := r.read(1 << 22):
-                  whole.update(b); head += b if len(head) < 1 << 23 else b""
-          h, v, n, f = struct.unpack(">HHQQ", head[4:24]); toc = head[h:h + n]
-          print("whole", whole.hexdigest(), "toc", hashlib.sha1(toc).hexdigest(), "open toc", hashlib.sha1(zlib.decompress(toc)).hexdigest(), "head", hashlib.sha1(head[:h + n]).hexdigest())
+          w = pathlib.Path("/tmp/w"); w.mkdir()
+          for e in i.recoveries(set()):
+              if e["kind"] == "diagnostics":
+                  print("==", e["address"], e["ask"])
+                  if "001-85565" not in e["address"]:
+                      f = i.fetch(e, w); d = str(f) + ".d"; subprocess.run(["7z", "x", "-y", "-o" + d, str(f)], stdout=subprocess.DEVNULL)
+                      print(subprocess.run("cd " + d + "; find . -type f | head -60; find . -type f -size +100k -exec file {} + | cut -c1-200; find . -name '*ersion*' -o -name 'Info.plist' | head -5 | while read -r x; do strings \"$x\" | head -40; done", shell=True, capture_output=True, text=True).stdout[:9000])
           P
-          python3 /tmp/d.py
+          python3 /tmp/o.py
