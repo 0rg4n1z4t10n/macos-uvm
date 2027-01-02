@@ -29,6 +29,10 @@ SET_DECLARE(pci_devemu_set, struct pci_devemu);
 extern uint8_t *vm_ram;
 
 enum irq_mode { IRQ_INTX, IRQ_MSI, IRQ_MSIX };
+/* The name the shared vsock tests use; the legacy transport calls it INTx. */
+#define IRQ_LINE IRQ_INTX
+/* What a device uses unless a test asks for another mode. */
+#define VM_IRQ_DEFAULT IRQ_MSI
 
 struct vm_dev {
 	struct pci_devinst pi;
@@ -48,9 +52,22 @@ struct vm_dev *vm_add_device(const void *devemu, const char *opts);
 /* Blocks until the device interrupts; false after vm_irq_shutdown(). */
 bool vm_irq_wait(struct vm_dev *d);
 void vm_irq_shutdown(struct vm_dev *d, bool stop);
+/* Whether this run wires up the INTx line (IRQ_LINE); always on legacy. */
+bool vm_has_line(struct vm_dev *d);
 
 uint32_t vio_read(struct vm_dev *d, int off, int size);
 void vio_write(struct vm_dev *d, int off, int size, uint32_t v);
+/* The driver's steps of the device's life, the same on both transports. */
+void vio_reset(struct vm_dev *d);
+/* Reset, ACKNOWLEDGE, DRIVER, then the features wanted, which the device must offer. */
+void vio_negotiate(struct vm_dev *d, uint64_t wanted);
+void vio_driver_ok(struct vm_dev *d);
+/* Device-specific config space, from its start. */
+uint64_t vio_cfg_read(struct vm_dev *d, int off, int size);
+void vio_notify(struct vm_dev *d, unsigned queue);
+/* Misbehaviour toward the device: while it runs, and after a reset. */
+void vio_misuse_running(struct vm_dev *d);
+void vio_misuse_reset(struct vm_dev *d);
 
 /* Guest memory for good, page aligned. */
 uint64_t vm_alloc(size_t size);
@@ -60,9 +77,12 @@ struct gseg { uint64_t addr; uint32_t len; bool write; };
 struct gvq {
 	struct vm_dev *dev;
 	int num;
-	uint16_t size;
+	uint16_t size, max_size;
+	uint16_t want;		/* the ring size asked for, 0: the device's */
 	uint64_t gpa;
 	size_t bytes;
+	uint64_t notify;
+	uint64_t indirect;	/* tables for it, or 0 */
 	volatile struct virtio_desc *desc;
 	volatile struct vring_avail *avail;
 	volatile struct vring_used *used;

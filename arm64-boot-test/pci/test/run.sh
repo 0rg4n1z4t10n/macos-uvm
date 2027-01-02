@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=${OUT:-$(mktemp -d)}
 [ $# -gt 0 ] || set -- plain asan tsan
-flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -DUVM_VIRTIO_MODERN -Ipci -I../vmm/hv/src/include)
+flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -DUVM_VIRTIO_MODERN -Ipci/test -I../vmm/hv/tests -Ipci -I../vmm/hv/src/include)
 cow=../vmm/hv/src/lib/block_cow.c
 # What Apple silicon's devices share with Intel's VMM.
 shared="../vmm/hv/src/lib/virtio_ring.c ../vmm/hv/src/modern/virtio_modern.c ../vmm/hv/src/lib/pci_virtio_sock.c"
@@ -32,7 +32,7 @@ for variant in "$@"; do
         *) echo "unknown variant $variant" >&2; exit 2 ;;
     esac
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $shared $cow pci/test/testvm.c pci/test/test_pci.c -o "$out/pci-$variant" -lpthread
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $shared $cow pci/test/testvm.c pci/test/guest_vsock.c pci/test/test_vsock.c -o "$out/vsock-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $shared $cow pci/test/testvm.c ../vmm/hv/tests/guest_vsock.c ../vmm/hv/tests/test_vsock.c -o "$out/vsock-$variant" -lpthread -lm
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $shared $cow pci/test/testvm.c pci/test/test_devices.c -o "$out/devices-$variant" -lpthread
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/screen.c pci/test/test_screen.c -o "$out/screen-$variant" -lpthread
     run "$out/screen-$variant"

@@ -175,12 +175,73 @@ vio_write(struct vm_dev *d, int off, int size, uint32_t v)
 	d->pi.pi_d->pe_barwrite(0, &d->pi, 0, (uint64_t)off, size, v);
 }
 
+bool vm_has_line(struct vm_dev *d) { (void)d; return (true); }
+
+void
+vio_reset(struct vm_dev *d)
+{
+	vio_write(d, VTCFG_R_STATUS, 1, 0);
+}
+
+/* Legacy virtio has no FEATURES_OK step, and no feature above the 32 bits. */
+void
+vio_negotiate(struct vm_dev *d, uint64_t wanted)
+{
+	vio_reset(d);
+	vio_write(d, VTCFG_R_STATUS, 1, VTCFG_STATUS_ACK);
+	vio_write(d, VTCFG_R_STATUS, 1, VTCFG_STATUS_ACK | VTCFG_STATUS_DRIVER);
+	CHECK((wanted & ~(uint64_t)vio_read(d, VTCFG_R_HOSTCAP, 4)) == 0);
+	vio_write(d, VTCFG_R_GUESTCAP, 4, (uint32_t)wanted);
+}
+
+void
+vio_driver_ok(struct vm_dev *d)
+{
+	vio_write(d, VTCFG_R_STATUS, 1, VTCFG_STATUS_ACK |
+		  VTCFG_STATUS_DRIVER | VTCFG_STATUS_DRIVER_OK);
+}
+
+uint64_t
+vio_cfg_read(struct vm_dev *d, int off, int size)
+{
+	/* The config space moves when MSI-X is on. */
+	int base = d->pi.pi_msix.table != NULL ? VTCFG_R_CFG1 : VTCFG_R_CFG0;
+
+	return (vio_read(d, base + off, size));
+}
+
+void
+vio_notify(struct vm_dev *d, unsigned queue)
+{
+	vio_write(d, VTCFG_R_QNOTIFY, 2, queue);
+}
+
+void
+vio_misuse_running(struct vm_dev *d)
+{
+	vio_notify(d, 77);
+	vio_write(d, VTCFG_R_QSEL, 2, 9);
+	vio_write(d, VTCFG_R_PFN, 4, 5);
+}
+
+void
+vio_misuse_reset(struct vm_dev *d)
+{
+	vio_write(d, VTCFG_R_STATUS, 1, 7);
+	vio_write(d, VTCFG_R_QSEL, 2, 0);
+	vio_write(d, VTCFG_R_PFN, 4, 0xfffffff0);
+	vio_write(d, VTCFG_R_PFN, 4, 0);
+	vio_notify(d, 0);
+}
+
 /* Queues, as a driver sees them */
 
 void
 gvq_setup(struct gvq *q, struct vm_dev *d, int num)
 {
 	vio_write(d, VTCFG_R_QSEL, 2, (uint32_t)num);
+	/* Legacy virtio lets the device alone choose the ring size. */
+	CHECK(q->want == 0);
 	if (q->gpa == 0) {
 		q->size = (uint16_t)vio_read(d, VTCFG_R_QNUM, 2);
 		CHECK(q->size != 0 && powerof2(q->size));

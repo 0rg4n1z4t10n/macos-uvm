@@ -74,11 +74,30 @@ uint32_t vio_read(int off, unsigned size) { return ((uint32_t)mmio_read(vm.commo
 void vio_write(int off, unsigned size, uint32_t v) { mmio_write(vm.common + (uint64_t)off, size, v); }
 
 void
-vio_notify(unsigned queue)
+vio_notify(struct vm_dev *d, unsigned queue)
 {
+	CHECK(d == &vm);
 	vio_write(VIRTIO_PCI_COMMON_Q_SELECT, 2, queue);
 	mmio_write(vm.notify + vio_read(VIRTIO_PCI_COMMON_Q_NOFF, 2) *
 		   vm.notify_multiplier, 2, queue);
+}
+
+void
+vio_misuse_running(struct vm_dev *d)
+{
+	/* Nothing is poked while the device runs: the legacy side does. */
+	CHECK(d == &vm);
+}
+
+void
+vio_misuse_reset(struct vm_dev *d)
+{
+	CHECK(d == &vm);
+	for (unsigned q = 0; q < 4; q++)
+		vio_notify(d, q);
+	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 15);
+	for (unsigned q = 0; q < 4; q++)
+		vio_notify(d, q);
 }
 
 /* Interrupts */
@@ -112,11 +131,19 @@ line(void *ctx, uint32_t intid, bool up)
 	pthread_mutex_unlock(&vm.irq_mtx);
 }
 
+bool
+vm_has_line(struct vm_dev *d)
+{
+	CHECK(d == &vm);
+	return (getenv("TEST_LINE") != NULL);
+}
+
 void
-vm_irq_mode(enum irq_mode mode)
+vm_irq_mode(struct vm_dev *d, enum irq_mode mode)
 {
 	uint64_t doorbell = FRAME + 0x40;
 
+	CHECK(d == &vm);
 	pthread_mutex_lock(&vm.irq_mtx);
 	vm.irq_mode = mode;
 	pthread_mutex_unlock(&vm.irq_mtx);
@@ -151,10 +178,11 @@ vm_irq_mode(enum irq_mode mode)
 }
 
 bool
-vm_irq_wait(void)
+vm_irq_wait(struct vm_dev *d)
 {
 	bool stop;
 
+	CHECK(d == &vm);
 	for (;;) {
 		pthread_mutex_lock(&vm.irq_mtx);
 		while (!(vm.irq_mode == IRQ_LINE ? vm.lines[vm_slot - 1] : vm.irq_edge) && !vm.irq_stop)
@@ -171,8 +199,9 @@ vm_irq_wait(void)
 }
 
 void
-vm_irq_shutdown(bool stop)
+vm_irq_shutdown(struct vm_dev *d, bool stop)
 {
+	CHECK(d == &vm);
 	pthread_mutex_lock(&vm.irq_mtx);
 	vm.irq_stop = stop;
 	if (stop)
@@ -287,12 +316,27 @@ vm_enumerate(uint64_t bar)
 }
 
 void
-vio_negotiate(uint64_t wanted)
+vio_reset(struct vm_dev *d)
+{
+	CHECK(d == &vm);
+	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
+	CHECK(vio_read(VIRTIO_PCI_COMMON_STATUS, 1) == 0);
+}
+
+uint64_t
+vio_cfg_read(struct vm_dev *d, int off, int size)
+{
+	CHECK(d == &vm);
+	return (mmio_read(vm.config + (uint64_t)off, size));
+}
+
+void
+vio_negotiate(struct vm_dev *d, uint64_t wanted)
 {
 	uint64_t offered;
 
-	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
-	CHECK(vio_read(VIRTIO_PCI_COMMON_STATUS, 1) == 0);
+	CHECK(d == &vm);
+	vio_reset(d);
 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 1);
 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 3);
 	vio_write(VIRTIO_PCI_COMMON_DFSELECT, 4, 0);
@@ -300,7 +344,8 @@ vio_negotiate(uint64_t wanted)
 	vio_write(VIRTIO_PCI_COMMON_DFSELECT, 4, 1);
 	offered |= (uint64_t)vio_read(VIRTIO_PCI_COMMON_DF, 4) << 32;
 	CHECK(offered >> 32 & 1);
-	wanted = offered & (wanted | 1ull << 32);
+	CHECK((wanted & ~offered) == 0);
+	wanted |= 1ull << 32;
 	vio_write(VIRTIO_PCI_COMMON_GFSELECT, 4, 0);
 	vio_write(VIRTIO_PCI_COMMON_GF, 4, (uint32_t)wanted);
 	vio_write(VIRTIO_PCI_COMMON_GFSELECT, 4, 1);
@@ -309,21 +354,31 @@ vio_negotiate(uint64_t wanted)
 	CHECK(vio_read(VIRTIO_PCI_COMMON_STATUS, 1) == 11);
 }
 
+void
+vio_driver_ok(struct vm_dev *d)
+{
+	CHECK(d == &vm);
+	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 15);
+}
+
 /* Queues, as a driver sees them */
 
 void
-gvq_setup(struct gvq *q, int num, uint16_t size)
+gvq_setup(struct gvq *q, struct vm_dev *d, int num)
 {
-	uint16_t max;
+	uint16_t max, size;
 	uint64_t desc, avail, used;
 
+	CHECK(d == &vm);
 	vio_write(VIRTIO_PCI_COMMON_Q_SELECT, 2, (uint32_t)num);
 	max = (uint16_t)vio_read(VIRTIO_PCI_COMMON_Q_SIZE, 2);
 	CHECK(max != 0 && (max & (max - 1)) == 0);
 	CHECK(vio_read(VIRTIO_PCI_COMMON_Q_ENABLE, 2) == 0);
-	q->size = size != 0 ? min(size, max) : max;
-	vio_write(VIRTIO_PCI_COMMON_Q_SIZE, 2, q->size);
-	CHECK(vio_read(VIRTIO_PCI_COMMON_Q_SIZE, 2) == q->size);
+	size = q->want != 0 ? min(q->want, max) : max;
+	q->dev = d;
+	vio_write(VIRTIO_PCI_COMMON_Q_SIZE, 2, size);
+	CHECK(vio_read(VIRTIO_PCI_COMMON_Q_SIZE, 2) == size);
+	q->size = size;
 	if (q->gpa == 0) {
 		q->max_size = max;
 		q->bytes = 16u * max + 4096 + 2u * (3u + max) + 4096 + 6 + 8u * max;

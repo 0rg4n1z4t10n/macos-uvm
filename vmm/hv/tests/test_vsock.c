@@ -23,7 +23,9 @@
 
 struct ask { uint64_t len; uint32_t seed; } __attribute__((packed));
 
+#ifndef UVM_VIRTIO_MODERN
 TEST_DEVICE(test_pci_de_vsock);
+#endif
 static struct vm_dev *dev;
 static void test_many_open(void);
 static char dir[64];
@@ -446,13 +448,19 @@ from_guest(uint64_t len, int slow_ms)
 static void
 test_bulk(void)
 {
+	/* irq -1: the run's default mode; a LINE row needs the line, see vm_has_line(). */
 	static const struct { uint32_t tx_seg, rx_size; int bufs; bool split;
-		enum irq_mode irq; } v[] = {
-		{ 4096, 4096, 128, false, IRQ_MSI },
-		{ 2048, 65536 + 44, 32, false, IRQ_MSI },
-		{ 512, 1500, 100, true, IRQ_INTX },
-		{ 16384, 16384 + 44, 8, true, IRQ_INTX },
-		{ 65536, 45, 200, false, IRQ_MSI },
+		int irq; uint16_t ring; } v[] = {
+		{ 4096, 4096, 128, false, -1, 0 },
+		{ 2048, 65536 + 44, 32, false, -1, 0 },
+		{ 512, 1500, 100, true, IRQ_LINE, 0 },
+		{ 16384, 16384 + 44, 8, true, IRQ_LINE, 0 },
+		{ 512, 1500, 100, true, -1, 0 },
+		{ 65536, 45, 200, false, -1, 0 },
+#ifdef UVM_VIRTIO_MODERN	/* legacy virtio can't choose the ring size */
+		{ 1024, 1500, 60, true, -1, 128 },
+		{ 16384, 16384 + 44, 8, true, -1, 16 },
+#endif
 	};
 	uint64_t len = (uint64_t)((200u << 20) / scale);
 
@@ -462,11 +470,18 @@ test_bulk(void)
 		uint64_t l = v[i].rx_size < 100 ? len / 200 : len;
 		double t, t2;
 
+		if (v[i].irq == IRQ_LINE && !vm_has_line(dev)) {
+			printf("  tx_seg %5u rx_size %5u: not in this run, it has no line\n",
+			       v[i].tx_seg, v[i].rx_size);
+			continue;
+		}
 		cfg.tx_seg = v[i].tx_seg;
 		cfg.rx_size = v[i].rx_size;
 		cfg.rx_bufs = v[i].bufs;
 		cfg.rx_split = v[i].split;
-		cfg.irq_mode = v[i].irq;
+		if (v[i].irq >= 0)
+			cfg.irq_mode = (enum irq_mode)v[i].irq;
+		cfg.ring = v[i].ring;
 		up(&cfg);
 		irqs = STAT(dev->irqs);
 		t = now_s();
@@ -1046,6 +1061,8 @@ test_bad_hellos(void)
 	close(fd);
 }
 
+#ifndef UVM_VIRTIO_MODERN
+/* The device's guest_forwards option: pci_start() can't pass it on Apple silicon. */
 static void
 test_forward(void)
 {
@@ -1056,6 +1073,7 @@ test_forward(void)
 	check_echo(fd, 100, 5);
 	close(fd);
 }
+#endif
 
 static void
 raw(uint16_t op, uint32_t sport, uint32_t dport, uint32_t len, uint16_t type,
@@ -1127,7 +1145,7 @@ test_malformed(void)
 			__atomic_store_n(&guest_txq.avail->va_idx, (uint16_t)
 				(guest_txq.avail_idx + (i == 1 ? 1 : 5000)),
 				__ATOMIC_RELEASE);
-			vio_write(dev, VTCFG_R_QNOTIFY, 2, 1);
+			vio_notify(dev, 1);
 		} else {
 			CHECK(guest_raw_tx(seg, 1));
 		}
@@ -1135,15 +1153,9 @@ test_malformed(void)
 		close(fd);
 		check_idle("after a bad queue");
 	}
-	vio_write(dev, VTCFG_R_QNOTIFY, 2, 77);
-	vio_write(dev, VTCFG_R_QSEL, 2, 9);
-	vio_write(dev, VTCFG_R_PFN, 4, 5);
+	vio_misuse_running(dev);
 	guest_driver_reset();
-	vio_write(dev, VTCFG_R_STATUS, 1, 7);
-	vio_write(dev, VTCFG_R_QSEL, 2, 0);
-	vio_write(dev, VTCFG_R_PFN, 4, 0xfffffff0);
-	vio_write(dev, VTCFG_R_PFN, 4, 0);
-	vio_write(dev, VTCFG_R_QNOTIFY, 2, 0);
+	vio_misuse_reset(dev);
 	up(&guest_default);
 	fd = hconnect(PORT_ECHO);
 	check_echo(fd, 10, 3);
@@ -1184,7 +1196,11 @@ static const struct { const char *name; void (*run)(void); } tests[] = {
 	T(no_rx_buffers), T(latency), T(bulk), T(window), T(slow_readers),
 	T(parallel), T(churn), T(many_open), T(crowd), T(reset), T(reset_connecting),
 	T(guest_connects), T(connect_in_traffic), T(output_after_close), T(client_leaves),
-	T(client_gone_told), T(bad_hellos), T(forward), T(malformed),
+	T(client_gone_told), T(bad_hellos),
+#ifndef UVM_VIRTIO_MODERN
+	T(forward),
+#endif
+	T(malformed),
 	T(repeated_request),
 };
 
@@ -1201,10 +1217,21 @@ main(int argc, char **argv)
 		scale = atof(getenv("TEST_SCALE"));
 	snprintf(dir, sizeof(dir), "/tmp/vsock-test-XXXXXX");
 	CHECK(mkdtemp(dir) != NULL);
+	if (getenv("TEST_IRQ") != NULL)
+		guest_default.irq_mode = strcmp(getenv("TEST_IRQ"), "msi") == 0 ?
+			IRQ_MSI : getenv("TEST_LINE") ? IRQ_LINE : IRQ_MSIX;
+	guest_default.indirect = getenv("UVM_PCI_INDIRECT") != NULL;
+#ifdef UVM_VIRTIO_MODERN
+	/* pci_start() builds the device's options itself. */
+	CHECK(vm_start(CID, dir) == 0);
+	vm_enumerate(MEM + 0x100000);
+	dev = &vm;
+#else
 	snprintf(opts, sizeof(opts), "guest_cid=%d,path=%s,guest_forwards=%d",
 		 CID, dir, PORT_FORWARD);
 	dev = vm_add_device(DEVICE(test_pci_de_vsock), opts);
 	CHECK(dev != NULL);
+#endif
 	guest_init(dev);
 	guest_driver_start(&guest_default);
 

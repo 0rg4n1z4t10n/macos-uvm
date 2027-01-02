@@ -4,7 +4,7 @@
  * vsock domain (bsd/kern/vsock_domain.c in xnu-11417): how it finds the socket
  * for a message, when it answers, drops or resets, and its credit accounting.
  */
-#include "testvm.h"
+#include <testvm.h>
 
 #define G_ANY 0xffffffffu
 #define G_HIWAT (512 * 1024)
@@ -29,8 +29,10 @@ struct guest_cfg {
 				 * the vsock domain; -1: never */
 	int irq_delay_us;	/* a slow guest */
 	enum irq_mode irq_mode;
+	uint16_t ring;		/* RX and TX queue size, 0: the device's */
+	bool indirect;		/* indirect descriptors on TX and RX */
 };
-extern const struct guest_cfg guest_default;
+extern struct guest_cfg guest_default;
 
 struct gsock;
 

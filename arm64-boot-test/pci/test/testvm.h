@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <linux/pci_regs.h>
 #include <linux/virtio_pci.h>
-#include "check.h"
+#include <check.h>
 #include "../pci.h"
 #undef VIRTIO_MSI_NO_VECTOR
 #include <xhyve/virtio.h>
@@ -38,6 +38,8 @@ extern uint8_t *vm_ram;
 
 enum irq_mode { IRQ_MSI, IRQ_MSIX, IRQ_LINE };
 #define LINE_BASE 64
+/* What a device uses unless a test asks for another mode. */
+#define VM_IRQ_DEFAULT IRQ_MSIX
 
 struct vm_dev {
 	enum irq_mode irq_mode;
@@ -68,16 +70,27 @@ int vm_start(uint32_t cid, const char *dir);
 /* Finds the device, sizes and places its BAR, reads the capabilities. */
 void vm_enumerate(uint64_t bar);
 
-void vm_irq_mode(enum irq_mode mode);
+/* The device argument is always &vm; the functions check it. */
+void vm_irq_mode(struct vm_dev *d, enum irq_mode mode);
 /* Blocks until the device interrupts; false after vm_irq_shutdown(). */
-bool vm_irq_wait(void);
-void vm_irq_shutdown(bool stop);
+bool vm_irq_wait(struct vm_dev *d);
+void vm_irq_shutdown(struct vm_dev *d, bool stop);
+/* Whether this run wires up the interrupt line (IRQ_LINE). */
+bool vm_has_line(struct vm_dev *d);
 
 uint32_t vio_read(int off, unsigned size);
 void vio_write(int off, unsigned size, uint32_t v);
-void vio_notify(unsigned queue);
-/* Reset, features, FEATURES_OK. */
-void vio_negotiate(uint64_t wanted);
+/* The driver's steps of the device's life, the same on both transports. */
+void vio_reset(struct vm_dev *d);
+/* Reset, ACKNOWLEDGE, DRIVER, then the features wanted, which the device must offer. */
+void vio_negotiate(struct vm_dev *d, uint64_t wanted);
+void vio_driver_ok(struct vm_dev *d);
+/* Device-specific config space, from its start. */
+uint64_t vio_cfg_read(struct vm_dev *d, int off, int size);
+void vio_notify(struct vm_dev *d, unsigned queue);
+/* Misbehaviour toward the device: while it runs, and after a reset. */
+void vio_misuse_running(struct vm_dev *d);
+void vio_misuse_reset(struct vm_dev *d);
 
 /* Guest memory for good, page aligned. */
 uint64_t vm_alloc(size_t size);
@@ -85,20 +98,22 @@ uint64_t vm_alloc(size_t size);
 struct gseg { uint64_t addr; uint32_t len; bool write; };
 
 struct gvq {
+	struct vm_dev *dev;
 	int num;
 	uint16_t size, max_size;
+	uint16_t want;		/* the ring size asked for, 0: the device's */
 	uint64_t gpa;
 	size_t bytes;
 	uint64_t notify;
+	uint64_t indirect;	/* tables for it, or 0 */
 	volatile struct virtio_desc *desc;
 	volatile struct vring_avail *avail;
 	volatile struct vring_used *used;
-	uint64_t indirect;	/* tables for it, or 0 */
 	uint16_t free_head, nr_free, last_used, avail_idx;
 	void **token;
 };
 
-void gvq_setup(struct gvq *q, int num, uint16_t size);
+void gvq_setup(struct gvq *q, struct vm_dev *d, int num);
 bool gvq_add(struct gvq *q, const struct gseg *seg, int n, void *token);
 void gvq_kick(struct gvq *q);
 void *gvq_get(struct gvq *q, uint32_t *len);

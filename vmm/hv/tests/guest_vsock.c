@@ -34,8 +34,8 @@ struct txmsg {
 	uint8_t data[];
 };
 
-const struct guest_cfg guest_default = {
-	.rx_bufs = 64, .rx_size = 4096, .tx_seg = 4096, .irq_mode = IRQ_MSI,
+struct guest_cfg guest_default = {
+	.rx_bufs = 64, .rx_size = 4096, .tx_seg = 4096, .irq_mode = VM_IRQ_DEFAULT,
 };
 struct guest_stats guest_stats;
 uint32_t guest_cid;
@@ -47,7 +47,7 @@ static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER;
 static struct gsock *bound;
 static bool registered, up;
 static uint32_t last_port = 49152;
-static uint64_t rx_mem, tx_mem;
+static uint64_t rx_mem, tx_mem, rx_tables, tx_tables;
 static int tx_free[NTX], nr_tx_free;
 static struct txmsg *tx_head, **tx_tail = &tx_head;
 static pthread_t irq_thread;
@@ -354,37 +354,39 @@ guest_init(struct vm_dev *d)
 	dev = d;
 	rx_mem = vm_alloc((size_t)MAX_RX * TX_SLOT);
 	tx_mem = vm_alloc((size_t)NTX * TX_SLOT);
+	rx_tables = vm_alloc(256 * 208 * 16);
+	tx_tables = vm_alloc(256 * 208 * 16);
 }
 
 void
 guest_driver_start(const struct guest_cfg *c)
 {
-	/* macOS takes the MSI-X layout from the capability alone. */
-	int cfg_off = dev->pi.pi_msix.table != NULL ? VTCFG_R_CFG1 : VTCFG_R_CFG0;
-
 	pthread_mutex_lock(&G);
 	cfg = *c;
 	vm_irq_mode(dev, c->irq_mode);
 	pthread_mutex_unlock(&G);
 
-	vio_write(dev, VTCFG_R_STATUS, 1, 0);
-	vio_write(dev, VTCFG_R_STATUS, 1, VTCFG_STATUS_ACK);
-	vio_write(dev, VTCFG_R_STATUS, 1, VTCFG_STATUS_ACK | VTCFG_STATUS_DRIVER);
-	vio_write(dev, VTCFG_R_GUESTCAP, 4, vio_read(dev, VTCFG_R_HOSTCAP, 4) & 0);
-	guest_cid = vio_read(dev, cfg_off, 4);
+	vio_negotiate(dev, c->indirect ? VIRTIO_RING_F_INDIRECT_DESC : 0);
+#ifdef UVM_VIRTIO_MODERN
+	/* Modern config space takes 8-byte reads: guest_cid's upper half is 0. */
+	CHECK(vio_cfg_read(dev, 0, 8) == vio_cfg_read(dev, 0, 4));
+#endif
+	guest_cid = (uint32_t)vio_cfg_read(dev, 0, 4);
 
 	pthread_mutex_lock(&G);
+	guest_rxq.want = guest_txq.want = c->ring;
 	gvq_setup(&guest_rxq, dev, 0);
 	gvq_setup(&guest_txq, dev, 1);
 	gvq_setup(&guest_evq, dev, 2);
+	guest_rxq.indirect = c->indirect ? rx_tables : 0;
+	guest_txq.indirect = c->indirect ? tx_tables : 0;
 	for (nr_tx_free = 0; nr_tx_free < NTX; nr_tx_free++)
 		tx_free[nr_tx_free] = nr_tx_free;
 	vm_irq_shutdown(dev, false);
 	CHECK(pthread_create(&irq_thread, NULL, irq_main, NULL) == 0);
 	irq_running = up = true;
 	tx_flush();
-	vio_write(dev, VTCFG_R_STATUS, 1, VTCFG_STATUS_ACK |
-		  VTCFG_STATUS_DRIVER | VTCFG_STATUS_DRIVER_OK);
+	vio_driver_ok(dev);
 	for (int i = 0; i < cfg.rx_bufs; i++)
 		rx_post(i);
 	gvq_kick(&guest_rxq);
@@ -405,8 +407,8 @@ guest_driver_reset(void)
 	struct txmsg *m;
 	struct gsock *s, *next;
 
-	vio_write(dev, VTCFG_R_STATUS, 1, 0);
-	/* From here on the device must leave the guest's memory alone. */
+	vio_reset(dev);
+
 	if (irq_running) {
 		vm_irq_shutdown(dev, true);
 		pthread_join(irq_thread, NULL);

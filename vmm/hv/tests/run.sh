@@ -31,7 +31,7 @@ sources() {
   chips="vmm/vmm_ioport.c vmm/vmm_lapic.c vmm/vmm_callout.c vmm/io/vatpic.c vmm/io/vatpit.c vmm/io/vhpet.c vmm/io/vioapic.c
     vmm/io/vlapic.c vmm/io/vpmtmr.c vmm/io/vrtc.c"
   case $1 in
-    test_vsock) t="testvm.c guest_vsock.c test_vsock.c"; v="$virtio pci_virtio_sock.c"; d=""; lib=-lm ;;
+    test_vsock) t="testvm.c guest_vsock.c test_vsock.c"; v="$virtio pci_virtio_sock.c"; d="-I$here"; lib=-lm ;;
     test_publish) t="test_publish.c"; v="publish.c"; d="-DBOOT_WAIT=3000 -DANSWER_WAIT=1500" ;;
     test_fs) t="testvm.c test_fs.c"; v="$virtio pci_virtio_fs.c fuse_server.c share_watch.c"; d="" ;;
     test_console) t="testvm.c test_console.c"; v="$virtio pci_virtio_console.c"; d="" ;;

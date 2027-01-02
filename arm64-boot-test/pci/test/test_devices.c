@@ -18,9 +18,9 @@ static void up(unsigned slot, unsigned device, uint64_t bar, int queues, uint32_
     vm_slot = slot;
     vm_device = device;
     vm_enumerate(bar);
-    vm_irq_mode(getenv("TEST_LINE") ? IRQ_LINE : vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
-    vio_negotiate(features);
-    for (int i = 0; i < queues; i++) gvq_setup(&q[i], i, 0);
+    vm_irq_mode(&vm, getenv("TEST_LINE") ? IRQ_LINE : vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
+    vio_negotiate(&vm, features);
+    for (int i = 0; i < queues; i++) gvq_setup(&q[i], &vm, i);
     vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 15);
 }
 
@@ -29,7 +29,7 @@ static void *wait_for(struct gvq *one, uint32_t *len) {
         if ((t = gvq_get(one, len))) return t;
         gvq_intr(one, true);
         if (gvq_pending(one)) continue;
-        CHECK(vm_irq_wait());
+        CHECK(vm_irq_wait(&vm));
     }
 }
 

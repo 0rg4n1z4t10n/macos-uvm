@@ -50,11 +50,12 @@ interrupts(uint32_t vector)
 static void
 driver_up(void)
 {
-	vio_negotiate(0);
+	vio_negotiate(&vm, 0);
 	CHECK(mmio_read(vm.config, 8) == CID);
-	gvq_setup(&rxq, 0, 16);
-	gvq_setup(&txq, 1, 16);
-	gvq_setup(&evq, 2, 0);
+	rxq.want = txq.want = 16;
+	gvq_setup(&rxq, &vm, 0);
+	gvq_setup(&txq, &vm, 1);
+	gvq_setup(&evq, &vm, 2);
 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 15);
 	for (int i = 0; i < 16; i++)
 		CHECK(gvq_add(&rxq, &(struct gseg) { rx + i * 4096u, 4096, true }, 1,
@@ -215,7 +216,7 @@ test_registers(void)
 	vio_write(VIRTIO_PCI_COMMON_DFSELECT, 4, 2);
 	CHECK(vio_read(VIRTIO_PCI_COMMON_DF, 4) == 0);
 
-	vio_negotiate(0);
+	vio_negotiate(&vm, 0);
 	vio_write(VIRTIO_PCI_COMMON_GFSELECT, 4, 1);
 	vio_write(VIRTIO_PCI_COMMON_GF, 4, 0);
 	CHECK(vio_read(VIRTIO_PCI_COMMON_GF, 4) == 1);
@@ -349,7 +350,7 @@ test_msix(void)
 	if (!vm.cap_msix)
 		return;
 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
-	vm_irq_mode(IRQ_MSIX);
+	vm_irq_mode(&vm, IRQ_MSIX);
 	driver_up();
 	rx_irqs = interrupts(17);
 	tx_irqs = interrupts(18);
@@ -403,7 +404,7 @@ test_msi(void)
 	if (!vm.cap_msi)
 		return;
 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
-	vm_irq_mode(IRQ_MSI);
+	vm_irq_mode(&vm, IRQ_MSI);
 	driver_up();
 	mmio_read(vm.isr, 1);
 	before = interrupts(8);
@@ -446,7 +447,7 @@ test_line(void)
 	if (getenv("TEST_LINE") == NULL)
 		return;
 	vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
-	vm_irq_mode(IRQ_LINE);
+	vm_irq_mode(&vm, IRQ_LINE);
 	driver_up();
 	mmio_read(vm.isr, 1);
 	before = STAT(vm.by_intid[own]);
@@ -479,7 +480,7 @@ test_exchange(void)
 {
 	for (int round = 0; round < 6; round++) {
 		if (round < 4)
-			vm_irq_mode(round % 2 && vm.cap_msi ? IRQ_MSI : vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
+			vm_irq_mode(&vm, round % 2 && vm.cap_msi ? IRQ_MSI : vm.cap_msix ? IRQ_MSIX : IRQ_MSI);
 		driver_up();
 		both_ways();
 		vio_write(VIRTIO_PCI_COMMON_STATUS, 1, 0);
