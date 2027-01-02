@@ -97,7 +97,7 @@ public final class ImageBuilder {
                 } else {
                     try VMBundle.copyFiles(from: work.url, to: cacheURL(keys[i]))
                 }
-                log("  step \(i) done in \(Self.seconds(since: stepStart))")
+                log("  step \(i) done in \(BuildSteps.seconds(since: stepStart))")
             }
             try await shutdown()
             try VMBundle.copyFiles(from: work.url, to: cacheURL(finalKey))
@@ -115,7 +115,7 @@ public final class ImageBuilder {
         try bundle.writeConfig(config)
         let image = try store.commitImage(from: staging, as: tag,
                                           meta: ImageMeta(reference: tag.description, source: describeSource(), run: manifest.run))
-        log("built \(tag) in \(Self.seconds(since: started))")
+        log("built \(tag) in \(BuildSteps.seconds(since: started))")
         return image
     }
 
@@ -134,7 +134,7 @@ public final class ImageBuilder {
             let s0 = bootStart.timeIntervalSince1970
             detail = String(format: " (kernel +%.1fs, agent +%.1fs)", k - s0, a - s0)
         }
-        log("  booted macOS \(info.osVersion) in \(Self.seconds(since: bootStart))\(detail)")
+        log("  booted macOS \(info.osVersion) in \(BuildSteps.seconds(since: bootStart))\(detail)")
         runner = r
         if needsGrow {
             needsGrow = false
@@ -295,7 +295,7 @@ public final class ImageBuilder {
             guard let data = try? Data(contentsOf: url) else { throw UVMError.notFound("script \(url.path)") }
             return Self.hash("script", Digest.sha256(data), args.joined(separator: "\u{0}"), envText(env), user ?? "")
         case let .copy(src, dst, user):
-            return Self.hash("copy", try Self.contentHash(manifest.resolve(src)), dst, user ?? "")
+            return Self.hash("copy", try BuildSteps.contentHash(manifest.resolve(src)), dst, user ?? "")
         case let .disable(labels):
             return Self.hash("disable", labels.joined(separator: "\n"))
         case let .offline(script, command, env):
@@ -361,27 +361,8 @@ public final class ImageBuilder {
     }
 
     private func copy(_ runner: VMRunner, from url: URL, to dst: String, owner: String?, step: Int) async throws {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { throw UVMError.notFound("\(url.path)") }
-        let q = dst.replacingOccurrences(of: "'", with: "'\\''")
-        let chown = owner.map { " && chown -R '\($0)' '\(q)'" } ?? ""
-        if isDir.boolValue {
-            let tar = Process()
-            tar.executableURL = URL(fileURLWithPath: "/usr/bin/tar")
-            tar.arguments = ["-C", url.path, "-cf", "-", "."]
-            let pipe = Pipe()
-            tar.standardOutput = pipe
-            try tar.run()
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            tar.waitUntilExit()
-            guard tar.terminationStatus == 0 else { throw UVMError("tar failed for \(url.path)") }
-            try check(await exec(runner, ["/bin/sh", "-c", "mkdir -p '\(q)' && tar -C '\(q)' -xf -\(chown)"],
-                                 env: [:], user: nil, stdin: data), step)
-        } else {
-            let data = try Data(contentsOf: url)
-            try check(await exec(runner, ["/bin/sh", "-c", "mkdir -p \"$(dirname '\(q)')\" && cat > '\(q)'\(chown)"],
-                                 env: [:], user: nil, stdin: data), step)
-        }
+        let (argv, data) = try BuildSteps.copy(from: url, to: dst, owner: owner)
+        try check(await exec(runner, argv, env: [:], user: nil, stdin: data), step)
     }
 
     private func exec(_ runner: VMRunner, _ argv: [String], env: [String: String], user: String?, stdin: Data? = nil) async throws -> Int32 {
@@ -398,27 +379,6 @@ public final class ImageBuilder {
 
     static func hash(_ parts: String...) -> String {
         Digest.sha256(Data(parts.joined(separator: "\u{1}").utf8))
-    }
-
-    static func contentHash(_ url: URL) throws -> String {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { throw UVMError.notFound(url.path) }
-        if !isDir.boolValue { return Digest.sha256(try Data(contentsOf: url)) }
-        var parts: [String] = []
-        let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey])
-        while let item = e?.nextObject() as? URL {
-            let rel = String(item.path.dropFirst(url.path.count))
-            if (try? item.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
-                parts.append(rel + ":" + Digest.sha256(try Data(contentsOf: item)))
-            } else {
-                parts.append(rel + "/")
-            }
-        }
-        return Digest.sha256(Data(parts.sorted().joined(separator: "\n").utf8))
-    }
-
-    static func seconds(since date: Date) -> String {
-        String(format: "%.1f s", Date().timeIntervalSince(date))
     }
 }
 #endif

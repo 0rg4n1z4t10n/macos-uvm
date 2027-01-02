@@ -30,6 +30,7 @@
  * (Apple silicon's).
  */
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -375,6 +376,30 @@ vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail)
  * Helpers for chains whose layout the guest is free to choose.  The caller
  * makes sure that they are long enough.
  */
+/*
+ * Link a virtio_softc to its constants, the device softc, and
+ * the PCI emulation.
+ */
+void
+vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
+		void *dev_softc, struct pci_devinst *pi,
+		struct vqueue_info *queues)
+{
+	int i;
+
+	/* vs and dev_softc addresses must match */
+	assert((void *)vs == dev_softc);
+	vs->vs_vc = vc;
+	vs->vs_pi = pi;
+	pi->pi_arg = vs;
+
+	vs->vs_queues = queues;
+	for (i = 0; i < vc->vc_nvq; i++) {
+		queues[i].vq_vs = vs;
+		queues[i].vq_num = (uint16_t) i;
+	}
+}
+
 void
 vq_disable(struct vqueue_info *vq)
 {

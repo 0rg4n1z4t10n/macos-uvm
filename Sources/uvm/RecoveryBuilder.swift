@@ -45,7 +45,7 @@ final class RecoveryBuilder {
             (base, baseDirectory) = try HostBase.prepare(store: store, want: nil, selection: selection, log: log)
         default: throw UVMError("not a recovery or host manifest")
         }
-        log("base \(base.reference) ready after \(Self.seconds(since: start))")
+        log("base \(base.reference) ready after \(BuildSteps.seconds(since: start))")
         if !manifest.services.isEmpty, base.layout == BaseImage.arm64Direct {
             throw UVMError.usage("services: isn't there on Apple silicon yet")
         }
@@ -108,7 +108,7 @@ final class RecoveryBuilder {
             var stopped = false
             do {
                 let info = try await handle.waitForAgent(timeout: 600)
-                log("guest shell ready after \(Self.seconds(since: start)) (macOS \(info.osVersion))")
+                log("guest shell ready after \(BuildSteps.seconds(since: start)) (macOS \(info.osVersion))")
                 let writes = work.appendingPathComponent(DiskWrites.fileName)
                 let written = DiskWrites.writtenPages(of: writes)
                 for i in done..<keys.count {
@@ -160,7 +160,7 @@ final class RecoveryBuilder {
                                         meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)",
                                                         run: manifest.run))
         waitForWorkDisk()
-        log("built \(tag) in \(Self.seconds(since: start))")
+        log("built \(tag) in \(BuildSteps.seconds(since: start))")
         return image
     }
 
@@ -261,7 +261,7 @@ final class RecoveryBuilder {
             guard let data = try? Data(contentsOf: url) else { throw UVMError.notFound("script \(url.path)") }
             return Self.hash("script", Digest.sha256(data), args.joined(separator: "\u{0}"), envText(env))
         case let .copy(src, dst, _):
-            return Self.hash("copy", try Self.contentHash(manifest.resolve(src)), try guestPath(dst))
+            return Self.hash("copy", try BuildSteps.contentHash(manifest.resolve(src)), try guestPath(dst))
         case .reboot, .disable, .offline:
             throw UVMError.usage("recovery-based images support run, script and copy steps")
         }
@@ -302,24 +302,8 @@ final class RecoveryBuilder {
     }
 
     private func copy(_ handle: VMHandle, from url: URL, to dst: String, step: Int) async throws {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { throw UVMError.notFound(url.path) }
-        let q = dst.replacingOccurrences(of: "'", with: "'\\''")
-        if isDir.boolValue {
-            let tar = Process()
-            tar.executableURL = URL(fileURLWithPath: "/usr/bin/tar")
-            tar.arguments = ["-C", url.path, "-cf", "-", "."]
-            let pipe = Pipe()
-            tar.standardOutput = pipe
-            try tar.run()
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            tar.waitUntilExit()
-            guard tar.terminationStatus == 0 else { throw UVMError("tar failed for \(url.path)") }
-            try check(await exec(handle, ["/bin/sh", "-c", "mkdir -p '\(q)' && tar -C '\(q)' -xf -"], env: [:], stdin: data), step)
-        } else {
-            try check(await exec(handle, ["/bin/sh", "-c", "mkdir -p \"$(dirname '\(q)')\" && cat > '\(q)'"], env: [:],
-                                 stdin: try Data(contentsOf: url)), step)
-        }
+        let (argv, data) = try BuildSteps.copy(from: url, to: dst)
+        try check(await exec(handle, argv, env: [:], stdin: data), step)
     }
 
     private func check(_ status: Int32, _ step: Int) throws {
@@ -343,27 +327,6 @@ final class RecoveryBuilder {
 
     static func hash(_ parts: String...) -> String {
         String(Digest.sha256(Data(parts.joined(separator: "\u{1}").utf8)).dropFirst("sha256:".count))
-    }
-
-    static func contentHash(_ url: URL) throws -> String {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { throw UVMError.notFound(url.path) }
-        if !isDir.boolValue { return Digest.sha256(try Data(contentsOf: url)) }
-        var parts: [String] = []
-        let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey])
-        while let item = e?.nextObject() as? URL {
-            let rel = String(item.path.dropFirst(url.path.count))
-            if (try? item.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
-                parts.append(rel + ":" + Digest.sha256(try Data(contentsOf: item)))
-            } else {
-                parts.append(rel + "/")
-            }
-        }
-        return Digest.sha256(Data(parts.sorted().joined(separator: "\n").utf8))
-    }
-
-    static func seconds(since date: Date) -> String {
-        String(format: "%.1f s", Date().timeIntervalSince(date))
     }
 }
 

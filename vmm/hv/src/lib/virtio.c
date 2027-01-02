@@ -87,30 +87,6 @@ vi_report(void)
 }
 
 /*
- * Link a virtio_softc to its constants, the device softc, and
- * the PCI emulation.
- */
-void
-vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
-		void *dev_softc, struct pci_devinst *pi,
-		struct vqueue_info *queues)
-{
-	int i;
-
-	/* vs and dev_softc addresses must match */
-	assert((void *)vs == dev_softc);
-	vs->vs_vc = vc;
-	vs->vs_pi = pi;
-	pi->pi_arg = vs;
-
-	vs->vs_queues = queues;
-	for (i = 0; i < vc->vc_nvq; i++) {
-		queues[i].vq_vs = vs;
-		queues[i].vq_num = (uint16_t) i;
-	}
-}
-
-/*
  * Reset device (device-wide).  This erases all queues, i.e.,
  * all the queues become invalid (though we don't wipe out the
  * internal pointers, we just clear the VQ_ALLOC flag).

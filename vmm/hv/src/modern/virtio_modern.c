@@ -32,26 +32,6 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 
-void
-vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
-		void *dev_softc, struct pci_devinst *pi,
-		struct vqueue_info *queues)
-{
-	int i;
-
-	/* vs and dev_softc addresses must match */
-	assert((void *)vs == dev_softc);
-	vs->vs_vc = vc;
-	vs->vs_pi = pi;
-	pi->pi_arg = vs;
-
-	vs->vs_queues = queues;
-	for (i = 0; i < vc->vc_nvq; i++) {
-		queues[i].vq_vs = vs;
-		queues[i].vq_num = (uint16_t) i;
-	}
-}
-
 /* The queues' sizes are now the largest that the driver may choose. */
 int
 vi_intr_init(struct virtio_softc *vs, UNUSED int barnum, UNUSED int use_msix)
