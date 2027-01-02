@@ -1,0 +1,38 @@
+name: TEMPORARY base timing
+
+on:
+  push:
+    branches: [copilot/unify-targets]
+    paths: [.github/workflows/zz-unify-diag.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  base:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: branch
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          path: master
+      - name: Build the guest programs and hostfs of both
+        run: for t in master branch; do make -s -C $t/vmm/guest > /dev/null && make -s -C $t/vmm/hostbase > /dev/null; done
+      - name: A base with each, traced
+        run: |
+          for t in master branch; do
+            echo "=== $t"
+            start=$SECONDS
+            # warmlist.sh boots a VM, which needs the VMM; this times only what makes the disk.
+            (WARMLIST=0 PS4='+$(date +%T) ${BASH_SOURCE##*/}:$LINENO ' perl -e 'alarm shift; exec @ARGV' 1200 bash -x "$t/vmm/ci/mkbase.sh" "$RUNNER_TEMP/$t" 2>&1 |
+              grep -E 'mkbase.sh|hostbase.sh|get-basesystem.sh|made in|recovery image|"files"' | cut -c1-200) || echo "$t: failed or over 20 minutes"
+            echo "=== $t took $((SECONDS - start)) s"
+          done
