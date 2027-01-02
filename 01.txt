@@ -1,0 +1,559 @@
+09f6aaa TEMPORARY: run the Apple silicon workflows on this branch
+[32m==>[0m [1mInstalling [32mqemu[39m[0m
+[34m==>[0m [1mPouring qemu--11.1.4.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/qemu/11.1.4: 170 files, 729.2MB
+[QEMU ready at 36 s]
+gfx/gfx.m:360:74: warning: implicit conversion from enumeration type 'enum MTLStorageMode' to different enumeration type 'MTLResourceOptions' (aka 'enum MTLResourceOptions') [-Wenum-conversion]
+  360 |         id<MTLBuffer> other = [gpu newBufferWithLength:pages * 4 options:MTLStorageModeShared];
+      |                               ~                                          ^~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+window/host.m:610:86: warning: null passed to a callee that requires a non-null argument [-Wnonnull]
+  610 | - (void)windowDidFailToEnterFullScreen:(NSWindow *)w { [self windowDidExitFullScreen:nil]; }
+      |                                                                                      ^~~
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/MacTypes.h:96:19: note: expanded from macro 'nil'
+   96 |       #define nil __DARWIN_NULL
+      |                   ^~~~~~~~~~~~~
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types.h:64:23: note: expanded from macro '__DARWIN_NULL'
+   64 | #define __DARWIN_NULL ((void *)0)
+      |                       ^~~~~~~~~~~
+1 warning generated.
+build/uvm-boot-test: replacing existing signature
+[built at 67 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+gfx/gfx.m:360:74: warning: implicit conversion from enumeration type 'enum MTLStorageMode' to different enumeration type 'MTLResourceOptions' (aka 'enum MTLResourceOptions') [-Wenum-conversion]
+  360 |         id<MTLBuffer> other = [gpu newBufferWithLength:pages * 4 options:MTLStorageModeShared];
+      |                               ~                                          ^~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-init: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-net: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/guest/../window/guest.m:834:21: warning: 'CGCursorIsVisible' is deprecated: first deprecated in macOS 10.9 - No longer supported [-Wdeprecated-declarations]
+  834 |     if (refused || !CGCursorIsVisible()) return;
+      |                     ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreGraphics.framework/Headers/CGRemoteOperation.h:203:21: note: 'CGCursorIsVisible' has been explicitly marked deprecated here
+  203 | CG_EXTERN boolean_t CGCursorIsVisible(void)
+      |                     ^
+1 warning generated.
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-window: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/guest/../window/draw.m:272:188: warning: 'CGCursorIsVisible' is deprecated: first deprecated in macOS 10.9 - No longer supported [-Wdeprecated-declarations]
+  272 |             NSString *now = [NSString stringWithFormat:@"seed %d, %.0f x %.0f, hot spot %.0f %.0f, visible %d", seed(), c.image.size.width, c.image.size.height, c.hotSpot.x, c.hotSpot.y, CGCursorIsVisible()];
+      |                                                                                                                                                                                            ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreGraphics.framework/Headers/CGRemoteOperation.h:203:21: note: 'CGCursorIsVisible' has been explicitly marked deprecated here
+  203 | CG_EXTERN boolean_t CGCursorIsVisible(void)
+      |                     ^
+1 warning generated.
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-draw: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-where: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-apps: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-task: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-ahead: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-session: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-bind: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-any: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-bar.dylib: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-rules.dylib: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/ios-hello: replacing existing signature
+go: downloading golang.org/x/crypto v0.62.0
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-remote: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-ticket: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/hostfs: replacing existing signature
+Executable=/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/uvm-3470-base/System/Applications/RepairAssistant.app/Contents/MacOS/RepairAssistant
+Executable=/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/uvm-3470-base/System/Applications/Web Browser.app/Contents/MacOS/Web Browser
+Executable=/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/uvm-3470-base/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+Executable=/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/uvm-3470-base/System/Applications/Utilities/Startup Disk.app/Contents/MacOS/Startup Disk
+Executable=/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/uvm-3470-base/System/Applications/Utilities/Disk Utility.app/Contents/MacOS/Disk Utility
+/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/uvm-3470-base/System/Applications/Utilities/Startup Security Utility.app: bundle format unrecognized, invalid, or unsuitable
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+part base-trustcache type=bstc stored=24368 unpacked=26736
+part base 022-22616-092.dmg.aea
+app /System/Applications/RepairAssistant.app, in a sandbox
+app /System/Applications/Web Browser.app, in a sandbox
+app /System/Applications/Utilities/Terminal.app, no sandbox
+app /System/Applications/Utilities/Startup Disk.app, no sandbox
+app /System/Applications/Utilities/Disk Utility.app, no sandbox
+app /System/Applications/Utilities/Startup Security Utility.app, no sandbox
+the dark look stands in for Aqua.car
+the dark look stands in for FauxVibrantLight.car
+the dark look stands in for VibrantLight.car
+a task before launchd's services: /sbin/mount
+a task before launchd's services: /System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/auearlyboot
+a task before launchd's services: /usr/libexec/init_featureflags
+a task before launchd's services: /usr/libexec/cc_fips_test
+a task before launchd's services: /usr/sbin/BootCacheControl
+a task before launchd's services: /usr/libexec/aidearlyboot
+a task before launchd's services: /usr/libexec/init_data_protection
+library caches: 1 changed
+base {"volume": "0C0B7568-B3CD-8E61-9971-6FAD4464ABAC", "disk": 3034259456, "files": 44791, "folders": 12861, "links": 2177, "hostBytes": 2864614889, "ownBytes": 19891242, "changed": [], "leftOut": {"private": 1, "names": 0}, "system": "0000000000000000000000000000000000000000000000000000000000000000"}
+1310.8 MB downloaded by this step
+
+real	0m58.810s
+user	0m15.015s
+sys	0m21.703s
+total 10340496
+drwxr-xr-x  28 runner  staff         896 Jan  2 09:52 .
+drwx------+ 58 runner  staff        1856 Jan  2 09:51 ..
+-rw-r--r--   1 runner  staff        2893 Jan  2 09:51 apps-1.txt
+-rw-r--r--   1 runner  staff          20 Jan  2 09:52 base-changed.raw
+-rw-r--r--@  1 runner  staff        1919 Jan  2 09:52 base-facts.txt
+-rw-r--r--   1 runner  staff       24490 Jan  2 09:51 base-jobs.txt
+-rw-r--r--@  1 runner  staff         692 Jan  2 09:52 base-recipe.txt
+-rw-r--r--@  1 runner  staff       21492 Jan  2 09:51 base-spec.txt
+-rw-r--r--   1 runner  staff       27024 Jan  2 09:52 base-trust.raw
+-rw-r--r--   1 runner  staff       26736 Jan  2 09:51 base-trustcache.raw
+-rw-r--r--@  1 runner  staff          36 Jan  2 09:52 base-volume.txt
+-rw-r--r--   1 runner  staff  1779103744 Jan  2 09:51 base.dmg
+-rw-------   1 runner  staff  3034259456 Jan  2 09:52 base.img
+-rw-r--r--   1 runner  staff         496 Jan  2 09:51 com.apple.coreservices.appleevents.plist
+-rw-r--r--   1 runner  staff         728 Jan  2 09:51 com.github.uvm.agent.plist
+-rw-r--r--   1 runner  staff         602 Jan  2 09:51 com.github.uvm.net.plist
+-rw-r--r--   1 runner  staff         408 Jan  2 09:51 com.github.uvm.tell-network.plist
+-rw-r--r--@  1 runner  staff          52 Jan  2 09:51 complete.txt
+-rw-r--r--   1 runner  staff       61216 Jan  2 09:51 devicetree.raw
+-rw-r--r--   1 runner  staff       35891 Jan  2 09:51 folders
+-rw-r--r--   1 runner  staff    82149376 Jan  2 09:51 kernel.raw
+-rw-r--r--   1 runner  staff      202207 Jan  2 09:51 launchd.plist
+-rw-r--r--   1 runner  staff         289 Jan  2 09:51 preferences.plist
+-rw-r--r--   1 runner  staff   383778816 Jan  2 09:51 ramdisk.raw
+-rw-r--r--   1 runner  staff          17 Jan  2 09:51 rc.cdrom.sh
+-rw-r--r--   1 runner  staff         850 Jan  2 09:51 tell-network.sh
+-rw-r--r--   1 runner  staff       23432 Jan  2 09:51 trustcache.raw
+-rw-r--r--   1 runner  staff        2046 Jan  2 09:51 window-server.plist
+== drawing on this Mac itself
+card: right, 76 ms, Apple Paravirtual device, unified memory 1
+empty work: right, 5 ms, status 4
+fill: right, 289 ms, 64 of 64 are abababab, the first is abababab, status 4
+red picture: right, 9 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red picture of the card's own: right, 1 ms, 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+red surface: right, 3 ms, 4096 of 4096 are ffff0000, the first is ffff0000; read directly 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+card: right, 0 ms, Apple Paravirtual device, unified memory 1
+translated program: right, 934 ms, made
+computed red: right, 46 ms, 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+drawn red: right, 13 ms, 4096 of 4096 are ffff0000, the first is ffff0000, status 4
+== the host's side of windows
+window/host.m:610:86: warning: null passed to a callee that requires a non-null argument [-Wnonnull]
+  610 | - (void)windowDidFailToEnterFullScreen:(NSWindow *)w { [self windowDidExitFullScreen:nil]; }
+      |                                                                                      ^~~
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/MacTypes.h:96:19: note: expanded from macro 'nil'
+   96 |       #define nil __DARWIN_NULL
+      |                   ^~~~~~~~~~~~~
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types.h:64:23: note: expanded from macro '__DARWIN_NULL'
+   64 | #define __DARWIN_NULL ((void *)0)
+      |                       ^~~~~~~~~~~
+1 warning generated.
+right: the guest hears where the Dock is: dock 0 706 1024 62 2
+
+window 1 of the guest, layer 0, 400 x 300 at 100 100
+said at 1798883563562: the VM tells of the app Terminal
+the program is Terminal, without an icon
+said at 1798883563910: window 1 shows on this Mac, still empty
+right: a window shows at once, empty
+said at 1798883564025: the VM's screen sends its first picture
+right: a few points of color are no picture yet
+a window's first picture came 1.0 s after it opened
+said at 1798883564586, a picture: window 1 has its first real picture on this Mac
+right: then with its picture
+the Mac's pointer takes the guest's look: 16.0 x 24.0, hot spot 4.0 5.0
+right: the Mac's pointer looks like the guest's: 16 x 24, hot spot 4 5
+window 2 of the guest, layer 0, 300 x 250 at 300 200
+a window's first picture came 0.0 s after it opened
+said at 1798883566606: window 2 shows on this Mac, still empty
+said at 1798883566608, a picture: window 2 has its first real picture on this Mac
+right: the covered window is all its own: 0 of the front one, 4800 its own, 0 of the desktop, 0 black
+right: a window that turns black keeps its picture: 4800 its own, 0 black
+right: a window that stays black is black
+right: its picture is back
+window 2 of the guest, layer 0, 300 x 250 at 300 200
+a window's first picture came 0.0 s after it opened
+said at 1798883574524: window 2 shows on this Mac, still empty
+said at 1798883574527, a picture: window 2 has its first real picture on this Mac
+right: what shows follows, what is covered stays: ff00ee00 ff00ff00
+right: the order of the windows
+right: the guest's own picture fills what is covered or in a shadow: ff00ee00 ff119922 ff119922
+the program's menu bar has 3 menus
+right: the menu bar: 3, 3, 3 entries
+right: mark and shortcut
+right: a disabled entry, Export Text As…
+right: Hide acts on the Mac's side
+right: the Dock's menu: front* back small  New Shell New Shell with  Same Other  Show Whole Screen
+right: an entry for the Option key
+right: what the guest hears:
+choose Basic 2 0 0
+choose Next 2 2
+menus
+menus
+raise 1
+dockdo 2 0
+dockdo 2 1
+
+right: a changed menu
+right: a closed window goes
+right: a window that the guest puts into its Dock goes into the Mac's
+right: taken out of the Dock, the guest hears: key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+dock 0 711 1024 57 2
+raise 1
+dock 0 709 1024 59 2
+
+right: and the window is back
+right: a window that the guest takes out itself comes out here too
+right: the whole screen in place of the windows, with the program's menus and ours
+right: it shows the guest's screen
+right: the guest hears: whole 1
+dock 0 0 0 0 2
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+clip none
+leave
+clip none
+
+right: a click there, meant for 300 250: 298.8 249.3
+window 3 of the guest, layer 0, 300 x 200 at 200 150
+a window's first picture came 0.0 s after it opened
+said at 1798883588720, a picture: window 3 has its first real picture on this Mac
+right: a window that opens then stays inside
+said at 1798883589213: the VM's window server is there
+right: with a menu bar of the guest's own, the Mac's has only ours
+said at 1798883589572: window 3 shows on this Mac, still empty
+right: back to the windows, with the new one
+right: in the guest's order
+right: the guest hears: whole 0
+dock 0 709 1024 59 2
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+clip none
+leave
+clip none
+
+right: one that closes there leaves the Dock
+right: what the guest copies is on the clipboard
+right: and isn't offered to the guest again
+right: the guest hears only that there is text: clip offer t
+
+right: and gets it when something pastes: clip data t ZnJvbSB0aGUgTWFj
+
+right: nothing of a password: clip none
+clip data t 
+
+window 1 of the guest, layer 0, 400 x 300 at 100 10
+a window's first picture came 0.0 s after it opened
+window 5 of the guest, layer 101, 120 x 90 at 150 60
+a window's first picture came 0.0 s after it opened
+window 6 of the guest, layer 8, 100 x 60 at 120 80
+a window's first picture came 0.0 s after it opened
+said at 1798883596094: window 1 shows on this Mac, still empty
+said at 1798883596094, a picture: window 1 has its first real picture on this Mac
+said at 1798883596095: window 6 shows on this Mac, still empty
+said at 1798883596097, a picture: window 6 has its first real picture on this Mac
+right: a window at the guest's menu bar is right below the Mac's: 743 and 743
+right: a menu has the shape that the guest tells
+right: only a menu lies above other programs
+right: a dialog is in front of its window
+right: the guest hears that another program is in front
+window 11 of the guest, layer 0, 400 x 300 at 100 100
+a window's first picture came 0.0 s after it opened
+said at 1798883597264: window 11 shows on this Mac, still empty
+said at 1798883597265, a picture: window 11 has its first real picture on this Mac
+right: a window with tabs
+right: another tab shows in the same window
+window 13 of the guest, layer 0, 400 x 310 at 100 100
+a window's first picture came 0.0 s after it opened
+said at 1798883598237, a picture: window 13 has its first real picture on this Mac
+right: so does one that was there for a moment before the old one went
+right: and one that is a little narrower, as after a full screen
+right: and one that comes a moment after
+window 15 of the guest, layer 0, 400 x 310 at 100 100
+a window's first picture came 0.0 s after it opened
+window 16 of the guest, layer 0, 300 x 250 at 200 200
+a window's first picture came 0.0 s after it opened
+said at 1798883600044, a picture: window 15 has its first real picture on this Mac
+said at 1798883600044: window 16 shows on this Mac, still empty
+said at 1798883600048, a picture: window 16 has its first real picture on this Mac
+said at 1798883600208: window 15 shows on this Mac, still empty
+right: a second window at the same place is one of its own
+right: a window picked on the Mac comes to the front in the guest: key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+mouse 5 0 0 360.0 256.0 0
+raise 16
+
+right: the window takes Cmd+` and an arrow
+right: the guest hears: raise 15
+key 123 1 0
+
+right: the last one closes
+said at 1798883602665: the VM tells of the app Tabs
+the program is Tabs, without an icon
+window 21 of the guest, layer 0, 400 x 300 at 100 100
+a window's first picture came 0.0 s after it opened
+said at 1798883602811: window 21 shows on this Mac, still empty
+said at 1798883602811, a picture: window 21 has its first real picture on this Mac
+right: macOS starts it out of its folder
+said at 1798883603191: macOS made the program for an app's windows
+said at 1798883603265: its first line runs
+said at 1798883603266: it has met the program that runs the VM
+said at 1798883603398: its first window was tried out unseen
+said at 1798883603531: the VM tells of the app Second App
+right: it bounces as long as it has no window
+said at 1798883604417: window 31 shows on this Mac, still empty
+said at 1798883604417, a picture: window 31 has its first real picture on this Mac
+right: its window belongs to program 4948 and not to 4285
+right: and isn't one of this program's
+right: it no longer bounces
+the second app's program is active and says of the clipboard: there is text
+right: a window of the first app, picked on the Mac: key 54 0 0
+key 55 0 0
+key 56 0 0
+key 60 0 0
+key 58 0 0
+key 61 0 0
+key 59 0 0
+key 62 0 0
+leave
+clip none
+clip offer t
+for 70 menus
+mouse 5 0 0 360.0 256.0 0
+raise 21
+
+right: it ends with its app
+right: the last app's menus stay for a moment
+right: then ours
+0 wrong
+== look
+go: downloading github.com/containers/winquit v1.1.0
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading github.com/sirupsen/logrus v1.10.2
+go: downloading golang.org/x/sync v0.25.0
+go: downloading gopkg.in/yaml.v3 v3.0.1
+go: downloading golang.org/x/crypto v0.59.0
+go: downloading github.com/inetaf/tcpproxy v0.0.0-20260515195445-c159a6051109
+go: downloading gvisor.dev/gvisor v0.0.0-20260413194555-9680d69bf798
+go: downloading golang.org/x/sys v0.50.0
+go: downloading github.com/insomniacslk/dhcp v0.0.0-20240710054256-ddd8a41251c9
+go: downloading github.com/miekg/dns v1.1.73
+go: downloading golang.org/x/net v0.63.0
+go: downloading github.com/google/gopacket v1.1.19
+go: downloading golang.org/x/time v0.12.0
+go: downloading github.com/google/btree v1.1.2
+go: downloading github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701
+go: downloading golang.org/x/exp v0.0.0-20231110203233-9a3e6036ecaa
+go: downloading github.com/pierrec/lz4/v4 v4.1.14
+go: downloading github.com/onsi/ginkgo/v2 v2.34.0
+go: downloading github.com/onsi/gomega v1.44.0
+go: downloading go.yaml.in/yaml/v3 v3.0.5
+go: downloading github.com/google/go-cmp v0.7.0
+go: downloading golang.org/x/text v0.44.0
+go: downloading github.com/go-logr/logr v1.4.3
+go: downloading github.com/Masterminds/semver/v3 v3.5.0
+go: downloading golang.org/x/tools v0.52.0
+go: downloading golang.org/x/mod v0.43.0
+gvproxy v0.9.1 with uvm's filter: /Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/net/gvproxy
+[tasks] note system calls of Intel programs are slow with this kernel, 2
+[tasks] records for new pictures lengthened: 0
+[tasksoff] note system calls of Intel programs are slow with this kernel, 2
+[tasksoff] records for new pictures lengthened: 0
+[tasksoff] nonce slot wait 10 ms at 0xfffffe000f98fce4, root check at 0xfffffe00104b5f5c, halt at 0xfffffe00100e5000, kind of system at 0xfffffe0010cde408, check of signed pages at 0xfffffe0010571004
+[tasksoff] aes 0x28220000 0x28230000 interrupt 0x32, helper instructions 1 1
+[tasks] nonce slot wait 10 ms at 0xfffffe000f98fce4, root check at 0xfffffe00104b5f5c, halt at 0xfffffe00100e5000, kind of system at 0xfffffe0010cde408, check of signed pages at 0xfffffe0010571004
+[tasks] aes 0x28220000 0x28230000 interrupt 0x32, helper instructions 1 1
+[tasks] kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 78 MB placed
+[tasksoff] kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 78 MB placed
+[tasks] {"volume": "965D047A-F850-87EF-8DF0-0031F08CA275", "disk": 6332416, "files": 8, "folders": 1, "links": 0, "hostBytes": 4181695, "ownBytes": 35328, "changed": [], "leftOut": {"private": 0, "names": 0}, "system": "7696032820a5d1e6ae34e53b99660a86f8ff33ac9956d815e0eeda76749a7b93"}
+[tasksoff] {"volume": "00949A6B-D90B-86B6-AEB0-3A5A9B0DDACC", "disk": 6332416, "files": 8, "folders": 1, "links": 0, "hostBytes": 4181695, "ownBytes": 35328, "changed": [], "leftOut": {"private": 0, "names": 0}, "system": "7696032820a5d1e6ae34e53b99660a86f8ff33ac9956d815e0eeda76749a7b93"}
+[tasksoff] the PCI device couldn't start
+[tasksoff] [tasksoff ended]
+[tasks] the PCI device couldn't start
+[tasks] [tasks ended]
+== functions
+0xfffffe000d3f97b8 _xart_id_table
+0xfffffe000d3f9cc4 __xart_global_max_unlock_attempts_cfg
+0xfffffe000dc15bb8 _xart_tracker_contains_in_list.kalloc_type_view_158
+0xfffffe000dc15bf8 _xart_tracker_track.kalloc_type_view_197
+0xfffffe000dc15ef8 _xart_tracker_new_entry.kalloc_type_view_17
+0xfffffe000dc15f38 _xart_tracker_new_entry.kalloc_type_view_27
+0xfffffe000dc15f78 _xart_tracker_free_list.kalloc_type_view_71
+0xfffffe000dc161f8 _xart_save_mkey.kalloc_type_view_1502
+0xfffffe000dc16238 _xart_save_last_user_state.kalloc_type_view_1538
+0xfffffe000dc16278 _xart_delete_last_user_state.kalloc_type_view_1556
+0xfffffe000dc162b8 _xart_create_mkey_with_flags.kalloc_type_view_2026
+0xfffffe000dc162f8 _xart_save_wku.kalloc_type_view_2049
+0xfffffe000dc16338 _xart_create_wku.kalloc_type_view_2197
+0xfffffe000dc16378 _xart_migrate_m_d_keys_to_current_env.kalloc_type_view_2453
+0xfffffe000dc163b8 _xart_delete_syskey_data.kalloc_type_view_2795
+0xfffffe000dc16538 _xart_save_wrapped_dkey.kalloc_type_view_1588
+0xfffffe000dc166f8 _xart_rt_policy_set.kalloc_type_view_347
+0xfffffe000dc16738 _xart_rt_policy_set.kalloc_type_view_372
+0xfffffe000dc16778 _xart_unlock_policy_free.kalloc_type_view_548
+0xfffffe000dc167b8 _xart_unlock_policy_free.kalloc_type_view_550
+0xfffffe000dc167f8 _xart_group_policy_free.kalloc_type_view_563
+0xfffffe000dc16838 _decode_xart_unlock_policy.kalloc_type_view_585
+0xfffffe000dc16878 _decode_xart_unlock_policy.kalloc_type_view_605
+0xfffffe000dc168b8 _decode_xart_unlock_policy.kalloc_type_view_669
+0xfffffe000dc168f8 _xart_policy_set_with_group.kalloc_type_view_825
+0xfffffe000dc16938 _xart_policy_set_with_group.kalloc_type_view_831
+0xfffffe000dc16978 _xart_policy_set_with_group.kalloc_type_view_840
+0xfffffe000dc169b8 _xart_policy_set_with_group.kalloc_type_view_866
+0xfffffe000dc169f8 _xart_policy_fv_setup.kalloc_type_view_1034
+0xfffffe000dc16a38 _xart_policy_kb_setup.kalloc_type_view_1214
+0xfffffe000dc16a78 _xart_policy_set_cache.kalloc_type_view_1766
+0xfffffe000dc16ab8 _xart_policy_set_cache.kalloc_type_view_1770
+0xfffffe000dc16af8 _xart_group_policy_add_vek.kalloc_type_view_1859
+0xfffffe000dc16b38 _xart_group_policy_remove_vek.kalloc_type_view_1907
+0xfffffe000dc16b78 _xart_group_policy_default.kalloc_type_view_1944
+0xfffffe000dc16bb8 _xart_rt_policy_unlist.kalloc_type_view_140
+0xfffffe000dc16bf8 _xart_group_policy_deep_copy.kalloc_type_view_108
+0xfffffe000dc16c38 _xart_unlock_policy_deep_copy.kalloc_type_view_82
+0xfffffe000dc16c78 _xart_unlock_policy_entry_deep_copy.kalloc_type_view_67
+0xfffffe000dc16cb8 _xart_unlock_policy_entry_new.kalloc_type_view_516
+0xfffffe000dc16cf8 _keybag_xart_policy_failed_unlock_attempts.kalloc_type_view_144
+0xfffffe000dc16d78 _keybag_xart_policy_get_cached.kalloc_type_view_727
+0xfffffe000dc314c8 __ZN14AppleNVMeEANUC9metaClassE
+0xfffffe000dc314d0 __ZN14AppleNVMeEANUC10superClassE
+0xfffffe000dc314d8 __ZTV14AppleNVMeEANUC
+0xfffffe000dc31e80 __ZTVN14AppleNVMeEANUC9MetaClassE
+0xfffffe000dc31f88 __ZN12AppleNVMeEAN9metaClassE
+0xfffffe000dc31f90 __ZN12AppleNVMeEAN10superClassE
+0xfffffe000dc31f98 __ZTV12AppleNVMeEAN
+0xfffffe000dc32838 __ZTVN12AppleNVMeEAN9MetaClassE
+0xfffffe000dc38538 __ZL18AppleNVMeEANUC_ktv
+0xfffffe000dc38578 __ZL16AppleNVMeEAN_ktv
+0xfffffe000dc47110 __ZN24AppleVirtualPlatformXART9metaClassE
+0xfffffe000dc47118 __ZN24AppleVirtualPlatformXART10superClassE
+0xfffffe000dc47120 __ZTV24AppleVirtualPlatformXART
+0xfffffe000dc479b8 __ZTVN24AppleVirtualPlatformXART9MetaClassE
+0xfffffe000dc4e930 __ZL28AppleVirtualPlatformXART_ktv
+0xfffffe000dc4e970 __ZZL13xart_seed_setPKh9seed_infoPjS2_PyP11xart_blob_tE20kalloc_type_view_317
+0xfffffe000dc4e9b0 __ZZL23dealloc_xart_seed_entryP11xart_seed_tE20kalloc_type_view_171
+0xfffffe000dc4e9f0 __ZZL14load_xart_dataPKvmE20kalloc_type_view_267
+0xfffffe000dfaeaa8 __ZTV21UDFResourceForkEANode
+0xfffffe000e752048 __ZN12AppleSEPXART23xart_shtdwn_vol_unmountEv
+0xfffffe000e7520c8 ____ZN12AppleSEPXART23xart_shtdwn_vol_unmountEv_block_invoke
+0xfffffe000e752154 __ZN12AppleSEPXART21xart_disable_for_eacsEv
+0xfffffe000e7521d4 ____ZN12AppleSEPXART21xart_disable_for_eacsEv_block_invoke
+0xfffffe000e75ef28 __ZN12AppleSEPXART25fetch_xart_known_sessionsEhPv
+0xfffffe000e75efac ____ZN12AppleSEPXART25fetch_xart_known_sessionsEhPv_block_invoke
+0xfffffe000e75f720 __ZN12AppleSEPXART9_xmsgSendEPNS_11XARTMessageEPNS_18xart_buffer_configEj
+0xfffffe000e75f894 __ZN12AppleSEPXART15_xmsgSendLockedEPNS_11XARTMessageEPNS_18xart_buffer_configEPj
+0xfffffe000e7702dc __ZN12AppleSEPXART9_xmsgSendEPNS_11XARTMessageEPNS_18xart_buffer_configEj.cold.1
+0xfffffe000e770314 __ZN12AppleSEPXART9_xmsgSendEPNS_11XARTMessageEPNS_18xart_buffer_configEj.cold.2
+0xfffffe000e77034c __ZN12AppleSEPXART9_xmsgSendEPNS_11XARTMessageEPNS_18xart_buffer_configEj.cold.3
+0xfffffe000e770384 __ZN12AppleSEPXART15_xmsgSendLockedEPNS_11XARTMessageEPNS_18xart_buffer_configEPj.cold.1
+0xfffffe000e7703bc __ZN12AppleSEPXART15_xmsgSendLockedEPNS_11XARTMessageEPNS_18xart_buffer_configEPj.cold.2
+0xfffffe000e7703f4 __ZN12AppleSEPXART15_xmsgSendLockedEPNS_11XARTMessageEPNS_18xart_buffer_configEPj.cold.3
+0xfffffe000e77042c __ZN12AppleSEPXART15_xmsgSendLockedEPNS_11XARTMessageEPNS_18xart_buffer_configEPj.cold.4
+0xfffffe000e9a3f4c _dak_is_xart_based
+0xfffffe000e9a5954 __xart_operate
+0xfffffe000e9a5bf8 _safe_xart_is_supported
+0xfffffe000e9a5cf4 _xart_locker_get_size
+0xfffffe000e9a5e70 _xart_locker_detect_anomaly
+0xfffffe000e9a5fcc _xart_locker_delete_with_id
+0xfffffe000e9a721c _xart_is_disabled
+0xfffffe000e9af22c _xart_stash_acquire_lock
+0xfffffe000e9af22c _xart_stash_release_lock
+0xfffffe000e9b0d30 _fv_xart_policy_lookup
+0xfffffe000e9b6604 _fv_xart_policy_get_cached
+0xfffffe000e9c679c _xart_seed_call
+0xfffffe000e9c6830 _xart_seed_storage_call
+0xfffffe000e9c68c4 _xart_seed_status_call
+0xfffffe000e9c6958 _xart_locker_call
+0xfffffe000e9c70d0 _sepos_get_xart_with_gigalocker
+0xfffffe000e9c74a8 _xart_tracker_load
+0xfffffe000e9c758c _xart_tracker_contains_in_list
+0xfffffe000e9c9d40 _xart_tracker_new_entry
+0xfffffe000e9c9db4 _xart_tracker_free_list
+0xfffffe000e9d3a54 __ZN13AppleKeyStore11xart_deleteEyjP6OSData
+0xfffffe000e9e0784 _xart_seed_operation
+0xfffffe000e9e0794 _xart_seed_operation_with_args
+0xfffffe000e9e08cc _xart_get_id
+0xfffffe000e9e09b0 _xart_seed_status
+0xfffffe000e9e09c0 _xart_seed_status_with_args
+0xfffffe000e9e0a68 _xart_seed_storage
+0xfffffe000e9e0a78 _xart_seed_storage_with_args
+0xfffffe000e9e0b20 _xart_blob_save_uuid
+0xfffffe000e9e0c44 _xart_blob_save
+0xfffffe000e9e0c5c _xart_blob_get_size
+0xfffffe000e9e0d5c _xart_blob_read_uuid
+0xfffffe000e9e0ef8 _xart_blob_read
+0xfffffe000e9e0f10 _xart_blob_delete_uuid
+0xfffffe000e9e100c _xart_blob_delete
+0xfffffe000e9e101c _xart_blob_exists
+0xfffffe000e9e1238 _xart_save_keybag_if_needed
+0xfffffe000e9e1450 _xart_invalidate_stash
+0xfffffe000e9e1470 _xart_delete_stash
+0xfffffe000e9e14d8 _xart_read_stash
+0xfffffe000e9e1634 _xart_mkey_is_loaded
+0xfffffe000e9e1644 _xart_get_mkey_cached_flags
+0xfffffe000e9e1654 _xart_load_analytics
+0xfffffe000e9e1e40 _xart_save_analytics
+0xfffffe000e9e1f88 _xart_save_mkey
+0xfffffe000e9e2030 _xart_save_last_user_state
+0xfffffe000e9e20e8 _xart_delete_sandman_blob
+0xfffffe000e9e2120 _xart_is_dkey_migrated
+0xfffffe000e9e2244 _xart_create_dkey
+0xfffffe000e9e237c _xart_save_wku
+0xfffffe000e9e2424 _xart_is_key_migrated
+0xfffffe000e9e253c _xart_reset_wku_key
+0xfffffe000e9e255c _xart_load_wku
+0xfffffe000e9e27b0 _xart_migrate_mkey
+0xfffffe000e9e2874 _xart_migrate_m_d_keys_to_current_env_if_needed
+0xfffffe000e9e2978 _xart_migrate_m_d_keys_to_current_env
+0xfffffe000e9e2c90 _xart_load_mkey_with_reason
+0xfffffe000e9e3008 _xart_reset_mkey
+0xfffffe000e9e3018 _xart_get_mkey
+0xfffffe000e9e30e0 _xart_wku_is_loaded
+0xfffffe000e9e30f0 _xart_delete_syskey_data
+0xfffffe000e9e324c _xart_migrate_handle0
+0xfffffe000e9e37d0 _xart_is_shutting_down
+0xfffffe000e9e37e0 _xart_startup
+0xfffffe000e9e4bb4 _sep_xart_init_counter
+0xfffffe000e9e4c90 _sep_xart_get_entropy
+0xfffffe000e9e4d74 _sep_xart_bump_entropy
+0xfffffe000e9fbc00 _xart_rt_policy_unlist
+0xfffffe000e9fbc90 _ccder_sizeof_xart_unlock_policy
+0xfffffe000e9fbdcc _decode_xart_unlock_policy
+0xfffffe000e9fc1c0 _xart_group_policy_deep_copy
+0xfffffe000e9fc278 _xart_policies_get
+0xfffffe000e9fc41c _xart_unlock_policy_deep_copy
+0xfffffe000e9fc4e0 _xart_policy_fv_retain
+cut: stdout: Broken pipe
+[try 1 took 275 s]
