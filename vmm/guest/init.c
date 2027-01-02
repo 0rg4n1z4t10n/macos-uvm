@@ -25,6 +25,7 @@
 #include "uvm.h"
 
 #include <dirent.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -158,7 +159,8 @@ static pid_t branch(int (*run)(int, char **), char *const argv[], char *const en
 	sigset_t none;
 	sigemptyset(&none);
 	sigprocmask(SIG_SETMASK, &none, NULL);
-	int fd = open("/dev/console", O_RDWR | O_NOCTTY);
+	/* Without O_NONBLOCK this waits for somebody at the other end, and macOS 12, 13.0 and 15 believe that nobody is there. */
+	int fd = open("/dev/console", O_RDWR | O_NOCTTY | O_NONBLOCK);
 	for (int i = 0; fd >= 0 && i < 3; i++)
 		dup2(fd, i);
 	int argc = 0;
@@ -324,10 +326,30 @@ static bool mount_tmpfs(const char *path, uint64_t bytes, uint64_t nodes)
 	return false;
 }
 
-#if UVM_OLD
-/* What mount -uw / does. The VM's disk has to be a copy of its own. */
-static bool root_writable(void)
+#ifdef __arm64__
+/* macOS 14.6.1 (not 14.0) notes the start disk and Preboot in every program that may not
+ * ask coreservicesd, and ends the program if both are one disk. On a Mac Preboot is a
+ * volume of its own. macOS 15 leaves this out in recovery. */
+static void mount_preboot(void)
 {
+	static const char path[] = "/System/Volumes/Preboot";
+	char release[16] = "";
+	size_t n = sizeof release - 1;
+	uint64_t args[8] = {16, 16};
+	struct stat root, st;
+
+	sysctlbyname("kern.osrelease", release, &n, NULL, 0);
+	if (atoi(release) == 23 && !stat("/", &root) && !stat(path, &st) && root.st_dev == st.st_dev
+	    && mount("tmpfs", path, MNT_DONTBROWSE, args))
+		say("UVM-PID1 Preboot isn't a volume of its own: %s\n", strerror(errno));
+}
+#endif
+
+/* "mount -u" for the system disk, as mount_hfs(8) does it, with nothing but the flags changed */
+static bool remount_root(int flags)
+{
+	enum { AS_IT_IS = -1 };
+	char device[64];
 	struct {
 		const char *device;
 		uid_t uid;
@@ -336,13 +358,129 @@ static bool root_writable(void)
 		uint32_t encoding;
 		struct timezone zone;
 		int flags, journal_buffer, journal_flags, journal_disable;
-	} args = {NULL, (uid_t)-1, (gid_t)-1, (mode_t)-1, (uint32_t)-1, {-1, -1}, 0, 0, 0, 0};
-	if (mount("hfs", "/", MNT_UPDATE | MNT_NOATIME, &args) == 0)
+	} args = {.device = device, .uid = (uid_t)AS_IT_IS, .gid = (gid_t)AS_IT_IS, .mask = (mode_t)AS_IT_IS, .encoding = (uint32_t)AS_IT_IS, .flags = AS_IT_IS};
+
+#if UVM_OLD /* what mount -uw / passes on the old releases */
+	args.device = NULL;
+	args.zone = (struct timezone){-1, -1};
+	args.flags = 0;
+	(void)device;
+#else
+	struct stat st;
+	const char *name = stat("/", &st) ? NULL : devname(st.st_dev, S_IFBLK);
+	snprintf(device, sizeof device, "/dev/%s", name ? name : "");
+#endif
+	return mount("hfs", "/", MNT_UPDATE | MNT_NOATIME | flags, &args) == 0;
+}
+
+#if UVM_OLD
+/* The VM's disk has to be a copy of its own. */
+static bool root_writable(void)
+{
+	if (remount_root(0))
 		return true;
 	say("UVM-PID1 the system volume stays read-only: %s\n", strerror(errno));
 	return false;
 }
 #endif
+
+#ifdef __arm64__
+/*
+ * Recovery's /private is a link into the data volume. Where that is only a
+ * folder, paths come out with it in front, and the sandbox of the program that
+ * keeps apps' containers knows /private/var alone.
+ */
+static void private_folder(void)
+{
+	if (unlink("/private"))
+		return;
+	if (rename(DATA "/private", "/private"))
+		mkdir("/private", 0755);
+	symlink("/private", DATA "/private");
+}
+
+/*
+ * With uvm.folders=1, and a system disk that takes writes: /private, /Library and
+ * /Users are folders of their own, and the data volume links to them. In a full
+ * macOS these places' own names never have the data volume in front, and the
+ * sandbox rules of its programs count on that.
+ */
+static void real_folders(void)
+{
+	static const char *const names[] = {"private", "Library", "Users"};
+	char v[8], at[32], data[64];
+	if (!bootarg("uvm.folders", v, sizeof v) || *v != '1' || !remount_root(0))
+		return;
+	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
+		snprintf(at, sizeof at, "/%s", names[i]);
+		snprintf(data, sizeof data, DATA "/%s", names[i]);
+		if (unlink(at) || mkdir(at, 0755) || !mount_tmpfs(at, 1024ULL << 20, 1000000))
+			say("UVM-PID1 %s stays a link: %s\n", at, strerror(errno));
+		else
+			symlink(at, data);
+	}
+}
+#endif
+
+static int run_script(const char *path)
+{
+	char *argv[] = {"/bin/sh", (char *)path, NULL};
+	posix_spawnattr_t attr;
+	sigset_t none;
+	pid_t pid;
+	int status = -1;
+	sigemptyset(&none);
+	posix_spawnattr_init(&attr);
+	posix_spawnattr_setsigmask(&attr, &none);
+	posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK);
+	if (access(path, R_OK) || posix_spawn(&pid, argv[0], NULL, &attr, argv, environ))
+		return -1;
+	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+		;
+	return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+/*
+ * uvm.system=1 puts another macOS's system volume in the place of the disk that
+ * the kernel started from, before launchd starts. Apple's own first process does
+ * the same with pivot_root, which the kernel allows to process 1 alone. A script
+ * on the first disk mounts the volume, a second one gets its folders ready.
+ */
+#define OTHER "/System/Volumes/FieldService"
+#define FIRST "System/Volumes/FieldService"
+#define SCRIPTS "/usr/local/uvm/system"
+static const char *launchd = LAUNCHD;
+static bool other;
+
+static void other_system(void)
+{
+	int r = run_script(SCRIPTS "/mount.sh");
+	if (r) {
+		say("UVM-PID1 no other system: %d\n", r);
+		return;
+	}
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+	if (syscall(537, OTHER, FIRST)) {
+#pragma clang diagnostic pop
+		say("UVM-PID1 pivot_root: %s\n", strerror(errno));
+		return;
+	}
+	chdir("/");
+	launchd = "/sbin/launchd";
+	other = true;
+	mark("other");
+}
+
+static void other_folders(void)
+{
+	int one = 1, r = run_script("/" FIRST SCRIPTS "/folders.sh");
+	if (r)
+		say("UVM-PID1 the other system's folders: %d\n", r);
+	if (sysctlbyname("vm.shared_region_pivot", NULL, NULL, &one, sizeof one))
+		say("UVM-PID1 the other system's libraries: %s\n", strerror(errno));
+	mark("folders");
+}
 
 static void mount_data(void)
 {
@@ -357,10 +495,20 @@ static void mount_data(void)
 		mark("writable");
 		return;
 	}
+	mount_tmpfs("/Volumes", 32 << 20, 1000);
+#elif defined(__arm64__)
+	if (mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000))
+		mount_tmpfs("/Volumes", 32 << 20, 1000);
+	else if (remount_root(0)) { /* recovery's kernel of macOS 11 has no volumes in memory */
+		say("UVM-PID1 the system disk takes what the VM writes\n");
+		private_folder();
+	}
+	real_folders();
+	mount_preboot();
 #else
 	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
-#endif
 	mount_tmpfs("/Volumes", 32 << 20, 1000);
+#endif
 	mark("mounted");
 }
 
@@ -536,6 +684,7 @@ static void raise_buffers(void)
 		say("UVM-PID1 the limit for disk buffers stays: %s\n", strerror(errno));
 }
 
+/* A kernel that reads no clock chip starts in 1970. The host passes the time of the start then, in milliseconds. */
 static void set_clock(void)
 {
 	char v[24];
@@ -572,6 +721,24 @@ static bool signature_in_parts(void)
 	return parts;
 }
 
+/* launchd counts a service as macOS's own only if its list lies on a protected disk.
+ * Sandbox of macOS 12 to 14 protects none in a restore system, which our loader says
+ * that this is, but for a disk with this mark. launchd marks the Data volume the same
+ * way. From macOS 15 the start disk is protected in a restore system too. */
+static void protect_root(void)
+{
+	char release[16] = "";
+	size_t n = sizeof release - 1;
+	int (*allowed)(uint32_t) = (int (*)(uint32_t))dlsym(RTLD_DEFAULT, "csr_check");
+	int (*mark)(const char *) = (int (*)(const char *))dlsym(RTLD_DEFAULT, "sandbox_enable_root_translation");
+
+	sysctlbyname("kern.osrelease", release, &n, NULL, 0);
+	if (atoi(release) > 23 || !allowed || allowed(1 << 1 /* CSR_ALLOW_UNRESTRICTED_FS */) == 0)
+		return;
+	if (!mark || mark("/"))
+		say("UVM-PID1 the start disk isn't protected: %s\n", mark ? strerror(errno) : "no such call");
+}
+
 /* launchd takes over the services. Those it has a job for run on until that job's
  * program relieves them (agent --take-over, follow), the others have to stop for
  * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
@@ -579,6 +746,13 @@ static void to_launchd(void)
 {
 	if (in_parts && !signature_wait())
 		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
+	char count[8];
+	if (services[DISKS].enabled && bootarg("uvm.layers", count, sizeof count))
+		layers_wait(atoi(count), now_ns());
+	/* What starts from now on looks for Apple's libraries again and finds the layer's. */
+	if (layers_bring_libraries() && sysctlbyname("vm.shared_region_pivot", NULL, NULL, &(int){1}, sizeof(int)))
+		say("UVM-PID1 the libraries of a layer can't be used: %s\n", strerror(errno));
+	protect_root();
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
 	for (int i = 0; i < SERVICES; i++) {
 		char p[128], pid[16];
@@ -597,8 +771,22 @@ static void to_launchd(void)
 	/* With a whole macOS's files launchd would check and mount disks as at a Mac's start and stop the VM when that fails. A base made of them has
 	 * a link here that says "recovery's system" from now on (hostbase/base-spec.sh), so launchd starts as it does with recovery's. */
 	close(open(AS_RECOVERY, O_WRONLY | O_CREAT, 0644));
+#ifdef __arm64__
+	/* Those without a job end at once, and process 1 has to pick them up. */
+	for (int ms = 0, left = 1; left && ms < 20; ms++) {
+		usleep(500);
+		reap();
+		left = 0;
+		for (int i = 0; i < SERVICES; i++) {
+			char p[128];
+			snprintf(p, sizeof p, "/System/Library/LaunchDaemons/com.github.uvm.%s.plist", services[i].argv[1]);
+			left |= services[i].pid > 0 && access(p, F_OK) != 0;
+		}
+	}
+#else
 	usleep(20000);
 	reap();
+#endif
 	if (limit_at && fork() == 0) {
 		setsid();
 		while (raise_limit())
@@ -618,7 +806,7 @@ static void to_launchd(void)
 	chdir("/");
 	for (int fd = 0; fd < 3; fd++)
 		close(fd);
-	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, (char *[]){NULL});
+	execve(launchd, (char *[]){"/sbin/launchd", NULL}, (char *[]){NULL});
 	hold_low_fds();
 	say("UVM-PID1 can't start launchd: %s\n", strerror(errno));
 }
@@ -641,15 +829,61 @@ static void catch_signals(sigset_t *blocked)
 	sigprocmask(SIG_BLOCK, blocked, NULL);
 }
 
+/* All others end, disks that take writes go away, the system disk goes back to read-only, which leaves it as after a proper stop, and the kernel halts without a second look. Its own way
+ * waits up to 10 s for every program that doesn't end at once, and on macOS 12 and 13 for a driver that never finishes starting in a VM (AppleImage4: 30 s). Even a quick halt first waits
+ * up to 10 s for a sleep that isn't under way, but not where another halt has begun, so a second process begins one. Comes back if the system disk isn't such a one, or can't go back. */
+void halt_at_once(void)
+{
+#ifdef __APPLE__
+	enum { AT_ONCE = 0x400 };
+	struct statfs *all, root;
+	int begun[2];
+	char none;
+
+	if (statfs("/", &root) || strcmp(root.f_fstypename, "hfs"))
+		return;
+	kill(-1, SIGKILL);
+	usleep(10000);
+	for (int n = getmntinfo(&all, MNT_NOWAIT); n-- > 0;)
+		if (!strncmp(all[n].f_mntfromname, "/dev/", 5) && strcmp(all[n].f_mntonname, "/") && !(all[n].f_flags & MNT_RDONLY) && unmount(all[n].f_mntonname, MNT_FORCE)) {
+			say("UVM-PID1 %s stays: %s\n", all[n].f_mntonname, strerror(errno));
+			return;
+		}
+	if (!(root.f_flags & MNT_RDONLY) && !remount_root(MNT_RDONLY | MNT_FORCE)) {
+		say("UVM-PID1 the system disk doesn't go back to read-only: %s\n", strerror(errno));
+		return;
+	}
+	if (pipe(begun))
+		return;
+	if (fork() == 0) {
+		close(begun[0]);
+		close(begun[1]);
+		reboot(RB_HALT);
+		_exit(0);
+	}
+	close(begun[1]);
+	read(begun[0], &none, 1);
+	usleep(5000);
+	reboot(RB_HALT | AT_ONCE);
+#endif
+}
+
 static void halt(void)
 {
 	sync();
+#ifdef __arm64__
+	halt_at_once();
+	if (reboot(RB_HALT) == 0 || errno == EBUSY)
+		while (1)
+			pause();
+#else
 	int busy = reboot(RB_HALT) && errno == EBUSY;
 	/* The kernel waits for whoever catches SIGTERM: 3 s, up to macOS 10.10 for 30. */
 	if (busy && getpid() != 1)
 		_exit(0);
 	while (busy)
 		pause();
+#endif
 	say("UVM-PID1 can't halt: %s\n", strerror(errno));
 }
 
@@ -700,7 +934,11 @@ int init_main(int argc, char **argv)
 	set_clock();
 	keep_limit();
 	raise_buffers();
+	if (on("uvm.system", false))
+		other_system();
 	mount_data();
+	if (other)
+		other_folders();
 	if (on("uvm.check", false)) {
 		bool good = system_disk_check();
 		if (!good)

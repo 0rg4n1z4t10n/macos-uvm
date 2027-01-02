@@ -302,6 +302,12 @@ void shutdown_serve(struct conn *c)
 		sync();
 	}
 	sleep_ms(20);
+#ifdef __arm64__
+	if (bootstrap_port != MACH_PORT_NULL)
+		halt_at_once();
+	else if (getpid() != 1 && !kill(1, SIGTERM)) /* our first program, which outlives all others */
+		sleep_ms(3000);
+#endif
 	reboot(RB_HALT);
 	agent_log("reboot: %s", strerror(errno));
 #endif

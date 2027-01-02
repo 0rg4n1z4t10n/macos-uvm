@@ -40,7 +40,7 @@ jobs:
             n=${t%%:*}; clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/$n test/test_$n.c ${t#*:} && ASAN_OPTIONS=detect_leaks=0 /tmp/$n
           done
           bash -n full/inside.sh; test/one-app.sh; (cd guest/ticket && go vet . && go test .)
-          guest/get.sh; clang -O2 -o /tmp/hostfs build/guest/vmm/hostbase/hostfs.c -lpthread && sudo apt-get install -yqq hfsprogs > /dev/null && test/room.sh /tmp/hostfs
+          clang -O2 -o /tmp/hostfs ../vmm/hostbase/{hostfs,hfsclean}.c -lpthread && sudo apt-get install -yqq hfsprogs > /dev/null && test/room.sh /tmp/hostfs
 
   sizes:
     needs: what

@@ -55,30 +55,58 @@ static void put_all(FILE *to, const char *mounted, const char *what, const struc
 	}
 }
 
+/* Reads the layer's description, 0 if there is a usable one, 1 if there is none. */
+static int describe(const char *mounted, struct json_doc *doc)
+{
+	static char text[FILE_MAX + 1];
+	char path[1200];
+	struct stat st;
+	snprintf(path, sizeof path, "%s/uvm-layer.json", mounted);
+	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+	if (fd < 0)
+		return 1;
+	ssize_t n = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size <= FILE_MAX ? read(fd, text, FILE_MAX) : -1;
+	close(fd);
+	if (n >= 0 && json_parse(doc, text, (size_t)n) == 0 && doc->root->type == JSON_OBJECT)
+		return 0;
+	json_free(doc);
+	*doc = (struct json_doc){0};
+	return -1;
+}
+
+/* The folder of the system that the layer wants to stand in for, or NULL. */
+const char *layer_place(const char *mounted)
+{
+	static char place[1024];
+	struct json_doc doc = {0};
+	struct stat st;
+	if (describe(mounted, &doc))
+		return NULL;
+	const char *want = json_string(json_get(doc.root, "mount"));
+	bool good = want && *want == '/' && plain(want + 1) && strlen(want) < sizeof place && lstat(want, &st) == 0 && S_ISDIR(st.st_mode);
+	if (good)
+		strcpy(place, want);
+	else if (want)
+		refuse(mounted, "\"mount\" isn't a folder of the system");
+	json_free(&doc);
+	return good ? place : NULL;
+}
+
 /* Layers with a lower "order" come first, then those mounted first. The note exists for every layer, so that they can be counted. */
 int layer_found(const char *mounted)
 {
 	static int number;
-	static char text[FILE_MAX + 1];
 	struct json_doc doc = {0};
 	char path[1200], done[1200];
 	long order = 100;
 	int problem = 0;
 
 	mkdir(LAYERS, 0755);
-	snprintf(path, sizeof path, "%s/uvm-layer.json", mounted);
-	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
-	struct stat st;
-	if (fd >= 0) {
-		ssize_t n = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size <= FILE_MAX ? read(fd, text, FILE_MAX) : -1;
-		close(fd);
-		if (n < 0 || json_parse(&doc, text, (size_t)n) || doc.root->type != JSON_OBJECT) {
-			problem = refuse(mounted, "not a JSON object of up to 64 KB");
-			json_free(&doc);
-			doc = (struct json_doc){0};
-		} else
-			order = json_int(json_get(doc.root, "order"), 0, 999, order);
-	}
+	int found = describe(mounted, &doc);
+	if (found < 0)
+		problem = refuse(mounted, "not a JSON object of up to 64 KB");
+	else if (found == 0)
+		order = json_int(json_get(doc.root, "order"), 0, 999, order);
 	snprintf(path, sizeof path, LAYERS "/.new");
 	FILE *to = fopen(path, "w");
 	if (doc.root && strchr(mounted, ':'))
@@ -86,6 +114,8 @@ int layer_found(const char *mounted)
 	else if (to && doc.root) {
 		put_all(to, mounted, "path", json_get(doc.root, "path"));
 		put_all(to, mounted, "service", json_get(doc.root, "services"));
+		if (json_true(json_get(doc.root, "libraries")))
+			fprintf(to, "libraries %s\n", mounted);
 	}
 	json_free(&doc);
 	if (!to || fclose(to))
@@ -120,6 +150,19 @@ static int read_notes(const char *what, void (*each)(const char *, void *), void
 	}
 	free(names);
 	return n < 0 ? 0 : n;
+}
+
+static void count(const char *rest, void *arg)
+{
+	(void)rest;
+	++*(int *)arg;
+}
+
+bool layers_bring_libraries(void)
+{
+	int n = 0;
+	read_notes("libraries", count, &n);
+	return n > 0;
 }
 
 /* The limit counts from START, the agent's own, so a layer that never comes holds up only the first commands. */

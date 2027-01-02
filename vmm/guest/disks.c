@@ -212,6 +212,16 @@ static bool mount_disk(const char *disk)
 	for (int i = 1; mkdir(path, 0755) < 0 && errno == EEXIST && i < 100; i++)
 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
 	if ((hfs && (mount_hfs(dev, path, writable ? 0 : MNT_RDONLY) || mount_unclean(raw, dev, path))) || run(program, dev, path)) {
+		const char *place = hfs ? layer_place(path) : NULL;
+		if (place && unmount(path, 0) == 0) {
+			if (mount_hfs(dev, place, MNT_RDONLY)) {
+				rmdir(path);
+				snprintf(path, sizeof path, "%s", place);
+			} else {
+				say("can't mount %s on %s: %s", disk, place, strerror(errno));
+				mount_hfs(dev, path, MNT_RDONLY);
+			}
+		}
 		layer_found(path);
 		record(disk, path);
 		return true;

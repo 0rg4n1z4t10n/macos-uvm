@@ -288,7 +288,7 @@ From the click to Terminal's first picture: 1149 ms in place of 1690, ten starts
   asks for, on a library that works the same without them; `BootCacheControl` plays back what the last start read, and this data volume is empty at each start; `aidearlyboot` updates the firmware of accessories and says "No Early Boot Accessories".
   launchd restarts the machine if one of these ends with an error, so our stand-in ends with 0. Without the argument Apple's own programs run.
 - **The data volume's folders are made by our own program** and no longer by a script, whose shell started `mkdir`, `chmod`, `mount` and `cp` one after the other: 45 ms.
-- **`uvm-init` no longer waits a flat 20 ms** before it becomes launchd, but only until its own services are gone (`guest/launchd-no-wait.patch`), 1 ms as a rule. Since it's arm64e, a Mac builds it, once
+- **`uvm-init` no longer waits a flat 20 ms** before it becomes launchd, but only until its own services are gone (`vmm/guest/init.c`, on arm64), 1 ms as a rule. Since it's arm64e, a Mac builds it, once
   (`.github/workflows/apple-silicon-parts.yml`).
 - **Memory is taken over ahead** (`MEMORY_AHEAD`). The first touch of each 16 KB page in a VM costs an exit to the Mac. Threads of the Mac can't take that over, because what they touch still isn't in the VM's own page tables. A processor can.
   45 ms. A second and a fourth such processor bring nothing more.
@@ -304,7 +304,7 @@ Older versions of macOS ([measured.md](measured.md), [loader.md](loader.md)). Al
 
 - **Our loader says that this is a restore system** before the start of macOS 12 to 15 with a RAM disk. launchd says the same later. Without it `/dev` doesn't work and each start takes 1.65 s more.
 - **Kernels up to macOS 13.3.1 no longer expect a bit that newer processors don't have.** Apple's check stays, its value is right for this processor. The Mac says whether it has the bit (`hw.optional.arm.FEAT_SSBS`).
-- **Our first program finds the drivers' port under the name that macOS 12 has** (`guest/io-name.patch`), is built for macOS 12 and later, and doesn't wait for a line at the console (`guest/console-no-wait.patch`), for which 12.x, 13.0 and 15.x waited.
+- **Our first program finds the drivers' port under the name that macOS 12 has** (`vmm/guest/net_iokit.c`), is built for macOS 12 and later, and doesn't wait for a line at the console (`vmm/guest/init.c`), for which 12.x, 13.0 and 15.x waited.
 - **"It answers a command" is too little for a test.** All twelve versions passed that, 60 of 60, while a shell hung or had no `/dev/null` in eight of them. The test now does work in a shell too.
 - **Not done:** the extra 0.15 s of 15 and 26, which is unpacking of files that our own base has unpacked already.
 
@@ -447,13 +447,13 @@ on, this one kept 75 KB in the first start and took 786 ms in the second, which 
 
 **Every check on (`UVM_VMM_SECURE=1`) starts macOS 12, 13 and 14 too.** launchd counts a service as macOS's own only if its list lies on a protected disk, and Sandbox of 12 to 14 protects none in a restore system, which our loader says that this is. Three changes, none of them in the kernel:
 
-- **Process 1 marks the start disk** with macOS's own call (`sandbox_enable_root_translation`) just before launchd starts, only up to macOS 14 and only with the checks on. launchd marks the Data volume the same way. With that the start disk is protected in 12 to 14 from launchd's start on, whatever the kernel calls the system; 15 protects it by itself. Only the first 0.1 s, in which nothing but our own first program runs, and our own disks go without. `uvm-init` needs the entitlement `com.apple.private.security.system-mount-authority` for it (`guest/protected-root.patch`).
-- **A file of ours in one of macOS's own folders is marked like its neighbors** (`guest/hostfs-restricted.patch`), because launchd asks that of its list of services.
+- **Process 1 marks the start disk** with macOS's own call (`sandbox_enable_root_translation`) just before launchd starts, only up to macOS 14 and only with the checks on. launchd marks the Data volume the same way. With that the start disk is protected in 12 to 14 from launchd's start on, whatever the kernel calls the system; 15 protects it by itself. Only the first 0.1 s, in which nothing but our own first program runs, and our own disks go without. `uvm-init` needs the entitlement `com.apple.private.security.system-mount-authority` for it (`vmm/guest/init.c`).
+- **A file of ours in one of macOS's own folders is marked like its neighbors** (`protected folders` in the list that `vmm/hostbase/hostfs.c` reads), because launchd asks that of its list of services.
 - **`uvm-where` has the entitlement `com.apple.private.set-exception-port`.** It starts the apps and asks for their crash reports. From macOS 14 on, with SIP on, the kernel ends a program that does so without this entitlement (`set_exception_behavior_allowed` in XNU's ipc_tt.c), so no app opened there.
 
 Terminal and then the browser, from the click to the first real picture, one start each with a talkative kernel, load 2 to 6, power mode not known, the owner's M5 Max: 12.6.1 1723 and 2226 ms, 13.6 1761 and 1773, 14.6.1 2011 and 2241, 15.6.1 2377 and 2891, 26.6.2 4523 and 3396, 27.3.1 5243 and 3345. These show that it works, not how fast it is.
 
-**On macOS 14 `/System/Volumes/Preboot` is a volume of its own**, a tmpfs of 16 pages (`guest/preboot-volume.patch`). That was the crash of Safari's page helper on 14.6.1: CarbonCore notes the start disk and the Preboot disk in every program that may not ask `coreservicesd`, and ends the program if both are the same one. On a Mac they never are. In two starts without the small disk the
+**On macOS 14 `/System/Volumes/Preboot` is a volume of its own**, a tmpfs of 16 pages (`vmm/guest/init.c`). That was the crash of Safari's page helper on 14.6.1: CarbonCore notes the start disk and the Preboot disk in every program that may not ask `coreservicesd`, and ends the program if both are the same one. On a Mac they never are. In two starts without the small disk the
 helper crashed again and again, in two with it never, and Safari showed its own page about a server that it can't find (the experiments have no way to other servers). It helps every sandboxed program of 14, not only Safari. Not on other versions, because they don't need it.
 
 **`uvm-init` and `uvm-net` still come from a Mac, once per change of their sources.** We tried to make them on Linux by marking an arm64 program as arm64e, as we do for the small ones. The program ends at once: in a real arm64e program each pointer to a function is signed, `pthread_create` checks that, and only Apple's compiler writes the signing.
@@ -483,8 +483,8 @@ When memory runs short, macOS packs pages that nobody uses. macOS 11's kernel is
 **`WRITES` and `ROOM`** ([uvm-tool.md](uvm-tool.md)) are for the GitHub runner and for work that goes on after a stop. Both are off unless asked for, because a start that nobody goes back to is quicker and simpler with a disk that can't change.
 
 - **Intel's file format and code**, not a second one: `vmm/hv/src/lib/block_cow.c` as it is on `master`. Our disk has several threads and that code expects one, so each request to such a disk waits for the one before it.
-- **Free space comes from `hostfs`, not from a second disk** (`guest/hostfs-room.patch`). It also leaves 512 empty nodes in the catalog and a small tree for extended attributes, or macOS makes both when the disk becomes writable, with hundreds of MB of zeros. `test/room.sh` has `fsck.hfsplus` look at the result.
-- **The guest's part is Intel's `writable.c`** (`guest/writable.patch`).
+- **Free space comes from `hostfs`, not from a second disk** (`room` in the list that `vmm/hostbase/hostfs.c` reads). It also leaves 512 empty nodes in the catalog and a small tree for extended attributes, or macOS makes both when the disk becomes writable, with hundreds of MB of zeros. `test/room.sh` has `fsck.hfsplus` look at the result.
+- **The guest's part is Intel's `writable.c`** (`vmm/guest/writable.c`).
 
 ## Three small waits on the Mac's side (after 0.0.44)
 
@@ -511,7 +511,7 @@ From macOS 12 on `/System/Volumes/Data` and `/Volumes` are volumes in memory (tm
 
 - **The kernel is made on the person's Mac** (`old/fetch`): `kernel.release.t8020`, the kernel for the developers' Mac with an A12Z, joined with drivers of the same release. It's Apple's production kernel, asks for no protected level, and is in every release. The M1's kernel needs a level that a guest can't have, and a kernel of our own would need drivers that Apple doesn't publish. 11.3 has a kernel for VMs and uses that one.
   Nothing of one release goes into another. `old/` imitates the few parts of the A12Z's machine that this kernel looks for.
-- **The time comes with the start line** (`uvm.clock`, `guest/clock.patch`). This kernel reads only the clock chips of real Macs and said 1970, with which no certificate is valid.
+- **The time comes with the start line** (`uvm.clock`, `vmm/guest/init.c`). This kernel reads only the clock chips of real Macs and said 1970, with which no certificate is valid.
 - **WebKit's switch between writing and running a page** is a register of Apple's processors that a guest hasn't got. The kernel is changed to answer for it (`old/place.c`), else Safari ends as soon as its JavaScript starts. No program is changed.
 - **Without borrowed drivers 11.0.1 to 11.3 draw with the processor** (`SCREEN=plain`, the default until 0.0.66): they have no driver for a VM's graphics card. Their window server draws only for displays of Apple's chips, or for a made-up one when there is none. `window/mirror.h` copies that one to the screen that the Mac shows. A stopgap, until macOS can be given a display that it takes for one of Apple's.
 - **The A12Z's own registers are answered inside the VM** (`answer_inside` in `old/place.c`). Newer processors don't have them, so each use left the VM, 3.2 million times in 6 s with Terminal, and every program took two to three times its processor time. The kernel only reads back what it wrote. `S3_4_c15_c0_4` (keys for signed pointers), `S3_4_c15_c2_1`, `_c2_0` and `_c2_6` (rights of pages) become `SCXTNUM_EL1`, `TPIDR2_EL0` and the addresses of the last two hardware breakpoints, which the processor keeps for each VM and this kernel doesn't need. Four counters of what programs do read 0. The kernel's own copies of those instructions, which it compares with its code, are changed along, and its wait for the A12Z's word that its key is in place is cut.

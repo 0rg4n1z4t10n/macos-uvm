@@ -26,6 +26,7 @@
  *                                     without this line, all that isn't ours at the end
  *   ours                              from here on a map holds the contents of files up to 8 MB itself
  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
+ *   protected folders                 a file that goes into a folder of macOS's that SIP protects is protected too, as launchd asks of its list
  *
  * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
  * written in one pass: every file is one run of blocks. The same input gives the same bytes. */
@@ -84,6 +85,7 @@ static struct item *root;
 static struct item *journal, *journal_info;     /* files without contents of their own; put_journal() writes the start of each */
 static bool all_root;
 static bool ours;               /* what the spec adds from now on is ours, not macOS's */
+static bool protect;            /* a file of ours in one of macOS's protected folders is protected like them */
 static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
 static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
 
@@ -247,6 +249,15 @@ static void add_job(struct item *dir, char *host)
 	walk.open++;
 }
 
+/* macOS keeps some files from programs that by their mode may read them. */
+static bool opens(int dir, const char *name)
+{
+	int fd = openat(dir, name, O_RDONLY | O_NONBLOCK);
+	if (fd >= 0)
+		close(fd);
+	return fd >= 0;
+}
+
 /* In a folder that was empty before, no name has to be looked up, which makes a large one fast. A Mac's Data volume has the
  * same st_dev as its system volume, but not the same f_fsid. */
 static void take_folder(struct item *dir, const char *host)
@@ -275,7 +286,7 @@ static void take_folder(struct item *dir, const char *host)
 		}
 		if (st.st_dev != walk.dev || !(S_ISDIR(st.st_mode) || S_ISREG(st.st_mode) || S_ISLNK(st.st_mode)))
 			continue;
-		if (!S_ISLNK(st.st_mode) && (walk.all ? faccessat(dirfd(d), e->d_name, R_OK, 0) < 0
+		if (!S_ISLNK(st.st_mode) && (walk.all ? !opens(dirfd(d), e->d_name)
 		    : (~st.st_mode & (S_ISDIR(st.st_mode) ? 0005 : 0004)) != 0)) {
 			private++;
 			continue;
@@ -855,7 +866,9 @@ static void read_spec(const char *path)
 			if (stat(a, &st) < 0 || !S_ISREG(st.st_mode))
 				die("%s:%d: no file %s", path, number, a);
 			struct item *i = at_path(b, S_IFREG | 0644);
+			bool was = i->restricted || i->parent->restricted;
 			take_stat(i, &st);
+			i->restricted |= protect && was;
 			i->uid = i->gid = 0;
 			if (mode)
 				i->mode = S_IFREG | mode;
@@ -869,6 +882,8 @@ static void read_spec(const char *path)
 			at_path(a, S_IFLNK | 0755)->target = need(strdup(b));
 		else if (!strcmp(what, "owner"))
 			all_root = !strcmp(a, "root");
+		else if (!strcmp(what, "protected"))
+			protect = !strcmp(a, "folders");
 		else if (!strcmp(what, "drop")) {
 			struct item *i = at_path(a, 0);
 			if (i && i != root)

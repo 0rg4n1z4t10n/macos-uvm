@@ -27,6 +27,7 @@ static inline uint64_t uptime_ns(void)
 #endif
 
 int init_main(int argc, char **argv);
+void halt_at_once(void);
 int agent_main(int argc, char **argv);
 void os_version(char *out, size_t cap);
 int net_main(int argc, char **argv);
@@ -39,13 +40,15 @@ int writable_main(int argc, char **argv);
 int sha256_main(int argc, char **argv);
 /* Returns an errno. */
 int writable(const char *folder);
-/* Repairs the system disk if it was in use when the VM last ended. False if it can't. */
+/* Repairs the system disk, still read-only, if the last VM that wrote to it was turned off. False if that failed. */
 bool system_disk_check(void);
 #define CHECK_LOG "/private/var/run/uvm-fsck.txt"
 int share_main(int argc, char **argv);
 
 /* layers.c */
 int layer_found(const char *mounted);
+const char *layer_place(const char *mounted);
+bool layers_bring_libraries(void);
 void layers_wait(int count, uint64_t start);
 char *layers_path(const char *rest);
 void layers_load_services(void);

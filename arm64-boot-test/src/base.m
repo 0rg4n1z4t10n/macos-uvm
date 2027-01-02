@@ -191,7 +191,7 @@ static NSString *light_look(NSString *root) {
 
 static NSString *tasks(NSString *root, NSString *helpers);
 static NSString *spec_of(NSString *root, NSString *helpers) {
-    NSMutableString *s = [NSMutableString stringWithFormat:@"volume\tuvm\nowner\troot\ntree\t%@\t/\tall\n", root];
+    NSMutableString *s = [NSMutableString stringWithFormat:@"volume\tuvm\nowner\troot\nprotected\tfolders\ntree\t%@\t/\tall\n", root];
     for (NSString *p in not_needed(root))
         if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:p]]) [s appendFormat:@"drop\t%@\n", p];
     [s appendString:light_look(root)];
@@ -486,7 +486,7 @@ static int base_make(NSString *helpers) {
 int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers) {
     NSString *file = in_cache([name stringByAppendingString:@".img"]), *part = [file stringByAppendingString:@".part"], *made;
     NSString *json = write_file([name stringByAppendingString:@"-layer.json"], [about dataUsingEncoding:NSUTF8StringEncoding]);
-    spec = [NSString stringWithFormat:@"volume\t%@\nowner\troot\n%@file\t%@\t/uvm-layer.json\t644\n", name, spec, json];
+    spec = [NSString stringWithFormat:@"volume\t%@\nowner\troot\nprotected\tfolders\n%@file\t%@\t/uvm-layer.json\t644\n", name, spec, json];
     spec = write_file([name stringByAppendingString:@"-spec.txt"], [spec dataUsingEncoding:NSUTF8StringEncoding]);
     NSString *wrong = in_cache([name stringByAppendingString:@"-error.txt"]);
     if (run_tool(@[@"/bin/sh", @"-c", @"w=$1; shift; \"$@\" 2> \"$w\"; n=$?; cat \"$w\" >&2; exit $n", @"sh", wrong, [helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, part], &made)) return -1;

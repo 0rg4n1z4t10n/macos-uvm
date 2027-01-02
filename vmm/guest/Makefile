@@ -25,6 +25,10 @@ all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resi
 build/%-x86_64: ; @mkdir -p build; $(CC_x86_64) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/%-arm64:  ; @mkdir -p build; $(CC_arm64) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/uvm-init-x86_64 build/uvm-init-arm64: $(SRC) $(HDR)
+# Apple silicon's fast start (arm64-boot-test) takes arm64e, as Apple's own programs are: the kernel keeps one mapping of the library
+# cache for each kind of processor code, and the first command would have to make a second one.
+build/uvm-init-arm64e: $(SRC) $(HDR)
+	@mkdir -p build; clang -arch arm64e -mmacosx-version-min=$(MIN) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/lookup-x86_64 build/lookup-arm64: lookup.c
 build/resident-x86_64 build/resident-arm64: resident.c
 build/memnow-x86_64 build/memnow-arm64: memnow.c

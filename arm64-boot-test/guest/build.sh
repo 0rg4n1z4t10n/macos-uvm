@@ -5,14 +5,11 @@
 # processor code, and the first command would have to make a second one.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd) out=$(mkdir -p "$1" && cd "$1" && pwd)
-"$here/get.sh"; cd "$here/../build/guest/vmm"
+cd "$here/../../vmm"
 if [ "$(uname -s)" = Darwin ]; then
-  make -s -C guest build/uvm-init-arm64 CC_arm64="clang -arch arm64e -mmacosx-version-min=12.0"
-  cp guest/build/uvm-init-arm64 "$out/uvm-init"; strip "$out/uvm-init"; cp "$out/uvm-init" "$out/uvm-net"
-  codesign -s - --force --entitlements "$here/init-entitlements.plist" "$out/uvm-init"
-  codesign -s - --force --entitlements "$here/net-entitlements.plist" "$out/uvm-net"
+  "$here/init.sh" "$out"
 else
-  "$here/../linux/parts.sh" "$out" "$(cat guest/*.[ch] guest/Makefile "$here/init-entitlements.plist" "$here/net-entitlements.plist" | sha256sum | cut -c1-16)" uvm-init uvm-net
+  "$here/../linux/parts.sh" "$out" "$("$here/init.sh" --key)" uvm-init uvm-net
 fi
 clang -O2 -Wall -fobjc-arc -arch arm64 -mmacosx-version-min=11.0 -o "$out/uvm-window" "$here/../window/guest.m" -framework AppKit -framework ApplicationServices -framework IOSurface -lcompression
 codesign -s - --force --entitlements "$here/window-entitlements.plist" "$out/uvm-window"
@@ -50,5 +47,5 @@ fi
 [ -n "${NO_REMOTE:-}" ] || codesign -s - --force "$out/uvm-remote"
 [ -n "${NO_TICKET:-}" ] || (cd "$here/ticket" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -B gobuildid" -o "$out/uvm-ticket" .)
 [ -n "${NO_TICKET:-}" ] || codesign -s - --force "$out/uvm-ticket"
-clang -O2 -Wall -arch "${2:-$(uname -m)}" -mmacosx-version-min=15.0 -o "$out/hostfs" hostbase/hostfs.c
+clang -O2 -Wall -arch "${2:-$(uname -m)}" -mmacosx-version-min=15.0 -o "$out/hostfs" hostbase/hostfs.c hostbase/hfsclean.c
 codesign -s - --force --options runtime "$out/hostfs"

@@ -5,9 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=${OUT:-$(mktemp -d)}
 [ $# -gt 0 ] || set -- plain asan tsan
-flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Ipci -Ibuild/guest/vmm/hv/src/include)
-[ -d build/guest ] || guest/get.sh
-cow=build/guest/vmm/hv/src/lib/block_cow.c
+flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Ipci -I../vmm/hv/src/include)
+cow=../vmm/hv/src/lib/block_cow.c
 export ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 TSAN_OPTIONS=halt_on_error=1
 
 run() {
