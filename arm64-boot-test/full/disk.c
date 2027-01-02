@@ -7,14 +7,10 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "../src/sha.h"
 #ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
 #include <compression.h>
 #include <dispatch/dispatch.h>
-#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
-#else
-#include <openssl/sha.h>
-#define sha256(p, n, out) SHA256(p, n, out)
 #endif
 
 #define NO(text) return *why = text, -1

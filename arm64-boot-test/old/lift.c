@@ -4,13 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
-#else
-#include <openssl/sha.h>
-#define sha256(p, n, out) SHA256(p, n, out)
-#endif
+#include "../src/sha.h"
 
 #define PAGE 0x4000ull
 #define UP(v, to) (((v) + (to) - 1) & ~((uint64_t)(to) - 1))

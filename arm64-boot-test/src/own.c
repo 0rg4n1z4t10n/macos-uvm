@@ -1,11 +1,5 @@
 #include "own.h"
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
-#else
-#include <openssl/sha.h>
-#define sha256(p, n, out) SHA256(p, n, out)
-#endif
+#include "sha.h"
 #include <stdlib.h>
 #include <string.h>
 

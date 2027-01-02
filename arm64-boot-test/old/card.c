@@ -5,13 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
-#else
-#include <openssl/sha.h>
-#define sha256(p, n, out) SHA256(p, n, out)
-#endif
+#include "../src/sha.h"
 
 /* Up to 11.3.1 the compiler has the name of the driver for Intel Macs. Apple's 11.4 has the same one under the new name, where the Metal file looks for it. */
 #define OLD_COMPILER "/System/Library/Extensions/AppleParavirtGPUMetal.bundle/Contents/Resources/libAppleParavirtCompilerPlugin.dylib"

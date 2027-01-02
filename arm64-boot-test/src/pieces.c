@@ -7,13 +7,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
-#else
-#include <openssl/sha.h>
-#define sha256(p, n, out) SHA256(p, n, out)
-#endif
+#include "sha.h"
 
 size_t (*piece_lzfse)(uint8_t *, size_t, const uint8_t *, size_t);
 size_t (*piece_zlib)(uint8_t *, size_t, const uint8_t *, size_t);

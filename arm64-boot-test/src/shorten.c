@@ -1,14 +1,5 @@
 #include "shorten.h"
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#define SHA256_CTX CC_SHA256_CTX
-#define SHA256_Init CC_SHA256_Init
-#define SHA256_Update(c, p, n) CC_SHA256_Update(c, p, (CC_LONG)(n))
-#define SHA256_Final CC_SHA256_Final
-#else
-#define OPENSSL_SUPPRESS_DEPRECATED
-#include <openssl/sha.h>
-#endif
+#include "sha.h"
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>

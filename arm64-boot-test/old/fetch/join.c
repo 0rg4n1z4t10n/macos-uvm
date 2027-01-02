@@ -4,13 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
-#else
-#include <openssl/sha.h>
-#define sha256(p, n, out) SHA256(p, n, out)
-#endif
+#include "../../src/sha.h"
 
 enum { PAGE = 0x4000, SEGMENTS = 32, SECTIONS = 96, NEEDS = 512, NAMES_ONCE = 12 };
 enum { HEAD, TEXT, EXEC, CONST, INFO, DATA, LINK, REGIONS };

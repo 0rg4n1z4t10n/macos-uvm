@@ -1,13 +1,7 @@
 #define _GNU_SOURCE
 #include "rules.h"
 #include "../guest/rules.h"
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
-#else
-#include <openssl/sha.h>
-#define sha256(p, n, out) SHA256(p, n, out)
-#endif
+#include "sha.h"
 
 #define APPLES "/usr/lib/libsandbox.1.dylib"
 /* What stands behind the path in the strings of libsystem_sandbox, in macOS 12 to 27, and nowhere else. */
