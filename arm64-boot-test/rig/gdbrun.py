@@ -226,7 +226,8 @@ intid = lay["aes_irq"] + (32 if lay["aes_irq"] < 32 else 0)
 
 class Pci(C.Structure):
     _fields_ = [(n, C.c_uint64) for n in ("ecam", "ecam_size", "mem", "mem_size", "msi_frame")] + [("spi", C.c_uint32), ("spis", C.c_uint32),
-                ("ram", C.CFUNCTYPE(C.c_void_p, C.c_void_p, C.c_uint64, C.c_uint64)), ("interrupt", C.CFUNCTYPE(None, C.c_void_p, C.c_uint32)), ("ctx", C.c_void_p)]
+                ("ram", C.CFUNCTYPE(C.c_void_p, C.c_void_p, C.c_uint64, C.c_uint64)), ("interrupt", C.CFUNCTYPE(None, C.c_void_p, C.c_uint32)), ("ctx", C.c_void_p),
+                ("line", C.c_void_p), ("line_base", C.c_uint32)]
 
 
 raised, base_pointer = collections.deque(), C.addressof(C.c_char.from_buffer(memory))
