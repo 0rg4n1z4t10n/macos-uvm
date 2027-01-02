@@ -227,20 +227,22 @@ Layout: `Sources/UVMCore` (store, manifests, OCI, agent protocol; portable),
 `Sources/uvm` (CLI), `Sources/uvm-agent` (guest agent, vsock port 7070),
 `runner/` (uvm-runner, Go), `docs/` (design notes).
 
-Intel and Apple silicon are two targets of one code base. `vmm/hv` is the Intel VMM and `arm64-boot-test`
-Apple silicon's; the processor, firmware and PCI host are each target's own. Both build from:
+Intel and Apple silicon are two targets of one code base. `vmm/hv` is the VMM of both: Intel's is built by its Makefile,
+Apple silicon's devices (`vmm/hv/src/modern`) into `arm64-boot-test`'s `uvm-start`. The processor, firmware and PCI host
+are each target's own. Both build from:
 
 | Shared | Where |
 |---|---|
 | The guest's first process, agent and network (`uvm-init`), and `hostfs`, which writes disks | `vmm/guest`, `vmm/hostbase` |
-| Virtqueues, and the vsock device with its tests | `vmm/hv/src/lib/virtio_ring.c`, `pci_virtio_sock.c`, `vmm/hv/tests` |
+| Virtqueues and the virtio disk, network card and vsock, with their block files | `vmm/hv/src/lib` |
+| The device tests' queue driver and vsock tests | `vmm/hv/tests` (Apple silicon's devices: `tests/modern`) |
 | What `uvm-start` promises `uvm`: exit codes, events, disks | `vmm/tools/uvm-start-contract.h` |
-| Copy-on-write disks and the kernel's driver list | `vmm/hv/src/lib/block_cow.c`, `firmware/kctrim.c` |
+| The kernel's driver list | `vmm/hv/src/lib/firmware/kctrim.c` |
 
-Change these for both targets: code that only one needs is selected by `__arm64__` in the guest, by
-`UVM_VIRTIO_MODERN` and `xhyve/uvm_target.h` in the devices. After a change to `vmm/guest`, run
-`apple-silicon-parts.yml` and name its result in `arm64-boot-test/linux/parts`: the Linux build of Apple
-silicon's programs can't make `arm64e` itself.
+Change these for both targets: code that only one needs is selected by `__arm64__` in the guest, and in the devices by
+`UVM_VIRTIO_MODERN` and `xhyve/uvm_target.h`, which each target has its own of. After a change to `vmm/guest`, run
+`apple-silicon-parts.yml` and name its result in `arm64-boot-test/linux/parts`: the Linux build of Apple silicon's
+programs can't make `arm64e` itself.
 
 [docs/credits.md](docs/credits.md) lists the open source and research that this
 project is built on or learned from.
