@@ -51,6 +51,11 @@ struct blockif_req {
 
 struct blockif_ctxt;
 struct blockif_ctxt *blockif_open(const char *optstr, const char *ident, int ro);
+/* The same with the path and each option apart, so that a path may have commas. */
+struct blockif_ctxt *blockif_open_parts(char *const *parts, int nparts, const char *ident, int ro);
+/* A virtio-blk device on such a disk; 0, or 1 when it can't be opened. */
+struct pci_devinst;
+int pci_vtblk_start(struct pci_devinst *pi, char *const *parts, int nparts);
 off_t blockif_size(struct blockif_ctxt *bc);
 void blockif_chs(struct blockif_ctxt *bc, uint16_t *c, uint8_t *h, uint8_t *s);
 int blockif_sectsz(struct blockif_ctxt *bc);

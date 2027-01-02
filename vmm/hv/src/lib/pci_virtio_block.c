@@ -42,7 +42,6 @@
 #include <sys/stat.h>
 #include <sys/uio.h>
 #include <sys/ioctl.h>
-#include <sys/disk.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/support/linker_set.h>
 #include <xhyve/support/md5.h>
@@ -50,8 +49,9 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 #include <xhyve/block_if.h>
+#include <xhyve/uvm_target.h>
 
-#define VTBLK_RINGSZ    128
+#define VTBLK_RINGSZ    UVM_DISK_QUEUE
 
 #define VTBLK_S_OK	0
 #define VTBLK_S_IOERR	1
@@ -170,6 +170,7 @@ struct pci_vtblk_ioreq {
 	uint8_t			       *io_status;
 	uint16_t			io_idx;
 	bool				io_busy;
+	uint32_t			io_used;
 };
 
 /*
@@ -217,8 +218,9 @@ pci_vtblk_reset(void *vsc)
 	vi_reset_dev(&sc->vbsc_vs);
 }
 
-static void
-pci_vtblk_done_locked(struct blockif_req *br, int err)
+/* Hands the request back; false when the queue is gone. */
+static bool
+pci_vtblk_complete(struct blockif_req *br, int err)
 {
 	struct pci_vtblk_ioreq *io = br->br_param;
 	struct pci_vtblk_softc *sc = io->io_sc;
@@ -236,22 +238,36 @@ pci_vtblk_done_locked(struct blockif_req *br, int err)
 	 * We wrote 1 byte (our status) to host.
 	 */
 	if (!vq_ring_ready(&sc->vbsc_vq))
-		return;
-	vq_relchain(&sc->vbsc_vq, io->io_idx, 1);
-	vq_endchains_locked(&sc->vbsc_vq, 0);
+		return (false);
+	vq_relchain(&sc->vbsc_vq, io->io_idx, io->io_used);
+	return (true);
+}
+
+/* For a request that is answered while the guest's notification is. */
+static void
+pci_vtblk_done_locked(struct blockif_req *br, int err)
+{
+	struct pci_vtblk_ioreq *io = br->br_param;
+
+	if (pci_vtblk_complete(br, err))
+		vq_endchains_locked(&io->io_sc->vbsc_vq, 0);
 }
 
 static void
 pci_vtblk_done(struct blockif_req *br, int err) {
 	struct pci_vtblk_ioreq *io = br->br_param;
 	struct pci_vtblk_softc *sc = io->io_sc;
+	int intr;
 
 	pthread_mutex_lock(&sc->vsc_mtx);
 	io->io_busy = false;
 	if (--sc->vbsc_busy == 0)
 		pthread_cond_signal(&sc->vsc_idle);
-	pci_vtblk_done_locked(br, err);
+	intr = pci_vtblk_complete(br, err) && vq_endchains_need_intr(&sc->vbsc_vq, 0);
 	pthread_mutex_unlock(&sc->vsc_mtx);
+	/* Without the lock, which Apple silicon's vq_interrupt() takes. */
+	if (intr)
+		vq_interrupt(&sc->vbsc_vs, &sc->vbsc_vq);
 }
 
 /* A sector no file can have is -1, which block_if.c rejects. */
@@ -328,6 +344,8 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 		iolen += iov[i].iov_len;
 	}
 	io->io_req.br_resid = iolen;
+	/* What the device writes: a read's data, and the status. */
+	io->io_used = type == VBH_OP_READ ? (uint32_t)iolen + 1 : 1;
 
 	DPRINTF(("virtio-block: %s op, %zd bytes, %d segs\n\r",
 		 print_vbh_op(type), iolen, i - 1));
@@ -393,7 +411,25 @@ pci_vtblk_notify(void *vsc, struct vqueue_info *vq)
 static int
 pci_vtblk_init(struct pci_devinst *pi, char *opts)
 {
-	char bident[sizeof("XX:X:X")];
+	char *copy, *rest, *parts[8];
+	int n = 0, ret;
+
+	if (opts == NULL) {
+		printf("virtio-block: backing device required\n");
+		return (1);
+	}
+	rest = copy = strdup(opts);
+	while (rest != NULL && n < 8)
+		parts[n++] = strsep(&rest, ",");
+	ret = copy != NULL && rest == NULL ? pci_vtblk_start(pi, parts, n) : 1;
+	free(copy);
+	return (ret);
+}
+
+int
+pci_vtblk_start(struct pci_devinst *pi, char *const *parts, int nparts)
+{
+	char bident[16];
 	struct blockif_ctxt *bctxt;
 	MD5_CTX mdctx;
 	u_char digest[16];
@@ -402,16 +438,11 @@ pci_vtblk_init(struct pci_devinst *pi, char *opts)
 	int i, sectsz, sts, sto;
 	struct virtio_consts *vi_consts;
 
-	if (opts == NULL) {
-		printf("virtio-block: backing device required\n");
-		return (1);
-	}
-
 	/*
 	 * The supplied backing file has to exist
 	 */
 	snprintf(bident, sizeof(bident), "%d:%d", pi->pi_slot, pi->pi_func);
-	bctxt = blockif_open(opts, bident, 0);
+	bctxt = blockif_open_parts(parts, nparts, bident, 0);
 	if (bctxt == NULL) {
 		perror("Could not open backing file");
 		return (1);
@@ -460,7 +491,11 @@ pci_vtblk_init(struct pci_devinst *pi, char *opts)
 	 * md5 sum of the filename
 	 */
 	MD5Init(&mdctx);
-	MD5Update(&mdctx, opts, (unsigned)strlen(opts));
+	for (i = 0; i < nparts; i++) {
+		if (i > 0)
+			MD5Update(&mdctx, ",", 1);
+		MD5Update(&mdctx, parts[i], (unsigned)strlen(parts[i]));
+	}
 	MD5Final(digest, &mdctx);
 	snprintf(sc->vbsc_ident, VTBLK_BLK_ID_BYTES, "BHYVE-%02X%02X-%02X%02X-%02X%02X",
 	    digest[0], digest[1], digest[2], digest[3], digest[4], digest[5]);

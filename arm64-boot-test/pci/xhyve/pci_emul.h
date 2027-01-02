@@ -7,7 +7,10 @@
 #define PCIR_CLASS 0x0b
 #define PCIR_SUBVEND_0 0x2c
 #define PCIR_SUBDEV_0 0x2e
+#define PCIC_STORAGE 0x01
 #define PCIC_NETWORK 0x02
+
+static inline int fbsdrun_virtio_msix(void) { return 1; }
 
 struct pci_devinst {
     uint8_t pi_slot, pi_func;

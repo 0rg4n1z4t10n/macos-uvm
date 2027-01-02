@@ -76,7 +76,7 @@ static void disk_test(unsigned slot, bool read_only, bool kept, int fd) {
     CHECK(request(0, ~0ull, 512, 1, NULL) == 1);
     if (read_only) CHECK(request(1, 0, 512, 1, NULL) == 1);
     CHECK(request(77, 0, 512, 1, NULL) == 2);
-    CHECK(request(8, 0, 20, 1, NULL) == 0 && !memcmp(vm_ram + data, "uvm-", 4));
+    CHECK(request(8, 0, 20, 1, NULL) == 0 && !memcmp(vm_ram + data, "BHYVE-", 6));
     /* Many at once, answered in any order. */
     for (int round = 0; round < 20; round++) {
         uint64_t at = vm_alloc(64 * 32), room = data;
@@ -144,9 +144,13 @@ int main(void) {
     static uint8_t all[DISK_SIZE];
     pattern(99, 0, all, sizeof all);
     CHECK(pwrite(fd, all, sizeof all, 0) == sizeof all);
+    char other[64];
+    snprintf(other, sizeof other, "%s/other", dir);
+    int ofd = open(other, O_RDWR | O_CREAT, 0600);
+    CHECK(pwrite(ofd, all, sizeof all, 0) == sizeof all);
     CHECK(socketpair(AF_UNIX, SOCK_DGRAM, 0, pair) == 0);
     CHECK(vm_start(3, dir) == 0);
-    CHECK(pci_add_disk(path, false) == 0 && pci_add_disk(path, true) == 0 && pci_add_disk("/nowhere", true) == -1);
+    CHECK(pci_add_disk(path, false) == 0 && pci_add_disk(other, true) == 0 && pci_add_disk("/nowhere", true) == -1);
     CHECK(pci_add_net(pair[0], (const uint8_t[]){0x52, 2, 0, 0x55, 0, 7}) == 0);
     head = vm_alloc(64), status = head + 32, data = vm_alloc(2 << 20);
     char kept[80], copy[80], line[200];
@@ -159,7 +163,7 @@ int main(void) {
     CHECK(still >= 0 && pwrite(follow, all, sizeof all, 0) == sizeof all && pci_add_kept_disk(line, kept) == 0);
     CHECK(mmio_read(ECAM + (6ull << 15), 4) == 0xffffffff);
     disk_test(2, false, false, fd);
-    disk_test(3, true, false, fd);
+    disk_test(3, true, false, ofd);
     net_test(4, pair[1]);
     disk_test(2, false, false, fd);
     disk_test(5, false, true, follow);

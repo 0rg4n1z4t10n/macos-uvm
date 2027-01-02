@@ -2,9 +2,12 @@
 #pragma once
 
 #include "../quick.h"
-
-#define uvm_guest_written(gpa, len) ((void)0)
+#include "support/misc.h"
 
 static inline void uvm_device_thread(void) { quick_thread(); }
 
 static inline void uvm_guest_called(void) { }
+
+#define UVM_DISK_THREADS 4
+#define UVM_DISK_QUEUE 256
+#define UVM_DISK_READ_NOW_KB 64

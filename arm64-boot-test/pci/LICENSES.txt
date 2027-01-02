@@ -1,6 +1,8 @@
-The virtio parts of macOS Boot Test come from bhyve, xhyve and HyperKit, under this licence.
+The virtio and disk parts of macOS Boot Test come from bhyve, xhyve and HyperKit, under this licence.
 
+Copyright (c) 2011 NetApp, Inc.
 Copyright (c) 2013  Chris Torek <torek @ torek net>
+Copyright (c) 2013  Peter Grehan <grehan@freebsd.org>
 Copyright (c) 2015 xhyve developers
 Copyright (c) 2016 Docker, Inc.
 
@@ -24,4 +26,17 @@ Copyright (c) 2016 Docker, Inc.
  LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
  OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  SUCH DAMAGE.
+
+The disks' serial numbers are made with the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
+
+Copyright (C) 1991-2, RSA Data Security, Inc. Created 1991. All rights reserved.
+
+License to copy and use this software is granted provided that it is identified as the "RSA Data
+Security, Inc. MD5 Message-Digest Algorithm" in all material mentioning or referencing this software
+or this function. License is also granted to make and use derivative works provided that such works
+are identified as "derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm" in all
+material mentioning or referencing the derived work. RSA Data Security, Inc. makes no
+representations concerning either the merchantability of this software or the suitability of this
+software for any particular purpose. It is provided "as is" without express or implied warranty of
+any kind.
 

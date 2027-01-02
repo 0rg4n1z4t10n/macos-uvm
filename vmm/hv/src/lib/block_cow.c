@@ -126,6 +126,8 @@ err:
 	return (NULL);
 }
 
+int block_cow_fd(const struct block_cow *c) { return (c->fd); }
+
 void
 block_cow_close(struct block_cow *c)
 {

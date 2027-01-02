@@ -193,7 +193,8 @@ vi_set_status(struct virtio_softc *vs, uint8_t status)
 	}
 	/* Only a reset clears bits. */
 	vs->vs_status |= status;
-	(*vs->vs_vc->vc_set_status)(vs, vs->vs_status);
+	if (vs->vs_vc->vc_set_status != NULL)
+		(*vs->vs_vc->vc_set_status)(vs, vs->vs_status);
 }
 
 static uint16_t
@@ -309,8 +310,14 @@ vi_pci_write(UNUSED int vcpu, struct pci_devinst *pi, UNUSED int baridx,
 		break;
 	case VI_BAR_NOTIFY:
 		at /= VI_NOTIFY_MULTIPLIER;
-		if (at < (size_t)vs->vs_vc->vc_nvq)
-			(*vs->vs_queues[at].vq_notify)(vs, &vs->vs_queues[at]);
+		if (at < (size_t)vs->vs_vc->vc_nvq) {
+			struct vqueue_info *vq = &vs->vs_queues[at];
+
+			if (vq->vq_notify != NULL)
+				(*vq->vq_notify)(vs, vq);
+			else
+				(*vs->vs_vc->vc_qnotify)(vs, vq);
+		}
 		break;
 	}
 }

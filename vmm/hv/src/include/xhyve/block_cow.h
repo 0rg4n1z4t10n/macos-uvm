@@ -17,3 +17,5 @@ ssize_t block_cow_pwritev(struct block_cow *cow, const struct iovec *iov, int io
 /* 0 or an error number */
 int block_cow_flush(struct block_cow *cow);
 void block_cow_close(struct block_cow *cow);
+/* The file with the writes. */
+int block_cow_fd(const struct block_cow *cow);

@@ -375,6 +375,15 @@ vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail)
  * Helpers for chains whose layout the guest is free to choose.  The caller
  * makes sure that they are long enough.
  */
+void
+vq_disable(struct vqueue_info *vq)
+{
+	fprintf(stderr, "%s: bad request in queue %d, ignoring the queue until "
+	    "the guest sets it up again\r\n", vq->vq_vs->vs_vc->vc_name,
+	    vq->vq_num);
+	vq->vq_flags = 0;
+}
+
 size_t
 vq_iov_total(const struct iovec *iov, int n)
 {

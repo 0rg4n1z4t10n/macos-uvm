@@ -32,8 +32,14 @@
 #include <sys/errno.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
+#ifdef __APPLE__
+#if __has_include(<sys/disk.h>) /* zig's headers, for the build on Linux, don't have it */
 #include <sys/disk.h>
+#endif
 #include <sys/mount.h>
+#else /* Apple silicon's devices are tested on Linux */
+#include <sys/vfs.h>
+#endif
 
 #include <assert.h>
 #include <fcntl.h>
@@ -52,10 +58,18 @@
 #include <xhyve/dtrace.h>
 #include <xhyve/first_write.h>
 #include <xhyve/support/misc.h>
+#include <xhyve/uvm_target.h>
 
 #include "mirage_block_c.h"
 
 #define BLOCKIF_SIG	0xb109b109
+
+#ifndef OFF_MAX /* Linux */
+#define OFF_MAX INT64_MAX
+#endif
+#ifndef MAXPHYS
+#define MAXPHYS (1024 * 1024)
+#endif
 
 #ifndef ALIGNUP
 #define ALIGNUP(x, a) (((x - 1) & ~(a - 1)) + a)
@@ -65,15 +79,9 @@
 #define ALIGNDOWN(x, a) (-(a) & (x))
 #endif
 
-/* xhyve: FIXME
- *
- * // #define BLOCKIF_NUMTHR 8
- *
- * OS X does not support preadv/pwritev, we need to serialize reads and writes
- * for the time being until we find a better solution.
- */
-#define BLOCKIF_NUMTHR	1
-#define BLOCKIF_MAXREQ	(128 + BLOCKIF_NUMTHR)
+/* Each target's threads per disk and longest queue (uvm_target.h). */
+#define BLOCKIF_NUMTHR	UVM_DISK_THREADS
+#define BLOCKIF_MAXREQ	(UVM_DISK_QUEUE + BLOCKIF_NUMTHR)
 
 enum blockop {
 	BOP_READ,
@@ -105,6 +113,7 @@ struct blockif_ctxt {
 	int			bc_fd;
 	struct block_map	*bc_map;	/* the disk is a map of host files */
 	struct block_cow	*bc_cow;	/* writes go to another file */
+	pthread_mutex_t		bc_cow_mtx;	/* which is for one thread at a time */
 #ifdef HAVE_OCAML_QCOW
 	mirage_block_handle	bc_mbh;
 #endif
@@ -132,28 +141,6 @@ struct blockif_ctxt {
 	struct blockif_elem	bc_reqs[BLOCKIF_MAXREQ];
 };
 
-static ssize_t
-_preadv(int fd, const struct iovec *iov, int iovcnt, off_t offset)
-{
-	off_t res;
-
-	res = lseek(fd, offset, SEEK_SET);
-	assert(res == offset);
-	return (readv(fd, iov, iovcnt));
-}
-
-
-static ssize_t
-_pwritev(int fd, const struct iovec *iov, int iovcnt, off_t offset)
-{
-	off_t res;
-
-	res = lseek(fd, offset, SEEK_SET);
-	assert(res == offset);
-	return (writev(fd, iov, iovcnt));
-}
-
-
 static inline size_t iovec_len(const struct iovec *iov, int iovcnt)
 {
 	size_t len = 0;
@@ -175,12 +162,14 @@ block_preadv(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
 	if (HYPERKIT_BLOCK_PREADV_ENABLED())
 		HYPERKIT_BLOCK_PREADV(offset, iovec_len(iov, iovcnt));
 
-	if (bc->bc_cow != NULL)
+	if (bc->bc_cow != NULL) {
+		pthread_mutex_lock(&bc->bc_cow_mtx);
 		ret = block_cow_preadv(bc->bc_cow, iov, iovcnt, offset);
-	else if (bc->bc_map != NULL)
+		pthread_mutex_unlock(&bc->bc_cow_mtx);
+	} else if (bc->bc_map != NULL)
 		ret = block_map_preadv(bc->bc_map, iov, iovcnt, offset);
 	else if (bc->bc_fd >= 0)
-		ret = _preadv(bc->bc_fd, iov, iovcnt, offset);
+		ret = preadv(bc->bc_fd, iov, iovcnt, offset);
 
 #ifdef HAVE_OCAML_QCOW
 	else if (bc->bc_mbh >= 0)
@@ -203,10 +192,12 @@ block_pwritev(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
 	if (HYPERKIT_BLOCK_PWRITEV_ENABLED())
 		HYPERKIT_BLOCK_PWRITEV(offset, iovec_len(iov, iovcnt));
 
-	if (bc->bc_cow != NULL)
+	if (bc->bc_cow != NULL) {
+		pthread_mutex_lock(&bc->bc_cow_mtx);
 		ret = block_cow_pwritev(bc->bc_cow, iov, iovcnt, offset);
-	else if (bc->bc_fd >= 0)
-		ret = _pwritev(bc->bc_fd, iov, iovcnt, offset);
+		pthread_mutex_unlock(&bc->bc_cow_mtx);
+	} else if (bc->bc_fd >= 0)
+		ret = pwritev(bc->bc_fd, iov, iovcnt, offset);
 
 #ifdef HAVE_OCAML_QCOW
 	else if (bc->bc_mbh >= 0)
@@ -292,7 +283,9 @@ block_delete(struct blockif_ctxt *bc, off_t offset, off_t len)
 #else
 	errno = EOPNOTSUPP;
 #endif
+#if defined(__APPLE__) || defined(__FreeBSD__)
 out:
+#endif
 	HYPERKIT_BLOCK_DELETE_DONE(offset, ret);
 	return ret;
 }
@@ -300,15 +293,23 @@ out:
 static int
 block_flush(struct blockif_ctxt *bc)
 {
-	if (bc->bc_cow != NULL)
-		return (block_cow_flush(bc->bc_cow));
+	if (bc->bc_cow != NULL) {
+		pthread_mutex_lock(&bc->bc_cow_mtx);
+		int err = block_cow_flush(bc->bc_cow);
+
+		pthread_mutex_unlock(&bc->bc_cow_mtx);
+		return (err);
+	}
 	if (bc->bc_map != NULL)
 		return (0);
 	if (bc->bc_fd >= 0) {
+#ifdef DKIOCSYNCHRONIZECACHE
 		if (bc->bc_ischr) {
 			if (ioctl(bc->bc_fd, DKIOCSYNCHRONIZECACHE))
 				return (errno);
-		} else if (fsync(bc->bc_fd))
+		} else
+#endif
+		if (fsync(bc->bc_fd))
 			return (errno);
 		return (0);
 
@@ -424,7 +425,8 @@ blockif_enqueue(struct blockif_ctxt *bc, struct blockif_req *breq,
 				break;
 		}
 	}
-	if (tbe == NULL)
+	/* With several threads, a request needn't wait for the one that ends where it begins. */
+	if (tbe == NULL || BLOCKIF_NUMTHR > 1)
 		be->be_status = BST_PEND;
 	else
 		be->be_status = BST_BLOCK;
@@ -614,7 +616,10 @@ blockif_thr(void *arg)
 		buf = NULL;
 	t = pthread_self();
 
+#ifdef __APPLE__
 	pthread_setname_np(bc->ident);
+#endif
+	uvm_device_thread();
 
 	pthread_mutex_lock(&bc->bc_mtx);
 	for (;;) {
@@ -647,19 +652,34 @@ read_map(void *map, const struct iovec *iov, int iovcnt, off_t offset)
 static ssize_t
 read_file(void *fd, const struct iovec *iov, int iovcnt, off_t offset)
 {
-	return (_preadv((int)(intptr_t)fd, iov, iovcnt, offset));
+	return (preadv((int)(intptr_t)fd, iov, iovcnt, offset));
 }
 
 struct blockif_ctxt *
 blockif_open(const char *optstr, const char *ident, int ro)
 {
+	char *copy, *rest, *parts[8];
+	struct blockif_ctxt *bc;
+	int n = 0;
+
+	rest = copy = strdup(optstr);
+	while (rest != NULL && n < 8)
+		parts[n++] = strsep(&rest, ",");
+	bc = copy != NULL && rest == NULL ? blockif_open_parts(parts, n, ident, ro) : NULL;
+	free(copy);
+	return (bc);
+}
+
+struct blockif_ctxt *
+blockif_open_parts(char *const *parts, int nparts, const char *ident, int ro)
+{
 	// char name[MAXPATHLEN];
-	char *nopt, *xopts, *cp;
+	char *nopt, *cp;
 	struct blockif_ctxt *bc;
 	struct stat sbuf;
 	struct statfs fsbuf;
 	// struct diocgattr_arg arg;
-	off_t size, psectsz, psectoff, blocks;
+	off_t size, psectsz, psectoff, blocks UNUSED;
 	int extra, fd, i, sectsz;
 	size_t delete_alignment;
 	void *delete_zero_buf;
@@ -668,7 +688,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	struct block_cow *cow = NULL;
 	char *writes = NULL;
 	int nocache, sync, candelete, geom, ssopt, pssopt;
-	mirage_block_handle mbh;
+	mirage_block_handle mbh UNUSED;
 	int use_mirage = 0;
 
 #ifdef HAVE_OCAML_QCOW
@@ -689,12 +709,10 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	 * The first element in the optstring is always a pathname.
 	 * Optional elements follow
 	 */
-	nopt = xopts = strdup(optstr);
-	while (xopts != NULL) {
-		cp = strsep(&xopts, ",");
-		if (cp == nopt)		/* file or device pathname */
-			continue;
-		else if (!strcmp(cp, "nocache"))
+	nopt = parts[0];
+	for (i = 1; i < nparts; i++) {
+		cp = parts[i];
+		if (!strcmp(cp, "nocache"))
 			nocache = 1;
 		else if (!strcmp(cp, "sync") || !strcmp(cp, "direct"))
 			sync = 1;
@@ -835,7 +853,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 			candelete = arg.value.i;
 		if (ioctl(fd, DIOCGPROVIDERNAME, name) == 0)
 			geom = 1;
-#else
+#elif defined(DKIOCGETBLOCKCOUNT)
 		blocks = 0;
 		if (ioctl(fd, DKIOCGETBLOCKCOUNT, &blocks) < 0 ||
 			ioctl(fd, DKIOCGETBLOCKSIZE, &sectsz)) {
@@ -908,13 +926,14 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	bc->bc_isgeom = geom;
 	bc->bc_candelete = candelete;
 	bc->bc_rdonly = ro;
-	bc->bc_read_now = getenv("UVM_VMM_READ_NOW") != NULL ? (ssize_t)atoi(getenv("UVM_VMM_READ_NOW")) << 10 : 0;
+	bc->bc_read_now = (getenv("UVM_VMM_READ_NOW") != NULL ? (ssize_t)atoi(getenv("UVM_VMM_READ_NOW")) : UVM_DISK_READ_NOW_KB) << 10;
 	bc->bc_size = size;
 	bc->bc_sectsz = sectsz;
 	bc->bc_psectsz = (int)psectsz;
 	bc->bc_psectoff = (int)psectoff;
 	bc->bc_delete_alignment = delete_alignment;
 	bc->bc_delete_zero_buf = delete_zero_buf;
+	pthread_mutex_init(&bc->bc_cow_mtx, NULL);
 	pthread_mutex_init(&bc->bc_mtx, NULL);
 	pthread_cond_init(&bc->bc_cond, NULL);
 	pthread_cond_init(&bc->bc_done, NULL);
@@ -930,8 +949,9 @@ blockif_open(const char *optstr, const char *ident, int ro)
 		pthread_create(&bc->bc_btid[i], NULL, blockif_thr, bc);
 	}
 	blockif_listed(bc, true);
-	if (!ro && cow == NULL && map == NULL)
-		uvm_first_write(fd);
+	/* A fresh file for the guest's writes is a clone's case too; its last bytes say whose it is. */
+	if (!ro && map == NULL)
+		uvm_first_write(cow != NULL ? block_cow_fd(cow) : fd);
 
 	return (bc);
 err:
@@ -999,7 +1019,8 @@ blockif_read_now(struct blockif_ctxt *bc, struct blockif_req *breq, int *err)
 	    breq->br_offset < 0 || breq->br_offset > bc->bc_size || breq->br_resid > bc->bc_size - breq->br_offset)
 		return (0);
 	pthread_mutex_lock(&bc->bc_mtx);
-	if (!TAILQ_EMPTY(&bc->bc_pendq) || !TAILQ_EMPTY(&bc->bc_busyq)) {
+	/* One thread can't take this read out of order; several may. */
+	if (BLOCKIF_NUMTHR == 1 && (!TAILQ_EMPTY(&bc->bc_pendq) || !TAILQ_EMPTY(&bc->bc_busyq))) {
 		pthread_mutex_unlock(&bc->bc_mtx);
 		return (0);
 	}

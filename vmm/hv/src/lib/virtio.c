@@ -287,15 +287,6 @@ vi_vq_init(struct virtio_softc *vs, uint32_t pfn)
 }
 
 void
-vq_disable(struct vqueue_info *vq)
-{
-	fprintf(stderr, "%s: bad request in queue %d, ignoring the queue until "
-	    "the guest sets it up again\r\n", vq->vq_vs->vs_vc->vc_name,
-	    vq->vq_num);
-	vq->vq_flags = 0;
-}
-
-void
 vq_endchains(struct vqueue_info *vq, int used_all_avail)
 {
 	if (vq_endchains_need_intr(vq, used_all_avail))

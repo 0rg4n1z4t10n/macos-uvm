@@ -511,6 +511,8 @@ int vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 void vq_retchain(struct vqueue_info *vq);
 void vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen);
 int vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail);
+/* Stops using a queue whose requests make no sense. */
+void vq_disable(struct vqueue_info *vq);
 size_t vq_iov_total(const struct iovec *iov, int n);
 void vq_iov_skip(struct iovec **iov, int *n, size_t bytes);
 void vq_iov_clip(struct iovec *iov, int *n, size_t bytes);
@@ -525,6 +527,14 @@ void vi_pci_write(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,
 /* Deliver an interrupt to the guest on the given virtual queue. Takes vs_mtx. */
 void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq);
 int vi_vq_enable(struct vqueue_info *vq);
+/* Apple silicon's: only in answer to a guest's register access, which the interrupt follows. */
+void pci_interrupt_after(struct vqueue_info *vq);
+static inline void
+vq_endchains_locked(struct vqueue_info *vq, int used_all_avail)
+{
+	if (vq_endchains_need_intr(vq, used_all_avail))
+		pci_interrupt_after(vq);
+}
 static inline void vi_set_io_bar(UNUSED struct virtio_softc *vs, UNUSED int bar) { }
 
 /* Where vi_pci_read() and vi_pci_write() have the parts of a modern device. */
@@ -570,8 +580,6 @@ vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq)
 /* With UVM_VMM_VIRTIO_LOG=1: the state of every device's queues, for the end of a VM. */
 void vi_report(void);
 void vi_set_io_bar(struct virtio_softc *, int);
-/* Stops using a queue whose requests make no sense. */
-void	vq_disable(struct vqueue_info *vq);
 void vq_endchains(struct vqueue_info *vq, int used_all_avail);
 void vq_endchains_locked(struct vqueue_info *vq, int used_all_avail);
 #endif

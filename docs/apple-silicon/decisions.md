@@ -482,7 +482,7 @@ When memory runs short, macOS packs pages that nobody uses. macOS 11's kernel is
 
 **`WRITES` and `ROOM`** ([uvm-tool.md](uvm-tool.md)) are for the GitHub runner and for work that goes on after a stop. Both are off unless asked for, because a start that nobody goes back to is quicker and simpler with a disk that can't change.
 
-- **Intel's file format and code**, not a second one: `vmm/hv/src/lib/block_cow.c` as it is on `master`. Our disk has several threads and that code expects one, so each request to such a disk waits for the one before it.
+- **Intel's file format and code**, not a second one: `vmm/hv/src/lib/block_cow.c` as it is on `master`. Our disk has several threads and that code expects one, so `block_if.c`, which serves both VMMs' disks, holds a lock around it.
 - **Free space comes from `hostfs`, not from a second disk** (`room` in the list that `vmm/hostbase/hostfs.c` reads). It also leaves 512 empty nodes in the catalog and a small tree for extended attributes, or macOS makes both when the disk becomes writable, with hundreds of MB of zeros. `test/room.sh` has `fsck.hfsplus` look at the result.
 - **The guest's part is Intel's `writable.c`** (`vmm/guest/writable.c`).
 
@@ -600,7 +600,7 @@ when a processor goes back to a program of the other kind. **Why:** Hypervisor.f
 
 A VM gets a fresh copy of its disk at each start, a clone that takes APFS no time and no room. **The first write to such a copy costs 115 to 130 ms**, wherever in the file it goes, for a file of 40 GB with 2 GB in it. The ones after it take 0.01 to 0.1 ms. Measured on the Mac itself with a small program, without a VM, three copies.
 
-macOS writes for the first time about 0.35 s after its start and waits for the answer, and so does everything after it. So `pci/disk.c` writes the last 32 bytes of that file once more at the moment the disk is attached, on a thread of its own, while the kernel is still starting. They say which disk the file belongs to and never change, so no write of the VM's can be lost.
+macOS writes for the first time about 0.35 s after its start and waits for the answer, and so does everything after it. So `vmm/hv/src/lib/first_write.c` writes the last 32 bytes of that file once more at the moment the disk is attached, on a thread of its own, while the kernel is still starting. They say which disk the file belongs to and never change, so no write of the VM's can be lost.
 
 | All of 27.3.1, one app | first command | Calculator's picture |
 |---|---|---|
