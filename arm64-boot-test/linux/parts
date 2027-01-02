@@ -2,3 +2,4 @@
 fd77c75c6cb24114 4288df414da138e0db380592ae03b9d582048867 bc03c9168378a7d7220ffc48c9be923c6ca3fe23bd2ba2bb38cd7675870c50b1  # uvm-init uvm-net, built by apple-silicon-parts.yml for macOS 12 and later
 25aebc58a36706fe 6eefe7317a08341a904e1f4a47f74a47a463cf4a b5b74dc7e8c282e78d25d55deeed950220d78acf42002fd5f331f11977a87fdb  # uvm-init uvm-net, the same workflow, with uvm.folders and uvm.system
 55b6e08990d576fd ee4e5fd7975b19a329bc49e778c664572ea1fe1a 39274b2c4d4a3692aadc852de29f548966d358823b04414f292807cf927064dc  # uvm-base-key, the same build
+e2f7c9ebd6538a7b b840b23f784e6d2b44d325a2ac48f3df97c321a7 081664a0d6dfe3e5f4dceb61f6d4b2dc554f2c9db061408fa3ed1dcc2f865a9e  # uvm-init uvm-net, the same workflow, with the targets' guests merged
