@@ -800,7 +800,7 @@ blockif_open_parts(char *const *parts, int nparts, const char *ident, int ro)
 		if (delete_alignment & (delete_alignment - 1))
 			delete_alignment = 4096;
 #ifdef __APPLE__
-		{
+		if (!ro) {
 			/* Check to see whether we can use F_PUNCHHOLE on this file */
 			struct fpunchhole arg = { .fp_flags = 0, .reserved = 0, .fp_offset = 0, .fp_length = 0 };
 			if (fcntl(fd, F_PUNCHHOLE, &arg) == 0) {
