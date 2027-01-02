@@ -25,7 +25,7 @@ targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock virtio_fs f
 
 sources() {
   lib=
-  virtio="virtio.c"
+  virtio="virtio.c virtio_ring.c"
   board="pci_emul.c mem.c inout.c pci_irq.c ioapic.c pci_hostbridge.c pci_fbuf.c pci_uart.c pci_lpc.c uart_emul.c
     atkbdc.c applesmc.c fwctl.c pm.c post.c"
   chips="vmm/vmm_ioport.c vmm/vmm_lapic.c vmm/vmm_callout.c vmm/io/vatpic.c vmm/io/vatpit.c vmm/io/vhpet.c vmm/io/vioapic.c

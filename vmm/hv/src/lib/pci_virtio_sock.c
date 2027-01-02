@@ -78,7 +78,7 @@
 #include <unistd.h>
 #include <errno.h>
 
-#include <xhyve/firmware/kcboot.h>
+#include <xhyve/uvm_target.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 #include <xhyve/xhyve.h>
@@ -1026,7 +1026,7 @@ tx_message(struct pci_vtsock_softc *sc, const struct virtio_sock_hdr *hdr,
 	if (hdr->op == VIRTIO_VSOCK_OP_REQUEST) {
 		struct vtsock_conn *old;
 
-		kcboot_guest_called();
+		uvm_guest_called();
 		if (c != NULL) {
 			conn_drain(c, true);
 			return;
@@ -1318,6 +1318,7 @@ pci_vtsock_thread(void *vsc)
 #ifdef __APPLE__
 	pthread_setname_np("vsock");
 #endif
+	uvm_device_thread();
 	wake = INT64_MAX;
 	now = now_ms();
 	for (;;) {

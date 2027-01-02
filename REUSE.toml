@@ -95,6 +95,8 @@ path = [
   "vmm/hv/src/lib/task_switch.c",
   "vmm/hv/src/lib/uart_emul.c",
   "vmm/hv/src/lib/virtio.c",
+  "vmm/hv/src/lib/virtio_ring.c",
+  "vmm/hv/src/modern/virtio_modern.c",
   "vmm/hv/src/lib/vmm/intel/vmcs.c",
   "vmm/hv/src/lib/vmm/intel/vmx.c",
   "vmm/hv/src/lib/vmm/intel/vmx_msr.c",
@@ -211,16 +213,6 @@ path = [
 SPDX-FileCopyrightText = "2026 nfzerox, 2026 the macos-uvm authors"
 SPDX-License-Identifier = "MIT"
 SPDX-FileComment = "Changes https://github.com/nfzerox/virtualintelmaconapplesilicon at 08136f6f"
-
-[[annotations]]
-path = [
-  "arm64-boot-test/pci/pci_virtio_sock.c",
-  "arm64-boot-test/pci/virtio.c",
-  "arm64-boot-test/pci/xhyve/virtio.h",
-]
-SPDX-FileCopyrightText = "see each file"
-SPDX-License-Identifier = "BSD-2-Clause"
-SPDX-FileComment = "Adapted from https://github.com/moby/hyperkit at 3cb0d547"
 
 [[annotations]]
 path = [

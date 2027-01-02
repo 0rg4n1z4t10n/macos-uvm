@@ -216,7 +216,11 @@ struct vring_used {
 #define	VIRTIO_DEV_CONSOLE	0x1003
 #define	VIRTIO_DEV_RANDOM	0x1005
 #define VIRTIO_DEV_9P		0x1009
+#ifdef UVM_VIRTIO_MODERN
+#define VIRTIO_DEV_SOCK		(0x1040 + VIRTIO_TYPE_SOCK)
+#else
 #define VIRTIO_DEV_SOCK		0x103f /* In the legacy range. */
+#endif
 #define VIRTIO_DEV_FS		0x103e /* So is this. */
 
 /*
@@ -259,6 +263,7 @@ struct vring_used {
 #define	VTCFG_STATUS_ACK	0x01	/* guest OS has acknowledged dev */
 #define	VTCFG_STATUS_DRIVER	0x02	/* guest OS driver is loaded */
 #define	VTCFG_STATUS_DRIVER_OK	0x04	/* guest OS driver ready */
+#define	VTCFG_STATUS_FEATURES_OK 0x08	/* both sides agree on the features (virtio 1.0) */
 #define	VTCFG_STATUS_FAILED	0x80	/* guest has given up on this dev */
 
 /*
@@ -277,8 +282,10 @@ struct vring_used {
  */
 #define	VIRTIO_F_NOTIFY_ON_EMPTY	(1 << 24)
 #define	VIRTIO_RING_F_INDIRECT_DESC	(1 << 28)
+#define	VIRTIO_F_VERSION_1		(1ull << 32)
 #define	VIRTIO_RING_F_EVENT_IDX		(1 << 29)
 
+#ifndef UVM_VIRTIO_MODERN /* rings are placed by the driver there */
 /* From section 2.3, "Virtqueue Configuration", of the virtio specification */
 static inline size_t
 vring_size(u_int qsz)
@@ -295,6 +302,7 @@ vring_size(u_int qsz)
 
 	return (size);
 }
+#endif
 
 struct pci_devinst;
 struct vqueue_info;
@@ -339,7 +347,13 @@ struct virtio_softc {
 	int vs_flags; /* VIRTIO_* flags from above */
 	pthread_mutex_t *vs_mtx; /* POSIX mutex, if any */
 	struct pci_devinst *vs_pi; /* PCI device instance */
+#ifdef UVM_VIRTIO_MODERN
+	uint64_t vs_driver_caps; /* what the driver wrote */
+	uint64_t vs_negotiated_caps; /* negotiated capabilities */
+	uint32_t vs_feature_sel[2]; /* the device's, the driver's */
+#else
 	uint32_t vs_negotiated_caps; /* negotiated capabilities */
+#endif
 	struct vqueue_info *vs_queues; /* one per vc_nvq */
 	int vs_curq; /* current queue */
 	uint8_t vs_status; /* value from last status write */
@@ -421,9 +435,16 @@ struct vqueue_info {
 	uint16_t vq_save_used;
 	/* MSI-X index, or VIRTIO_MSI_NO_VECTOR */
 	uint16_t vq_msix_idx;
+#ifdef UVM_VIRTIO_MODERN
+	/* the largest size that the driver may choose */
+	uint16_t vq_qsize_max;
+	/* where the guest put the three parts below */
+	uint64_t vq_gpa[3];
+#else
 	/* PFN of virt queue (not shifted!) */
 	uint32_t vq_pfn;
 	uint32_t vq_kicks;	/* how often the guest announced work */
+#endif
 	/* descriptor array */
 	volatile struct virtio_desc *vq_desc;
 	/* the "avail" ring */
@@ -477,6 +498,41 @@ vq_kick_enable(struct vqueue_info *vq)
 	__atomic_thread_fence(__ATOMIC_SEQ_CST);
 }
 
+struct iovec;
+void vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
+	void *dev_softc, struct pci_devinst *pi, struct vqueue_info *queues);
+int vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix);
+void vi_reset_dev(struct virtio_softc *);
+int vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
+	int n_iov, uint16_t *flags);
+void vq_retchain(struct vqueue_info *vq);
+void vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen);
+int vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail);
+size_t vq_iov_total(const struct iovec *iov, int n);
+void vq_iov_skip(struct iovec **iov, int *n, size_t bytes);
+void vq_iov_clip(struct iovec *iov, int *n, size_t bytes);
+void vq_iov_read(const struct iovec *iov, void *buf, size_t bytes);
+void vq_iov_write(const struct iovec *iov, const void *buf, size_t bytes);
+uint64_t vi_pci_read(int vcpu, struct pci_devinst *pi, int baridx,
+	uint64_t offset, int size);
+void vi_pci_write(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,
+	int size, uint64_t value);
+
+#ifdef UVM_VIRTIO_MODERN
+/* Deliver an interrupt to the guest on the given virtual queue. Takes vs_mtx. */
+void vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq);
+int vi_vq_enable(struct vqueue_info *vq);
+static inline void vi_set_io_bar(UNUSED struct virtio_softc *vs, UNUSED int bar) { }
+
+/* Where vi_pci_read() and vi_pci_write() have the parts of a modern device. */
+#define VI_BAR_COMMON	0x0000
+#define VI_BAR_ISR	0x1000
+#define VI_BAR_DEVICE	0x2000
+#define VI_BAR_NOTIFY	0x3000
+#define VI_BAR_SIZE	0x4000
+#define VI_COMMON_SIZE	56
+#define VI_NOTIFY_MULTIPLIER	4
+#else
 /*
  * Deliver an interrupt to guest on the given virtual queue
  * (if possible, or a generic MSI interrupt if not using MSI-X).
@@ -508,29 +564,11 @@ vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq)
 	}
 }
 
-struct iovec;
-void vi_softc_linkup(struct virtio_softc *vs, struct virtio_consts *vc,
-	void *dev_softc, struct pci_devinst *pi, struct vqueue_info *queues);
-int vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix);
-void vi_reset_dev(struct virtio_softc *);
 /* With UVM_VMM_VIRTIO_LOG=1: the state of every device's queues, for the end of a VM. */
 void vi_report(void);
 void vi_set_io_bar(struct virtio_softc *, int);
-int vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
-	int n_iov, uint16_t *flags);
 /* Stops using a queue whose requests make no sense. */
 void	vq_disable(struct vqueue_info *vq);
-void vq_retchain(struct vqueue_info *vq);
-void vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen);
-int vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail);
 void vq_endchains(struct vqueue_info *vq, int used_all_avail);
 void vq_endchains_locked(struct vqueue_info *vq, int used_all_avail);
-size_t vq_iov_total(const struct iovec *iov, int n);
-void vq_iov_skip(struct iovec **iov, int *n, size_t bytes);
-void vq_iov_clip(struct iovec *iov, int *n, size_t bytes);
-void vq_iov_read(const struct iovec *iov, void *buf, size_t bytes);
-void vq_iov_write(const struct iovec *iov, const void *buf, size_t bytes);
-uint64_t vi_pci_read(int vcpu, struct pci_devinst *pi, int baridx,
-	uint64_t offset, int size);
-void vi_pci_write(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,
-	int size, uint64_t value);
+#endif

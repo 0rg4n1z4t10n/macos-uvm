@@ -40,6 +40,7 @@ void pci_interrupt_after(struct vqueue_info *vq);
 
 /* False when one message stands for all queues. */
 int pci_intr_per_queue(struct pci_devinst *pi);
+static inline int pci_msix_enabled(struct pci_devinst *pi) { return pci_intr_per_queue(pi); }
 /* How many vectors the driver may choose from. */
 unsigned pci_intr_vectors(struct pci_devinst *pi);
 
