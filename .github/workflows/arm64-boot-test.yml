@@ -5,7 +5,7 @@ name: Apple silicon boot test
 # Changing arm64-boot-test/app/parts-check builds the PKG's part for Apple silicon with Apple's own tools on a Mac, as release.yml does.
 on:
   push:
-    branches: [claude/apple-silicon-boot-wmwqgu]
+    branches: [claude/apple-silicon-boot-wmwqgu, copilot/unify-targets]
     paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/app/mac-check, arm64-boot-test/app/parts-check, arm64-boot-test/linux/**, arm64-boot-test/src/**, arm64-boot-test/test/**, vmm/hv/src/**, vmm/hv/tests/**, vmm/guest/**, vmm/hostbase/**, VERSION, arm64-boot-test/app/preview.md]
 
 permissions:
