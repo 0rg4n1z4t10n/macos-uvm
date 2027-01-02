@@ -2,9 +2,6 @@
 
 Written on 2 January 2027 for the owner, to read before merging the branch into `master`.
 
-> **Don't publish this file as it is.** The repository is public, and section 3 describes security faults that are not
-> fixed. Fix those first, or delete this file from the branch before pushing or merging.
-
 ## 1. What the branch does
 
 Intel and Apple silicon share much more code. "No duplicated code" is **not** reached (section 5). By a detector that
