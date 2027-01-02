@@ -13,7 +13,8 @@ out=build; rm -rf $out; mkdir -p $out
 [ -n "${PREVIEW:-}" ] || LAB=1
 mac=1; [ "$(uname -s)" = Darwin ] || { mac=; . linux/setup.sh; linux/check/lazy.sh; }
 arch=arm64; [ "${1:-}" = tool ] && [ -n "$mac" ] && arch=$(uname -m)
-flags=(-arch "$arch" -mmacosx-version-min=15.0 -DUVM_VIRTIO_MODERN -Ipci -I$out -I../vmm/hv/src/include "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
+. ../vmm/hv/src/modern/devices.sh
+flags=(-arch "$arch" -mmacosx-version-min=15.0 -I$out "${device_flags[@]}" "-DLIST_CODE=\"$(src/list-code.sh)\"" -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DVERSION="\"$VERSION\"" ${PREVIEW:+-DPREVIEW})
 # The names of macOS 11's drivers and of the parts to fetch, as text in the program.
 for f in old/fetch/*.txt; do echo "{\"$(basename "$f")\","; sed 's/.*/"&\\n"/' "$f"; echo '},'; done > $out/old-lists.inc
 # What runs inside of a full system's VMs, as text in the program.
@@ -25,9 +26,8 @@ sed '1,2d; s/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' guest/bundled-recovery.txt > $o
 sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' releases.json > $out/releases.inc
 for f in old/fetch/pieces-1*.txt; do v=${f##*pieces-}; echo "@\"${v%.txt}\","; done > $out/old-plans.inc
 src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m src/releases.m old/card.c old/lift.c old/corners.c old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
-. pci/shared.sh
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
-[ "$arch" = arm64 ] && src+=(full/full.m full/tests.m full/quick.m full/disk.c full/words.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $shared_devices src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+[ "$arch" = arm64 ] && src+=(full/full.m full/tests.m full/quick.m full/disk.c full/words.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c "${devices[@]}" src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c src/lab-count.c src/awake.m} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
@@ -44,7 +44,7 @@ if [ "${1:-}" = parts ]; then
   codesign -s - --force --options runtime "$to/gvproxy"
   codesign -s - --force --options runtime "$to/uvm-base-key"
   codesign -s - --force --options runtime --identifier uvm-start --entitlements app/entitlements.plist "$to/uvm-start"
-  cp pci/LICENSES.txt "$to/licenses/pci.txt"
+  cp "$hv/src/modern/LICENSES.txt" "$to/licenses/pci.txt"
   ls -l "$to"
   exit
 fi
@@ -83,7 +83,7 @@ codesign -s - --force --options runtime --entitlements app/entitlements.plist "$
 codesign -s - --force --options runtime "$app/Contents/Helpers/uvm-base-key"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
-cp app/entitlements.plist pci/LICENSES.txt $out/dmg/
+cp app/entitlements.plist "$hv/src/modern/LICENSES.txt" $out/dmg/
 sed -e "s/@VOLUME@/$volume/" -e "s/macOS Boot Test/$name/g" app/sign.sh > $out/dmg/sign.sh; chmod 755 $out/dmg/sign.sh
 about=README.md; [ -z "${PREVIEW:-}" ] || about=app/preview.md
 sed "s,/Volumes/$name VERSION,/Volumes/$volume," "$about" > $out/dmg/README.md

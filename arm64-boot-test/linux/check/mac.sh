@@ -16,7 +16,7 @@ code() { objdump -d --no-show-raw-insn "$1" | sed '1,/^Disassembly/d; s/^ *[0-9a
 sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' releases.json > "$t/releases.inc"; echo '@"",' > "$t/old-plans.inc"
 for f in src/*.m src/vmm.c src/stamp.c src/probe.c src/aes.c gfx/gfx.m window/*.m window/where.c app/*.m; do
   arc=(); case $f in *.m) arc=(-fobjc-arc) ;; esac
-  flags=(-arch arm64 -mmacosx-version-min=15.0 -Ipci -Isrc -Iapp "-I$t" -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
+  flags=(-arch arm64 -mmacosx-version-min=15.0 -I../vmm/hv/src/modern -Isrc -Iapp "-I$t" -O2 -w '-DVERSION="x"' ${arc[@]+"${arc[@]}"} -c "$f")
   clang "${flags[@]}" -o "$t/apple.o" && clang "${flags[@]}" -isystem linux/include -o "$t/ours.o" 2> "$t/log" || { grep error: "$t/log" | head -5; no "$f doesn't compile with our declarations on a Mac"; continue; }
   code "$t/apple.o" > "$t/apple.s"; code "$t/ours.o" > "$t/ours.s"
   if cmp -s "$t/apple.s" "$t/ours.s"; then say "$f: the same code"
@@ -51,7 +51,7 @@ for p in uvm-window uvm-where hello; do
 done
 "$app/Contents/MacOS/BootTest" --picture "$out/window.png" > "$out/window.txt" 2>&1 & pid=$!; for _ in $(seq 20); do kill -0 $pid 2> /dev/null || break; sleep 1; done; kill $pid 2> /dev/null
 [ -s "$out/window.png" ] && say "the window opens" || no "the window: $(head -5 "$out/window.txt")"
-if clang -fobjc-arc -w -o "$t/host" test/test_host.m window/host.m src/stamp.c -framework AppKit -framework QuartzCore -framework IOSurface -lcompression; then
+if clang -fobjc-arc -w -I../vmm/hv/src/modern -o "$t/host" test/test_host.m window/host.m src/stamp.c -framework AppKit -framework QuartzCore -framework IOSurface -lcompression; then
   for how in "" --apart; do
     "$t/host" $how > "$out/host$how.txt" 2>&1; code=$?
     say "the host's side of windows $how: $(grep -c '^right' "$out/host$how.txt") right, $(grep -c '^WRONG' "$out/host$how.txt") wrong, ended with $code"

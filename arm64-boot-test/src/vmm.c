@@ -5,8 +5,8 @@
 #include "decode.h"
 #include "../gfx/gfx.h"
 #include "../gfx/plain.h"
-#include "../pci/pci.h"
-#include "../pci/screen.h"
+#include "pci.h"
+#include "screen.h"
 #include <dispatch/dispatch.h>
 #include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>

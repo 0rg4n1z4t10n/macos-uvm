@@ -1,5 +1,5 @@
 /*
- * What the devices that both VMMs build do differently, for Intel's VMM (this file) and Apple silicon's (arm64-boot-test/pci/xhyve/uvm_target.h),
+ * What the devices that both VMMs build do differently, for Intel's VMM (this file) and Apple silicon's (src/modern/include/xhyve/uvm_target.h),
  * which comes first on that build's include path.
  */
 #pragma once

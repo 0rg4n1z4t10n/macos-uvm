@@ -1,6 +1,6 @@
 #include "host.h"
 #include "../src/ask.h"
-#include "../pci/quick.h"
+#include "quick.h"
 #include <servers/bootstrap.h>
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>

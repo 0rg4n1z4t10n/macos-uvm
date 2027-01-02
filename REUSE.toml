@@ -216,7 +216,6 @@ SPDX-FileComment = "Changes https://github.com/nfzerox/virtualintelmaconapplesil
 
 [[annotations]]
 path = [
-  "arm64-boot-test/pci/LICENSE.hyperkit",
   "vmm/hv/LICENSE.hyperkit",
 ]
 SPDX-FileCopyrightText = "the authors and contributors of HyperKit"

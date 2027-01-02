@@ -1,14 +1,12 @@
 #!/bin/bash
-# pci/test/run.sh [plain|asan|tsan]...   builds and runs the tests on Linux (all three by default)
-# pci/test/run.sh macos                  only compiles for macOS, with zig
+# run.sh [plain|asan|tsan]...   builds and runs the tests of Apple silicon's devices on Linux (all three by default)
+# run.sh macos                  only compiles them for macOS, with zig
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")"
 out=${OUT:-$(mktemp -d)}
 [ $# -gt 0 ] || set -- plain asan tsan
-flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -DUVM_VIRTIO_MODERN -Ipci/test -I../vmm/hv/tests -Ipci -I../vmm/hv/src/include)
-# What Apple silicon's devices share with Intel's VMM.
-. pci/shared.sh
-shared=$shared_devices
+. ../../src/modern/devices.sh
+flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -I. -I.. "${device_flags[@]}")
 export ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 TSAN_OPTIONS=halt_on_error=1
 
 run() {
@@ -25,16 +23,16 @@ for variant in "$@"; do
         tsan) san=(-O1 -fsanitize=thread -Wno-tsan); scale=8 ;;
         macos)
             for target in aarch64-macos.15.0 x86_64-macos.15.0; do
-                python3 -m ziglang cc -target $target -Werror "${flags[@]}" -O2 -shared -o "$out/$target.dylib" pci/*.c $shared
+                python3 -m ziglang cc -target $target -Werror "${flags[@]}" -O2 -shared -o "$out/$target.dylib" "${devices[@]}"
                 echo "== $target compiles"
             done
             continue ;;
         *) echo "unknown variant $variant" >&2; exit 2 ;;
     esac
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $shared pci/test/testvm.c pci/test/test_pci.c -o "$out/pci-$variant" -lpthread
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $shared pci/test/testvm.c ../vmm/hv/tests/guest_vsock.c ../vmm/hv/tests/test_vsock.c -o "$out/vsock-$variant" -lpthread -lm
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c $shared pci/test/testvm.c pci/test/test_devices.c -o "$out/devices-$variant" -lpthread
-    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/screen.c pci/test/test_screen.c -o "$out/screen-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" "${devices[@]}" testvm.c test_pci.c -o "$out/pci-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" "${devices[@]}" testvm.c ../guest_vsock.c ../test_vsock.c -o "$out/vsock-$variant" -lpthread -lm
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" "${devices[@]}" testvm.c test_devices.c -o "$out/devices-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" "$hv/src/modern/screen.c" test_screen.c -o "$out/screen-$variant" -lpthread
     run "$out/screen-$variant"
     run "$out/devices-$variant"
     run UVM_PCI_MSIX=0 UVM_VMM_READ_NOW=0 "$out/devices-$variant"

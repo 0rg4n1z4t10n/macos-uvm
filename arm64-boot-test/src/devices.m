@@ -1,5 +1,5 @@
 #import "base.h"
-#include "../pci/pci.h"
+#include "pci.h"
 #include "devices.h"
 #include <fcntl.h>
 #include <limits.h>

@@ -162,7 +162,7 @@ The guest's System Integrity Protection is off as well. Each of these can be tak
 
 - `src/loader.c`, `src/dt.c`: unpack and place the kernel, trust cache, device tree, boot arguments and RAM disk.
 - `src/own.c`: the disk with our first process, and its entry in the trust cache. `src/ask.c`: runs a command through the guest's agent.
-- `pci/`: the PCI bus with the vsock device. `guest/`: which commit of `vmm/guest` the first process and agent are built from.
+- The devices, the PCI bus among them, are the VMM's: `../vmm/hv/src/modern/` (its tests: `../vmm/hv/tests/modern/`). `guest/`: which commit of `vmm/guest` the first process and agent are built from.
 - `src/vmm.c`: the monitor. `src/probe.c`: what this Mac's hypervisor allows. `src/fetch.m`: the download.
 - `src/base.m`: the base disk. `src/devices.m`: disks and network. `src/start.m`: `uvm-start`, which the uvm tool will call.
 - `gfx/`: the graphics card, on Apple's ParavirtualizedGraphics framework. `window/`: the guest's windows on this Mac.

@@ -490,7 +490,7 @@ When memory runs short, macOS packs pages that nobody uses. macOS 11's kernel is
 
 Timed on 27 December 2026 on the owner's M5 Max with 27.3.1, 10 starts of each app and setting in turns ([measured.md](measured.md)):
 
-- **Everything that the guest or the person waits for runs with the priority of the VM's processors** (`pci/quick.h`). In 0.0.45. Without it (`UVM_THREADS=plain`) the times are the same within what one start differs from the next, on a Mac that has little else to do. It stays for one that has.
+- **Everything that the guest or the person waits for runs with the priority of the VM's processors** (`vmm/hv/src/modern/quick.h`). In 0.0.45. Without it (`UVM_THREADS=plain`) the times are the same within what one start differs from the next, on a Mac that has little else to do. It stays for one that has.
 - **uvm-window looks every 4 ms until the first app has a window**, for 10 s at most, and every 16 ms from then on. In 0.0.45. Not timed on its own.
 - **One window that nobody sees, while the VM still starts.** In 0.0.45. Without it Disk Utility came 14 ms later and Web Browser 7 ms later in one round, which is less than what single starts differ. The setting that took it back is gone.
 - **The start disk in the guest's memory (`ROOT=memory`)** opened Disk Utility 39 and 42 ms sooner in two rounds, Web Browser no sooner and Terminal 14 ms later. So it stays off, except for macOS 11.

@@ -1,5 +1,5 @@
 #include "machine.h"
-#include "../pci/pci.h"
+#include "pci.h"
 #include "../src/hv.h"
 #include "chip.h"
 #include "place.h"

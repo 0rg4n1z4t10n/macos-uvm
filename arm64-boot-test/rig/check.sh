@@ -13,8 +13,8 @@ rm -rf "$WORK"; mkdir -p "$WORK"
     grep -o 'https://updates[^<]*\.ipsw' | sort -u | tail -1)
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
-. pci/shared.sh
-clang -dynamiclib -O1 -DUVM_VIRTIO_MODERN -Ipci -I../vmm/hv/src/include -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c $shared_devices $([ "$(uname -m)" = arm64 ] && echo gfx/gfx.m -fobjc-arc -framework AppKit -framework IOSurface -framework Metal -framework ParavirtualizedGraphics) || exit 1
+. ../vmm/hv/src/modern/devices.sh
+clang -dynamiclib -O1 "${device_flags[@]}" -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c "${devices[@]}" $([ "$(uname -m)" = arm64 ] && echo gfx/gfx.m -fobjc-arc -framework AppKit -framework IOSurface -framework Metal -framework ParavirtualizedGraphics) || exit 1
 layer() {
   local at="$WORK/$2/layer-$1"; rm -rf "$at" "$at".*; mkdir -p "$at/bin" "$WORK/$2/src"
   printf '{"order": %s, "path": ["bin"]}\n' "$1" > "$at/uvm-layer.json"
@@ -37,7 +37,7 @@ grep -q "+own" rig/runs && "$T" prepare "$PWD/build/helpers/uvm-init"
 grep -q "+base" rig/runs && { time "$T" prepare-base "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; }
 grep -q "+safari" rig/runs && { df -h /; time "$T" prepare-safari "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; df -h /; }
 [ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; cp build/helpers/uvm-draw "$WORK/draw"; codesign -s - -f "$WORK/draw" 2> /dev/null; "$WORK/draw" metal shader; }
-[ "$(uname -m)" = arm64 ] && { echo "== the host's side of windows"; clang -fobjc-arc -Wall -o "$WORK/host" test/test_host.m window/host.m src/stamp.c -framework AppKit -framework QuartzCore -framework IOSurface -lcompression && "$WORK/host"; }
+[ "$(uname -m)" = arm64 ] && { echo "== the host's side of windows"; clang -fobjc-arc -Wall -I../vmm/hv/src/modern -o "$WORK/host" test/test_host.m window/host.m src/stamp.c -framework AppKit -framework QuartzCore -framework IOSurface -lcompression && "$WORK/host"; }
 [ -s rig/look ] && { echo "== look"; bash rig/look; }
 grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net build/net/licences; export PATH=$PATH:$PWD/build/net; }
 [ -s rig/probe ] && [ "$(uname -m)" = arm64 ] && { echo "== graphics framework"

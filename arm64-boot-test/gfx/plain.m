@@ -1,6 +1,6 @@
 #include "plain.h"
 #include "probe.h"
-#include "../pci/screen.h"
+#include "screen.h"
 #import <AppKit/AppKit.h>
 #import <IOSurface/IOSurfaceRef.h>
 #include <string.h>

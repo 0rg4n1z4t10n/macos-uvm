@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* The A12Z's PCI host as its driver in macOS 11.0 to 11.2 sees it: one port, behind it one device whose functions are the devices of ../pci. Addresses are counted from CHIP_BASE. */
+/* The A12Z's PCI host as its driver in macOS 11.0 to 11.2 sees it: one port, behind it one device whose functions are the devices of vmm/hv/src/modern. Addresses are counted from CHIP_BASE. */
 #define PORT_REGS 0x80000000u /* nine blocks of PORT_BLOCK: configuration space is block 0 but lies at PORT_SPACE */
 #define PORT_BLOCK 0x10000u
 #define PORT_SPACE 0x90000000u
@@ -28,5 +28,5 @@ void port_start(port *p);
 bool port_access(port *p, uint64_t at, unsigned size, bool write, uint64_t *value);
 /* Whether the interrupt line PORT_LINE is up: the driver asks for word when the link comes up, else it looks again only after 100 ms. */
 bool port_line(const port *p);
-/* Where the configuration space of the devices in ../pci is, for its pci_start. */
+/* Where the configuration space of the devices in vmm/hv/src/modern is, for its pci_start. */
 #define PORT_INNER_SPACE 0x40000000u
