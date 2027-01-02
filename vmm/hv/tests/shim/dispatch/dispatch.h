@@ -1,5 +1,5 @@
 #pragma once
-/* What pci_virtio_net_vmnet.c uses of libdispatch. */
+/* What net_vmnet.c and pci_virtio_net.c use of libdispatch. */
 #include <semaphore.h>
 #include <stdlib.h>
 typedef sem_t *dispatch_semaphore_t;

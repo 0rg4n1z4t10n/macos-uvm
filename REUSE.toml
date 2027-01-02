@@ -85,7 +85,7 @@ path = [
   "vmm/hv/src/lib/pci_lpc.c",
   "vmm/hv/src/lib/pci_uart.c",
   "vmm/hv/src/lib/pci_virtio_block.c",
-  "vmm/hv/src/lib/pci_virtio_net_tap.c",
+  "vmm/hv/src/lib/pci_virtio_net.c",
   "vmm/hv/src/lib/pci_virtio_rnd.c",
   "vmm/hv/src/lib/pci_virtio_sock.c",
   "vmm/hv/src/lib/pm.c",

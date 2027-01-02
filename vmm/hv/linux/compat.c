@@ -342,7 +342,7 @@ block_signals(void)
 	sigprocmask(SIG_BLOCK, &set, NULL);
 }
 
-/* pci_virtio_net_tap.c opens /dev/NAME, a tap device on macOS. */
+/* pci_virtio_net.c opens /dev/NAME, a tap device on macOS. */
 int
 net_tap_open(const char *path)
 {

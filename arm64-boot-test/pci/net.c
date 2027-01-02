@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0
  *
- * A network card in the slot after the disks': vmm/hv/src/lib/pci_virtio_net_tap.c, as Intel's VMM has it.
+ * A network card in the slot after the disks': vmm/hv/src/lib/pci_virtio_net.c, as Intel's VMM has it.
  */
 #include "pci.h"
 #include <string.h>
 #include <sys/un.h>
-#include <xhyve/net_unixgram.h>
 #include <xhyve/pci_emul.h>
+#include <xhyve/virtio_net.h>
 
 #define TYPE_NET 1
 

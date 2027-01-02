@@ -51,11 +51,11 @@ sources() {
       v="$chips vmm/vmm.c vmm/x86.c vmm/vmm_mem.c vmm/vmm_host.c vmm/vmm_stat.c vmm/vmm_instruction_emul.c vmm/intel/vmx.c vmm/intel/vmcs.c vmm/intel/vmx_msr.c" ;;
     test_mevent) t="test_mevent.c kqueue.c"; v="mevent.c"; d="" ;;
     test_uart) t="test_uart.c kqueue.c"; v="uart_emul.c mevent.c"; d="" ;;
-    test_net_vmnet) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
-    test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_tap.c net_unixgram.c md5c.c"; d=-DNET_TAP ;;
+    test_net_vmnet) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net.c pci_virtio_net_vmnet.c net_vmnet.c net_unixgram.c md5c.c"; d="-DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
+    test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net.c net_unixgram.c md5c.c"; d=-DNET_TAP ;;
     virtio_blk) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c block_cow.c first_write.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
-    virtio_net) t="testvm.c net_host.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DDEV_net -DRAM_SIZE=(1u<<20) -DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
+    virtio_net) t="testvm.c net_host.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_net.c pci_virtio_net_vmnet.c net_vmnet.c net_unixgram.c md5c.c"; d="-DDEV_net -DRAM_SIZE=(1u<<20) -DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
     virtio_console) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_console.c"; d="-DDEV_console -DRAM_SIZE=(1u<<20)" ;;
     virtio_sock) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_sock.c"; d="-DDEV_sock -DRAM_SIZE=(1u<<20)" ;;
     virtio_fs) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_fs.c fuse_server.c share_watch.c"; d="-DDEV_fs -DRAM_SIZE=(1u<<20)" ;;

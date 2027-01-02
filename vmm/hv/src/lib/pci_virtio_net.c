@@ -28,9 +28,10 @@
  */
 
 /*
- * The virtio network card of both VMMs, on a tap device or on a datagram socket that takes one Ethernet frame per datagram
- * (net_unixgram.c). A frame waits in the host until the guest has room for it; before the guest's driver is there it is
- * dropped. Everything below vsc_mtx is done with it held, except the reads and writes that may take a while.
+ * The virtio network card of both VMMs. Its frames go to a tap device, to a datagram socket that takes one Ethernet frame
+ * per datagram (net_unixgram.c), or to another backend (virtio_net.h: vmnet). A frame waits in the host until the guest has
+ * room for it; before the guest's driver is there it is dropped. Everything below vsc_mtx is done with it held, except the
+ * reads and writes that may take a while.
  */
 
 #include <errno.h>
@@ -51,6 +52,7 @@
 #include <xhyve/xhyve.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
+#include <xhyve/virtio_net.h>
 #include <xhyve/net_unixgram.h>
 #include <xhyve/uvm_target.h>
 
@@ -82,8 +84,9 @@ struct pci_vtnet_softc {
 	pthread_cond_t vsc_kick;	/* the guest has frames to send */
 	pthread_cond_t vsc_idle;	/* vsc_sending became 0 */
 	int vsc_sending;		/* frames being written without the lock */
-	int vsc_fd;			/* -1 until the switch answers; what the guest sends waits in its queue */
+	struct pci_vtnet_backend vsc_be;	/* fd -1 until the switch answers; what the guest sends waits in its queue */
 	const char *vsc_server;		/* the switch that is still awaited */
+	bool vsc_mac_awaited;		/* the backend has yet to tell it */
 	struct virtio_net_config vsc_config;
 };
 
@@ -126,14 +129,30 @@ pci_vtnet_reset(void *vsc)
 	pthread_cond_signal(&sc->vsc_room);
 }
 
+/* The backend of a file descriptor. */
+static ssize_t
+pci_vtnet_fd_read(void *arg, struct iovec *iov, int n)
+{
+	return (readv((int)(intptr_t)arg, iov, n));
+}
+
 static void
-pci_vtnet_write(int fd, struct iovec *iov, int n)
+pci_vtnet_fd_write(void *arg, struct iovec *iov, int n)
 {
 	for (int i = 0; i < 40; i++) {
-		if (writev(fd, iov, n) >= 0 || (errno != ENOBUFS && errno != EAGAIN && errno != EINTR))
+		if (writev((int)(intptr_t)arg, iov, n) >= 0 || (errno != ENOBUFS && errno != EAGAIN && errno != EINTR))
 			return;
 		usleep(50);
 	}
+}
+
+static void
+pci_vtnet_fd_set(struct pci_vtnet_backend *be, int fd)
+{
+	if (fd >= 0)
+		fcntl(fd, F_SETFL, O_NONBLOCK);
+	*be = (struct pci_vtnet_backend){ .fd = fd, .read = pci_vtnet_fd_read, .write = pci_vtnet_fd_write,
+	    .arg = (void *)(intptr_t)fd };
 }
 
 /* Sends what the guest has queued. Called with the lock held, which it drops around each write. */
@@ -143,7 +162,7 @@ pci_vtnet_drain(struct pci_vtnet_softc *sc)
 	static uint8_t pad[FRAME_MIN];
 	struct vqueue_info *vq = &sc->vsc_queues[VTNET_TXQ];
 
-	while (sc->vsc_fd >= 0 && vq_has_descs(vq)) {
+	while (sc->vsc_be.fd >= 0 && vq_has_descs(vq)) {
 		struct iovec all[VTNET_MAXSEGS + 1], *iov = all;
 		uint16_t idx;
 		size_t len;
@@ -162,7 +181,7 @@ pci_vtnet_drain(struct pci_vtnet_softc *sc)
 			}
 			sc->vsc_sending++;
 			pthread_mutex_unlock(&sc->vsc_mtx);
-			pci_vtnet_write(sc->vsc_fd, iov, n);
+			sc->vsc_be.write(sc->vsc_be.arg, iov, n);
 			pthread_mutex_lock(&sc->vsc_mtx);
 			if (--sc->vsc_sending == 0)
 				pthread_cond_broadcast(&sc->vsc_idle);
@@ -183,10 +202,10 @@ pci_vtnet_tx_thread(void *vsc)
 	uvm_device_thread();
 	pthread_mutex_lock(&sc->vsc_mtx);
 	for (;;) {
-		while (sc->vsc_fd < 0 || !vq_has_descs(vq)) {
+		while (sc->vsc_be.fd < 0 || !vq_has_descs(vq)) {
 			if (vq_ring_ready(vq)) {
 				vq_kick_enable(vq);
-				if (sc->vsc_fd >= 0 && vq_has_descs(vq))
+				if (sc->vsc_be.fd >= 0 && vq_has_descs(vq))
 					break;
 			}
 			pthread_cond_wait(&sc->vsc_kick, &sc->vsc_mtx);
@@ -241,9 +260,8 @@ pci_vtnet_connect(struct pci_vtnet_softc *sc)
 
 	for (int i = 0; (fd = net_unixgram_try(sc->vsc_server)) < 0; i++)
 		usleep(i < 5000 ? 1000 : 100000);
-	fcntl(fd, F_SETFL, O_NONBLOCK);
 	pthread_mutex_lock(&sc->vsc_mtx);
-	sc->vsc_fd = fd;
+	pci_vtnet_fd_set(&sc->vsc_be, fd);
 	pthread_cond_signal(&sc->vsc_kick);
 #if !UVM_NET_TX_THREAD
 	if (vq_ring_ready(&sc->vsc_queues[VTNET_TXQ])) {
@@ -269,10 +287,12 @@ pci_vtnet_rx_thread(void *vsc)
 	pthread_setname_np("net:rx");
 #endif
 	uvm_device_thread();
-	if (sc->vsc_fd < 0)
+	if (sc->vsc_be.fd < 0)
 		pci_vtnet_connect(sc);
+	if (sc->vsc_be.wait != NULL)
+		sc->vsc_be.wait(sc->vsc_be.arg, NULL);
 	for (;;) {
-		struct pollfd p = { .fd = sc->vsc_fd, .events = POLLIN };
+		struct pollfd p = { .fd = sc->vsc_be.fd, .events = POLLIN };
 		bool interrupt = false;
 
 		if (poll(&p, 1, -1) < 0 && errno != EINTR)
@@ -287,7 +307,9 @@ pci_vtnet_rx_thread(void *vsc)
 			int n;
 
 			if (!vq_ring_ready(vq) || !(sc->vsc_vs.vs_status & VTCFG_STATUS_DRIVER_OK)) {
-				if (read(sc->vsc_fd, unwanted, sizeof(unwanted)) < 0)
+				struct iovec drop = { unwanted, sizeof(unwanted) };
+
+				if (sc->vsc_be.read(sc->vsc_be.arg, &drop, 1) <= 0)
 					break;
 				continue;
 			}
@@ -313,9 +335,14 @@ pci_vtnet_rx_thread(void *vsc)
 				header[10] = 1;	/* the number of buffers */
 			vq_iov_write(all, header, hdrlen);
 			vq_iov_skip(&iov, &n, hdrlen);
-			got = readv(sc->vsc_fd, iov, n);
+			got = sc->vsc_be.read(sc->vsc_be.arg, iov, n);
 			if (got <= 0) {
+				struct iovec drop = { unwanted, sizeof(unwanted) };
+
 				vq_retchain(vq);
+				/* A buffer too small for any frame (vmnet): drop one, so that the next frame can come. */
+				if (got == -2 && sc->vsc_be.read(sc->vsc_be.arg, &drop, 1) > 0)
+					continue;
 				break;
 			}
 			vq_relchain(vq, idx, (uint32_t)(hdrlen + (size_t)got));
@@ -329,11 +356,22 @@ pci_vtnet_rx_thread(void *vsc)
 	return (NULL);
 }
 
+/* The guest's first look at the device's configuration waits for the address. Called with the lock held. */
+static void
+pci_vtnet_mac_wait(struct pci_vtnet_softc *sc)
+{
+	if (!sc->vsc_mac_awaited)
+		return;
+	sc->vsc_be.wait(sc->vsc_be.arg, sc->vsc_config.mac);
+	sc->vsc_mac_awaited = false;
+}
+
 static int
 pci_vtnet_cfgread(void *vsc, int offset, int size, uint32_t *retval)
 {
 	struct pci_vtnet_softc *sc = vsc;
 
+	pci_vtnet_mac_wait(sc);
 	memcpy(retval, (uint8_t *)&sc->vsc_config + offset, size);
 	return (0);
 }
@@ -343,18 +381,15 @@ pci_vtnet_cfgwrite(void *vsc, int offset, int size, uint32_t value)
 {
 	struct pci_vtnet_softc *sc = vsc;
 
+	pci_vtnet_mac_wait(sc);
 	/* The driver is allowed to change the MAC address. */
 	if (offset + size <= 6)
 		memcpy(&sc->vsc_config.mac[offset], &value, size);
 	return (0);
 }
 
-/*
- * A card on FD, or with FD -1 on the switch at SERVER, which is awaited unless it is NULL: the card then has no link.
- * 0, or 1 when it can't be made.
- */
-int
-pci_vtnet_start(struct pci_devinst *pi, int fd, const char *server, const uint8_t mac[6])
+static int
+pci_vtnet_new(struct pci_devinst *pi, const struct pci_vtnet_backend *be, const char *server, const uint8_t mac[6])
 {
 	struct pci_vtnet_softc *sc = calloc(1, sizeof(struct pci_vtnet_softc));
 	pthread_t rx, tx;
@@ -372,12 +407,11 @@ pci_vtnet_start(struct pci_devinst *pi, int fd, const char *server, const uint8_
 	sc->vsc_queues[VTNET_TXQ].vq_qsize = VTNET_RINGSZ;
 	sc->vsc_queues[VTNET_TXQ].vq_notify = pci_vtnet_ping_txq;
 
-	sc->vsc_fd = fd;
+	sc->vsc_be = *be;
 	sc->vsc_server = server != NULL ? strdup(server) : NULL;
-	if (fd >= 0)
-		fcntl(fd, F_SETFL, O_NONBLOCK);
+	sc->vsc_mac_awaited = be->wait != NULL;
 	memcpy(sc->vsc_config.mac, mac, 6);
-	sc->vsc_config.status = fd >= 0 || server != NULL;
+	sc->vsc_config.status = be->fd >= 0 || server != NULL;
 
 	pci_set_cfgdata16(pi, PCIR_DEVICE, VIRTIO_DEV_NET);
 	pci_set_cfgdata16(pi, PCIR_VENDOR, VIRTIO_VENDOR);
@@ -400,6 +434,21 @@ pci_vtnet_start(struct pci_devinst *pi, int fd, const char *server, const uint8_
 	(void)tx;
 #endif
 	return (0);
+}
+
+int
+pci_vtnet_attach(struct pci_devinst *pi, const struct pci_vtnet_backend *backend, const uint8_t mac[6])
+{
+	return (pci_vtnet_new(pi, backend, NULL, mac));
+}
+
+int
+pci_vtnet_start(struct pci_devinst *pi, int fd, const char *server, const uint8_t mac[6])
+{
+	struct pci_vtnet_backend be;
+
+	pci_vtnet_fd_set(&be, fd);
+	return (pci_vtnet_new(pi, &be, server, mac));
 }
 
 /* virtio-tap,NAME[,mac=ADDRESS] for /dev/NAME, or virtio-tap,unixgram=SERVER[,mac=ADDRESS] */

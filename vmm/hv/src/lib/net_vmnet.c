@@ -1,4 +1,5 @@
 #include <dispatch/dispatch.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +15,26 @@ struct net_vmnet {
 	size_t max_frame;
 	uint8_t scratch[65536];
 };
+
+#define VMNET_MAX 8
+static interface_ref started[VMNET_MAX];
+static int nstarted;
+static pthread_mutex_t started_mtx = PTHREAD_MUTEX_INITIALIZER;
+
+/* Hands the interfaces back to macOS before the process ends. */
+static void
+stop_all(void)
+{
+	for (int i = 0; i < nstarted; i++) {
+		dispatch_semaphore_t stopped = dispatch_semaphore_create(0);
+
+		vmnet_interface_set_event_callback(started[i], VMNET_INTERFACE_PACKETS_AVAILABLE, NULL, NULL);
+		if (vmnet_stop_interface(started[i], dispatch_get_global_queue(0, 0), ^(UNUSED vmnet_return_t s) {
+			dispatch_semaphore_signal(stopped);
+		}) == VMNET_SUCCESS)
+			dispatch_semaphore_wait(stopped, dispatch_time(DISPATCH_TIME_NOW, 2 * (int64_t) NSEC_PER_SEC));
+	}
+}
 
 struct net_vmnet *
 net_vmnet_open(UNUSED const char *opts, uint8_t mac[6],
@@ -62,6 +83,12 @@ net_vmnet_open(UNUSED const char *opts, uint8_t mac[6],
 		return (NULL);
 	}
 	n->max_frame = max_frame;
+	pthread_mutex_lock(&started_mtx);
+	if (nstarted < VMNET_MAX)
+		started[nstarted++] = n->iface;
+	if (nstarted == 1)
+		atexit(stop_all);
+	pthread_mutex_unlock(&started_mtx);
 	vmnet_interface_set_event_callback(n->iface, VMNET_INTERFACE_PACKETS_AVAILABLE,
 		q, ^(UNUSED interface_event_t e, UNUSED xpc_object_t ev) { readable(arg); });
 	return (n);
@@ -78,7 +105,7 @@ transfer(struct net_vmnet *n, struct iovec *iov, int iovcnt, int out)
 	for (i = 0; i < iovcnt; i++)
 		d.vm_pkt_size += iov[i].iov_len;
 	if (out ? d.vm_pkt_size > n->max_frame : d.vm_pkt_size < n->max_frame)
-		return (-1);
+		return (out ? -1 : -2);
 	d.vm_pkt_iov = iov;
 	d.vm_pkt_iovcnt = (uint32_t) iovcnt;
 	if (out)

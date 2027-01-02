@@ -23,6 +23,7 @@ struct vmpktdesc {
 #define xpc_dictionary_set_uint64(d, k, v) ((void)(d))
 #define xpc_dictionary_set_uuid(d, k, v) ((void)(d))
 #define xpc_dictionary_set_string(d, k, v) ((void)(d))
+#define xpc_release(o) ((void)(o))
 const char *xpc_dictionary_get_string(xpc_object_t d, const char *key);
 uint64_t xpc_dictionary_get_uint64(xpc_object_t d, const char *key);
 interface_ref vmnet_start_interface(xpc_object_t desc, const char *q, void (^done)(vmnet_return_t, xpc_object_t));

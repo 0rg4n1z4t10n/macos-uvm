@@ -19,7 +19,7 @@ build/linux/%.o: linux/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INC) -Wextra -MMD -c $< -o $@
 
-build/lib/pci_virtio_net_tap.o: CFLAGS += -DNET_TAP
+build/lib/pci_virtio_net.o: CFLAGS += -DNET_TAP
 # Linux's socket addresses have no length.
 build/lib/dbgport.o: CFLAGS += '-Dsin_len=sin_zero[0]'
 
