@@ -50,6 +50,7 @@
 #include <sys/clonefile.h>
 #endif
 #include "uvm-line.h"
+#include "uvm-start-contract.h"
 
 extern char **environ;
 
@@ -150,15 +151,6 @@ pass_on(int sig)
 		kill(child, sig);
 }
 
-static double
-now(void)
-{
-	struct timeval tv;
-
-	gettimeofday(&tv, NULL);
-	return (tv.tv_sec + tv.tv_usec / 1e6);
-}
-
 #include "net_switch.c"
 
 /* A base of macOS 10.x is attached writable, so each start gets a copy of its own: a clone where the file system can. */
@@ -210,7 +202,7 @@ serve_line(pid_t vmm, int efd, int detach)
 static int
 supervise(pid_t pid, int efd, const char *sysid)
 {
-	char line[256], buf[32];
+	char buf[32];
 	int status, code;
 
 	child = pid;
@@ -219,28 +211,25 @@ supervise(pid_t pid, int efd, const char *sysid)
 	signal(SIGINT, pass_on);
 	signal(SIGHUP, pass_on);
 	snprintf(buf, sizeof(buf), "%d\n", (int)pid);
-	spit("uvm-vmm.pid", buf);
-	snprintf(line, sizeof(line), "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%s\",\"time\":%.6f}\n", (int)pid, sysid, now());
-	(void)write(efd, line, strlen(line));
+	spit(VM_PID_FILE, buf);
+	event_started(efd, (int)pid, sysid);
 	while (waitpid(pid, &status, 0) < 0)
 		if (errno != EINTR) {
 			net_switch_stop();
-			return (12);
+			return (VM_FAILED);
 		}
 	net_switch_stop();
-	snprintf(line, sizeof(line), "{\"event\":\"exited\",\"code\":%d,\"signal\":%d,\"time\":%.6f}\n",
-	    WIFEXITED(status) ? WEXITSTATUS(status) : -1, WIFSIGNALED(status) ? WTERMSIG(status) : 0, now());
-	(void)write(efd, line, strlen(line));
+	event_exited(efd, WIFEXITED(status) ? WEXITSTATUS(status) : -1, WIFSIGNALED(status) ? WTERMSIG(status) : 0);
 	if (WIFSIGNALED(status))
 		return (128 + WTERMSIG(status));
 	switch ((code = WEXITSTATUS(status))) {
-	case 0: return (0);
-	case 2: return (10);
-	case 3: return (11);
-	case 69: return (15);
-	case 124: return (14);
-	case 127: return (13);
-	default: return (code > 128 ? code : 12);
+	case 0: return (VM_POWERED_OFF);
+	case 2: return (VM_RESTARTED);
+	case 3: return (VM_CRASHED);
+	case 69: return (VM_PORT_TAKEN);
+	case 124: return (VM_FORCED_OFF);
+	case 127: return (VM_NOT_RUN);
+	default: return (code > 128 ? code : VM_FAILED);
 	}
 }
 
@@ -330,15 +319,8 @@ main(int argc, char **argv)
 		snprintf(disk, sizeof(disk), "%s/disk.img", vmdir);
 	}
 
-	if (slurp("system-id", sysid, sizeof(sysid)) == NULL || strlen(sysid) != 32) {
-		uint8_t b[16];
-
-		arc4random_buf(b, sizeof(b));
-		for (int i = 0; i < 16; i++)
-			snprintf(sysid + 2 * i, 3, "%02x", b[i]);
-		if (spit("system-id", sysid) != 0)
-			fallback(argv);
-	}
+	if (vm_system_id(sysid) != 0)
+		fallback(argv);
 	setenv("UVM_VMM_SYSTEM_ID", sysid, 1);
 	setenv("UVM_VMM_SMC", "1", 1);
 	setenv("UVM_VMM_FRESH_MEMORY", env_or("FRESH_MEMORY", "1"), 1);
@@ -435,19 +417,20 @@ main(int argc, char **argv)
 	int slot = 8, d = 0;
 
 	snprintf(disks, sizeof(disks), "%s", env_or("DISKS", ""));
-	for (char *tok = strtok(disks, ", "); tok != NULL && d < 16; tok = strtok(NULL, ", ")) {
-		char real[1024], *ro = strstr(tok, ":ro");
+	char *list = disks, *one;
+	int ro;
 
-		if (ro != NULL && ro[3] == '\0')
-			*ro = '\0';
+	while (d < 16 && (one = next_disk(&list, &ro)) != NULL) {
+		char real[1024];
+
 		if (start_dir >= 0)
 			fchdir(start_dir);
-		if (realpath(tok, real) == NULL) {
-			fprintf(stderr, "uvm-start: no disk %s\n", tok);
-			return (2);
+		if (realpath(one, real) == NULL) {
+			fprintf(stderr, "uvm-start: no disk %s\n", one);
+			return (VM_BAD_ARGUMENTS);
 		}
 		chdir(vmdir);
-		snprintf(diskargs[d], sizeof(diskargs[d]), "%d,%s,%s%s", slot++, older != 0 ? diskdev : "virtio-blk", real, ro != NULL ? ",ro" : "");
+		snprintf(diskargs[d], sizeof(diskargs[d]), "%d,%s,%s%s", slot++, older != 0 ? diskdev : "virtio-blk", real, ro ? ",ro" : "");
 		args[n++] = "-s"; args[n++] = diskargs[d++];
 	}
 	if (older != 0) {

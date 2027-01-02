@@ -60,12 +60,6 @@ static const char *setting(const char *name, const char *other) {
     return v && *v ? v : other;
 }
 
-static double wall_clock(void) { return NSDate.date.timeIntervalSince1970; }
-
-static void tell(const char *text) {
-    if (events >= 0) (void)!write(events, text, strlen(text));
-}
-
 /* "4G", "4096M" or a number of bytes, in MB. */
 static uint64_t memory_mb(const char *s) {
     char *end;
@@ -74,12 +68,8 @@ static uint64_t memory_mb(const char *s) {
 }
 
 static int take_disks(const char *list) {
-    char *all = strdup(list), *next = all;
-    for (char *one; (one = strsep(&next, ", "));) {
-        if (!*one) continue;
-        size_t n = strlen(one);
-        bool ro = n > 3 && !strcmp(one + n - 3, ":ro");
-        if (ro) one[n - 3] = 0;
+    char *all = strdup(list), *next = all, *one;
+    for (int ro; (one = next_disk(&next, &ro));) {
         char real[PATH_MAX];
         if (!realpath(one, real) || device_disk(one, ro)) return fprintf(stderr, "uvm-start: no disk %s\n", one), -1;
         also_trust(@(real));
@@ -88,24 +78,9 @@ static int take_disks(const char *list) {
     return 0;
 }
 
-/* The VM's own number, 32 hex digits as on Intel. The guest's platform UUID and network address come from it. */
-static uint64_t system_id(void) {
-    char text[64] = "";
-    int fd = open("system-id", O_RDONLY);
-    if (fd < 0 || read(fd, text, sizeof text - 1) < 32) {
-        for (int i = 0; i < 4; i++) snprintf(text + 8 * i, 9, "%08x", arc4random());
-        close(fd);
-        fd = open("system-id", O_WRONLY | O_CREAT | O_TRUNC, 0600);
-        (void)!write(fd, text, 32);
-    }
-    close(fd);
-    text[16] = 0;
-    return strtoull(text, NULL, 16) | 1;
-}
-
 static int stop_vm(const char *dir) {
     char text[32] = "";
-    int fd = chdir(dir) ? -1 : open("uvm-vmm.pid", O_RDONLY);
+    int fd = chdir(dir) ? -1 : open(VM_PID_FILE, O_RDONLY);
     pid_t pid = fd >= 0 && read(fd, text, sizeof text - 1) > 0 ? atoi(text) : 0;
     if (pid <= 1) return fprintf(stderr, "uvm-start: no VM in %s\n", dir), 1;
     kill(pid, SIGQUIT);
@@ -177,15 +152,13 @@ static void on_signals(void) {
 
 
 static int until_end(running *r) {
-    char text[256];
     now_running = r;
     int how = vm_boot(&r->m, r->ram, &r->l, &r->o);
     fclose(r->serial);
     fflush(stdout);
-    unlink("uvm-vmm.pid");
+    unlink(VM_PID_FILE);
     if (how == VM_NOT_RUN) dprintf(r->told, "uvm-start: the devices can't be made, see %s/vmm.err\n", r->dir);
-    snprintf(text, sizeof text, "{\"event\":\"exited\",\"code\":%d,\"signal\":0,\"time\":%.6f}\n", how, wall_clock());
-    tell(text);
+    event_exited(events, how, 0);
     return how;
 }
 
@@ -216,7 +189,7 @@ static void *beside_windows(void *r) {
 }
 
 int start_vm(int argc, char **argv) {
-    char image[PATH_MAX], dir[PATH_MAX], text[256];
+    char image[PATH_MAX], dir[PATH_MAX];
     if (argc == 2 && !strcmp(argv[1], "--here")) return 0;
     if (argc == 4 && !strcmp(argv[1], "--app")) return windows_for_app(argv[2], atoi(argv[3]));
     if (argc == 3 && !strcmp(argv[1], "--stop")) return stop_vm(argv[2]);
@@ -267,7 +240,11 @@ int start_vm(int argc, char **argv) {
 
     struct stat written;
     bool check = writes && !stat(writes, &written) && written.st_size;
-    uint64_t id = system_id();
+    /* The guest's platform UUID and network address come from the VM's own number. */
+    char own[33];
+    vm_system_id(own);
+    own[16] = 0;
+    uint64_t id = strtoull(own, NULL, 16) | 1;
     int notes = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644), told = dup(2);
     log_fd = told;
     dup2(notes, 1);
@@ -307,7 +284,7 @@ int start_vm(int argc, char **argv) {
     mark("the VM is made");
     on_signals();
 
-    int pid_file = open("uvm-vmm.pid", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    int pid_file = open(VM_PID_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
@@ -322,8 +299,8 @@ int start_vm(int argc, char **argv) {
         r.o.pointer = windows_pointer;
         r.o.picture = setting("PICTURE", NULL);
     }
-    snprintf(text, sizeof text, "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%016llx\",\"time\":%.6f}\n", getpid(), id, wall_clock());
-    tell(text);
+    snprintf(own, sizeof own, "%016llx", id);
+    event_started(events, getpid(), own);
     if (!windows) return until_end(&r);
     pthread_t vm;
     pthread_create(&vm, NULL, beside_windows, &r);
