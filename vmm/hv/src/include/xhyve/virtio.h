@@ -30,6 +30,9 @@
 
 #include <stdint.h>
 #include <pthread.h>
+#ifdef UVM_VIRTIO_MODERN
+#include <xhyve/xhyve.h> /* __packed and friends, as Apple silicon's build has them */
+#endif
 
 /*
  * These are derived from several virtio specifications.
