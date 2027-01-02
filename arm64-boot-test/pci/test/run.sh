@@ -7,7 +7,8 @@ out=${OUT:-$(mktemp -d)}
 [ $# -gt 0 ] || set -- plain asan tsan
 flags=(-std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -DUVM_VIRTIO_MODERN -Ipci/test -I../vmm/hv/tests -Ipci -I../vmm/hv/src/include)
 # What Apple silicon's devices share with Intel's VMM.
-shared=$(echo ../vmm/hv/src/lib/{block_if,block_cow,block_map,first_write,md5c,pci_virtio_block,virtio_ring,pci_virtio_sock}.c ../vmm/hv/src/modern/virtio_modern.c)
+. pci/shared.sh
+shared=$shared_devices
 export ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 TSAN_OPTIONS=halt_on_error=1
 
 run() {

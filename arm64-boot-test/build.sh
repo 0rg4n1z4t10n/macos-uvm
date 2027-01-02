@@ -25,8 +25,9 @@ sed '1,2d; s/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' guest/bundled-recovery.txt > $o
 sed 's/\\/\\\\/g; s/"/\\"/g; s/.*/"&\\n"/' releases.json > $out/releases.inc
 for f in old/fetch/pieces-1*.txt; do v=${f##*pieces-}; echo "@\"${v%.txt}\","; done > $out/old-plans.inc
 src=(src/main.m src/stamp.c src/use.c src/base.m src/image.m src/fetch.m src/releases.m old/card.c old/lift.c old/corners.c old/place.c old/tree.c old/own_tree.c old/fetch/old.m old/fetch/join.c old/fetch/lzvn.c old/fetch/udif.c src/pieces.c src/dt.c src/own.c src/rules.c src/shorten.c ../vmm/hv/src/lib/firmware/kctrim.c)
+. pci/shared.sh
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
-[ "$arch" = arm64 ] && src+=(full/full.m full/tests.m full/quick.m full/disk.c full/words.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c ../vmm/hv/src/lib/{block_if,block_cow,block_map,first_write,md5c,pci_virtio_block}.c ../vmm/hv/src/lib/virtio_ring.c ../vmm/hv/src/modern/virtio_modern.c ../vmm/hv/src/lib/pci_virtio_sock.c src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
+[ "$arch" = arm64 ] && src+=(full/full.m full/tests.m full/quick.m full/disk.c full/words.c old/machine.c old/chip.c old/port.c src/start.m src/devices.m src/vmm.c src/ask.c src/bridge.c pci/*.c $shared_devices src/probe.c src/decode.c src/aes.c src/probe_guest.S gfx/gfx.m gfx/plain.m window/host.m -framework AppKit -framework QuartzCore -framework IOSurface -framework Metal -framework ParavirtualizedGraphics -framework Hypervisor -framework Virtualization)
 [ "$arch" = arm64 ] && [ -z "${PREVIEW:-}" ] && src+=(src/remote.m ${LAB:+src/lab.c src/lab-count.c src/awake.m} -framework IOKit) && flags+=(${LAB:+-DLAB})
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test

@@ -287,7 +287,7 @@ if lay.get("ecam"):
         if lib.pci_add_disk(d.encode(), True): sys.exit("the disk couldn't be added")
     if lay.get("net"):
         switch = subprocess.Popen(["gvproxy", "-listen-vfkit", f"unixgram://{folder}/net.sock", "-ssh-port", "-1"], stdout=open(f"{work}/net.txt", "w"), stderr=subprocess.STDOUT)
-        if lib.pci_add_net_at(f"{folder}/net.sock".encode(), f"{folder}/card.sock".encode(), bytes.fromhex("5a94efe40cee")): sys.exit("the network card couldn't be added")
+        if lib.pci_add_net_at(f"{folder}/net.sock".encode(), bytes.fromhex("5a94efe40cee")): sys.exit("the network card couldn't be added")
 
 
 class Card(C.Structure):

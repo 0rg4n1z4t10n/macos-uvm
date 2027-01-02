@@ -27,181 +27,89 @@
  * $FreeBSD$
  */
 
-#include <stdint.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <strings.h>
-#include <pthread.h>
-#include <fcntl.h>
-#include <unistd.h>
+/*
+ * The virtio network card of both VMMs, on a tap device or on a datagram socket that takes one Ethernet frame per datagram
+ * (net_unixgram.c). A frame waits in the host until the guest has room for it; before the guest's driver is there it is
+ * dropped. Everything below vsc_mtx is done with it held, except the reads and writes that may take a while.
+ */
+
 #include <errno.h>
-#include <assert.h>
-#include <sys/select.h>
-#include <sys/param.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <pthread.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
 #include <sys/uio.h>
-#include <sys/ioctl.h>
-#include <net/ethernet.h>
+#include <unistd.h>
 #include <xhyve/support/misc.h>
-#include <xhyve/support/atomic.h>
 #include <xhyve/support/linker_set.h>
 #include <xhyve/support/md5.h>
 #include <xhyve/xhyve.h>
 #include <xhyve/pci_emul.h>
-#include <xhyve/mevent.h>
 #include <xhyve/virtio.h>
 #include <xhyve/net_unixgram.h>
+#include <xhyve/uvm_target.h>
 
-#define USE_MEVENT 0
+#define VTNET_RINGSZ	UVM_NET_QUEUE
+#define VTNET_MAXSEGS	32
+#define FRAME_MIN	60
+#define FRAME_MAX	1522
 
-#define VTNET_RINGSZ 1024
-#define VTNET_MAXSEGS 32
+#define VIRTIO_NET_F_MAC	(1 << 5)	/* host supplies MAC */
+#define VIRTIO_NET_F_MRG_RXBUF	(1 << 15)	/* host can merge RX buffers */
+#define VIRTIO_NET_F_STATUS	(1 << 16)	/* config status field available */
 
-/*
- * Host capabilities.  Note that we only offer a few of these.
- */
-#define	VIRTIO_NET_F_CSUM	(1 <<  0) /* host handles partial cksum */
-#define	VIRTIO_NET_F_GUEST_CSUM	(1 <<  1) /* guest handles partial cksum */
-#define	VIRTIO_NET_F_MAC	(1 <<  5) /* host supplies MAC */
-#define	VIRTIO_NET_F_GSO_DEPREC	(1 <<  6) /* deprecated: host handles GSO */
-#define	VIRTIO_NET_F_GUEST_TSO4	(1 <<  7) /* guest can rcv TSOv4 */
-#define	VIRTIO_NET_F_GUEST_TSO6	(1 <<  8) /* guest can rcv TSOv6 */
-#define	VIRTIO_NET_F_GUEST_ECN	(1 <<  9) /* guest can rcv TSO with ECN */
-#define	VIRTIO_NET_F_GUEST_UFO	(1 << 10) /* guest can rcv UFO */
-#define	VIRTIO_NET_F_HOST_TSO4	(1 << 11) /* host can rcv TSOv4 */
-#define	VIRTIO_NET_F_HOST_TSO6	(1 << 12) /* host can rcv TSOv6 */
-#define	VIRTIO_NET_F_HOST_ECN	(1 << 13) /* host can rcv TSO with ECN */
-#define	VIRTIO_NET_F_HOST_UFO	(1 << 14) /* host can rcv UFO */
-#define	VIRTIO_NET_F_MRG_RXBUF	(1 << 15) /* host can merge RX buffers */
-#define	VIRTIO_NET_F_STATUS	(1 << 16) /* config status field available */
-#define	VIRTIO_NET_F_CTRL_VQ	(1 << 17) /* control channel available */
-#define	VIRTIO_NET_F_CTRL_RX	(1 << 18) /* control channel RX mode support */
-#define	VIRTIO_NET_F_CTRL_VLAN	(1 << 19) /* control channel VLAN filtering */
-#define	VIRTIO_NET_F_GUEST_ANNOUNCE \
-				(1 << 21) /* guest can send gratuitous pkts */
+#define VTNET_RXQ	0
+#define VTNET_TXQ	1
+#define VTNET_QUEUES	2
 
-#define VTNET_S_HOSTCAPS \
-	(VIRTIO_NET_F_MAC | VIRTIO_NET_F_MRG_RXBUF | VIRTIO_NET_F_STATUS | \
-	VIRTIO_F_NOTIFY_ON_EMPTY)
-
-#define ETHER_IS_MULTICAST(addr) (*(addr) & 0x01) /* is address mcast/bcast? */
-
-/*
- * PCI config-space "registers"
- */
 struct virtio_net_config {
 	uint8_t mac[6];
 	uint16_t status;
+	/* Apple's driver on ARM reads more than it uses, and gets nothing at all from a shorter area. */
+	uint8_t unused[56];
 } __packed;
 
-/*
- * Queue definitions.
- */
-#define VTNET_RXQ	0
-#define VTNET_TXQ	1
-#define VTNET_CTLQ	2	/* NB: not yet supported */
-
-#define VTNET_MAXQ	3
-
-/*
- * Fixed network header size
- */
-struct virtio_net_rxhdr {
-	uint8_t		vrh_flags;
-	uint8_t		vrh_gso_type;
-	uint16_t	vrh_hdr_len;
-	uint16_t	vrh_gso_size;
-	uint16_t	vrh_csum_start;
-	uint16_t	vrh_csum_offset;
-	uint16_t	vrh_bufs;
-} __packed;
-
-/*
- * Debug printf
- */
-static int pci_vtnet_debug;
-#define DPRINTF(params) if (pci_vtnet_debug) printf params
-#define WPRINTF(params) printf params
-
-/*
- * Per-device softc
- */
 struct pci_vtnet_softc {
 	struct virtio_softc vsc_vs;
-	struct vqueue_info vsc_queues[VTNET_MAXQ - 1];
+	struct vqueue_info vsc_queues[VTNET_QUEUES];
 	pthread_mutex_t vsc_mtx;
-	struct mevent	*vsc_mevp;
-
-	int		vsc_tapfd;
-
-	int		vsc_rx_ready;
-	volatile int	resetting;	/* set and checked outside lock */
-
-	uint64_t	vsc_features;	/* negotiated features */
-
+	pthread_cond_t vsc_room;	/* the guest gave receive buffers, or the queue went away */
+	pthread_cond_t vsc_kick;	/* the guest has frames to send */
+	pthread_cond_t vsc_idle;	/* vsc_sending became 0 */
+	int vsc_sending;		/* frames being written without the lock */
+	int vsc_fd;			/* -1 until the switch answers; what the guest sends waits in its queue */
+	const char *vsc_server;		/* the switch that is still awaited */
 	struct virtio_net_config vsc_config;
-
-	pthread_mutex_t	rx_mtx;
-	int		rx_in_progress;
-	int		rx_vhdrlen;
-	int		rx_merge;	/* merged rx bufs in use */
-
-	pthread_t 	tx_tid;
-	pthread_mutex_t	tx_mtx;
-	pthread_cond_t	tx_cond;
-	int		tx_in_progress;
 };
 
 static void pci_vtnet_reset(void *);
-/* static void pci_vtnet_notify(void *, struct vqueue_info *); */
 static int pci_vtnet_cfgread(void *, int, int, uint32_t *);
 static int pci_vtnet_cfgwrite(void *, int, int, uint32_t);
-static void pci_vtnet_neg_features(void *, uint64_t);
 static void pci_vtnet_set_status(void *, uint8_t);
 
 static struct virtio_consts vtnet_vi_consts = {
-	"vtnet",		/* our name */
-	VTNET_MAXQ - 1,		/* we currently support 2 virtqueues */
-	sizeof(struct virtio_net_config), /* config reg size */
-	pci_vtnet_reset,	/* reset */
-	NULL,			/* device-wide qnotify -- not used */
-	pci_vtnet_cfgread,	/* read PCI config */
-	pci_vtnet_cfgwrite,	/* write PCI config */
-	pci_vtnet_neg_features,	/* apply negotiated features */
-	VTNET_S_HOSTCAPS,	/* our capabilities */
+	.vc_name = "vtnet",
+	.vc_nvq = VTNET_QUEUES,
+	.vc_cfgsize = sizeof(struct virtio_net_config),
+	.vc_reset = pci_vtnet_reset,
+	.vc_cfgread = pci_vtnet_cfgread,
+	.vc_cfgwrite = pci_vtnet_cfgwrite,
+	.vc_hv_caps = UVM_NET_FEATURES,
 	.vc_set_status = pci_vtnet_set_status,
 };
 
-/*
- * If the transmit thread is active then stall until it is done.
- */
-static void
-pci_vtnet_txwait(struct pci_vtnet_softc *sc)
+/* The header before each frame: 10 bytes, and 2 more with merged buffers or a virtio 1.0 driver. */
+static size_t
+pci_vtnet_hdrlen(struct pci_vtnet_softc *sc)
 {
+	uint64_t caps = sc->vsc_vs.vs_negotiated_caps;
 
-	pthread_mutex_lock(&sc->tx_mtx);
-	while (sc->tx_in_progress) {
-		pthread_mutex_unlock(&sc->tx_mtx);
-		usleep(10000);
-		pthread_mutex_lock(&sc->tx_mtx);
-	}
-	pthread_mutex_unlock(&sc->tx_mtx);
-}
-
-/*
- * If the receive thread is active then stall until it is done.
- */
-static void
-pci_vtnet_rxwait(struct pci_vtnet_softc *sc)
-{
-
-	pthread_mutex_lock(&sc->rx_mtx);
-	while (sc->rx_in_progress) {
-		pthread_mutex_unlock(&sc->rx_mtx);
-		usleep(10000);
-		pthread_mutex_lock(&sc->rx_mtx);
-	}
-	pthread_mutex_unlock(&sc->rx_mtx);
+	return ((caps & (VIRTIO_NET_F_MRG_RXBUF | VIRTIO_F_VERSION_1)) ? 12 : 10);
 }
 
 static void
@@ -209,548 +117,224 @@ pci_vtnet_reset(void *vsc)
 {
 	struct pci_vtnet_softc *sc = vsc;
 
-	DPRINTF(("vtnet: device reset requested !\n"));
-
-	/* The transmit thread looks at its queue with this lock held. */
-	pthread_mutex_lock(&sc->tx_mtx);
-	sc->resetting = 1;
 	sc->vsc_queues[VTNET_RXQ].vq_flags = 0;
 	sc->vsc_queues[VTNET_TXQ].vq_flags = 0;
-	pthread_mutex_unlock(&sc->tx_mtx);
-
-	/*
-	 * Wait for the transmit and receive threads to finish their
-	 * processing. They take the device's lock to raise an interrupt.
-	 */
-	pthread_mutex_unlock(&sc->vsc_mtx);
-	pci_vtnet_txwait(sc);
-	pci_vtnet_rxwait(sc);
-	pthread_mutex_lock(&sc->vsc_mtx);
-
-	sc->vsc_rx_ready = 0;
-	sc->rx_merge = 1;
-	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
-
-	/* now reset rings, MSI-X vectors, and negotiated capabilities */
+	/* Once this returns the guest may use the buffers for anything. */
+	while (sc->vsc_sending > 0)
+		pthread_cond_wait(&sc->vsc_idle, &sc->vsc_mtx);
 	vi_reset_dev(&sc->vsc_vs);
-
-	sc->resetting = 0;
-}
-
-/*
- * Called to send a buffer chain out to the tap device
- */
-static void
-pci_vtnet_tap_tx(struct pci_vtnet_softc *sc, struct iovec *iov, int iovcnt,
-		 size_t len)
-{
-	static char pad[60]; /* all zero bytes */
-
-	if (sc->vsc_tapfd == -1)
-		return;
-
-	/*
-	 * If the length is < 60, pad out to that and add the
-	 * extra zero'd segment to the iov. It is guaranteed that
-	 * there is always an extra iov available by the caller.
-	 */
-	if (len < 60) {
-		iov[iovcnt].iov_base = pad;
-		iov[iovcnt].iov_len = 60 - len;
-		iovcnt++;
-	}
-	(void) writev(sc->vsc_tapfd, iov, iovcnt);
-}
-
-/*
- *  Called when there is read activity on the tap file descriptor.
- * Each buffer posted by the guest is assumed to be able to contain
- * an entire ethernet frame + rx header.
- *  MP note: the dummybuf is only used for discarding frames, so there
- * is no need for it to be per-vtnet or locked.
- */
-static uint8_t dummybuf[2048];
-
-static __inline struct iovec *
-rx_iov_trim(struct iovec *iov, int *niov, int tlen)
-{
-	struct iovec *riov;
-
-	/* XXX short-cut: the header has to be in the first segment */
-	if (iov[0].iov_len < (size_t)tlen)
-		return (NULL);
-
-	iov[0].iov_len -= (size_t)tlen;
-	if (iov[0].iov_len == 0) {
-		if (*niov < 2)
-			return (NULL);
-		*niov -= 1;
-		riov = &iov[1];
-	} else {
-		iov[0].iov_base = (void *)((uintptr_t)iov[0].iov_base +
-			(size_t)tlen);
-		riov = &iov[0];
-	}
-
-	return (riov);
+	pthread_cond_signal(&sc->vsc_room);
 }
 
 static void
-pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
+pci_vtnet_write(int fd, struct iovec *iov, int n)
 {
-	struct iovec iov[VTNET_MAXSEGS], *riov;
-	struct vqueue_info *vq;
-	void *vrx;
-	int len, n;
-	uint16_t idx;
-
-	/*
-	 * Should never be called without a valid tap fd
-	 */
-	assert(sc->vsc_tapfd != -1);
-
-	/*
-	 * But, will be called when the rx ring hasn't yet
-	 * been set up or the guest is resetting the device.
-	 */
-	if (!sc->vsc_rx_ready || sc->resetting) {
-		/*
-		 * Drop the packet and try later.
-		 */
-		(void) read(sc->vsc_tapfd, dummybuf, sizeof(dummybuf));
-		return;
+	for (int i = 0; i < 40; i++) {
+		if (writev(fd, iov, n) >= 0 || (errno != ENOBUFS && errno != EAGAIN && errno != EINTR))
+			return;
+		usleep(50);
 	}
+}
 
-	/*
-	 * Check for available rx buffers
-	 */
-	vq = &sc->vsc_queues[VTNET_RXQ];
-	if (!vq_has_descs(vq)) {
-		/*
-		 * Drop the packet and try later.  Interrupt on
-		 * empty, if that's negotiated.
-		 */
-		(void) read(sc->vsc_tapfd, dummybuf, sizeof(dummybuf));
-		vq_endchains(vq, 1);
-		return;
-	}
+/* Sends what the guest has queued. Called with the lock held, which it drops around each write. */
+static void
+pci_vtnet_drain(struct pci_vtnet_softc *sc)
+{
+	static uint8_t pad[FRAME_MIN];
+	struct vqueue_info *vq = &sc->vsc_queues[VTNET_TXQ];
 
-	do {
-		/*
-		 * Get descriptor chain.
-		 */
-		n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
+	while (sc->vsc_fd >= 0 && vq_has_descs(vq)) {
+		struct iovec all[VTNET_MAXSEGS + 1], *iov = all;
+		uint16_t idx;
+		size_t len;
+		int n = vq_getchain(vq, &idx, all, VTNET_MAXSEGS, NULL);
+
 		if (n < 1 || n > VTNET_MAXSEGS) {
 			vq_disable(vq);
 			return;
 		}
-
-		/*
-		 * Get a pointer to the rx header, and use the
-		 * data immediately following it for the packet buffer.
-		 */
-		vrx = iov[0].iov_base;
-		riov = rx_iov_trim(iov, &n, sc->rx_vhdrlen);
-		if (riov == NULL) {
-			vq_disable(vq);
-			return;
+		vq_iov_skip(&iov, &n, pci_vtnet_hdrlen(sc));
+		len = vq_iov_total(iov, n);
+		if (len > 0) {
+			if (len < FRAME_MIN) {
+				iov[n].iov_base = pad;
+				iov[n++].iov_len = FRAME_MIN - len;
+			}
+			sc->vsc_sending++;
+			pthread_mutex_unlock(&sc->vsc_mtx);
+			pci_vtnet_write(sc->vsc_fd, iov, n);
+			pthread_mutex_lock(&sc->vsc_mtx);
+			if (--sc->vsc_sending == 0)
+				pthread_cond_broadcast(&sc->vsc_idle);
 		}
-
-		len = (int) readv(sc->vsc_tapfd, riov, n);
-
-		if (len < 0 && errno == EWOULDBLOCK) {
-			/*
-			 * No more packets, but still some avail ring
-			 * entries.  Interrupt if needed/appropriate.
-			 */
-			vq_retchain(vq);
-			vq_endchains(vq, 0);
-			return;
-		}
-
-		/*
-		 * The only valid field in the rx packet header is the
-		 * number of buffers if merged rx bufs were negotiated.
-		 */
-		memset(vrx, 0, sc->rx_vhdrlen);
-
-		if (sc->rx_merge) {
-			struct virtio_net_rxhdr *vrxh;
-
-			vrxh = vrx;
-			vrxh->vrh_bufs = 1;
-		}
-
-		/*
-		 * Release this chain and handle more chains.
-		 */
-		vq_relchain(vq, idx, (uint32_t)(len + sc->rx_vhdrlen));
-	} while (vq_has_descs(vq));
-
-	/* Interrupt if needed, including for NOTIFY_ON_EMPTY. */
-	vq_endchains(vq, 1);
-}
-
-#if USE_MEVENT
-static void
-pci_vtnet_tap_callback(UNUSED int fd, UNUSED enum ev_type type, void *param)
-{
-	struct pci_vtnet_softc *sc = param;
-
-	pthread_mutex_lock(&sc->rx_mtx);
-	sc->rx_in_progress = 1;
-	pci_vtnet_tap_rx(sc);
-	sc->rx_in_progress = 0;
-	pthread_mutex_unlock(&sc->rx_mtx);
-
-}
-
-#else /* !USE_MEVENT */
-
-static void *
-pci_vtnet_tap_select_func(void *vsc) {
-	struct pci_vtnet_softc *sc;
-	fd_set rfd;
-
-	pthread_setname_np("net:tap:rx");
-
-	sc = vsc;
-
-	assert(sc);
-	assert(sc->vsc_tapfd != -1);
-
-	FD_ZERO(&rfd);
-	FD_SET(sc->vsc_tapfd, &rfd);
-
-	while (1) {
-		if (select((sc->vsc_tapfd + 1), &rfd, NULL, NULL, NULL) == -1) {
-			abort();
-		}
-
-		pthread_mutex_lock(&sc->rx_mtx);
-		sc->rx_in_progress = 1;
-		pci_vtnet_tap_rx(sc);
-		sc->rx_in_progress = 0;
-		pthread_mutex_unlock(&sc->rx_mtx);
+		if (vq_ring_ready(vq))
+			vq_relchain(vq, idx, 0);
 	}
+}
 
+#if UVM_NET_TX_THREAD
+/* A thread of its own, so that the guest's processor goes on while frames are written. */
+static void *
+pci_vtnet_tx_thread(void *vsc)
+{
+	struct pci_vtnet_softc *sc = vsc;
+	struct vqueue_info *vq = &sc->vsc_queues[VTNET_TXQ];
+
+	uvm_device_thread();
+	pthread_mutex_lock(&sc->vsc_mtx);
+	for (;;) {
+		while (sc->vsc_fd < 0 || !vq_has_descs(vq)) {
+			if (vq_ring_ready(vq)) {
+				vq_kick_enable(vq);
+				if (sc->vsc_fd >= 0 && vq_has_descs(vq))
+					break;
+			}
+			pthread_cond_wait(&sc->vsc_kick, &sc->vsc_mtx);
+		}
+		vq_kick_disable(vq);
+		pci_vtnet_drain(sc);
+		if (vq_ring_ready(vq) && vq_endchains_need_intr(vq, 1)) {
+			pthread_mutex_unlock(&sc->vsc_mtx);
+			vq_interrupt(&sc->vsc_vs, vq);
+			pthread_mutex_lock(&sc->vsc_mtx);
+		}
+	}
 	return (NULL);
 }
 #endif
 
 static void
-pci_vtnet_ping_rxq(void *vsc, struct vqueue_info *vq)
+pci_vtnet_ping_txq(void *vsc, UNUSED struct vqueue_info *vq)
 {
 	struct pci_vtnet_softc *sc = vsc;
 
-	/*
-	 * A qnotify means that the rx process can now begin
-	 */
-	if (sc->vsc_rx_ready == 0 && vq_ring_ready(vq)) {
-		sc->vsc_rx_ready = 1;
-		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
-	}
+#if UVM_NET_TX_THREAD
+	pthread_cond_signal(&sc->vsc_kick);
+#else
+	pci_vtnet_drain(sc);
+	if (vq_ring_ready(vq))
+		vq_endchains_locked(vq, 0);
+#endif
+}
+
+static void
+pci_vtnet_ping_rxq(void *vsc, UNUSED struct vqueue_info *vq)
+{
+	struct pci_vtnet_softc *sc = vsc;
+
+	pthread_cond_signal(&sc->vsc_room);
 }
 
 /* The driver of macOS 11 to 15.0 hands over its first receive buffers before DRIVER_OK, without a notify. */
 static void
-pci_vtnet_set_status(void *vsc, uint8_t status)
+pci_vtnet_set_status(void *vsc, UNUSED uint8_t status)
 {
 	struct pci_vtnet_softc *sc = vsc;
 
-	if (status & VTCFG_STATUS_DRIVER_OK)
-		pci_vtnet_ping_rxq(sc, &sc->vsc_queues[VTNET_RXQ]);
+	pthread_cond_signal(&sc->vsc_room);
 }
 
 static void
-pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
+pci_vtnet_connect(struct pci_vtnet_softc *sc)
 {
-	struct iovec iov[VTNET_MAXSEGS + 1];
-	int i, n;
-	size_t plen, tlen;
-	uint16_t idx;
+	int fd;
 
-	/*
-	 * Obtain chain of descriptors.  The first one is
-	 * really the header descriptor, so we need to sum
-	 * up two lengths: packet length and transfer length.
-	 */
-	n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
-	if (n < 1 || n > VTNET_MAXSEGS) {
-		vq_disable(vq);
-		return;
+	for (int i = 0; (fd = net_unixgram_try(sc->vsc_server)) < 0; i++)
+		usleep(i < 5000 ? 1000 : 100000);
+	fcntl(fd, F_SETFL, O_NONBLOCK);
+	pthread_mutex_lock(&sc->vsc_mtx);
+	sc->vsc_fd = fd;
+	pthread_cond_signal(&sc->vsc_kick);
+#if !UVM_NET_TX_THREAD
+	if (vq_ring_ready(&sc->vsc_queues[VTNET_TXQ])) {
+		pci_vtnet_drain(sc);
+		if (vq_ring_ready(&sc->vsc_queues[VTNET_TXQ]) && vq_endchains_need_intr(&sc->vsc_queues[VTNET_TXQ], 0)) {
+			pthread_mutex_unlock(&sc->vsc_mtx);
+			vq_interrupt(&sc->vsc_vs, &sc->vsc_queues[VTNET_TXQ]);
+			return;
+		}
 	}
-	plen = 0;
-	tlen = iov[0].iov_len;
-	for (i = 1; i < n; i++) {
-		plen += iov[i].iov_len;
-		tlen += iov[i].iov_len;
-	}
-
-	DPRINTF(("virtio: packet send, %zu bytes, %d segs\n\r", plen, n));
-	pci_vtnet_tap_tx(sc, &iov[1], n - 1, plen);
-
-	/* chain is processed, release it and set tlen */
-	vq_relchain(vq, idx, (uint32_t)tlen);
+#endif
+	pthread_mutex_unlock(&sc->vsc_mtx);
 }
 
-static void
-pci_vtnet_ping_txq(void *vsc, struct vqueue_info *vq)
-{
-	struct pci_vtnet_softc *sc = vsc;
-
-	/*
-	 * Any ring entries to process?
-	 */
-	if (!vq_has_descs(vq))
-		return;
-
-	/* Signal the tx thread for processing */
-	pthread_mutex_lock(&sc->tx_mtx);
-	vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
-	if (sc->tx_in_progress == 0)
-		pthread_cond_signal(&sc->tx_cond);
-	pthread_mutex_unlock(&sc->tx_mtx);
-}
-
-/*
- * Thread which will handle processing of TX desc
- */
 static void *
-pci_vtnet_tx_thread(void *param)
+pci_vtnet_rx_thread(void *vsc)
 {
-	struct pci_vtnet_softc *sc = param;
-	struct vqueue_info *vq;
-	int error;
+	struct pci_vtnet_softc *sc = vsc;
+	struct vqueue_info *vq = &sc->vsc_queues[VTNET_RXQ];
+	uint8_t unwanted[FRAME_MAX];
 
-	pthread_setname_np("net:tap:tx");
-
-	vq = &sc->vsc_queues[VTNET_TXQ];
-
-	/*
-	 * Let us wait till the tx queue pointers get initialised &
-	 * first tx signaled
-	 */
-	pthread_mutex_lock(&sc->tx_mtx);
-	error = pthread_cond_wait(&sc->tx_cond, &sc->tx_mtx);
-	assert(error == 0);
-
+#ifdef __APPLE__
+	pthread_setname_np("net:rx");
+#endif
+	uvm_device_thread();
+	if (sc->vsc_fd < 0)
+		pci_vtnet_connect(sc);
 	for (;;) {
-		/* note - tx mutex is locked here */
-		while (sc->resetting || !vq_has_descs(vq)) {
-			if (vq_ring_ready(vq))
-				vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
-			mb();
-			if (!sc->resetting && vq_has_descs(vq))
+		struct pollfd p = { .fd = sc->vsc_fd, .events = POLLIN };
+		bool interrupt = false;
+
+		if (poll(&p, 1, -1) < 0 && errno != EINTR)
+			break;
+		pthread_mutex_lock(&sc->vsc_mtx);
+		for (;;) {
+			struct iovec all[VTNET_MAXSEGS], *iov = all;
+			uint8_t header[12] = { 0 };
+			size_t hdrlen;
+			uint16_t idx;
+			ssize_t got;
+			int n;
+
+			if (!vq_ring_ready(vq) || !(sc->vsc_vs.vs_status & VTCFG_STATUS_DRIVER_OK)) {
+				if (read(sc->vsc_fd, unwanted, sizeof(unwanted)) < 0)
+					break;
+				continue;
+			}
+			if (!vq_has_descs(vq)) {
+				vq_kick_enable(vq);
+				if (vq_has_descs(vq))
+					continue;
+				if (vq_endchains_need_intr(vq, 1)) {
+					interrupt = true;
+					break;
+				}
+				pthread_cond_wait(&sc->vsc_room, &sc->vsc_mtx);
+				continue;
+			}
+			vq_kick_disable(vq);
+			hdrlen = pci_vtnet_hdrlen(sc);
+			n = vq_getchain(vq, &idx, all, VTNET_MAXSEGS, NULL);
+			if (n < 1 || n > VTNET_MAXSEGS || vq_iov_total(all, n) <= hdrlen) {
+				vq_disable(vq);
 				break;
-
-			sc->tx_in_progress = 0;
-			error = pthread_cond_wait(&sc->tx_cond, &sc->tx_mtx);
-			assert(error == 0);
+			}
+			if (hdrlen == 12)
+				header[10] = 1;	/* the number of buffers */
+			vq_iov_write(all, header, hdrlen);
+			vq_iov_skip(&iov, &n, hdrlen);
+			got = readv(sc->vsc_fd, iov, n);
+			if (got <= 0) {
+				vq_retchain(vq);
+				break;
+			}
+			vq_relchain(vq, idx, (uint32_t)(hdrlen + (size_t)got));
 		}
-		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
-		sc->tx_in_progress = 1;
-		pthread_mutex_unlock(&sc->tx_mtx);
-
-		do {
-			/*
-			 * Run through entries, placing them into
-			 * iovecs and sending when an end-of-packet
-			 * is found
-			 */
-			pci_vtnet_proctx(sc, vq);
-		} while (vq_has_descs(vq));
-
-		/*
-		 * Generate an interrupt if needed.
-		 */
-		vq_endchains(vq, 1);
-
-		pthread_mutex_lock(&sc->tx_mtx);
+		if (!interrupt && vq_ring_ready(vq))
+			interrupt = vq_endchains_need_intr(vq, 0);
+		pthread_mutex_unlock(&sc->vsc_mtx);
+		if (interrupt)
+			vq_interrupt(&sc->vsc_vs, vq);
 	}
+	return (NULL);
 }
-
-#ifdef notyet
-static void
-pci_vtnet_ping_ctlq(void *vsc, struct vqueue_info *vq)
-{
-
-	DPRINTF(("vtnet: control qnotify!\n\r"));
-}
-#endif
 
 static int
-pci_vtnet_parsemac(char *mac_str, uint8_t *mac_addr)
+pci_vtnet_cfgread(void *vsc, int offset, int size, uint32_t *retval)
 {
-        struct ether_addr *ea;
-        char *tmpstr;
-        char zero_addr[ETHER_ADDR_LEN] = { 0, 0, 0, 0, 0, 0 };
+	struct pci_vtnet_softc *sc = vsc;
 
-        tmpstr = strsep(&mac_str,"=");
-
-        if ((mac_str != NULL) && (!strcmp(tmpstr,"mac"))) {
-                ea = ether_aton(mac_str);
-
-                if (ea == NULL || ETHER_IS_MULTICAST(ea->octet) ||
-                    memcmp(ea->octet, zero_addr, ETHER_ADDR_LEN) == 0) {
-			fprintf(stderr, "Invalid MAC %s\n", mac_str);
-                        return (EINVAL);
-                } else
-                        memcpy(mac_addr, ea->octet, ETHER_ADDR_LEN);
-        }
-
-        return (0);
-}
-
-
-static int
-pci_vtnet_init(struct pci_devinst *pi, char *opts)
-{
-	MD5_CTX mdctx;
-	unsigned char digest[16];
-	char nstr[80];
-	struct pci_vtnet_softc *sc;
-	char *devname;
-	char *vtopts;
-	int mac_provided;
-#if !USE_MEVENT
-	pthread_t sthrd;
-#endif
-
-	sc = calloc(1, sizeof(struct pci_vtnet_softc));
-
-	pthread_mutex_init(&sc->vsc_mtx, NULL);
-
-	vi_softc_linkup(&sc->vsc_vs, &vtnet_vi_consts, sc, pi, sc->vsc_queues);
-	sc->vsc_vs.vs_mtx = &sc->vsc_mtx;
-
-	sc->vsc_queues[VTNET_RXQ].vq_qsize = VTNET_RINGSZ;
-	sc->vsc_queues[VTNET_RXQ].vq_notify = pci_vtnet_ping_rxq;
-	sc->vsc_queues[VTNET_TXQ].vq_qsize = VTNET_RINGSZ;
-	sc->vsc_queues[VTNET_TXQ].vq_notify = pci_vtnet_ping_txq;
-#ifdef notyet
-	sc->vsc_queues[VTNET_CTLQ].vq_qsize = VTNET_RINGSZ;
-        sc->vsc_queues[VTNET_CTLQ].vq_notify = pci_vtnet_ping_ctlq;
-#endif
-
-	/*
-	 * Attempt to open the tap device and read the MAC address
-	 * if specified
-	 */
-	mac_provided = 0;
-	sc->vsc_tapfd = -1;
-	if (opts != NULL) {
-		char tbuf[80];
-		int err;
-
-		devname = vtopts = strdup(opts);
-		(void) strsep(&vtopts, ",");
-
-		if (vtopts != NULL) {
-			err = pci_vtnet_parsemac(vtopts, sc->vsc_config.mac);
-			if (err != 0) {
-				free(devname);
-				return (err);
-			}
-			mac_provided = 1;
-		}
-
-		strcpy(tbuf, "/dev/");
-		strlcat(tbuf, devname, sizeof(tbuf));
-
-		if (strncmp(devname, "unixgram=", 9) == 0)
-			sc->vsc_tapfd = net_unixgram_open(devname + 9);
-		else
-			sc->vsc_tapfd = open(tbuf, O_RDWR);
-		free(devname);
-		if (sc->vsc_tapfd == -1) {
-			WPRINTF(("open of tap device %s failed\n", tbuf));
-		} else {
-			/*
-			 * Set non-blocking and register for read
-			 * notifications with the event loop
-			 */
-			int opt = 1;
-			if (ioctl(sc->vsc_tapfd, FIONBIO, &opt) < 0) {
-				WPRINTF(("tap device O_NONBLOCK failed\n"));
-				close(sc->vsc_tapfd);
-				sc->vsc_tapfd = -1;
-			}
-
-#if USE_MEVENT
-			sc->vsc_mevp = mevent_add(sc->vsc_tapfd,
-						  EVF_READ,
-						  pci_vtnet_tap_callback,
-						  sc);
-			if (sc->vsc_mevp == NULL) {
-				WPRINTF(("Could not register event\n"));
-				close(sc->vsc_tapfd);
-				sc->vsc_tapfd = -1;
-			}
-
-#else /* !USE_MEVENT */
-			if (pthread_create(&sthrd, NULL, pci_vtnet_tap_select_func, sc)) {
-				WPRINTF(("Could not create tap receive thread\n"));
-				close(sc->vsc_tapfd);
-				sc->vsc_tapfd = -1;
-			}
-#endif
-		}
-	}
-
-	/*
-	 * The default MAC address is the standard NetApp OUI of 00-a0-98,
-	 * followed by an MD5 of the PCI slot/func number and dev name
-	 */
-	if (!mac_provided) {
-		snprintf(nstr, sizeof(nstr), "%d-%d-%s", pi->pi_slot,
-		    pi->pi_func, vmname);
-
-		MD5Init(&mdctx);
-		MD5Update(&mdctx, nstr, (unsigned int)strlen(nstr));
-		MD5Final(digest, &mdctx);
-
-		sc->vsc_config.mac[0] = 0x00;
-		sc->vsc_config.mac[1] = 0xa0;
-		sc->vsc_config.mac[2] = 0x98;
-		sc->vsc_config.mac[3] = digest[0];
-		sc->vsc_config.mac[4] = digest[1];
-		sc->vsc_config.mac[5] = digest[2];
-	}
-
-	/* initialize config space */
-	pci_set_cfgdata16(pi, PCIR_DEVICE, VIRTIO_DEV_NET);
-	pci_set_cfgdata16(pi, PCIR_VENDOR, VIRTIO_VENDOR);
-	pci_set_cfgdata8(pi, PCIR_CLASS, PCIC_NETWORK);
-	pci_set_cfgdata16(pi, PCIR_SUBDEV_0, VIRTIO_TYPE_NET);
-	pci_set_cfgdata16(pi, PCIR_SUBVEND_0, VIRTIO_VENDOR);
-
-	/* Link is up if we managed to open tap device. */
-	sc->vsc_config.status = (opts == NULL || sc->vsc_tapfd >= 0);
-
-	/* use BAR 1 to map MSI-X table and PBA, if we're using MSI-X */
-	if (vi_intr_init(&sc->vsc_vs, 1, fbsdrun_virtio_msix()))
-		return (1);
-
-	/* use BAR 0 to map config regs in IO space */
-	vi_set_io_bar(&sc->vsc_vs, 0);
-
-	sc->resetting = 0;
-
-	sc->rx_merge = 1;
-	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
-	sc->rx_in_progress = 0;
-	pthread_mutex_init(&sc->rx_mtx, NULL);
-
-	/*
-	 * Initialize tx semaphore & spawn TX processing thread.
-	 * As of now, only one thread for TX desc processing is
-	 * spawned.
-	 */
-	sc->tx_in_progress = 0;
-	pthread_mutex_init(&sc->tx_mtx, NULL);
-	pthread_cond_init(&sc->tx_cond, NULL);
-	pthread_create(&sc->tx_tid, NULL, pci_vtnet_tx_thread, (void *)sc);
+	memcpy(retval, (uint8_t *)&sc->vsc_config + offset, size);
 	return (0);
 }
 
@@ -758,45 +342,112 @@ static int
 pci_vtnet_cfgwrite(void *vsc, int offset, int size, uint32_t value)
 {
 	struct pci_vtnet_softc *sc = vsc;
-	void *ptr;
 
-	if (offset + size <= 6) {
-		/*
-		 * The driver is allowed to change the MAC address
-		 */
-		ptr = &sc->vsc_config.mac[offset];
-		memcpy(ptr, &value, size);
-	} else {
-		/* silently ignore other writes */
-		DPRINTF(("vtnet: write to readonly reg %d\n\r", offset));
-	}
-
+	/* The driver is allowed to change the MAC address. */
+	if (offset + size <= 6)
+		memcpy(&sc->vsc_config.mac[offset], &value, size);
 	return (0);
 }
 
+/*
+ * A card on FD, or with FD -1 on the switch at SERVER, which is awaited unless it is NULL: the card then has no link.
+ * 0, or 1 when it can't be made.
+ */
+int
+pci_vtnet_start(struct pci_devinst *pi, int fd, const char *server, const uint8_t mac[6])
+{
+	struct pci_vtnet_softc *sc = calloc(1, sizeof(struct pci_vtnet_softc));
+	pthread_t rx, tx;
+
+	if (sc == NULL)
+		return (1);
+	pthread_mutex_init(&sc->vsc_mtx, NULL);
+	pthread_cond_init(&sc->vsc_room, NULL);
+	pthread_cond_init(&sc->vsc_kick, NULL);
+	pthread_cond_init(&sc->vsc_idle, NULL);
+	vi_softc_linkup(&sc->vsc_vs, &vtnet_vi_consts, sc, pi, sc->vsc_queues);
+	sc->vsc_vs.vs_mtx = &sc->vsc_mtx;
+	sc->vsc_queues[VTNET_RXQ].vq_qsize = VTNET_RINGSZ;
+	sc->vsc_queues[VTNET_RXQ].vq_notify = pci_vtnet_ping_rxq;
+	sc->vsc_queues[VTNET_TXQ].vq_qsize = VTNET_RINGSZ;
+	sc->vsc_queues[VTNET_TXQ].vq_notify = pci_vtnet_ping_txq;
+
+	sc->vsc_fd = fd;
+	sc->vsc_server = server != NULL ? strdup(server) : NULL;
+	if (fd >= 0)
+		fcntl(fd, F_SETFL, O_NONBLOCK);
+	memcpy(sc->vsc_config.mac, mac, 6);
+	sc->vsc_config.status = fd >= 0 || server != NULL;
+
+	pci_set_cfgdata16(pi, PCIR_DEVICE, VIRTIO_DEV_NET);
+	pci_set_cfgdata16(pi, PCIR_VENDOR, VIRTIO_VENDOR);
+	pci_set_cfgdata8(pi, PCIR_CLASS, PCIC_NETWORK);
+	pci_set_cfgdata16(pi, PCIR_SUBDEV_0, VIRTIO_TYPE_NET);
+	pci_set_cfgdata16(pi, PCIR_SUBVEND_0, VIRTIO_VENDOR);
+
+	/* use BAR 1 to map MSI-X table and PBA, if we're using MSI-X */
+	if (vi_intr_init(&sc->vsc_vs, 1, fbsdrun_virtio_msix()))
+		return (1);
+	/* use BAR 0 to map config regs in IO space */
+	vi_set_io_bar(&sc->vsc_vs, 0);
+
+	if ((sc->vsc_config.status && pthread_create(&rx, NULL, pci_vtnet_rx_thread, sc) != 0))
+		return (1);
+#if UVM_NET_TX_THREAD
+	if (pthread_create(&tx, NULL, pci_vtnet_tx_thread, sc) != 0)
+		return (1);
+#else
+	(void)tx;
+#endif
+	return (0);
+}
+
+/* virtio-tap,NAME[,mac=ADDRESS] for /dev/NAME, or virtio-tap,unixgram=SERVER[,mac=ADDRESS] */
 static int
-pci_vtnet_cfgread(void *vsc, int offset, int size, uint32_t *retval)
+pci_vtnet_init(struct pci_devinst *pi, char *opts)
 {
-	struct pci_vtnet_softc *sc = vsc;
-	void *ptr;
+	uint8_t mac[6], digest[16];
+	char *copy, *rest, *name;
+	int fd = -1, ret;
+	MD5_CTX mdctx;
+	char seed[80];
 
-	ptr = (uint8_t *)&sc->vsc_config + offset;
-	memcpy(retval, ptr, size);
-	return (0);
-}
+	/* The default address is NetApp's 00-a0-98, followed by a hash of the slot and the VM's name. */
+	snprintf(seed, sizeof(seed), "%d-%d-%s", pi->pi_slot, pi->pi_func, uvm_vm_name());
+	MD5Init(&mdctx);
+	MD5Update(&mdctx, seed, (unsigned int)strlen(seed));
+	MD5Final(digest, &mdctx);
+	memcpy(mac, (const uint8_t[]){ 0x00, 0xa0, 0x98, digest[0], digest[1], digest[2] }, 6);
 
-static void
-pci_vtnet_neg_features(void *vsc, uint64_t negotiated_features)
-{
-	struct pci_vtnet_softc *sc = vsc;
+	if (opts == NULL || (copy = rest = strdup(opts)) == NULL)
+		return (1);
+	name = strsep(&rest, ",");
+	if (rest != NULL && strncmp(rest, "mac=", 4) == 0) {
+		uint8_t given[6];
+		char after;
+		static const uint8_t zero[6];
 
-	sc->vsc_features = negotiated_features;
+		if (sscanf(rest + 4, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx%c", &given[0], &given[1], &given[2], &given[3],
+		    &given[4], &given[5], &after) != 6 || (given[0] & 0x01) || memcmp(given, zero, 6) == 0) {
+			fprintf(stderr, "Invalid MAC %s\n", rest + 4);
+			free(copy);
+			return (1);
+		}
+		memcpy(mac, given, 6);
+	}
+	if (strncmp(name, "unixgram=", 9) == 0) {
+		fd = net_unixgram_open(name + 9);
+	} else {
+		char path[80];
 
-	sc->rx_merge = (sc->vsc_features & VIRTIO_NET_F_MRG_RXBUF) != 0;
-	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
-	/* non-merge rx header is 2 bytes shorter */
-	if (!sc->rx_merge)
-		sc->rx_vhdrlen -= 2;
+		snprintf(path, sizeof(path), "/dev/%s", name);
+		fd = open(path, O_RDWR);
+	}
+	if (fd < 0)
+		printf("open of tap device %s failed\n", name);
+	ret = pci_vtnet_start(pi, fd, NULL, mac);
+	free(copy);
+	return (ret);
 }
 
 static struct pci_devemu pci_de_vnet_tap = {

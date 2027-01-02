@@ -13,20 +13,18 @@
 #include <unistd.h>
 #include <xhyve/net_unixgram.h>
 
-int net_unixgram_open(const char *server)
+int net_unixgram_try(const char *server)
 {
 	struct sockaddr_un me = { .sun_family = AF_UNIX }, them = { .sun_family = AF_UNIX };
 	int fd, size;
 
 	if (snprintf(them.sun_path, sizeof them.sun_path, "%s", server) >= (int) sizeof them.sun_path ||
 	    snprintf(me.sun_path, sizeof me.sun_path, "%s.vm", server) >= (int) sizeof me.sun_path) {
-		fprintf(stderr, "uvm-vmm: network socket path too long: %s\n", server);
+		errno = ENAMETOOLONG;
 		return -1;
 	}
-	if ((fd = socket(AF_UNIX, SOCK_DGRAM, 0)) < 0) {
-		fprintf(stderr, "uvm-vmm: network socket: %s\n", strerror(errno));
+	if ((fd = socket(AF_UNIX, SOCK_DGRAM, 0)) < 0)
 		return -1;
-	}
 	unlink(me.sun_path);
 	size = 1 << 20;
 	setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &size, sizeof size);
@@ -34,11 +32,21 @@ int net_unixgram_open(const char *server)
 	setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &size, sizeof size);
 	if (bind(fd, (struct sockaddr *) &me, sizeof me) < 0 || connect(fd, (struct sockaddr *) &them, sizeof them) < 0 ||
 	    send(fd, "VFKT", 4, 0) != 4) {
-		fprintf(stderr, "uvm-vmm: network switch at %s: %s\n", server, strerror(errno));
+		size = errno;
 		close(fd);
 		unlink(me.sun_path);
+		errno = size;
 		return -1;
 	}
 	fcntl(fd, F_SETFD, FD_CLOEXEC);
+	return fd;
+}
+
+int net_unixgram_open(const char *server)
+{
+	int fd = net_unixgram_try(server);
+
+	if (fd < 0)
+		fprintf(stderr, "uvm-vmm: network switch at %s: %s\n", server, strerror(errno));
 	return fd;
 }
