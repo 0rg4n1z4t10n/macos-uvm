@@ -4,17 +4,24 @@ Written on 2 January 2027 for the owner, to read before merging the branch into 
 
 ## 1. What the branch does
 
-Intel and Apple silicon share much more code. "No duplicated code" is **not** reached (section 5). By a detector that
-looks for runs of 8 identical lines, repeated code lines fell from 7,168 to 2,045.
+Intel and Apple silicon share their guest, their virtio devices and the code under them. "No duplicated code" is
+**not** reached (section 5). By a detector that looks for runs of 8 identical lines, repeated code lines fell from
+7,168 to 1,331, most of them repeats within one file or in numbered experiment scripts.
 
 | Now shared | Where |
 |---|---|
 | The guest's first process, agent and `hostfs`; the pinned old copy and its 18 patches are gone | `vmm/guest`, `vmm/hostbase` |
 | Virtqueues, one transport for each target beside them | `vmm/hv/src/lib/virtio_ring.c`, `virtio.c`, `../modern/virtio_modern.c` |
-| The vsock device and its tests | `vmm/hv/src/lib/pci_virtio_sock.c`, `vmm/hv/tests` |
+| The virtio disk, with its block files | `vmm/hv/src/lib/pci_virtio_block.c`, `block_if.c` |
+| The virtio network card, for tap, `unixgram` and `vmnet` | `vmm/hv/src/lib/pci_virtio_net.c`, `pci_virtio_net_vmnet.c` |
+| The vsock device and its tests; the device tests' queue driver | `vmm/hv/src/lib/pci_virtio_sock.c`, `vmm/hv/tests` |
 | What `uvm-start` promises `uvm` | `vmm/tools/uvm-start-contract.h` |
-| The control socket server of the four backends | `ControlSocket` in `Sources/UVMCore/AgentClient.swift` |
+| The control socket server of the four backends, and the image builders' common steps | `Sources/UVMCore` |
 | SHA-256 | `vmm/guest/sha256.h`, `arm64-boot-test/src/sha.h` |
+
+Apple silicon's PCI host and devices moved from `arm64-boot-test/pci` to `vmm/hv/src/modern`, their tests to
+`vmm/hv/tests/modern`. What each target does differently in a shared device is in its `xhyve/uvm_target.h`: threads,
+queue sizes, features.
 
 ## 2. Before merging
 
@@ -24,33 +31,59 @@ looks for runs of 8 identical lines, repeated code lines fell from 7,168 to 2,04
    silicon's programs can't make `arm64e` and takes a prebuilt `uvm-init`, kept under a checksum of its sources. The
    sources changed, so without this the Linux build of the release fails. The workflow runs only on a push to
    `claude/apple-silicon-boot-wmwqgu`.
-2. **Run the CI jobs that boot Intel VMs.** This Mac can't, so no Intel VM was started.
+2. **Run the CI jobs that boot Intel VMs, macOS ones above all.** Only Linux was booted on the Intel VMM here (below),
+   and no Intel macOS.
 
 ### Behaviour that changed
 
+Both targets' guest:
+
 - Apple silicon's guest is now the newer one of `vmm/`.
-- Apple silicon's vsock serves a new connection first, as Intel's did.
-- `hostfs` leaves out files that their mode allows to read but that don't open, on both targets.
-- `hostfs` has two new list lines, `protected folders` and `system none`. Only Apple silicon uses them.
-- Apple silicon's disks are made with one reader (`HOSTFS_WALKERS=1`); 32 took about a second longer there.
-- The guest's DNS opens its listener anew if `accept` keeps failing, on both targets.
-- The guest understands `mount` and `libraries` in a layer's `uvm-layer.json`, on both targets.
+- The guest's DNS opens its listener anew if `accept` keeps failing.
+- The guest understands `mount` and `libraries` in a layer's `uvm-layer.json`.
+- `hostfs` leaves out files that their mode allows to read but that don't open, and has two new list lines,
+  `protected folders` and `system none`, which only Apple silicon uses.
+
+Disk:
+
+- Apple silicon's disks now offer discard, and their files are locked: a second VM can't open a disk that one writes.
+- The serial number of Apple silicon's disks is `BHYVE-…`, as on Intel, no longer `uvm-N`.
+- Intel reports the bytes that a read wrote, not 1.
+- A new `writes=` file has its last bytes written early, as a new disk copy does.
+- `UVM_DISK_AT_ONCE=BYTES` is now `UVM_VMM_READ_NOW=KB`.
+
+Network:
+
+- Intel holds a frame until the guest has room for it; it dropped it before.
+- A virtio 1.0 driver gets the 12-byte header on Intel too.
+- `vmnet` is now a backend of the same card. Its interfaces are stopped at exit for the e1000 card too.
+
+Apple silicon's vsock serves a new connection first, as Intel's did. Its disks are made with one reader
+(`HOSTFS_WALKERS=1`); 32 took about a second longer there.
 
 ### Checked
 
 - Twelve suites passed: Swift on macOS and Linux, the runner, the Intel VMM's build and device tests, Apple silicon's
-  build, app, PCI and unit tests, the fuzz corpus, the repository check and the Python tests.
+  build, app, device and unit tests (thread sanitizer included), the fuzz corpus, the repository check and the Python
+  tests. The Intel VMM's Linux KVM build compiles, and `reuse lint` is clean.
 - Left out under x86 emulation, on `master` too: the `chips` and `insn` tests and the Intel VMM's thread sanitizer.
-- `recovery:arm64` VMs behaved as with `master`: run, exec, cp, stop, start, restart, kept writes.
-- `uvm run --rm`, 40 starts of each in turns: median 283 ms, 281 ms with `master`.
-- uvm Preview opened Terminal and Disk Utility, with repeat starts as quick as `master`'s.
+- **Intel VMM, booted:** its engine for ARM hosts runs it on Apple silicon. A Linux guest passed the same checks as
+  with `master` (disk with `writes=`, AHCI, vsock, shared folders, published ports, network through gvproxy): 34
+  passed. `net-github` and `net-runner` fail, on `master` too.
+- **Apple silicon:** `recovery:arm64` VMs behaved as with `master`: run, exec, cp, stop, start, restart, kept writes,
+  and a network with DHCP, downloads and an upload.
+- `uvm run --rm`, 60 starts of each in turns: median 291 ms, 290 ms with `master`.
+- uvm Preview opened Terminal and Disk Utility as quickly as `master`'s: three cold starts of Terminal in turns had
+  medians of 14.04 s and 14.05 s.
+- The VMM's own test kernel (`vmm/kvm/testkernel`) on the Intel VMM: the same results as with `master`.
 
 ### Not checked
 
-- Intel VMs, as above.
+- Intel macOS guests, and VT-x: the engine used here replaces the processor, so `vmx.c` never ran.
+- `vmnet` on a real Mac. Its test runs against a fake `vmnet` on Linux.
 - All of macOS, and macOS 11, in uvm Preview.
-- The Virtualization.framework and QEMU backends, whose control socket code changed.
-- The Linux-based build of Apple silicon's parts.
+- The Virtualization.framework and QEMU backends, whose control socket and build code changed.
+- The Linux-based build of Apple silicon's parts, and the workflows.
 - An installable package: `scripts/package.sh` fails on this Mac (macOS 26.7.2, Xcode 27.3) on `master` too, first at
   `lipo -verify_arch` with two architectures, and with that worked around, at the same signature errors.
 
@@ -135,11 +168,13 @@ Treat these as leads.
 
 | What | Why it was left |
 |---|---|
-| Disk builders: `base.m` (Apple silicon), `mkbase.sh` with `base-spec.sh` (Intel) | A larger rewrite; Intel can't be tried here |
-| Apple downloads in the CLI, uvm Preview and the Intel guests' tools, and three tables of releases | A larger rewrite |
-| Disk, network and PCI devices of the two VMMs | Made differently, and a merge risks the start time |
-| Intel's two network devices, about 230 lines in common | Intel can't be tried here |
-| The folder name `arm64-boot-test/`, which is Apple silicon's product | About 160 references, many in workflows that can't be run here. It removes no duplication |
+| Disk builders: `base.m` (Apple silicon), `mkbase.sh` with `base-spec.sh` (Intel) | They make different systems. A rewrite that needs Intel macOS to try |
+| Apple downloads in the CLI, uvm Preview and the Intel guests' tools | Apple serves each set of releases by another protocol |
+| Three tables of releases | They list different releases; one format would take new generators and readers |
+| The PCI host: `pci_emul.c` (Intel), `modern/pci.c` (Apple silicon) | Different hardware: legacy x86 and ECAM |
+| The two virtio transports, `virtio.c` and `virtio_modern.c` | Different versions of virtio; macOS on Intel needs the old one |
+| Two programs called `uvm-start` (C for Intel, Objective-C for Apple silicon) | They share the contract; what they do to start a VM differs |
+| The rest of `arm64-boot-test/` beside `vmm/` | Apple silicon's loader, app and research tools; moving them removes no duplication |
 | Numbered experiment scripts, many of them alike | Kept as research history; deleting them is the owner's choice |
 
 Also as before: Apple silicon's VMM supports neither `-v` nor `-p`.
