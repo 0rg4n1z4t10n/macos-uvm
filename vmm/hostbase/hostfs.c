@@ -383,93 +383,11 @@ static void sha_begin(sha *s) { CC_SHA256_Init(s); }
 static void sha_add(sha *s, const uint8_t *data, size_t len) { CC_SHA256_Update(s, data, (CC_LONG)len); }
 static void sha_end(sha *s, uint8_t hash[32]) { CC_SHA256_Final(hash, s); }
 #else
-typedef struct {
-	uint32_t h[8];
-	uint64_t len;
-	uint8_t block[64];
-} sha;
-
-static uint32_t sha_k[64], sha_first[8];
-
-/* The first 32 bits of the fractions of the primes' cube and square roots. */
-__attribute__((constructor)) static void sha_constants(void)
-{
-	for (uint32_t n = 0, p = 2; n < 64; p++) {
-		bool prime = true;
-		for (uint32_t d = 2; d * d <= p; d++)
-			prime &= p % d != 0;
-		if (!prime)
-			continue;
-		for (int root = 3; root >= 2; root--) {
-			unsigned __int128 low = 0, high = (unsigned __int128)1 << 40;
-			while (high - low > 1) {
-				unsigned __int128 mid = (low + high) / 2;
-				bool under = root == 3 ? mid * mid <= (((unsigned __int128)p << 96) - 1) / mid : mid * mid <= (unsigned __int128)p << 64;
-				*(under ? &low : &high) = mid;
-			}
-			if (root == 3)
-				sha_k[n] = (uint32_t)low;
-			else if (n < 8)
-				sha_first[n] = (uint32_t)low;
-		}
-		n++;
-	}
-}
-
-static void sha_block(uint32_t h[8], const uint8_t *block)
-{
-	uint32_t w[64], v[8];
-	for (int i = 0; i < 16; i++)
-		w[i] = (uint32_t)block[4 * i] << 24 | (uint32_t)block[4 * i + 1] << 16 | (uint32_t)block[4 * i + 2] << 8 | block[4 * i + 3];
-#define ROR(x, n) ((x) >> (n) | (x) << (32 - (n)))
-	for (int i = 16; i < 64; i++)
-		w[i] = w[i - 16] + w[i - 7] + (ROR(w[i - 15], 7) ^ ROR(w[i - 15], 18) ^ w[i - 15] >> 3) +
-		    (ROR(w[i - 2], 17) ^ ROR(w[i - 2], 19) ^ w[i - 2] >> 10);
-	memcpy(v, h, sizeof v);
-	for (int i = 0; i < 64; i++) {
-		uint32_t a = v[7] + (ROR(v[4], 6) ^ ROR(v[4], 11) ^ ROR(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + sha_k[i] + w[i];
-		uint32_t b = (ROR(v[0], 2) ^ ROR(v[0], 13) ^ ROR(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]));
-		memmove(v + 1, v, 7 * sizeof *v);
-		v[4] += a;
-		v[0] = a + b;
-	}
-	for (int i = 0; i < 8; i++)
-		h[i] += v[i];
-}
-
-static void sha_begin(sha *s)
-{
-	*s = (sha){0};
-	memcpy(s->h, sha_first, sizeof s->h);
-}
-
-static void sha_add(sha *s, const uint8_t *data, size_t len)
-{
-	for (size_t n; len; data += n, len -= n, s->len += n) {
-		size_t have = s->len % 64;
-		if (!have && len >= 64) {
-			sha_block(s->h, data);
-			n = 64;
-			continue;
-		}
-		n = len < 64 - have ? len : 64 - have;
-		memcpy(s->block + have, data, n);
-		if (have + n == 64)
-			sha_block(s->h, s->block);
-	}
-}
-
-static void sha_end(sha *s, uint8_t hash[32])
-{
-	uint64_t bits = s->len * 8;
-	uint8_t end[72] = {0x80};
-	size_t pad = 1 + (119 - s->len % 64) % 64;
-	for (int i = 0; i < 8; i++)
-		end[pad + (size_t)i] = (uint8_t)(bits >> (56 - 8 * i));
-	sha_add(s, end, pad + 8);
-	for (int i = 0; i < 32; i++)
-		hash[i] = (uint8_t)(s->h[i / 4] >> (24 - 8 * (i % 4)));
-}
+#include "../guest/sha256.h"
+typedef sha256_state sha;
+static void sha_begin(sha *s) { sha256_begin(s); }
+static void sha_add(sha *s, const uint8_t *data, size_t len) { sha256_add(s, data, len); }
+static void sha_end(sha *s, uint8_t hash[32]) { sha256_end(s, hash); }
 #endif
 
 static void sha256(const uint8_t *data, size_t len, uint8_t out_hash[32])
