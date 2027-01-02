@@ -12,13 +12,14 @@
 
 uint8_t *vm_ram;
 static size_t ram_used = 1 << 20;
-static uint8_t table[65521 * 2];
+
+#define GUEST_ADDR(a) (a)
+#define GUEST_NOTIFY(q) do { STAT_ADD((q)->dev->notifies, 1); vio_write((q)->dev, VTCFG_R_QNOTIFY, 2, (uint32_t)(q)->num); } while (0)
+#include "guest_queue.inc"
 
 static void
 vm_init(void)
 {
-	uint32_t x = 12345;
-
 	if (vm_ram != NULL)
 		return;
 	/* Nothing is mapped right after it. */
@@ -26,10 +27,7 @@ vm_init(void)
 		      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	CHECK(vm_ram != MAP_FAILED);
 	CHECK(mprotect(vm_ram, RAM_SIZE, PROT_READ | PROT_WRITE) == 0);
-	for (int i = 0; i < 65521; i++) {
-		x ^= x << 13; x ^= x >> 17; x ^= x << 5;
-		table[i] = table[i + 65521] = (uint8_t)x;
-	}
+	pattern_init();
 }
 
 void *
@@ -266,108 +264,6 @@ gvq_setup(struct gvq *q, struct vm_dev *d, int num)
 		vio_write(d, VTCFG_R_QVEC, 2, (uint32_t)num);
 }
 
-bool
-gvq_add(struct gvq *q, const struct gseg *seg, int n, void *token)
-{
-	uint16_t head = q->free_head, i = head;
-
-	if (n > q->nr_free)
-		return (false);
-	for (int k = 0; k < n; k++) {
-		uint16_t next = q->desc[i].vd_next;
-
-		q->desc[i].vd_addr = seg[k].addr;
-		q->desc[i].vd_len = seg[k].len;
-		q->desc[i].vd_flags = (uint16_t)((seg[k].write ? VRING_DESC_F_WRITE : 0) |
-			(k + 1 < n ? VRING_DESC_F_NEXT : 0));
-		i = next;
-	}
-	q->free_head = i;
-	q->nr_free = (uint16_t)(q->nr_free - n);
-	q->token[head] = token;
-	q->avail->va_ring[q->avail_idx % q->size] = head;
-	q->avail_idx++;
-	__atomic_store_n(&q->avail->va_idx, q->avail_idx, __ATOMIC_RELEASE);
-	return (true);
-}
-
-void
-gvq_kick(struct gvq *q)
-{
-	__atomic_thread_fence(__ATOMIC_SEQ_CST);
-	if (__atomic_load_n(&q->used->vu_flags, __ATOMIC_RELAXED) & VRING_USED_F_NO_NOTIFY)
-		return;
-	STAT_ADD(q->dev->notifies, 1);
-	vio_write(q->dev, VTCFG_R_QNOTIFY, 2, (uint32_t)q->num);
-}
-
-bool
-gvq_pending(struct gvq *q)
-{
-	return (__atomic_load_n(&q->used->vu_idx, __ATOMIC_ACQUIRE) != q->last_used);
-}
-
-void *
-gvq_get(struct gvq *q, uint32_t *len)
-{
-	uint16_t head, i, n = 1;
-
-	if (!gvq_pending(q))
-		return (NULL);
-	head = (uint16_t)q->used->vu_ring[q->last_used % q->size].vu_idx;
-	*len = q->used->vu_ring[q->last_used % q->size].vu_tlen;
-	q->last_used++;
-	CHECK(head < q->size && q->token[head] != NULL);
-	for (i = head; q->desc[i].vd_flags & VRING_DESC_F_NEXT; i = q->desc[i].vd_next)
-		n++;
-	q->desc[i].vd_next = q->free_head;
-	q->free_head = head;
-	q->nr_free = (uint16_t)(q->nr_free + n);
-	void *t = q->token[head];
-	q->token[head] = NULL;
-	return (t);
-}
-
-void
-gvq_intr(struct gvq *q, bool on)
-{
-	__atomic_store_n(&q->avail->va_flags, on ? 0 : VRING_AVAIL_F_NO_INTERRUPT,
-			 __ATOMIC_RELAXED);
-	if (on)
-		__atomic_thread_fence(__ATOMIC_SEQ_CST);
-}
-
-/* Odds and ends */
-
-void msleep(int ms) { usleep((useconds_t)ms * 1000); }
-
-void
-pattern(uint32_t seed, uint64_t off, void *buf, size_t len)
-{
-	while (len > 0) {
-		size_t at = (off + seed) % 65521, c = min(len, (size_t)65521);
-
-		memcpy(buf, table + at, c);
-		buf = (char *)buf + c;
-		off += c;
-		len -= c;
-	}
-}
-
-bool
-pattern_ok(uint32_t seed, uint64_t off, const void *buf, size_t len)
-{
-	while (len > 0) {
-		size_t at = (off + seed) % 65521, c = min(len, (size_t)65521);
-
-		if (memcmp(buf, table + at, c) != 0)
-			return (false);
-		buf = (const char *)buf + c;
-		off += c;
-		len -= c;
-	}
-	return (true);
-}
 
 void kcboot_guest_called(void)
 {
