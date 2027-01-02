@@ -191,7 +191,7 @@ static NSString *light_look(NSString *root) {
 
 static NSString *tasks(NSString *root, NSString *helpers);
 static NSString *spec_of(NSString *root, NSString *helpers) {
-    NSMutableString *s = [NSMutableString stringWithFormat:@"volume\tuvm\nowner\troot\nprotected\tfolders\ntree\t%@\t/\tall\n", root];
+    NSMutableString *s = [NSMutableString stringWithFormat:@"volume\tuvm\nsystem\tnone\nowner\troot\nprotected\tfolders\ntree\t%@\t/\tall\n", root];
     for (NSString *p in not_needed(root))
         if ([NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingString:p]]) [s appendFormat:@"drop\t%@\n", p];
     [s appendString:light_look(root)];
@@ -330,6 +330,11 @@ bool as_before(NSString *name, NSArray<NSString *> *files, NSString *more) {
 void remember(NSString *name, NSArray<NSString *> *files, NSString *more) { [facts_of(files, more) writeToFile:facts_file(name) atomically:YES encoding:NSUTF8StringEncoding error:nil]; }
 
 static int base_make(NSString *helpers);
+/* The program that writes disks. Here its sources are Apple's compressed images, which its many readers only get in each other's way on: one is a second quicker. */
+static NSString *hostfs(NSString *helpers) {
+    setenv("HOSTFS_WALKERS", "1", 0);
+    return [helpers stringByAppendingPathComponent:@"hostfs"];
+}
 /* Free space on the disk, in MB, for a VM that keeps its writes (WRITES). None otherwise: nobody else can use it. */
 static int room(void) { return MAX(0, MIN(atoi(getenv("ROOM") ?: "0"), 1 << 20)); }
 int base_prepare(NSString *helpers) {
@@ -472,7 +477,7 @@ static int base_make(NSString *helpers) {
     [[NSString stringWithFormat:room() ? @"room\t%d\n%@" : @"%2$@", room(), spec_of(at, helpers)] writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     /* A VM may still run from the disk that this one replaces. */
     NSString *fresh = [disk stringByAppendingString:@".new"];
-    int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, fresh], &made);
+    int bad = run_tool(@[hostfs(helpers), @"image", spec, fresh], &made);
     close_image(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
     if (bad || !facts[@"volume"] || change_caches(fresh) || rename(fresh.fileSystemRepresentation, disk.fileSystemRepresentation) || trust_full() || trust_make(helpers)) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
@@ -486,10 +491,10 @@ static int base_make(NSString *helpers) {
 int make_layer_image(NSString *name, NSString *about, NSString *spec, NSString *helpers) {
     NSString *file = in_cache([name stringByAppendingString:@".img"]), *part = [file stringByAppendingString:@".part"], *made;
     NSString *json = write_file([name stringByAppendingString:@"-layer.json"], [about dataUsingEncoding:NSUTF8StringEncoding]);
-    spec = [NSString stringWithFormat:@"volume\t%@\nowner\troot\nprotected\tfolders\n%@file\t%@\t/uvm-layer.json\t644\n", name, spec, json];
+    spec = [NSString stringWithFormat:@"volume\t%@\nsystem\tnone\nowner\troot\nprotected\tfolders\n%@file\t%@\t/uvm-layer.json\t644\n", name, spec, json];
     spec = write_file([name stringByAppendingString:@"-spec.txt"], [spec dataUsingEncoding:NSUTF8StringEncoding]);
     NSString *wrong = in_cache([name stringByAppendingString:@"-error.txt"]);
-    if (run_tool(@[@"/bin/sh", @"-c", @"w=$1; shift; \"$@\" 2> \"$w\"; n=$?; cat \"$w\" >&2; exit $n", @"sh", wrong, [helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, part], &made)) return -1;
+    if (run_tool(@[@"/bin/sh", @"-c", @"w=$1; shift; \"$@\" 2> \"$w\"; n=$?; cat \"$w\" >&2; exit $n", @"sh", wrong, hostfs(helpers), @"image", spec, part], &made)) return -1;
     printf("%s %s", name.UTF8String, made.UTF8String);
     return rename(part.fileSystemRepresentation, file.fileSystemRepresentation);
 }

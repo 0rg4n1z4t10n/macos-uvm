@@ -24,6 +24,7 @@
  *   skip HOST_FOLDER                  trees taken from here on leave it out (a firmlink, which leads to another volume)
  *   system                            what is there now makes "system", the hash of what macOS gave (names, modes, owners, sizes), whatever follows;
  *                                     without this line, all that isn't ours at the end
+ *   system none                       no such hash: "system" is all zeros
  *   ours                              from here on a map holds the contents of files up to 8 MB itself
  *   owner root                        from here on everything taken belongs to root, for a source mounted without owners
  *   protected folders                 a file that goes into a folder of macOS's that SIP protects is protected too, as launchd asks of its list
@@ -758,7 +759,10 @@ static void read_spec(const char *path)
 			continue;
 		}
 		if (!strcmp(what, "system")) {
-			know_macos();
+			if (a && !strcmp(a, "none"))
+				macos_known = true; /* nobody will ask for it, so no time goes into it */
+			else
+				know_macos();
 			continue;
 		}
 		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
