@@ -321,6 +321,37 @@ test_nonsense(void)
 	works();
 }
 
+/* A driver with no buffers left that wants to hear of it (NOTIFY_ON_EMPTY) is told, and the device then waits for them. */
+static void
+test_waits_when_empty(void)
+{
+	uint8_t f[100] = { 0 };
+	double before, used;
+	struct timespec t;
+
+	driver_start(IRQ_MSI, 1u << 24);
+#ifdef NET_VMNET
+	net_once = 1;	/* as vmnet, which calls back for new frames only; else the stand-in itself spins */
+#endif
+	net_send(f, sizeof(f));
+	usleep(20000);
+	CHECK(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &t) == 0);
+	before = (double)t.tv_sec + (double)t.tv_nsec / 1e9;
+	usleep(200000);
+	CHECK(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &t) == 0);
+	used = (double)t.tv_sec + (double)t.tv_nsec / 1e9 - before;
+	/* A thread that spins uses all of the 200 ms; the test's own stand-ins for vmnet poll, and use some. */
+	CHECK(used < 0.1);
+	/* The frame is still there for the buffers that come. */
+	rx_fill();
+	gvq_kick(&rx);
+	CHECK(rx_get(f) == (int)sizeof(f));
+#ifdef NET_VMNET
+	net_once = 0;
+#endif
+	start(IRQ_MSI);
+}
+
 int
 main(void)
 {
@@ -335,6 +366,7 @@ main(void)
 	vio_write(dev, VTCFG_R_QNOTIFY, 2, 1);
 	RUN(test_frames());
 	RUN(test_receive_buffers_without_notify());
+	RUN(test_waits_when_empty());
 #ifdef NET_VMNET
 	RUN(test_host_refuses());
 	RUN(test_burst());

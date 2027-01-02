@@ -293,7 +293,7 @@ pci_vtnet_rx_thread(void *vsc)
 		sc->vsc_be.wait(sc->vsc_be.arg, NULL);
 	for (;;) {
 		struct pollfd p = { .fd = sc->vsc_be.fd, .events = POLLIN };
-		bool interrupt = false;
+		bool interrupt = false, filled = false;
 
 		if (poll(&p, 1, -1) < 0 && errno != EINTR)
 			break;
@@ -317,7 +317,8 @@ pci_vtnet_rx_thread(void *vsc)
 				vq_kick_enable(vq);
 				if (vq_has_descs(vq))
 					continue;
-				if (vq_endchains_need_intr(vq, 1)) {
+				/* Once for the buffers that were filled (NOTIFY_ON_EMPTY): with none, the frame waits here for the guest. */
+				if (vq_endchains_need_intr(vq, filled)) {
 					interrupt = true;
 					break;
 				}
@@ -346,6 +347,7 @@ pci_vtnet_rx_thread(void *vsc)
 				break;
 			}
 			vq_relchain(vq, idx, (uint32_t)(hdrlen + (size_t)got));
+			filled = true;
 		}
 		if (!interrupt && vq_ring_ready(vq))
 			interrupt = vq_endchains_need_intr(vq, 0);
