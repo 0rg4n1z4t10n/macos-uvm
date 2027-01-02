@@ -3,7 +3,7 @@ name: Parts that only a Mac can build
 # Raising the number in arm64-boot-test/guest/parts-ask builds uvm-init and uvm-net, which are arm64e, and keeps them on the branch vmm-logs/RUN-parts. arm64-boot-test/linux/parts then names that commit.
 on:
   push:
-    branches: [claude/apple-silicon-boot-wmwqgu]
+    branches: [claude/apple-silicon-boot-wmwqgu, copilot/unify-targets]
     paths: [arm64-boot-test/guest/parts-ask]
 
 permissions:
