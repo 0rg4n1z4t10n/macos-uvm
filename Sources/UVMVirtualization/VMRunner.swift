@@ -207,73 +207,45 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
         controlFD = try UnixSocket.listen(path: controlPath)
         let fd = controlFD
         Thread.detachNewThread { [weak self] in
-            while true {
-                let client = accept(fd, nil, nil)
-                if client < 0 {
-                    if errno == EINTR { continue }
-                    return
-                }
-                Thread.detachNewThread {
-                    guard let line = readLine(fd: client) else { close(client); return }
-                    Task { @MainActor [weak self] in
-                        guard let self else { close(client); return }
-                        await self.handleControl(line.trimmingCharacters(in: .whitespaces), client: client)
-                    }
+            ControlSocket.serve(fd) { command, client in
+                Task { @MainActor [weak self] in
+                    guard let self else { close(client); return }
+                    await self.handleControl(command, client: client)
                 }
             }
         }
     }
 
-    private func reply(_ fd: Int32, _ text: String) {
-        try? FD.writeAll(fd, Data((text + "\n").utf8))
-    }
-
     private func handleControl(_ command: String, client: Int32) async {
         switch command {
         case "STATUS":
-            reply(client, stopped ? "stopped" : "running")
-            close(client)
+            ControlSocket.answer(client, stopped ? "stopped" : "running")
         case "STOP":
-            reply(client, "OK")
-            close(client)
+            ControlSocket.answer(client, "OK")
             await stop(timeout: 60)
         case "KILL":
-            reply(client, "OK")
-            close(client)
+            ControlSocket.answer(client, "OK")
             await stop(timeout: 0, force: true)
         case "PORTS":
-            reply(client, (["OK"] + (publisher?.published ?? []).map(\.description)).joined(separator: " "))
-            close(client)
+            ControlSocket.answer(client, (["OK"] + (publisher?.published ?? []).map(\.description)).joined(separator: " "))
         case "AGENT":
             do {
                 let connection = try await connectAgentConnection()
                 let key = ObjectIdentifier(connection)
                 liveConnections[key] = connection
-                reply(client, "OK")
+                ControlSocket.reply(client, "OK")
                 let guestFD = connection.fileDescriptor
                 Thread.detachNewThread { [weak self] in
-                    let group = DispatchGroup()
-                    group.enter()
-                    Thread.detachNewThread {
-                        FD.pump(from: client, to: guestFD)
-                        shutdown(guestFD, SHUT_WR)
-                        group.leave()
-                    }
-                    FD.pump(from: guestFD, to: client)
-                    shutdown(client, SHUT_WR)
-                    group.wait()
-                    close(client)
+                    ControlSocket.pump(client, guestFD)
                     Task { @MainActor [weak self] in
                         self?.liveConnections.removeValue(forKey: key)?.close()
                     }
                 }
             } catch {
-                reply(client, "ERR guest agent unavailable: \(error)")
-                close(client)
+                ControlSocket.answer(client, "ERR guest agent unavailable: \(error)")
             }
         default:
-            reply(client, "ERR unknown command")
-            close(client)
+            ControlSocket.answer(client, "ERR unknown command")
         }
     }
 }

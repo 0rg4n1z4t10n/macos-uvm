@@ -207,31 +207,24 @@ final class QEMUControl: @unchecked Sendable {
     func serve(control: String) throws {
         let listener = try UnixSocket.listen(path: control)
         Thread.detachNewThread { [self] in
-            while process.isRunning {
-                let client = accept(listener, nil, nil)
-                if client < 0 { continue }
-                Thread.detachNewThread { self.handle(client) }
-            }
+            ControlSocket.serve(listener, while: { self.process.isRunning }) { self.handle($0, $1) }
         }
     }
 
-    private func reply(_ fd: Int32, _ s: String) { try? FD.writeAll(fd, Data((s + "\n").utf8)) }
-
-    private func handle(_ client: Int32) {
-        guard let line = readLine(fd: client) else { close(client); return }
-        switch line.trimmingCharacters(in: .whitespaces) {
+    private func handle(_ command: String, _ client: Int32) {
+        switch command {
         case "STATUS":
-            reply(client, process.isRunning ? "running" : "stopped"); close(client)
+            ControlSocket.answer(client, process.isRunning ? "running" : "stopped")
         case "PAUSE":
-            reply(client, (try? qmp("stop")) != nil ? "OK" : "ERR pause failed"); close(client)
+            ControlSocket.answer(client, (try? qmp("stop")) != nil ? "OK" : "ERR pause failed")
         case "RESUME":
-            reply(client, (try? qmp("cont")) != nil ? "OK" : "ERR resume failed"); close(client)
+            ControlSocket.answer(client, (try? qmp("cont")) != nil ? "OK" : "ERR resume failed")
         case "KILL":
-            reply(client, "OK"); close(client)
+            ControlSocket.answer(client, "OK")
             _ = try? qmp("quit")
             process.terminate()
         case "STOP":
-            reply(client, "OK"); close(client)
+            ControlSocket.answer(client, "OK")
             stoppedCleanly = true
             if let fd = try? connectAgent() { AgentClient.sync(FrameChannel(fd: fd)) }
             if let fd = try? connectAgent() {
@@ -243,24 +236,14 @@ final class QEMUControl: @unchecked Sendable {
         case "AGENT":
             do {
                 let guest = try connectAgent()
-                reply(client, "OK")
-                let group = DispatchGroup()
-                group.enter()
-                Thread.detachNewThread {
-                    FD.pump(from: client, to: guest)
-                    shutdown(guest, Int32(SHUT_WR))
-                    group.leave()
-                }
-                FD.pump(from: guest, to: client)
-                shutdown(client, Int32(SHUT_WR))
-                group.wait()
+                ControlSocket.reply(client, "OK")
+                ControlSocket.pump(client, guest)
                 close(guest)
-                close(client)
             } catch {
-                reply(client, "ERR guest agent unavailable: \(error)"); close(client)
+                ControlSocket.answer(client, "ERR guest agent unavailable: \(error)")
             }
         default:
-            reply(client, "ERR unknown command"); close(client)
+            ControlSocket.answer(client, "ERR unknown command")
         }
     }
 

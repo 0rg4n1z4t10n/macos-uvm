@@ -47,6 +47,45 @@ public enum ControlSocket {
         }
         return FrameChannel(fd: fd)
     }
+
+    // MARK: The serving side, the same for every backend. Each one decides what its commands do.
+
+    /// Takes connections while `alive` says so and hands each one's command line to `handle`, on a thread of its own. `handle` closes the connection.
+    public static func serve(_ listener: Int32, while alive: @escaping () -> Bool = { true }, handle: @escaping (String, Int32) -> Void) {
+        while alive() {
+            let client = accept(listener, nil, nil)
+            if client < 0 {
+                if errno == EINTR { continue }
+                return
+            }
+            Thread.detachNewThread {
+                guard let line = readLine(fd: client) else { close(client); return }
+                handle(line.trimmingCharacters(in: .whitespaces), client)
+            }
+        }
+    }
+
+    public static func reply(_ fd: Int32, _ text: String) { try? FD.writeAll(fd, Data((text + "\n").utf8)) }
+
+    /// A reply that ends the connection.
+    public static func answer(_ fd: Int32, _ text: String) {
+        reply(fd, text)
+        close(fd)
+    }
+
+    /// Pumps bytes both ways between a client and the guest until both directions end. Closes the client; the guest's descriptor stays the caller's.
+    public static func pump(_ client: Int32, _ guest: Int32) {
+        let done = DispatchSemaphore(value: 0)
+        Thread.detachNewThread {
+            FD.pump(from: client, to: guest)
+            shutdown(guest, Int32(SHUT_WR))
+            done.signal()
+        }
+        FD.pump(from: guest, to: client)
+        shutdown(client, Int32(SHUT_WR))
+        done.wait()
+        close(client)
+    }
 }
 
 public enum AgentClient {

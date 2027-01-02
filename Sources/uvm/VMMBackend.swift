@@ -254,7 +254,9 @@ final class VMMSession: @unchecked Sendable {
             process.waitUntilExit()
             throw error
         }
-        Thread.detachNewThread { [self] in serve(listener) }
+        Thread.detachNewThread { [self] in
+            ControlSocket.serve(listener, while: { self.process.isRunning }) { self.handle($0, $1) }
+        }
 
         process.waitUntilExit()
         close(listener)
@@ -389,51 +391,38 @@ final class VMMSession: @unchecked Sendable {
         }
     }
 
-    private func serve(_ listener: Int32) {
-        while process.isRunning {
-            let client = accept(listener, nil, nil)
-            if client < 0 {
-                if errno == EINTR { continue }
-                return
-            }
-            Thread.detachNewThread { [self] in handle(client) }
-        }
-    }
-
-    private func reply(_ fd: Int32, _ s: String) { try? FD.writeAll(fd, Data((s + "\n").utf8)) }
-
     private func signalCore(_ sig: Int32) -> String {
         kill(process.processIdentifier, sig) == 0 ? "OK" : "ERR \(String(cString: strerror(errno)))"
     }
 
-    private func handle(_ client: Int32) {
-        guard let line = readLine(fd: client) else { close(client); return }
-        switch line.trimmingCharacters(in: .whitespaces) {
+    private func handle(_ command: String, _ client: Int32) {
+        switch command {
         case "STATUS":
-            reply(client, process.isRunning ? "running" : "stopped"); close(client)
+            ControlSocket.answer(client, process.isRunning ? "running" : "stopped")
         case "STOP":
-            reply(client, "OK"); close(client)
+            ControlSocket.answer(client, "OK")
             requestStop()
         case "KILL":
             locked { stopRequested = true }
-            reply(client, "OK"); close(client)
+            ControlSocket.answer(client, "OK")
             _ = signalCore(SIGQUIT)
         case "PAUSE":
-            reply(client, pause.pause(pid: process.isRunning ? process.processIdentifier : nil)); close(client)
+            ControlSocket.answer(client, pause.pause(pid: process.isRunning ? process.processIdentifier : nil))
         case "RESUME":
-            reply(client, pause.resume(pid: process.isRunning ? process.processIdentifier : nil)); close(client)
+            ControlSocket.answer(client, pause.resume(pid: process.isRunning ? process.processIdentifier : nil))
         case "AGENT":
             if let shell {
-                guard shell.isReady, locked({ dataReady }) else { reply(client, "ERR guest shell not ready yet"); close(client); return }
-                reply(client, "OK")
+                guard shell.isReady, locked({ dataReady }) else { ControlSocket.answer(client, "ERR guest shell not ready yet"); return }
+                ControlSocket.reply(client, "OK")
                 AgentBridge.serve(FrameChannel(fd: client), shell: shell, info: agentInfo())
             } else {
-                guard let guest = connectGuestVsock() else { reply(client, "ERR guest vsock not reachable"); close(client); return }
-                reply(client, "OK")
-                bridge(client, guest)
+                guard let guest = connectGuestVsock() else { ControlSocket.answer(client, "ERR guest vsock not reachable"); return }
+                ControlSocket.reply(client, "OK")
+                ControlSocket.pump(client, guest)
+                close(guest)
             }
-        case let other:
-            reply(client, "ERR unknown command \(other)"); close(client)
+        default:
+            ControlSocket.answer(client, "ERR unknown command \(command)")
         }
     }
 
@@ -451,19 +440,5 @@ final class VMMSession: @unchecked Sendable {
         let hello = String(format: "%08x.%08x\n", UInt32(3), AgentProtocol.port)
         guard (try? FD.writeAll(fd, Data(hello.utf8))) != nil else { close(fd); return nil }
         return fd
-    }
-
-    private func bridge(_ client: Int32, _ guest: Int32) {
-        let done = DispatchSemaphore(value: 0)
-        Thread.detachNewThread {
-            FD.pump(from: client, to: guest)
-            shutdown(guest, Int32(SHUT_WR))
-            done.signal()
-        }
-        FD.pump(from: guest, to: client)
-        shutdown(client, Int32(SHUT_WR))
-        done.wait()
-        close(guest)
-        close(client)
     }
 }

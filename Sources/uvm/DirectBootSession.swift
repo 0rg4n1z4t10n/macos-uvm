@@ -299,7 +299,9 @@ final class DirectBootSession: @unchecked Sendable {
             _ = process.stopForGood()
             throw error
         }
-        Thread.detachNewThread { [self] in serve(listener) }
+        Thread.detachNewThread { [self] in
+            ControlSocket.serve(listener, while: { self.locked({ self.process })?.isRunning == true }) { self.handle($0, $1) }
+        }
         let exit = process.wait() ?? .poweredOff
         if locked({ syncedStop || (exit == .poweredOff && !killRequested) }) { DiskWrites.markStopped(in: bundle.url) }
         close(listener)
@@ -357,65 +359,35 @@ final class DirectBootSession: @unchecked Sendable {
         locked { process }?.currentEvents.first { $0.event == "started" }?.pid
     }
 
-    private func serve(_ listener: Int32) {
-        while locked({ process })?.isRunning == true {
-            let client = accept(listener, nil, nil)
-            if client < 0 {
-                if errno == EINTR { continue }
-                return
-            }
-            Thread.detachNewThread { [self] in handle(client) }
-        }
-    }
-
-    private func reply(_ fd: Int32, _ s: String) { try? FD.writeAll(fd, Data((s + "\n").utf8)) }
-
-    private func handle(_ client: Int32) {
-        guard let line = readLine(fd: client) else { close(client); return }
+    private func handle(_ command: String, _ client: Int32) {
         let process = locked { self.process }
-        switch line.trimmingCharacters(in: .whitespaces) {
+        switch command {
         case "STATUS":
-            reply(client, process?.isRunning == true ? "running" : "stopped"); close(client)
+            ControlSocket.answer(client, process?.isRunning == true ? "running" : "stopped")
         case "STOP":
-            reply(client, "OK"); close(client)
+            ControlSocket.answer(client, "OK")
             requestStop()
         case "KILL":
             locked { stopRequested = true; killRequested = true; syncedStop = false }
-            reply(client, "OK"); close(client)
+            ControlSocket.answer(client, "OK")
             process?.powerOff(killAfter: min(5, DirectBootProcess.killAfter))
         case "PAUSE":
-            reply(client, pause.pause(pid: vmmPID)); close(client)
+            ControlSocket.answer(client, pause.pause(pid: vmmPID))
         case "RESUME":
-            reply(client, pause.resume(pid: vmmPID)); close(client)
+            ControlSocket.answer(client, pause.resume(pid: vmmPID))
         case "PORTS":
             let log = (try? String(contentsOf: vmDirectory.appendingPathComponent("vmm.err"), encoding: .utf8)) ?? ""
-            reply(client, (["OK"] + DirectBoot.publishedPorts(log: log).map(\.description)).joined(separator: " ")); close(client)
+            ControlSocket.answer(client, (["OK"] + DirectBoot.publishedPorts(log: log).map(\.description)).joined(separator: " "))
         case "AGENT":
             let guest: Int32
             do { guest = try VsockHost.connect(vmDirectory: vmDirectory, port: AgentProtocol.port) } catch {
-                reply(client, "ERR guest vsock not reachable: \(error)"); close(client); return
+                ControlSocket.answer(client, "ERR guest vsock not reachable: \(error)"); return
             }
-            reply(client, "OK")
-            SocketPair.bridge(client, guest)
-        case let other:
-            reply(client, "ERR unknown command \(other)"); close(client)
+            ControlSocket.reply(client, "OK")
+            ControlSocket.pump(client, guest)
+            close(guest)
+        default:
+            ControlSocket.answer(client, "ERR unknown command \(command)")
         }
-    }
-}
-
-/// The byte pump between two sockets.
-enum SocketPair {
-    static func bridge(_ client: Int32, _ guest: Int32) {
-        let done = DispatchSemaphore(value: 0)
-        Thread.detachNewThread {
-            FD.pump(from: client, to: guest)
-            shutdown(guest, Int32(SHUT_WR))
-            done.signal()
-        }
-        FD.pump(from: guest, to: client)
-        shutdown(client, Int32(SHUT_WR))
-        done.wait()
-        close(guest)
-        close(client)
     }
 }
